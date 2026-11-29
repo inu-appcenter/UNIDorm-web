@@ -333,7 +333,7 @@ export const router = createBrowserRouter([
             children: [
               { path: "info", element: <PortalDormitoryPage />, handle: { bg: "gray" } },
               { path: "card", element: <DormitoryCardPage />, handle: { bg: "gray" } },
-              { path: "guide", element: <DormitoryGuidePage />, handle: { bg: "gray" } },
+              { path: "guide", element: <DormitoryGuidePage />, handle: { bg: "white" } },
               { path: "viewer", element: <DormitoryWebViewerPage />, handle: { bg: "white" } },
             ],
           },
