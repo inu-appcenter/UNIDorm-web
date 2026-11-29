@@ -13,6 +13,7 @@ import speechBubbleSvg from "@/assets/onboarding/speech-bubble.svg";
 import unidormLogo from "@/assets/unidorm-logo.webp";
 import RoundSquareButton from "@/components/button/RoundSquareButton";
 import TermOfUse from "@/components/TermOfUse";
+import { ONBOARDING_STORAGE_KEY } from "@/constants/onboarding";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 import { useLanguageStore, type Language } from "@/stores/useLanguageStore";
 import { colors, typography } from "@/styles/tokens";
@@ -106,7 +107,7 @@ const OnboardingPage: React.FC = () => {
       }
 
       // 온보딩 미완료 상태에서 1단계 이전으로 뒤로가기 시 홈 이탈 차단
-      if (localStorage.getItem("isFirstVisit(10.20)") === null) {
+      if (localStorage.getItem(ONBOARDING_STORAGE_KEY) === null) {
         window.history.pushState(
           { ...(window.history.state ?? {}), onboardingStep: 0 },
           "",
@@ -133,7 +134,7 @@ const OnboardingPage: React.FC = () => {
   }, [goToStep]);
 
   const handleComplete = useCallback(() => {
-    localStorage.setItem("isFirstVisit(10.20)", "false");
+    localStorage.setItem(ONBOARDING_STORAGE_KEY, "false");
     navigate("/home", { replace: true });
   }, [navigate]);
 
