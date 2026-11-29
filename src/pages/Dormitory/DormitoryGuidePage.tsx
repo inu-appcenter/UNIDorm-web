@@ -147,6 +147,7 @@ export default function DormitoryGuidePage() {
   const [activeInfoItem, setActiveInfoItem] =
     useState<DormitoryGuideItem | null>(null);
   const [isFacilityModalOpen, setIsFacilityModalOpen] = useState(false);
+  const [isDormSheetOpen, setIsDormSheetOpen] = useState(false);
 
   const [customShortcutIds, setCustomShortcutIds] = useState<string[] | null>(
     () => loadCustomShortcutIds(),
@@ -167,11 +168,22 @@ export default function DormitoryGuidePage() {
     setSelectedFilter(resolved);
   }, [dormType]);
 
+  const selectedDormLabel =
+    selectedFilter === "all"
+      ? t("guide.filters.all", { defaultValue: "전체" })
+      : t(`guide.filters.${selectedFilter}`, { defaultValue: selectedFilter });
+
   const headerConfig = useMemo(
     () => ({
       title: t("guide.pageTitle"),
+      menuItems: [
+        {
+          label: `기숙사 변경 (${selectedDormLabel})`,
+          onClick: () => setIsDormSheetOpen(true),
+        },
+      ],
     }),
-    [t],
+    [t, selectedDormLabel],
   );
   useSetHeader(headerConfig);
 
@@ -444,31 +456,6 @@ export default function DormitoryGuidePage() {
 
   return (
     <PageWrapper>
-      <SegmentWrapper>
-        <DormSegment
-          role="tablist"
-          aria-label={t("guide.filterAriaLabel")}
-        >
-          {DORMITORY_FILTER_OPTIONS.map((option) => {
-            const isActive = selectedFilter === option.value;
-            return (
-              <SegmentButton
-                key={option.value}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                $active={isActive}
-                onClick={() => handleFilterSelect(option.value)}
-              >
-                {t(`guide.filters.${option.value}`, {
-                  defaultValue: option.label,
-                })}
-              </SegmentButton>
-            );
-          })}
-        </DormSegment>
-      </SegmentWrapper>
-
       {!isSearching && (
         <>
           <HeroSection>
@@ -694,21 +681,83 @@ export default function DormitoryGuidePage() {
       />
 
       <CommonBottomSheet
+        id="dormitory-guide-dorm-select"
+        isOpen={isDormSheetOpen}
+        setIsOpen={setIsDormSheetOpen}
+        title="기숙사 선택"
+        subtitle="선택한 기숙사에 맞춰 안내를 보여드려요"
+        closeButtonText="닫기"
+      >
+        <SheetBody>
+          <CandidateList>
+            {DORMITORY_FILTER_OPTIONS.map((option) => {
+              const isSelected = selectedFilter === option.value;
+              const optionLabel = t(`guide.filters.${option.value}`, {
+                defaultValue: option.label,
+              });
+              const optionDesc =
+                option.value === "all"
+                  ? "1·2·3기숙사 모든 안내를 함께 봐요"
+                  : option.value === "1기숙사"
+                    ? "메타클럽 세탁 · INU 포털 시설 고장 접수"
+                    : option.value === "2기숙사"
+                      ? "메타클럽 세탁 · 에듀맥 시설 고장 접수"
+                      : "현장 결제 세탁실 · 에듀맥 시설 고장 접수";
+
+              return (
+                <CandidateButton
+                  key={option.value}
+                  type="button"
+                  $checked={isSelected}
+                  onClick={() => {
+                    handleFilterSelect(option.value);
+                    setIsDormSheetOpen(false);
+                  }}
+                >
+                  <CandidateLeft>
+                    <CandidateText>
+                      <DormOptionTitleRow>
+                        <CandidateTitle>{optionLabel}</CandidateTitle>
+                        {option.value !== "all" && (
+                          <DormitoryBadge
+                            dormType={option.value}
+                            variant="subtle"
+                            size="sm"
+                          />
+                        )}
+                      </DormOptionTitleRow>
+                      <CandidateCategory>{optionDesc}</CandidateCategory>
+                    </CandidateText>
+                  </CandidateLeft>
+                  <CheckCircle $checked={isSelected}>
+                    {isSelected && <Check size={14} strokeWidth={2.6} />}
+                  </CheckCircle>
+                </CandidateButton>
+              );
+            })}
+          </CandidateList>
+        </SheetBody>
+      </CommonBottomSheet>
+
+      <CommonBottomSheet
         id="dormitory-guide-shortcut-edit"
         isOpen={isShortcutSheetOpen}
         setIsOpen={setIsShortcutSheetOpen}
         title="자주 찾는 바로가기 편집"
-        subtitle={`최소 1개, 최대 ${MAX_CUSTOM_SHORTCUT_COUNT}개까지 고를 수 있어요 (${draftShortcutIds.length}/${MAX_CUSTOM_SHORTCUT_COUNT})`}
+        subtitle="최대 6개까지 고를 수 있어요"
         closeButtonText="저장하기"
         onCloseClick={handleSaveShortcuts}
       >
         <SheetBody>
-          <SheetResetRow>
+          <SheetToolbar>
+            <SheetCountText>
+              {draftShortcutIds.length}/{MAX_CUSTOM_SHORTCUT_COUNT} 선택됨
+            </SheetCountText>
             <ResetButton type="button" onClick={handleResetShortcuts}>
               <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
               <span>기본 추천으로 복원</span>
             </ResetButton>
-          </SheetResetRow>
+          </SheetToolbar>
           <CandidateList>
             {shortcutCandidates.map((item) => {
               const checked = draftShortcutIds.includes(item.id);
@@ -816,59 +865,11 @@ const PageWrapper = styled.div`
   width: 100%;
   max-width: 840px;
   margin: 0 auto;
-  padding: 4px 20px
+  padding: 12px 20px
     calc(${FLOATING_SEARCH_BAR_CLEARANCE} + 24px + var(--safe-area-bottom, 0px));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-`;
-
-const SegmentWrapper = styled.div`
-  padding-bottom: 16px;
-`;
-
-const DormSegment = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
-  background: ${colors.bg.bg3};
-`;
-
-const SegmentButton = styled.button<{ $active: boolean }>`
-  flex: 1 0 0;
-  min-width: 0;
-  min-height: 37px;
-  padding: 8px 4px;
-  border-radius: 9px;
-  font-size: 14px;
-  line-height: 1.5;
-  text-align: center;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.16s ease,
-    box-shadow 0.16s ease;
-
-  ${({ $active }) =>
-    $active
-      ? css`
-          background: ${colors.bg.bg1};
-          color: ${colors.text.text1};
-          font-weight: 700;
-          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-        `
-      : css`
-          background: transparent;
-          color: ${colors.gray.gray500};
-          font-weight: 400;
-        `}
-
-  &:active {
-    transform: scale(0.98);
-  }
 `;
 
 const HeroSection = styled.div`
@@ -1374,13 +1375,22 @@ const EmptyResultActions = styled.div`
 const SheetBody = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-bottom: 12px;
+  gap: 12px;
+  padding: 12px 20px 16px;
+  box-sizing: border-box;
 `;
 
-const SheetResetRow = styled.div`
+const SheetToolbar = styled.div`
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+`;
+
+const SheetCountText = styled.span`
+  color: ${colors.gray.gray600};
+  font-size: 13px;
+  font-weight: 600;
 `;
 
 const ResetButton = styled.button`
@@ -1402,7 +1412,7 @@ const ResetButton = styled.button`
 const CandidateList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 `;
 
 const CandidateButton = styled.button<{ $checked: boolean }>`
@@ -1411,7 +1421,8 @@ const CandidateButton = styled.button<{ $checked: boolean }>`
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 14px 16px;
+  box-sizing: border-box;
   border-radius: 14px;
   border: 1px solid
     ${({ $checked }) =>
@@ -1421,6 +1432,14 @@ const CandidateButton = styled.button<{ $checked: boolean }>`
   text-align: left;
   cursor: pointer;
   opacity: ${({ disabled }) => (disabled ? 0.45 : 1)};
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:active:not(:disabled) {
+    transform: scale(0.985);
+  }
 `;
 
 const CandidateLeft = styled.div`
@@ -1431,8 +1450,8 @@ const CandidateLeft = styled.div`
 `;
 
 const CandidateIconTile = styled.div<{ $tone: GuideTileTone }>`
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
   background: ${({ $tone }) => TILE_SOLID_BG[$tone]};
   display: flex;
@@ -1444,7 +1463,14 @@ const CandidateIconTile = styled.div<{ $tone: GuideTileTone }>`
 const CandidateText = styled.div`
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
+`;
+
+const DormOptionTitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
 `;
 
 const CandidateTitle = styled.span`
