@@ -3,6 +3,13 @@ import { getSessionId } from "@/utils/session";
 import { APP_VERSION, getOsHeaderValue } from "@/utils/deviceInfo";
 
 const MIXPANEL_TOKEN = import.meta.env.VITE_MIXPANEL_TOKEN;
+const rawRecordPercent = Number(import.meta.env.VITE_MIXPANEL_RECORD_PERCENT);
+const RECORD_SESSIONS_PERCENT =
+  Number.isFinite(rawRecordPercent) &&
+  rawRecordPercent >= 0 &&
+  rawRecordPercent <= 100
+    ? rawRecordPercent
+    : 10;
 
 /**
  * Mixpanel 초기화
@@ -13,7 +20,9 @@ export const initMixpanel = () => {
       debug: import.meta.env.DEV,
       track_pageview: false, // SPA이므로 수동 추적(trackPageView) 권장
       persistence: "localStorage",
-      record_sessions_percent: 100,
+      record_sessions_percent: RECORD_SESSIONS_PERCENT,
+      record_mask_all_inputs: true,
+      record_mask_text_selector: ".mp-mask, [data-mp-mask]",
     });
 
     // 모든 이벤트에 공통으로 포함될 전역 속성 등록
@@ -180,11 +189,6 @@ export const mixpanelTrack = {
     });
   },
 
-  // --- 0-6. 민원 진입 (A안 홈 상단 버튼 전용) ---
-  complaintEntryClick: (entrySource: string) => {
-    trackEvent("민원 진입 클릭", { entry_source: entrySource });
-  },
-
   // --- 2. 진입점 (Navigation) ---
   featureClicked: (featureName: string, location: string) => {
     trackEvent("기능 클릭", { feature_name: featureName, location });
@@ -192,8 +196,11 @@ export const mixpanelTrack = {
   moreClicked: (sectionName: string, location: string) => {
     trackEvent("더보기 클릭", { section_name: sectionName, location });
   },
-  searchPerformed: (searchTerm: string, location: string) => {
-    trackEvent("검색 수행", { search_term: searchTerm, location });
+  searchPerformed: (params: { location: string; resultCount: number }) => {
+    trackEvent("검색 수행", {
+      location: params.location,
+      result_count: params.resultCount,
+    });
   },
   categoryFiltered: (
     category: string,
@@ -302,7 +309,7 @@ export const mixpanelTrack = {
     trackEvent("프로필 수정 완료", { updated_fields: fields });
   },
   logout: () => {
-    trackEvent("로그아웃");
+    trackEvent("Logout");
   },
 
   // --- 8. 계정 통합 (Migration) ---
@@ -356,6 +363,18 @@ export const mixpanelTrack = {
     term?: string;
   }) => {
     trackEvent("모바일 사생증 발급 성공", {
+      dormitory_type: params.dormitoryType || "기타",
+      year: params.year,
+      term: params.term,
+    });
+  },
+
+  dormitoryCardRenewSuccess: (params: {
+    dormitoryType?: string;
+    year?: string;
+    term?: string;
+  }) => {
+    trackEvent("모바일 사생증 갱신 성공", {
       dormitory_type: params.dormitoryType || "기타",
       year: params.year,
       term: params.term,
@@ -449,6 +468,17 @@ export const mixpanelTrack = {
       action_type: params.actionType,
       error_code: params.errorCode,
       error_message: params.errorMessage,
+    });
+  },
+
+  // --- 10. 채팅 (Chat) ---
+  chatRoomViewed: (params: {
+    roomId: number | string;
+    roomType: "OPEN" | "DERIVED" | "PERSONAL";
+  }) => {
+    trackEvent("chat_room_viewed", {
+      room_id: params.roomId,
+      room_type: params.roomType,
     });
   },
 };
