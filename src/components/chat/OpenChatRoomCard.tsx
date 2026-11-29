@@ -50,7 +50,7 @@ export default function OpenChatRoomCard({ room, tab, onClick }: Props) {
             <ChatAvatar count={room.currentParticipants} />
             <TextArea>
               <RoomName>{room.name}</RoomName>
-              <LastMessage>
+              <LastMessage data-mp-mask="true">
                 {formatChatMessagePreview(room.lastMessage, room.description)}
               </LastMessage>
             </TextArea>

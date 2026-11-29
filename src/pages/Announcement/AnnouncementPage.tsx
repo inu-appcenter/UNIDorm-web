@@ -209,6 +209,23 @@ export default function AnnouncementPage() {
     return (data?.pages.flat() ?? []) as AnnouncementPost[];
   }, [data]);
 
+  const lastTrackedSearchIdRef = useRef(0);
+  useEffect(() => {
+    if (
+      submittedSearch.trim() !== "" &&
+      searchRequestId > 0 &&
+      searchRequestId !== lastTrackedSearchIdRef.current &&
+      !isLoading &&
+      !isError
+    ) {
+      lastTrackedSearchIdRef.current = searchRequestId;
+      mixpanelTrack.searchPerformed({
+        location: "공지사항_리스트",
+        resultCount: notices.length,
+      });
+    }
+  }, [submittedSearch, searchRequestId, isLoading, isError, notices.length]);
+
   useEffect(() => {
     if (!isAIOverviewVisible) return;
 
@@ -262,7 +279,7 @@ export default function AnnouncementPage() {
     if (trimmedTerm === "") return;
 
     // 검색 수행 추적 추가
-    mixpanelTrack.searchPerformed(trimmedTerm, "공지사항_리스트");
+    // 검색 수행 결과는 데이터 로드 완료 시점의 useEffect에서 기록한다.
 
     const updatedSearches = [
       trimmedTerm,

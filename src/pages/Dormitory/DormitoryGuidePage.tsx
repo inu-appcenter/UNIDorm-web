@@ -395,7 +395,14 @@ export default function DormitoryGuidePage() {
           setSearchQuery(query);
           const normalized = normalizeSearchQuery(query);
           if (normalized) {
-            mixpanelTrack.searchPerformed(normalized, "기숙사_생활안내");
+            const matchedCount = searchGuideItems(
+              selectedFilter,
+              normalized,
+            ).length;
+            mixpanelTrack.searchPerformed({
+              location: "기숙사_생활안내",
+              resultCount: matchedCount,
+            });
           }
         }}
         onClear={() => setSearchQuery("")}

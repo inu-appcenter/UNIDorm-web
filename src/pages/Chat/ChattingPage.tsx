@@ -82,6 +82,7 @@ import type { StudentIdDisclosureStatus } from "@/apis/studentIdDisclosure";
 import { isAxiosError } from "axios";
 import { blockUser, getBlockedUsers } from "@/apis/block";
 import { getMobilePlatform } from "@/utils/getMobilePlatform";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 type MessageType = {
   id: number;
@@ -536,6 +537,7 @@ function DerivedRoomCardItem({
 
 export default function ChattingPage() {
   const isLeavingRef = useRef(false);
+  const viewedChatRoomRef = useRef<string | null>(null);
   const { chatType, id } = useParams();
   const [typeString, setTypeString] = useState<string>("");
   const [messageList, setMessageList] = useState<MessageType[]>([]);
@@ -2593,6 +2595,15 @@ export default function ChattingPage() {
         setIsHistoryLoading(true);
         setIsBlockedByPartner(Boolean(routeRoom?.isBlockedByPartner));
 
+        let resolvedRoomType: "OPEN" | "DERIVED" | "PERSONAL" =
+          chatType === "personal"
+            ? "PERSONAL"
+            : routeRoom?.roomType === "DERIVED" ||
+                Boolean((routeRoom as any)?.originRoomId) ||
+                Boolean(location.state?.isDerived)
+              ? "DERIVED"
+              : "OPEN";
+
         if (chatType === "open" || chatType === "personal") {
           try {
             const roomsResponse = await getOpenChatRooms("MY", 0, 50);
@@ -2606,11 +2617,16 @@ export default function ChattingPage() {
             if (currentRoom) {
               setOpenChatRoomName(currentRoom.name);
               setIsBlockedByPartner(Boolean(currentRoom.isBlockedByPartner));
-              if (
+              if (currentRoom.roomType === "PERSONAL" || chatType === "personal") {
+                resolvedRoomType = "PERSONAL";
+              } else if (
                 currentRoom.roomType === "DERIVED" ||
                 Boolean((currentRoom as any).originRoomId)
               ) {
                 setIsDerivedRoom(true);
+                resolvedRoomType = "DERIVED";
+              } else if (currentRoom.roomType === "OPEN") {
+                resolvedRoomType = "OPEN";
               }
               if (currentRoom.recruitmentStatus) {
                 const isClosed =
@@ -2623,6 +2639,15 @@ export default function ChattingPage() {
           } catch (error) {
             console.error("오픈채팅방 정보 조회 실패:", error);
           }
+        }
+
+        const viewKey = `${resolvedRoomType}:${roomId}`;
+        if (roomId && viewedChatRoomRef.current !== viewKey) {
+          viewedChatRoomRef.current = viewKey;
+          mixpanelTrack.chatRoomViewed({
+            roomId,
+            roomType: resolvedRoomType,
+          });
         }
 
         try {
@@ -3849,6 +3874,7 @@ export default function ChattingPage() {
         onScroll={handleScroll}
         $chatType={chatType}
         $hasStatusBar={chatType === "open" && isDerivedRoom}
+        data-mp-mask="true"
       >
         {isHistoryLoading ? (
           <LoadingSpinner message="채팅 내역을 가져오고 있습니다..." />
@@ -4672,6 +4698,7 @@ export default function ChattingPage() {
 
           <S.FloatingInput
             $hasBadge={isChatBuliActive}
+            data-mp-mask="true"
             placeholder={
               isChatBlocked
                 ? blockedChatMessage
