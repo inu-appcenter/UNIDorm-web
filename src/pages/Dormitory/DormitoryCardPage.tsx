@@ -675,6 +675,7 @@ export default function MobileDormitoryCardPage() {
   const rawFields = dormInfo?.rawFields;
 
   const hasTrackedOutcomeRef = useRef<string | null>(null);
+  const pendingSyncOutcomeRef = useRef<"issue" | "renew" | null>(null);
 
   useEffect(() => {
     if (isCurrentlyResident) {
@@ -857,11 +858,24 @@ export default function MobileDormitoryCardPage() {
       localStorage.setItem("unidorm_dorm_card_issue_status", "SUCCESS");
       if (hasTrackedOutcomeRef.current !== "success") {
         hasTrackedOutcomeRef.current = "success";
-        mixpanelTrack.dormitoryCardIssueSuccess({
-          dormitoryType: resolvedDormType,
-          year,
-          term,
-        });
+        const pendingOutcome = pendingSyncOutcomeRef.current;
+        if (pendingOutcome === "issue") {
+          pendingSyncOutcomeRef.current = null;
+          localStorage.setItem("unidorm_dorm_card_issued_once", "true");
+          mixpanelTrack.dormitoryCardIssueSuccess({
+            dormitoryType: resolvedDormType,
+            year,
+            term,
+          });
+        } else if (pendingOutcome === "renew") {
+          pendingSyncOutcomeRef.current = null;
+          localStorage.setItem("unidorm_dorm_card_issued_once", "true");
+          mixpanelTrack.dormitoryCardRenewSuccess({
+            dormitoryType: resolvedDormType,
+            year,
+            term,
+          });
+        }
       }
     }
   }, [
@@ -880,7 +894,7 @@ export default function MobileDormitoryCardPage() {
   if (isInitialLoading) {
     return (
       <PageContainer as="main">
-        <CardWrapper as="section">
+        <CardWrapper as="section" data-mp-mask="true">
           <Skeleton
             width="100%"
             height="100%"
@@ -901,6 +915,11 @@ export default function MobileDormitoryCardPage() {
       <PageContainer as="main">
         <PortalSyncOnboarding
           onSuccess={async () => {
+            const isRenewal =
+              modeParam === "renew" ||
+              localStorage.getItem("unidorm_dorm_card_issued_once") === "true";
+            pendingSyncOutcomeRef.current = isRenewal ? "renew" : "issue";
+            hasTrackedOutcomeRef.current = null;
             setIsForceOnboarding(false);
             setSearchParams(
               (prev) => {
@@ -1121,7 +1140,7 @@ export default function MobileDormitoryCardPage() {
 
   return (
     <PageContainer as="main">
-      <CardWrapper as="section">
+      <CardWrapper as="section" data-mp-mask="true">
         {isPreviewMode && (
           <PreviewBadge>PC 브라우저 개발 미리보기 모드 (?preview=true)</PreviewBadge>
         )}
