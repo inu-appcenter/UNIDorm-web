@@ -10,6 +10,7 @@ import {
 
 /* 상수/경로 */
 import { PATHS, isMainTabPath } from "@/constants/paths";
+import { ONBOARDING_STORAGE_KEY } from "@/constants/onboarding";
 import { appBridge, supportsMultiWebView } from "@/utils/appBridgeAdapter";
 
 
@@ -109,7 +110,7 @@ function ChattingPageRoute() {
 function RootIndexRedirect() {
   const firstVisit =
     typeof window !== "undefined"
-      ? localStorage.getItem("isFirstVisit(10.20)")
+      ? localStorage.getItem(ONBOARDING_STORAGE_KEY)
       : "false";
 
   if (firstVisit === null) {
