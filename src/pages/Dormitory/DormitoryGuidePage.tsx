@@ -173,18 +173,24 @@ export default function DormitoryGuidePage() {
       ? t("guide.filters.all", { defaultValue: "전체" })
       : t(`guide.filters.${selectedFilter}`, { defaultValue: selectedFilter });
 
-  const headerConfig = useMemo(
-    () => ({
-      title: t("guide.pageTitle"),
+  const headerConfig = useMemo(() => {
+    const title =
+      selectedFilter === "all"
+        ? t("guide.pageTitle")
+        : i18n.language.startsWith("ko")
+          ? `${selectedDormLabel} 생활 안내`
+          : `${selectedDormLabel} · ${t("guide.pageTitle")}`;
+
+    return {
+      title,
       menuItems: [
         {
           label: `기숙사 변경 (${selectedDormLabel})`,
           onClick: () => setIsDormSheetOpen(true),
         },
       ],
-    }),
-    [t, selectedDormLabel],
-  );
+    };
+  }, [t, i18n.language, selectedFilter, selectedDormLabel]);
   useSetHeader(headerConfig);
 
   const normalizedQuery = normalizeSearchQuery(searchQuery);
