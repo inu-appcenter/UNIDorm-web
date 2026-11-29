@@ -41,6 +41,7 @@ import useAIChatStore from "@/stores/useAIChatStore";
 import { PATHS } from "@/constants/paths";
 import {
   DORMITORY_FILTER_OPTIONS,
+  DORMITORY_GUIDE_CATEGORIES,
   DORMITORY_GUIDE_CATEGORY_TABS,
   DormitoryFilter,
   DormitoryGuideCategory,
@@ -131,18 +132,35 @@ const renderSourceChipIcon = (kind: GuideSourceChipKind) => {
   );
 };
 
+const parseDormParam = (raw: string | null): DormitoryFilter | null => {
+  if (!raw) return null;
+  const matched = DORMITORY_FILTER_OPTIONS.find((opt) => opt.value === raw);
+  return matched ? matched.value : null;
+};
+
+const parseCategoryParam = (
+  raw: string | null,
+): DormitoryGuideCategory | null => {
+  if (!raw) return null;
+  return DORMITORY_GUIDE_CATEGORIES.includes(raw as DormitoryGuideCategory)
+    ? (raw as DormitoryGuideCategory)
+    : null;
+};
+
 export default function DormitoryGuidePage() {
   const { t, i18n } = useTranslation("dormitory");
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
+  const initialDormParam = parseDormParam(searchParams.get("dorm"));
+  const initialTabParam = parseCategoryParam(searchParams.get("tab"));
   const dormType = useUserStore((state) => state.userInfo?.dormType);
 
-  const [selectedFilter, setSelectedFilter] = useState<DormitoryFilter>(() =>
-    resolveDormitoryFilter(dormType),
+  const [selectedFilter, setSelectedFilter] = useState<DormitoryFilter>(
+    () => initialDormParam ?? resolveDormitoryFilter(dormType),
   );
   const [selectedCategory, setSelectedCategory] =
-    useState<DormitoryGuideCategory>("생활·시설");
+    useState<DormitoryGuideCategory>(initialTabParam ?? "생활·시설");
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [activeInfoItem, setActiveInfoItem] =
     useState<DormitoryGuideItem | null>(null);
@@ -155,11 +173,22 @@ export default function DormitoryGuidePage() {
   const [isShortcutSheetOpen, setIsShortcutSheetOpen] = useState(false);
   const [draftShortcutIds, setDraftShortcutIds] = useState<string[]>([]);
 
-  const hasManualFilterChange = useRef(false);
+  const hasManualFilterChange = useRef(Boolean(initialDormParam));
 
   useEffect(() => {
     const nextQuery = searchParams.get("q") ?? "";
     setSearchQuery(nextQuery);
+
+    const nextTab = parseCategoryParam(searchParams.get("tab"));
+    if (nextTab) {
+      setSelectedCategory(nextTab);
+    }
+
+    const nextDorm = parseDormParam(searchParams.get("dorm"));
+    if (nextDorm) {
+      hasManualFilterChange.current = true;
+      setSelectedFilter(nextDorm);
+    }
   }, [searchParams]);
 
   useEffect(() => {
@@ -238,7 +267,27 @@ export default function DormitoryGuidePage() {
   const handleFilterSelect = (filter: DormitoryFilter) => {
     hasManualFilterChange.current = true;
     setSelectedFilter(filter);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("dorm", filter);
+        return next;
+      },
+      { replace: true },
+    );
     mixpanelTrack.categoryFiltered("기숙사_생활안내", filter, "기숙사_생활안내");
+  };
+
+  const handleCategorySelect = (category: DormitoryGuideCategory) => {
+    setSelectedCategory(category);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", category);
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const openExternalUrl = (label: string, url: string) => {
@@ -543,7 +592,7 @@ export default function DormitoryGuidePage() {
                   role="tab"
                   aria-selected={isActive}
                   $active={isActive}
-                  onClick={() => setSelectedCategory(tab.category)}
+                  onClick={() => handleCategorySelect(tab.category)}
                 >
                   <CategoryTabLabel $active={isActive}>
                     {tab.label}
