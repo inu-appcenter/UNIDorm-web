@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import useUserStore from "../stores/useUserStore.ts";
 import { TokenInfo } from "@/types/members";
-import { mixpanelTrack } from "@/utils/mixpanel";
+import { mixpanelTrack, resetMixpanel } from "@/utils/mixpanel";
 import { unlinkFcmToken } from "@/apis/fcm";
 import { deletePortalAccount, isPortalAgentAvailable } from "@/apis/mobileAgentBridge";
 import { secureStorage } from "@/utils/secureStorage";
@@ -52,6 +52,8 @@ const LogoutPage = () => {
         "role",
         "userInfo",
         "portal_student_id",
+        "unidorm_dorm_card_issued_once",
+        "unidorm_dorm_card_issue_status",
       ];
       authKeys.forEach((key) => {
         safeLocalStorage.removeItem(key);
@@ -88,6 +90,7 @@ const LogoutPage = () => {
       setUserInfo(emptyUserInfo);
 
       mixpanelTrack.logout();
+      resetMixpanel();
 
       console.log("로그아웃 성공: 모든 계정 및 캐시가 초기화되었습니다.");
 
