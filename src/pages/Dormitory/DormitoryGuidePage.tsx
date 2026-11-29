@@ -116,23 +116,20 @@ const SOURCE_CHIP_LOGOS: Partial<Record<GuideSourceChipKind, string>> = {
   chatbuli: chatbuliLogo,
 };
 
-function renderSourceChipIcon(kind: GuideSourceChipKind) {
+const renderSourceChipIcon = (kind: GuideSourceChipKind) => {
   const logoSrc = SOURCE_CHIP_LOGOS[kind];
-  if (logoSrc) {
-    return (
-      <SourceChipLogoBox>
-        <SourceChipLogoImg src={logoSrc} alt="" aria-hidden="true" />
-      </SourceChipLogoBox>
-    );
-  }
-  if (kind === "tel") {
-    return <Phone size={12} strokeWidth={2.1} aria-hidden="true" />;
-  }
-  if (kind === "info") {
-    return <Info size={12} strokeWidth={2.1} aria-hidden="true" />;
-  }
-  return <ExternalLink size={12} strokeWidth={2.1} aria-hidden="true" />;
-}
+  return logoSrc ? (
+    <SourceChipLogoBox>
+      <SourceChipLogoImg src={logoSrc} alt="" aria-hidden="true" />
+    </SourceChipLogoBox>
+  ) : kind === "tel" ? (
+    <Phone size={12} strokeWidth={2.1} aria-hidden="true" />
+  ) : kind === "info" ? (
+    <Info size={12} strokeWidth={2.1} aria-hidden="true" />
+  ) : (
+    <ExternalLink size={12} strokeWidth={2.1} aria-hidden="true" />
+  );
+};
 
 export default function DormitoryGuidePage() {
   const { t, i18n } = useTranslation("dormitory");

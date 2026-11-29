@@ -596,11 +596,10 @@ export function getShortcutsForDorm(
   if (customIds && customIds.length > 0) {
     const validCustom = customIds
       .map((id) => itemById.get(id))
+      .filter((item): item is DormitoryGuideItem => item !== undefined)
       .filter(
-        (item): item is DormitoryGuideItem =>
-          Boolean(item) &&
-          item.id !== "chatbuli" &&
-          matchesDormitoryFilter(item, filter),
+        (item) =>
+          item.id !== "chatbuli" && matchesDormitoryFilter(item, filter),
       );
     if (validCustom.length > 0) {
       return validCustom;
