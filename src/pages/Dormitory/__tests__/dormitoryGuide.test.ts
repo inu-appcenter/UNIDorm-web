@@ -3,8 +3,12 @@ import {
   DORMITORY_GUIDE_ITEMS,
   INTIP_STORE_LINKS,
   METACLUB_STORE_LINKS,
+  filterGuideItemsByCategory,
   filterGuideSections,
+  getEditableShortcutCandidates,
+  getHelpCardItems,
   getIframeGuideServiceById,
+  getShortcutsForDorm,
   resolveAppStoreUrl,
   resolveDormitoryFilter,
   searchGuideItems,
@@ -208,6 +212,122 @@ describe("dormitoryGuide - 기숙사 생활 안내 상수 및 유틸리티 검�
       expect(resolveAppStoreUrl(INTIP_STORE_LINKS, "android_browser")).toBe(
         "https://play.google.com/store/apps/details?id=inu.appcenter.intip_android",
       );
+    });
+  });
+
+  describe("filterGuideItemsByCategory", () => {
+    it("선택한 기숙사와 카테고리 탭에 해당하는 항목만 반환한다", () => {
+      const dorm2Facility = filterGuideItemsByCategory("2기숙사", "생활·시설").map(
+        (item) => item.id,
+      );
+      expect(dorm2Facility).toEqual([
+        "laundry-metaclub",
+        "facility-dorm23",
+        "unidorm-complain",
+      ]);
+
+      const dorm3Facility = filterGuideItemsByCategory("3기숙사", "생활·시설").map(
+        (item) => item.id,
+      );
+      expect(dorm3Facility).toEqual([
+        "laundry-dorm3",
+        "facility-dorm23",
+        "unidorm-complain",
+      ]);
+
+      const dorm1Inquiry = filterGuideItemsByCategory("1기숙사", "질문·문의").map(
+        (item) => item.id,
+      );
+      expect(dorm1Inquiry).toEqual(["chatbuli", "dorm-qna", "tel-admin"]);
+    });
+  });
+
+  describe("getShortcutsForDorm", () => {
+    it("기숙사별 기본 바로가기 5개를 반환한다", () => {
+      expect(getShortcutsForDorm("1기숙사").map((i) => i.id)).toEqual([
+        "laundry-metaclub",
+        "facility-dorm1",
+        "unidorm-complain",
+        "intip-menu",
+        "dorm-rules",
+      ]);
+      expect(getShortcutsForDorm("2기숙사").map((i) => i.id)).toEqual([
+        "laundry-metaclub",
+        "facility-dorm23",
+        "unidorm-complain",
+        "intip-menu",
+        "dorm-rules",
+      ]);
+      expect(getShortcutsForDorm("3기숙사").map((i) => i.id)).toEqual([
+        "laundry-dorm3",
+        "facility-dorm23",
+        "unidorm-complain",
+        "intip-menu",
+        "dorm-rules",
+      ]);
+    });
+
+    it("커스텀 ID 목록 중 현재 기숙사에 유효한 항목만 순서대로 반환하고, 모두 무효하면 기본 추천으로 폴백한다", () => {
+      const customForDorm3 = getShortcutsForDorm("3기숙사", [
+        "laundry-metaclub",
+        "intip-menu",
+        "dorm-archive",
+      ]);
+      expect(customForDorm3.map((i) => i.id)).toEqual([
+        "intip-menu",
+        "dorm-archive",
+      ]);
+
+      const fallbackForDorm1 = getShortcutsForDorm("1기숙사", [
+        "laundry-dorm3",
+        "tel-dorm2",
+      ]);
+      expect(fallbackForDorm1.map((i) => i.id)).toEqual([
+        "laundry-metaclub",
+        "facility-dorm1",
+        "unidorm-complain",
+        "intip-menu",
+        "dorm-rules",
+      ]);
+    });
+
+    it("편집 후보 목록에는 챗불이 항목이 포함되지 않는다", () => {
+      const candidates = getEditableShortcutCandidates("2기숙사");
+      expect(candidates.some((item) => item.id === "chatbuli")).toBe(false);
+    });
+  });
+
+  describe("getHelpCardItems", () => {
+    it("기숙사 필터에 맞는 3열 도움 카드 구성을 반환한다", () => {
+      const dorm2 = getHelpCardItems("2기숙사");
+      expect(dorm2.map((i) => i.id)).toEqual([
+        "help-admin",
+        "help-dorm2",
+        "help-qna",
+      ]);
+
+      const dorm3 = getHelpCardItems("3기숙사");
+      expect(dorm3.map((i) => i.id)).toEqual([
+        "help-admin",
+        "help-dorm3",
+        "help-qna",
+      ]);
+
+      const dorm1 = getHelpCardItems("1기숙사");
+      expect(dorm1.map((i) => i.id)).toEqual([
+        "help-admin",
+        "help-facility-dorm1",
+        "help-qna",
+      ]);
+      expect(dorm1[1].action.type).toBe("external");
+
+      const all = getHelpCardItems("all");
+      expect(all.map((i) => i.id)).toEqual([
+        "help-admin",
+        "help-facility-all",
+        "help-qna",
+      ]);
+      expect(all[1].action.type).toBe("facility-modal");
     });
   });
 });

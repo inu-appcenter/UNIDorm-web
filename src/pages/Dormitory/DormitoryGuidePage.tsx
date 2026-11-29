@@ -5,13 +5,18 @@ import styled, { css } from "styled-components";
 import {
   BookOpen,
   Building2,
+  Check,
   ChevronRight,
   ExternalLink,
   FileText,
   GraduationCap,
+  Info,
   LucideIcon,
   MessageSquare,
   Phone,
+  RotateCcw,
+  SlidersHorizontal,
+  Utensils,
   WashingMachine,
   Wrench,
 } from "lucide-react";
@@ -20,7 +25,6 @@ import intipIcon from "@/assets/dormitory-guide/intip-icon.webp";
 import inuSymbol from "@/assets/dormitory-guide/inu-symbol.webp";
 import metaclubLogo from "@/assets/dormitory-guide/metaclub-logo.webp";
 import unidormLogo from "@/assets/unidorm-logo.webp";
-import ChipButton from "@/components/button/ChipButton";
 import DormitoryBadge from "@/components/common/DormitoryBadge";
 import EmptyState from "@/components/common/EmptyState";
 import FloatingSearchBar, {
@@ -29,6 +33,7 @@ import FloatingSearchBar, {
 } from "@/components/common/FloatingSearchBar";
 import SquareButton from "@/components/common/SquareButton";
 import TitleContentArea from "@/components/common/TitleContentArea";
+import CommonBottomSheet from "@/components/modal/CommonBottomSheet";
 import Modal from "@/components/modal/Modal";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import useUserStore from "@/stores/useUserStore";
@@ -36,32 +41,39 @@ import useAIChatStore from "@/stores/useAIChatStore";
 import { PATHS } from "@/constants/paths";
 import {
   DORMITORY_FILTER_OPTIONS,
+  DORMITORY_GUIDE_CATEGORIES,
+  DORMITORY_GUIDE_CATEGORY_TABS,
   DormitoryFilter,
+  DormitoryGuideCategory,
   DormitoryGuideItem,
+  GuideSourceChipKind,
+  GuideTileTone,
   GuideVisualKey,
-  filterGuideSections,
+  HelpCardItem,
+  MAX_CUSTOM_SHORTCUT_COUNT,
+  clearCustomShortcutIds,
+  filterGuideItemsByCategory,
+  getEditableShortcutCandidates,
+  getHelpCardItems,
+  getShortcutsForDorm,
+  loadCustomShortcutIds,
   resolveAppStoreUrl,
   resolveDormitoryFilter,
+  saveCustomShortcutIds,
   searchGuideItems,
 } from "@/constants/dormitoryGuide";
 import { getMobilePlatform } from "@/utils/getMobilePlatform";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import { colors, typography } from "@/styles/tokens";
 
-const FULL_BLEED_LOGOS: Partial<Record<GuideVisualKey, string>> = {
-  metaclub: metaclubLogo,
-  intip: intipIcon,
-};
-
-const CONTAINED_LOGOS: Partial<Record<GuideVisualKey, string>> = {
-  inu: inuSymbol,
-  unidorm: unidormLogo,
-  chatbuli: chatbuliLogo,
-};
-
 const FUNCTION_ICONS: Partial<Record<GuideVisualKey, LucideIcon>> = {
+  metaclub: WashingMachine,
   washing: WashingMachine,
   wrench: Wrench,
+  intip: Utensils,
+  inu: Building2,
+  unidorm: MessageSquare,
+  chatbuli: MessageSquare,
   lecture: GraduationCap,
   rules: BookOpen,
   facilities: Building2,
@@ -70,62 +82,113 @@ const FUNCTION_ICONS: Partial<Record<GuideVisualKey, LucideIcon>> = {
   phone: Phone,
 };
 
-function renderGuideVisual(visual: GuideVisualKey, isExternal: boolean) {
-  const fullBleedSrc = FULL_BLEED_LOGOS[visual];
-  const containedSrc = CONTAINED_LOGOS[visual];
-  const IconComponent = FUNCTION_ICONS[visual] ?? FileText;
+const TILE_SOLID_BG: Record<GuideTileTone, string> = {
+  blue: colors.main.main1,
+  orange: colors.status.cautionary,
+  red: colors.status.destructive,
+  gold: colors.gold.gold600,
+  teal: "#14b8a6",
+  green: colors.status.positive,
+};
 
-  let slotContent: React.ReactNode;
-  if (fullBleedSrc) {
-    slotContent = (
-      <AppIconSlot>
-        <AppIconImage src={fullBleedSrc} alt="" aria-hidden="true" />
-      </AppIconSlot>
-    );
-  } else if (containedSrc) {
-    slotContent = (
-      <LogoSlot>
-        <LogoImage src={containedSrc} alt="" aria-hidden="true" />
-      </LogoSlot>
-    );
-  } else {
-    slotContent = (
-      <IconSlot>
-        <IconComponent size={22} strokeWidth={1.8} aria-hidden="true" />
-      </IconSlot>
-    );
-  }
+const TILE_TINT_BG: Record<GuideTileTone, string> = {
+  blue: "rgba(22, 119, 255, 0.12)",
+  orange: "rgba(255, 146, 0, 0.12)",
+  red: "rgba(255, 66, 66, 0.12)",
+  gold: "rgba(250, 173, 20, 0.14)",
+  teal: "rgba(20, 184, 166, 0.12)",
+  green: "rgba(0, 191, 64, 0.12)",
+};
 
-  return (
-    <VisualWrapper>
-      {slotContent}
-      {isExternal && (
-        <ExternalBadge aria-hidden="true">
-          <ExternalLink size={10} strokeWidth={2.4} />
-        </ExternalBadge>
-      )}
-    </VisualWrapper>
+const TILE_TINT_FG: Record<GuideTileTone, string> = {
+  blue: colors.main.main1,
+  orange: colors.status.cautionary,
+  red: colors.status.destructive,
+  gold: colors.gold.gold700,
+  teal: "#0d9488",
+  green: colors.status.positive,
+};
+
+const SOURCE_CHIP_LOGOS: Partial<Record<GuideSourceChipKind, string>> = {
+  metaclub: metaclubLogo,
+  unidorm: unidormLogo,
+  intip: intipIcon,
+  inu: inuSymbol,
+  chatbuli: chatbuliLogo,
+};
+
+const renderSourceChipIcon = (kind: GuideSourceChipKind) => {
+  const logoSrc = SOURCE_CHIP_LOGOS[kind];
+  return logoSrc ? (
+    <SourceChipLogoBox>
+      <SourceChipLogoImg src={logoSrc} alt="" aria-hidden="true" />
+    </SourceChipLogoBox>
+  ) : kind === "tel" ? (
+    <Phone size={12} strokeWidth={2.1} aria-hidden="true" />
+  ) : kind === "info" ? (
+    <Info size={12} strokeWidth={2.1} aria-hidden="true" />
+  ) : (
+    <ExternalLink size={12} strokeWidth={2.1} aria-hidden="true" />
   );
-}
+};
+
+const parseDormParam = (raw: string | null): DormitoryFilter | null => {
+  if (!raw) return null;
+  const matched = DORMITORY_FILTER_OPTIONS.find((opt) => opt.value === raw);
+  return matched ? matched.value : null;
+};
+
+const parseCategoryParam = (
+  raw: string | null,
+): DormitoryGuideCategory | null => {
+  if (!raw) return null;
+  return DORMITORY_GUIDE_CATEGORIES.includes(raw as DormitoryGuideCategory)
+    ? (raw as DormitoryGuideCategory)
+    : null;
+};
 
 export default function DormitoryGuidePage() {
   const { t, i18n } = useTranslation("dormitory");
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
+  const initialDormParam = parseDormParam(searchParams.get("dorm"));
+  const initialTabParam = parseCategoryParam(searchParams.get("tab"));
   const dormType = useUserStore((state) => state.userInfo?.dormType);
 
-  const [selectedFilter, setSelectedFilter] = useState<DormitoryFilter>(() =>
-    resolveDormitoryFilter(dormType),
+  const [selectedFilter, setSelectedFilter] = useState<DormitoryFilter>(
+    () => initialDormParam ?? resolveDormitoryFilter(dormType),
   );
+  const [selectedCategory, setSelectedCategory] =
+    useState<DormitoryGuideCategory>(initialTabParam ?? "생활·시설");
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [activeInfoItem, setActiveInfoItem] =
     useState<DormitoryGuideItem | null>(null);
-  const hasManualFilterChange = useRef(false);
+  const [isFacilityModalOpen, setIsFacilityModalOpen] = useState(false);
+  const [isDormSheetOpen, setIsDormSheetOpen] = useState(false);
+
+  const [customShortcutIds, setCustomShortcutIds] = useState<string[] | null>(
+    () => loadCustomShortcutIds(),
+  );
+  const [isShortcutSheetOpen, setIsShortcutSheetOpen] = useState(false);
+  const [draftShortcutIds, setDraftShortcutIds] = useState<string[]>([]);
+
+  const hasManualFilterChange = useRef(Boolean(initialDormParam));
 
   useEffect(() => {
     const nextQuery = searchParams.get("q") ?? "";
     setSearchQuery(nextQuery);
+
+    const nextTab = parseCategoryParam(searchParams.get("tab"));
+    if (nextTab) {
+      setSelectedCategory(nextTab);
+    }
+
+    const nextDorm = parseDormParam(searchParams.get("dorm"));
+    if (nextDorm) {
+      hasManualFilterChange.current = true;
+      setSelectedFilter(nextDorm);
+    }
   }, [searchParams]);
 
   useEffect(() => {
@@ -134,12 +197,29 @@ export default function DormitoryGuidePage() {
     setSelectedFilter(resolved);
   }, [dormType]);
 
-  const headerConfig = useMemo(
-    () => ({
-      title: t("guide.pageTitle"),
-    }),
-    [t],
-  );
+  const selectedDormLabel =
+    selectedFilter === "all"
+      ? t("guide.filters.all", { defaultValue: "전체" })
+      : t(`guide.filters.${selectedFilter}`, { defaultValue: selectedFilter });
+
+  const headerConfig = useMemo(() => {
+    const title =
+      selectedFilter === "all"
+        ? t("guide.pageTitle")
+        : i18n.language.startsWith("ko")
+          ? `${selectedDormLabel} 생활 안내`
+          : `${selectedDormLabel} · ${t("guide.pageTitle")}`;
+
+    return {
+      title,
+      menuItems: [
+        {
+          label: `기숙사 변경 (${selectedDormLabel})`,
+          onClick: () => setIsDormSheetOpen(true),
+        },
+      ],
+    };
+  }, [t, i18n.language, selectedFilter, selectedDormLabel]);
   useSetHeader(headerConfig);
 
   const normalizedQuery = normalizeSearchQuery(searchQuery);
@@ -150,29 +230,64 @@ export default function DormitoryGuidePage() {
     const baseResults = searchGuideItems(selectedFilter, normalizedQuery);
     if (i18n.language === "ko") return baseResults;
 
-    const lowerQuery = normalizedQuery.toLowerCase();
-    const allFiltered = searchGuideItems(selectedFilter, "");
-    const existingIds = new Set(baseResults.map((item) => item.id));
-    const localizedMatches = allFiltered.filter((item) => {
-      if (existingIds.has(item.id)) return false;
+    const q = normalizedQuery.toLowerCase();
+    const matchedIds = new Set(baseResults.map((item) => item.id));
+    const localizedExtras = searchGuideItems(selectedFilter, "").filter((item) => {
+      if (matchedIds.has(item.id)) return false;
       const localizedTitle = t(`guide.items.${item.id}.title`).toLowerCase();
       const localizedDesc = t(`guide.items.${item.id}.description`).toLowerCase();
-      return (
-        localizedTitle.includes(lowerQuery) || localizedDesc.includes(lowerQuery)
-      );
+      return localizedTitle.includes(q) || localizedDesc.includes(q);
     });
-    return [...baseResults, ...localizedMatches];
+    return [...baseResults, ...localizedExtras];
   }, [isSearching, selectedFilter, normalizedQuery, i18n.language, t]);
 
-  const sections = useMemo(
-    () => (isSearching ? [] : filterGuideSections(selectedFilter)),
-    [isSearching, selectedFilter],
+  const categoryItems = useMemo(
+    () =>
+      isSearching
+        ? []
+        : filterGuideItemsByCategory(selectedFilter, selectedCategory),
+    [isSearching, selectedFilter, selectedCategory],
+  );
+
+  const shortcuts = useMemo(
+    () => getShortcutsForDorm(selectedFilter, customShortcutIds),
+    [selectedFilter, customShortcutIds],
+  );
+
+  const shortcutCandidates = useMemo(
+    () => getEditableShortcutCandidates(selectedFilter),
+    [selectedFilter],
+  );
+
+  const helpCardItems = useMemo(
+    () => getHelpCardItems(selectedFilter),
+    [selectedFilter],
   );
 
   const handleFilterSelect = (filter: DormitoryFilter) => {
     hasManualFilterChange.current = true;
     setSelectedFilter(filter);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("dorm", filter);
+        return next;
+      },
+      { replace: true },
+    );
     mixpanelTrack.categoryFiltered("기숙사_생활안내", filter, "기숙사_생활안내");
+  };
+
+  const handleCategorySelect = (category: DormitoryGuideCategory) => {
+    setSelectedCategory(category);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", category);
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const openExternalUrl = (label: string, url: string) => {
@@ -239,21 +354,74 @@ export default function DormitoryGuidePage() {
   };
 
   const handleOpenChatBuli = () => {
-    mixpanelTrack.featureClicked("챗불이", "기숙사_생활안내_검색없음");
+    mixpanelTrack.featureClicked("챗불이", "기숙사_생활안내_히어로");
     useAIChatStore.getState().openChat();
   };
 
-  const renderGuideCard = (item: DormitoryGuideItem) => {
+  const handleOpenShortcutEdit = () => {
+    setDraftShortcutIds(shortcuts.map((item) => item.id));
+    setIsShortcutSheetOpen(true);
+  };
+
+  const handleToggleDraftShortcut = (id: string) => {
+    setDraftShortcutIds((prev) => {
+      if (prev.includes(id)) {
+        if (prev.length <= 1) return prev;
+        return prev.filter((entry) => entry !== id);
+      }
+      if (prev.length >= MAX_CUSTOM_SHORTCUT_COUNT) {
+        return prev;
+      }
+      return [...prev, id];
+    });
+  };
+
+  const handleSaveShortcuts = () => {
+    if (draftShortcutIds.length === 0) return;
+    saveCustomShortcutIds(draftShortcutIds);
+    setCustomShortcutIds(draftShortcutIds);
+    mixpanelTrack.featureClicked("바로가기_편집저장", "기숙사_생활안내");
+  };
+
+  const handleResetShortcuts = () => {
+    clearCustomShortcutIds();
+    setCustomShortcutIds(null);
+    const defaultIds = getShortcutsForDorm(selectedFilter, null).map(
+      (item) => item.id,
+    );
+    setDraftShortcutIds(defaultIds);
+  };
+
+  const handleHelpCardClick = (item: HelpCardItem) => {
+    if (item.action.type === "tel") {
+      mixpanelTrack.featureClicked(item.title, "기숙사_생활안내_도움카드");
+      window.location.href = `tel:${item.action.tel}`;
+      return;
+    }
+    if (item.action.type === "external") {
+      openExternalUrl(item.title, item.action.url);
+      return;
+    }
+    mixpanelTrack.featureClicked(item.title, "기숙사_생활안내_도움카드");
+    setIsFacilityModalOpen(true);
+  };
+
+  const renderGuideRow = (
+    item: DormitoryGuideItem,
+    index: number,
+    totalCount: number,
+  ) => {
     const isInteractive = item.type !== "info" || Boolean(item.infoModal);
-    const isExternalAction = item.type === "external" || item.type === "app";
     const dormBadges = item.dorms.filter(
       (dorm): dorm is Exclude<DormitoryFilter, "all"> => dorm !== "all",
     );
+    const IconComponent = FUNCTION_ICONS[item.visual] ?? FileText;
 
     return (
-      <GuideCard
+      <GuideRow
         key={item.id}
         $interactive={isInteractive}
+        $hasBorder={index < totalCount - 1}
         role={isInteractive ? "button" : undefined}
         tabIndex={isInteractive ? 0 : undefined}
         onClick={isInteractive ? () => handleItemClick(item) : undefined}
@@ -268,25 +436,35 @@ export default function DormitoryGuidePage() {
             : undefined
         }
       >
-        {renderGuideVisual(item.visual, isExternalAction)}
+        <ListIconTile $tone={item.tileTone}>
+          <IconComponent size={24} strokeWidth={1.9} aria-hidden="true" />
+        </ListIconTile>
 
-        <CardBody>
+        <RowBody>
           <TitleRow>
-            <CardTitle>{t(`guide.items.${item.id}.title`, { defaultValue: item.title })}</CardTitle>
+            <RowTitle>
+              {t(`guide.items.${item.id}.title`, { defaultValue: item.title })}
+            </RowTitle>
             {dormBadges.map((dorm) => (
               <DormitoryBadge
                 key={dorm}
                 dormType={dorm}
-                variant="outline"
+                variant="subtle"
                 size="sm"
               />
             ))}
           </TitleRow>
-          <CardDescription>
-            {t(`guide.items.${item.id}.description`, { defaultValue: item.description })}
-          </CardDescription>
-          {item.secondaryApp && (
-            <SecondaryActionRow>
+          <RowDescription>
+            {t(`guide.items.${item.id}.description`, {
+              defaultValue: item.description,
+            })}
+          </RowDescription>
+          <ChipActionRow>
+            <SourceChip>
+              {renderSourceChipIcon(item.sourceChip.kind)}
+              <span>{item.sourceChip.label}</span>
+            </SourceChip>
+            {item.secondaryApp && (
               <SecondaryButton
                 type="button"
                 onClick={(event) => handleSecondaryAppClick(event, item)}
@@ -298,42 +476,141 @@ export default function DormitoryGuidePage() {
                     }),
                   })}
                 </span>
-                <ExternalLink size={12} strokeWidth={2.2} />
+                <ExternalLink size={11} strokeWidth={2.2} />
               </SecondaryButton>
-            </SecondaryActionRow>
-          )}
-        </CardBody>
+            )}
+          </ChipActionRow>
+        </RowBody>
 
         {isInteractive && (
-          <CardChevron size={16} strokeWidth={2} aria-hidden="true" />
+          <RowChevron size={18} strokeWidth={2} aria-hidden="true" />
         )}
-      </GuideCard>
+      </GuideRow>
     );
   };
 
+  const shortcutHeading =
+    selectedFilter === "all"
+      ? "기숙사생이 자주 찾아요"
+      : `${selectedFilter}생이 자주 찾아요`;
+
+  const filterCountLabel = `${
+    selectedFilter === "all" ? "전체" : selectedFilter
+  } 기준 ${categoryItems.length}개`;
+
+  const activeInfoPoints = useMemo(() => {
+    if (!activeInfoItem?.infoModal) return [];
+    const translated = t(`guide.items.${activeInfoItem.id}.infoModal.points`, {
+      returnObjects: true,
+      defaultValue: activeInfoItem.infoModal.points,
+    });
+    return Array.isArray(translated)
+      ? translated.map(String)
+      : activeInfoItem.infoModal.points;
+  }, [activeInfoItem, t]);
+
   return (
     <PageWrapper>
-      <IntroArea>
-        <IntroDescription>{t("guide.intro")}</IntroDescription>
-        <FilterChipRow role="tablist" aria-label={t("guide.filterAriaLabel")}>
-          {DORMITORY_FILTER_OPTIONS.map((option) => {
-            const isActive = selectedFilter === option.value;
-            return (
-              <GuideFilterChip
-                key={option.value}
-                role="tab"
-                aria-selected={isActive}
-                active={isActive}
-                onClick={() => handleFilterSelect(option.value)}
-              >
-                {t(`guide.filters.${option.value}`, { defaultValue: option.label })}
-              </GuideFilterChip>
-            );
-          })}
-        </FilterChipRow>
-      </IntroArea>
+      {!isSearching && (
+        <>
+          <HeroSection>
+            <ChatbotHero
+              role="button"
+              tabIndex={0}
+              onClick={handleOpenChatBuli}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  handleOpenChatBuli();
+                }
+              }}
+            >
+              <HeroContent>
+                <HeroPill>AI 상담</HeroPill>
+                <HeroTitle>챗불이에게 물어보세요</HeroTitle>
+                <HeroSubtitle>
+                  통금·상벌점·입퇴사, 무엇이든 물어보세요
+                </HeroSubtitle>
+                <HeroAskButton
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleOpenChatBuli();
+                  }}
+                >
+                  <span>질문하기</span>
+                  <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                </HeroAskButton>
+              </HeroContent>
+              <HeroMascotFrame>
+                <HeroMascotImage src={chatbuliLogo} alt="챗불이" />
+              </HeroMascotFrame>
+            </ChatbotHero>
+          </HeroSection>
 
-      <SectionList>
+          <ShortcutSection>
+            <ShortcutHeader>
+              <ShortcutHeading>{shortcutHeading}</ShortcutHeading>
+              <EditShortcutButton type="button" onClick={handleOpenShortcutEdit}>
+                편집
+              </EditShortcutButton>
+            </ShortcutHeader>
+            <ShortcutCarousel aria-label={shortcutHeading}>
+              {shortcuts.map((item) => {
+                const IconComponent = FUNCTION_ICONS[item.visual] ?? FileText;
+                return (
+                  <ShortcutCard
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleItemClick(item)}
+                  >
+                    <ShortcutIconTile $tone={item.tileTone}>
+                      <IconComponent
+                        size={21}
+                        strokeWidth={2}
+                        color="#ffffff"
+                        aria-hidden="true"
+                      />
+                    </ShortcutIconTile>
+                    <ShortcutLabel>
+                      <span>{item.shortLabel[0]}</span>
+                      <span>{item.shortLabel[1]}</span>
+                    </ShortcutLabel>
+                  </ShortcutCard>
+                );
+              })}
+            </ShortcutCarousel>
+          </ShortcutSection>
+
+          <CategoryTabsBar role="tablist" aria-label="생활 안내 카테고리">
+            {DORMITORY_GUIDE_CATEGORY_TABS.map((tab) => {
+              const isActive = selectedCategory === tab.category;
+              return (
+                <CategoryTabButton
+                  key={tab.category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  $active={isActive}
+                  onClick={() => handleCategorySelect(tab.category)}
+                >
+                  <CategoryTabLabel $active={isActive}>
+                    {tab.label}
+                  </CategoryTabLabel>
+                  <CategoryTabIndicator $active={isActive} />
+                </CategoryTabButton>
+              );
+            })}
+          </CategoryTabsBar>
+
+          <FilterCountRow>
+            <SlidersHorizontal size={13} strokeWidth={2} aria-hidden="true" />
+            <span>{filterCountLabel}</span>
+          </FilterCountRow>
+        </>
+      )}
+
+      <ListSection>
         {isSearching ? (
           searchResults.length === 0 ? (
             <EmptyResultContainer>
@@ -367,26 +644,81 @@ export default function DormitoryGuidePage() {
             </EmptyResultContainer>
           ) : (
             <TitleContentArea
-              title={t("guide.searchResultTitle", { count: searchResults.length })}
-              gap="10px"
+              title={t("guide.searchResultTitle", {
+                count: searchResults.length,
+              })}
+              gap="6px"
             >
-              <CardList>{searchResults.map(renderGuideCard)}</CardList>
+              <FlatList>
+                {searchResults.map((item, idx) =>
+                  renderGuideRow(item, idx, searchResults.length),
+                )}
+              </FlatList>
             </TitleContentArea>
           )
+        ) : categoryItems.length === 0 ? (
+          <EmptyResultContainer>
+            <EmptyState padding="16px 0">
+              <EmptyResultText>
+                <EmptyResultTitle>
+                  선택한 기숙사에 해당하는 항목이 없어요.
+                </EmptyResultTitle>
+                <EmptyResultDescription>
+                  전체 기숙사로 전환하거나 다른 탭을 확인해 보세요.
+                </EmptyResultDescription>
+              </EmptyResultText>
+            </EmptyState>
+            {selectedFilter !== "all" && (
+              <EmptyResultActions>
+                <SquareButton
+                  variant="secondary"
+                  text={t("guide.showAllDorms")}
+                  onClick={() => handleFilterSelect("all")}
+                />
+              </EmptyResultActions>
+            )}
+          </EmptyResultContainer>
         ) : (
-          sections.map((section) => (
-            <TitleContentArea
-              key={section.category}
-              title={t(`guide.categories.${section.category}`, {
-                defaultValue: section.category,
-              })}
-              gap="10px"
-            >
-              <CardList>{section.items.map(renderGuideCard)}</CardList>
-            </TitleContentArea>
-          ))
+          <FlatList>
+            {categoryItems.map((item, idx) =>
+              renderGuideRow(item, idx, categoryItems.length),
+            )}
+          </FlatList>
         )}
-      </SectionList>
+      </ListSection>
+
+      {!isSearching && (
+        <HelpCardSection>
+          <HelpCard>
+            <HelpCardTitle>도움이 필요할 때</HelpCardTitle>
+            <HelpCardGrid>
+              {helpCardItems.map((helpItem) => (
+                <HelpCardButton
+                  key={helpItem.id}
+                  type="button"
+                  onClick={() => handleHelpCardClick(helpItem)}
+                >
+                  <HelpIconCircle $tone={helpItem.tone}>
+                    {helpItem.icon === "phone" ? (
+                      <Phone size={20} strokeWidth={1.9} aria-hidden="true" />
+                    ) : helpItem.icon === "wrench" ? (
+                      <Wrench size={20} strokeWidth={1.9} aria-hidden="true" />
+                    ) : (
+                      <MessageSquare
+                        size={20}
+                        strokeWidth={1.9}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </HelpIconCircle>
+                  <HelpButtonTitle>{helpItem.title}</HelpButtonTitle>
+                  <HelpButtonSubtitle>{helpItem.subtitle}</HelpButtonSubtitle>
+                </HelpCardButton>
+              ))}
+            </HelpCardGrid>
+          </HelpCard>
+        </HelpCardSection>
+      )}
 
       <FloatingSearchBar
         value={searchQuery}
@@ -403,13 +735,130 @@ export default function DormitoryGuidePage() {
         ariaLabel={t("guide.searchAriaLabel")}
       />
 
+      <CommonBottomSheet
+        id="dormitory-guide-dorm-select"
+        isOpen={isDormSheetOpen}
+        setIsOpen={setIsDormSheetOpen}
+        title="기숙사 선택"
+        subtitle="선택한 기숙사에 맞춰 안내를 보여드려요"
+        closeButtonText="닫기"
+      >
+        <SheetBody>
+          <CandidateList>
+            {DORMITORY_FILTER_OPTIONS.map((option) => {
+              const isSelected = selectedFilter === option.value;
+              const optionLabel = t(`guide.filters.${option.value}`, {
+                defaultValue: option.label,
+              });
+              const optionDesc =
+                option.value === "all"
+                  ? "1·2·3기숙사 모든 안내를 함께 봐요"
+                  : option.value === "1기숙사"
+                    ? "메타클럽 세탁 · INU 포털 시설 고장 접수"
+                    : option.value === "2기숙사"
+                      ? "메타클럽 세탁 · 에듀맥 시설 고장 접수"
+                      : "현장 결제 세탁실 · 에듀맥 시설 고장 접수";
+
+              return (
+                <CandidateButton
+                  key={option.value}
+                  type="button"
+                  $checked={isSelected}
+                  onClick={() => {
+                    handleFilterSelect(option.value);
+                    setIsDormSheetOpen(false);
+                  }}
+                >
+                  <CandidateLeft>
+                    <CandidateText>
+                      <DormOptionTitleRow>
+                        <CandidateTitle>{optionLabel}</CandidateTitle>
+                        {option.value !== "all" && (
+                          <DormitoryBadge
+                            dormType={option.value}
+                            variant="subtle"
+                            size="sm"
+                          />
+                        )}
+                      </DormOptionTitleRow>
+                      <CandidateCategory>{optionDesc}</CandidateCategory>
+                    </CandidateText>
+                  </CandidateLeft>
+                  <CheckCircle $checked={isSelected}>
+                    {isSelected && <Check size={14} strokeWidth={2.6} />}
+                  </CheckCircle>
+                </CandidateButton>
+              );
+            })}
+          </CandidateList>
+        </SheetBody>
+      </CommonBottomSheet>
+
+      <CommonBottomSheet
+        id="dormitory-guide-shortcut-edit"
+        isOpen={isShortcutSheetOpen}
+        setIsOpen={setIsShortcutSheetOpen}
+        title="자주 찾는 바로가기 편집"
+        subtitle="최대 6개까지 고를 수 있어요"
+        closeButtonText="저장하기"
+        onCloseClick={handleSaveShortcuts}
+      >
+        <SheetBody>
+          <SheetToolbar>
+            <SheetCountText>
+              {draftShortcutIds.length}/{MAX_CUSTOM_SHORTCUT_COUNT} 선택됨
+            </SheetCountText>
+            <ResetButton type="button" onClick={handleResetShortcuts}>
+              <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
+              <span>기본 추천으로 복원</span>
+            </ResetButton>
+          </SheetToolbar>
+          <CandidateList>
+            {shortcutCandidates.map((item) => {
+              const checked = draftShortcutIds.includes(item.id);
+              const disabled =
+                !checked &&
+                draftShortcutIds.length >= MAX_CUSTOM_SHORTCUT_COUNT;
+              const IconComponent = FUNCTION_ICONS[item.visual] ?? FileText;
+              return (
+                <CandidateButton
+                  key={item.id}
+                  type="button"
+                  disabled={disabled}
+                  $checked={checked}
+                  onClick={() => handleToggleDraftShortcut(item.id)}
+                >
+                  <CandidateLeft>
+                    <CandidateIconTile $tone={item.tileTone}>
+                      <IconComponent
+                        size={18}
+                        strokeWidth={2}
+                        color="#ffffff"
+                        aria-hidden="true"
+                      />
+                    </CandidateIconTile>
+                    <CandidateText>
+                      <CandidateTitle>{item.title}</CandidateTitle>
+                      <CandidateCategory>{item.category}</CandidateCategory>
+                    </CandidateText>
+                  </CandidateLeft>
+                  <CheckCircle $checked={checked}>
+                    {checked && <Check size={14} strokeWidth={2.6} />}
+                  </CheckCircle>
+                </CandidateButton>
+              );
+            })}
+          </CandidateList>
+        </SheetBody>
+      </CommonBottomSheet>
+
       <Modal
         show={Boolean(activeInfoItem?.infoModal)}
         onClose={() => setActiveInfoItem(null)}
         title={
-          activeInfoItem
+          activeInfoItem?.infoModal
             ? t(`guide.items.${activeInfoItem.id}.infoModal.title`, {
-                defaultValue: activeInfoItem.infoModal?.title ?? "",
+                defaultValue: activeInfoItem.infoModal.title,
               })
             : ""
         }
@@ -423,16 +872,44 @@ export default function DormitoryGuidePage() {
         closeButtonText={t("guide.infoConfirm")}
         content={
           <InfoModalList>
-            {(activeInfoItem
-              ? (t(`guide.items.${activeInfoItem.id}.infoModal.points`, {
-                  returnObjects: true,
-                  defaultValue: activeInfoItem.infoModal?.points ?? [],
-                }) as string[])
-              : []
-            ).map((point) => (
+            {activeInfoPoints.map((point) => (
               <InfoModalItem key={point}>{point}</InfoModalItem>
             ))}
           </InfoModalList>
+        }
+      />
+
+      <Modal
+        show={isFacilityModalOpen}
+        onClose={() => setIsFacilityModalOpen(false)}
+        title="시설 고장·보수 신청 안내"
+        subtitle="거주 중인 기숙사에 따라 접수 사이트가 달라요"
+        closeButtonText="닫기"
+        content={
+          <FacilityModalActions>
+            <SquareButton
+              variant="secondary"
+              text="제1기숙사 · INU 포털 열기"
+              onClick={() => {
+                setIsFacilityModalOpen(false);
+                openExternalUrl(
+                  "제1기숙사 시설 고장·보수 신청",
+                  "https://portal.inu.ac.kr:444/enview/",
+                );
+              }}
+            />
+            <SquareButton
+              variant="primary"
+              text="제2·3기숙사 · 에듀맥 열기"
+              onClick={() => {
+                setIsFacilityModalOpen(false);
+                openExternalUrl(
+                  "제2·3기숙사 시설 고장·보수 신청",
+                  "https://edumac.kr/mon/index.do?schlType=Univ",
+                );
+              }}
+            />
+          </FacilityModalActions>
         }
       />
     </PageWrapper>
@@ -448,7 +925,466 @@ const PageWrapper = styled.div`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+`;
+
+const HeroSection = styled.div`
+  padding-bottom: 24px;
+`;
+
+const ChatbotHero = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 16px 20px 20px;
+  border-radius: 20px;
+  background: ${colors.main.main1};
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:active {
+    transform: scale(0.985);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${colors.main.main2};
+    outline-offset: 2px;
+  }
+`;
+
+const HeroContent = styled.div`
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+`;
+
+const HeroPill = styled.span`
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  color: ${colors.gray.gray0};
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+`;
+
+const HeroTitle = styled.h2`
+  margin: 0;
+  color: ${colors.gray.gray0};
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+`;
+
+const HeroSubtitle = styled.p`
+  margin: 0;
+  color: ${colors.gray.gray0};
+  opacity: 0.85;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  word-break: keep-all;
+`;
+
+const HeroAskButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 8px 7px 12px;
+  border-radius: 10px;
+  background: ${colors.bg.bg1};
+  color: ${colors.main.main2};
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:active {
+    transform: scale(0.97);
+  }
+`;
+
+const HeroMascotFrame = styled.div`
+  width: 76px;
+  height: 76px;
+  border-radius: 48px;
+  background: ${colors.gray.gray0};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 6px;
+  box-sizing: border-box;
+`;
+
+const HeroMascotImage = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+`;
+
+const ShortcutSection = styled.section`
+  padding-bottom: 24px;
+`;
+
+const ShortcutHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+`;
+
+const ShortcutHeading = styled.h3`
+  margin: 0;
+  color: ${colors.text.text1};
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: keep-all;
+`;
+
+const EditShortcutButton = styled.button`
+  min-height: 36px;
+  padding: 4px 6px;
+  margin-right: -6px;
+  color: ${colors.gray.gray500};
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  cursor: pointer;
+
+  &:active {
+    opacity: 0.7;
+  }
+`;
+
+const ShortcutCarousel = styled.div`
+  display: flex;
+  gap: 10px;
+  margin: 0 -20px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+
+const ShortcutCard = styled.button`
+  width: 108px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #f7f7f7;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:active {
+    transform: scale(0.97);
+  }
+`;
+
+const ShortcutIconTile = styled.div<{ $tone: GuideTileTone }>`
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: ${({ $tone }) => TILE_SOLID_BG[$tone]};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
+const ShortcutLabel = styled.div`
+  display: flex;
+  flex-direction: column;
+  color: ${colors.gray.gray800};
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+`;
+
+const CategoryTabsBar = styled.div`
+  display: flex;
+  align-items: flex-start;
   gap: 20px;
+  margin: 0 -20px;
+  padding: 0 20px;
+  border-bottom: 1px solid ${colors.gray.gray200};
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+
+const CategoryTabButton = styled.button<{ $active: boolean }>`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+`;
+
+const CategoryTabLabel = styled.span<{ $active: boolean }>`
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: ${({ $active }) =>
+    $active ? colors.text.text1 : colors.gray.gray500};
+  font-weight: ${({ $active }) => ($active ? 600 : 400)};
+`;
+
+const CategoryTabIndicator = styled.span<{ $active: boolean }>`
+  width: 100%;
+  height: 2px;
+  background: ${({ $active }) => ($active ? colors.text.text1 : "transparent")};
+  transition: background-color 0.16s ease;
+`;
+
+const FilterCountRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 0 4px;
+  color: ${colors.gray.gray500};
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+`;
+
+const ListSection = styled.section`
+  padding-bottom: 16px;
+`;
+
+const FlatList = styled.div`
+  display: flex;
+  flex-direction: column;
+`;
+
+const GuideRow = styled.div<{ $interactive: boolean; $hasBorder: boolean }>`
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: ${({ $hasBorder }) =>
+    $hasBorder ? `1px solid ${colors.gray.gray100}` : "none"};
+
+  ${({ $interactive }) =>
+    $interactive &&
+    css`
+      cursor: pointer;
+      transition: opacity 0.12s ease;
+
+      &:active {
+        opacity: 0.72;
+      }
+
+      &:focus-visible {
+        outline: 2px solid ${colors.main.main1};
+        outline-offset: 2px;
+        border-radius: 10px;
+      }
+    `}
+`;
+
+const ListIconTile = styled.div<{ $tone: GuideTileTone }>`
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: ${({ $tone }) => TILE_TINT_BG[$tone]};
+  color: ${({ $tone }) => TILE_TINT_FG[$tone]};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+`;
+
+const RowBody = styled.div`
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+`;
+
+const TitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+`;
+
+const RowTitle = styled.span`
+  color: ${colors.text.text1};
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+`;
+
+const RowDescription = styled.p`
+  margin: 0;
+  color: ${colors.gray.gray500};
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+`;
+
+const ChipActionRow = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+`;
+
+const SourceChip = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 4px 6px;
+  border-radius: 6px;
+  background: ${colors.bg.bg3};
+  color: ${colors.gray.gray800};
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+`;
+
+const SourceChipLogoBox = styled.span`
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: ${colors.bg.bg1};
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+`;
+
+const SourceChipLogoImg = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+`;
+
+const SecondaryButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: ${colors.gray.gray100};
+  color: ${colors.gray.gray800};
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+
+  &:active {
+    transform: scale(0.97);
+  }
+`;
+
+const RowChevron = styled(ChevronRight)`
+  flex-shrink: 0;
+  color: ${colors.gray.gray400};
+`;
+
+const HelpCardSection = styled.section`
+  padding-bottom: 12px;
+`;
+
+const HelpCard = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px;
+  border-radius: 20px;
+  background: #f7f7f7;
+`;
+
+const HelpCardTitle = styled.h3`
+  margin: 0;
+  color: ${colors.text.text1};
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+`;
+
+const HelpCardGrid = styled.div`
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+`;
+
+const HelpCardButton = styled.button`
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 6px 12px;
+  border-radius: 14px;
+  background: ${colors.bg.bg1};
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:active {
+    transform: scale(0.97);
+  }
+`;
+
+const HelpIconCircle = styled.div<{ $tone: HelpCardItem["tone"] }>`
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: ${({ $tone }) => TILE_TINT_BG[$tone]};
+  color: ${({ $tone }) => TILE_TINT_FG[$tone]};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
+const HelpButtonTitle = styled.span`
+  color: ${colors.gray.gray800};
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+`;
+
+const HelpButtonSubtitle = styled.span`
+  color: ${colors.gray.gray500};
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  word-break: keep-all;
 `;
 
 const EmptyResultContainer = styled.div`
@@ -457,7 +1393,7 @@ const EmptyResultContainer = styled.div`
   align-items: center;
   gap: 16px;
   padding: 20px 16px;
-  background: ${colors.bg.bg1};
+  background: ${colors.bg.bg2};
   border: 1px solid ${colors.gray.gray200};
   border-radius: 16px;
 `;
@@ -491,217 +1427,135 @@ const EmptyResultActions = styled.div`
   gap: 8px;
 `;
 
-const IntroArea = styled.div`
+const SheetBody = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 12px 20px 16px;
+  box-sizing: border-box;
 `;
 
-const IntroDescription = styled.p`
-  ${typography.label1Normal}
-  color: ${colors.text.text2};
-  margin: 0;
-  word-break: keep-all;
-`;
-
-const FilterChipRow = styled.div`
+const SheetToolbar = styled.div`
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+`;
 
-  &::-webkit-scrollbar {
-    display: none;
+const SheetCountText = styled.span`
+  color: ${colors.gray.gray600};
+  font-size: 13px;
+  font-weight: 600;
+`;
+
+const ResetButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: ${colors.gray.gray600};
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: ${colors.gray.gray100};
   }
 `;
 
-const GuideFilterChip = styled(ChipButton)`
-  flex-shrink: 0;
-  min-height: 36px;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    opacity 0.15s ease,
-    transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &:active {
-    transform: scale(0.97);
-  }
-`;
-
-const SectionList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-`;
-
-const CardList = styled.div`
+const CandidateList = styled.div`
   display: flex;
   flex-direction: column;
   gap: 10px;
 `;
 
-const GuideCard = styled.div<{ $interactive: boolean }>`
-  width: 100%;
+const CandidateButton = styled.button<{ $checked: boolean }>`
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 15px 16px;
-  background: ${colors.bg.bg1};
-  border: 1px solid ${colors.gray.gray200};
-  border-radius: 16px;
-  box-sizing: border-box;
-  cursor: ${({ $interactive }) => ($interactive ? "pointer" : "default")};
-  transition:
-    transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-
-  ${({ $interactive }) =>
-    $interactive &&
-    css`
-      &:hover {
-        border-color: ${colors.blue.blue300};
-      }
-
-      &:active {
-        transform: scale(0.985);
-        background: ${colors.gray.gray50};
-      }
-    `}
-`;
-
-const VisualWrapper = styled.div`
-  position: relative;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-`;
-
-const ExternalBadge = styled.span`
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  width: 17px;
-  height: 17px;
-  border-radius: 5px;
-  background: ${colors.bg.bg1};
-  border: 1px solid ${colors.gray.gray200};
-  color: ${colors.gray.gray600};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-`;
-
-const visualSlotBase = css`
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-const AppIconSlot = styled.div`
-  ${visualSlotBase}
-  overflow: hidden;
-`;
-
-const AppIconImage = styled.img`
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-`;
-
-const LogoSlot = styled.div`
-  ${visualSlotBase}
-  padding: 2px;
-`;
-
-const LogoImage = styled.img`
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-`;
-
-const IconSlot = styled.div`
-  ${visualSlotBase}
-  color: ${colors.gray.gray700};
-`;
-
-const CardBody = styled.div`
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-`;
-
-const TitleRow = styled.div`
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-`;
-
-const CardTitle = styled.span`
-  ${typography.body1Normal}
-  color: ${colors.text.text1};
-  overflow-wrap: anywhere;
-  word-break: keep-all;
-`;
-
-const CardDescription = styled.p`
-  ${typography.label1Normal}
-  color: ${colors.text.text2};
-  margin: 0;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-`;
-
-const SecondaryActionRow = styled.div`
-  margin-top: 6px;
-  display: flex;
-  align-items: center;
-`;
-
-const SecondaryButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: ${colors.gray.gray100};
-  color: ${colors.gray.gray800};
-  ${typography.caption1}
-  font-weight: 600;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 1px solid
+    ${({ $checked }) =>
+      $checked ? colors.main.main1 : colors.gray.gray200};
+  background: ${({ $checked }) =>
+    $checked ? colors.blue.blue100 : colors.bg.bg1};
+  text-align: left;
   cursor: pointer;
+  opacity: ${({ disabled }) => (disabled ? 0.45 : 1)};
   transition:
-    background-color 0.15s ease,
+    border-color 0.14s ease,
+    background-color 0.14s ease,
     transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
 
-  &:hover {
-    background: ${colors.gray.gray200};
-  }
-
-  &:active {
-    transform: scale(0.97);
+  &:active:not(:disabled) {
+    transform: scale(0.985);
   }
 `;
 
-const CardChevron = styled(ChevronRight)`
+const CandidateLeft = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+`;
+
+const CandidateIconTile = styled.div<{ $tone: GuideTileTone }>`
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: ${({ $tone }) => TILE_SOLID_BG[$tone]};
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  color: ${colors.gray.gray400};
+`;
+
+const CandidateText = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+`;
+
+const DormOptionTitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+`;
+
+const CandidateTitle = styled.span`
+  color: ${colors.text.text1};
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: keep-all;
+`;
+
+const CandidateCategory = styled.span`
+  color: ${colors.gray.gray500};
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+`;
+
+const CheckCircle = styled.span<{ $checked: boolean }>`
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: ${({ $checked }) =>
+    $checked ? colors.main.main1 : colors.bg.bg1};
+  border: 1.5px solid
+    ${({ $checked }) => ($checked ? colors.main.main1 : colors.gray.gray300)};
+  color: ${colors.gray.gray0};
 `;
 
 const InfoModalList = styled.ul`
@@ -718,4 +1572,11 @@ const InfoModalItem = styled.li`
   ${typography.body2Normal}
   color: ${colors.text.text1};
   word-break: keep-all;
+`;
+
+const FacilityModalActions = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
 `;
