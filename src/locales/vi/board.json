@@ -23,6 +23,81 @@
       "enterTitle": "Vui lòng nhập tiêu đề.",
       "enterContent": "Vui lòng nhập nội dung.",
       "agreePrivacy": "Vui lòng đồng ý thu thập và sử dụng thông tin cá nhân."
+    },
+    "types": {
+      "noise": "Tiếng ồn",
+      "smoking": "Hút thuốc",
+      "drinking": "Uống rượu",
+      "roomChange": "Đổi phòng",
+      "commonArea": "Khu vực chung"
+    },
+    "statuses": {
+      "waiting": "Đang chờ",
+      "assigned": "Đã phân công",
+      "inProgress": "Đang xử lý",
+      "completed": "Hoàn tất",
+      "rejected": "Từ chối",
+      "confirmed": "Đã xác nhận"
+    },
+    "listPage": {
+      "guideDesc": "Bạn có thể gửi phản ánh tới Ban Quản lý KTX.\nPhản ánh được xử lý trong giờ hành chính và có thể chậm trễ tùy tình hình nhân sự.\nVới thắc mắc về ứng dụng UNIDorm, vui lòng dùng Hỏi đáp 1:1 tại trang Tôi.",
+      "aiBannerTitle": "Hãy hỏi Torch AI trước nhé!",
+      "aiBannerDesc": "Torch AI có thể trả lời nhanh các câu hỏi đơn giản.\nNhấn vào đây để xem Torch AI có thể giúp gì cho bạn.",
+      "aiBannerAlt": "Torch AI",
+      "recentTitle": "Trạng thái phản ánh gần đây",
+      "myListTitle": "Phản ánh của tôi",
+      "myListDesc": "Chỉ hiển thị các phản ánh do bạn gửi.",
+      "periods": {
+        "all": "Tất cả",
+        "month1": "1 tháng qua",
+        "month3": "3 tháng qua",
+        "year": "Năm nay"
+      },
+      "appliedKeyword": "Từ khóa: \"{{keyword}}\"",
+      "clearKeywordAria": "Xóa từ khóa",
+      "loadingList": "Đang tải danh sách phản ánh...",
+      "loadErrorTitle": "Không thể tải danh sách phản ánh",
+      "loadErrorDesc": "Có thể do lỗi máy chủ tạm thời hoặc kết nối mạng.",
+      "retryBtn": "Thử lại",
+      "emptyFiltered": "Không có phản ánh nào khớp điều kiện.",
+      "emptyDefault": "Bạn chưa gửi phản ánh nào.",
+      "resetFiltersBtn": "Đặt lại điều kiện tìm kiếm",
+      "writeBtn": "✏️ Viết phản ánh"
+    },
+    "card": {
+      "gotoDetail": "Xem chi tiết >",
+      "studentNumber": "Mã sinh viên",
+      "dorm": "Ký túc xá",
+      "roomInfo": "Tòa / Tầng / Phòng / Giường",
+      "incidentDateTime": "Thời gian xảy ra",
+      "specificLocation": "Địa điểm"
+    },
+    "table": {
+      "status": "Trạng thái",
+      "date": "Ngày",
+      "type": "Loại",
+      "title": "Tiêu đề",
+      "officer": "Phụ trách",
+      "dorm": "Ký túc xá",
+      "roomInfo": "Thông tin phòng",
+      "studentNumber": "Mã sinh viên",
+      "bedUnit": "Giường {{bed}}"
+    },
+    "stepFlow": {
+      "selectStatus": "Vui lòng chọn trạng thái xử lý."
+    },
+    "searchPlaceholder": "Tìm theo tiêu đề hoặc nội dung",
+    "answerCard": {
+      "officer": "Phụ trách"
+    },
+    "facilityModal": {
+      "title": "Không thể gửi sửa chữa cơ sở vật chất tại đây",
+      "line1": "Các yêu cầu sửa chữa gửi dưới danh mục khác (như Khu vực chung) sẽ không được xử lý.",
+      "line2": "Vui lòng gửi báo hỏng cơ sở vật chất qua INU Portal cho KTX 1, hoặc EDUFMS cho KTX 2/3.",
+      "dorm1Title": "Báo hỏng cơ sở vật chất KTX 1",
+      "dorm1Sub": "Đi tới INU Portal",
+      "dorm23Title": "Báo hỏng cơ sở vật chất KTX 2 & 3",
+      "dorm23Sub": "Đi tới EDUFMS"
     }
   },
   "announcement": {
@@ -33,7 +108,8 @@
     "deleteConfirm": "Bạn có chắc muốn xóa?",
     "deleted": "Đã xóa.",
     "deleteFailed": "Xóa thất bại.",
-    "empty": "Không có thông báo."
+    "empty": "Không có thông báo.",
+    "homePopupListMenu": "Thông báo bật lên"
   },
   "groupPurchase": {
     "title": "Mua chung",
@@ -41,7 +117,27 @@
     "keywordSettingTitle": "Cài đặt thông báo từ khóa",
     "appRequired": "Cần cài đặt ứng dụng để sử dụng.",
     "loginRequired": "Vui lòng đăng nhập để sử dụng.",
-    "empty": "Chưa có bài mua chung nào."
+    "empty": "Chưa có bài mua chung nào.",
+    "recentSearches": "Tìm kiếm gần đây",
+    "loadingList": "Đang tải danh sách mua chung...",
+    "emptyFiltered": "Không có bài mua chung nào khớp điều kiện.",
+    "writeBtn": "✏️ Viết bài",
+    "priceUnit": "{{price}} KRW",
+    "viewsCount": "{{count}} lượt xem",
+    "peopleAlt": "Biểu tượng lượt xem",
+    "categories": {
+      "all": "Tất cả",
+      "delivery": "Đồ ăn",
+      "grocery": "Thực phẩm",
+      "daily": "Đồ sinh hoạt",
+      "etc": "Khác"
+    },
+    "sortOptions": {
+      "deadline": "Sắp hết hạn",
+      "latest": "Mới nhất",
+      "popular": "Phổ biến",
+      "lowPrice": "Giá thấp nhất"
+    }
   },
   "tip": {
     "title": "Mẹo hay KTX",

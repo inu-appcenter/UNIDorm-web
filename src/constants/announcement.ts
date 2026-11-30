@@ -6,6 +6,8 @@ export const ANNOUNCE_CATEGORY_LIST = [
     label: {
       ko: "전체",
       en: "All",
+      zh: "全部",
+      vi: "Tất cả",
     },
   },
   {
@@ -13,6 +15,8 @@ export const ANNOUNCE_CATEGORY_LIST = [
     label: {
       ko: "생활원",
       en: "Dormitory",
+      zh: "宿舍管理处",
+      vi: "KTX",
     },
   },
   {
@@ -20,6 +24,8 @@ export const ANNOUNCE_CATEGORY_LIST = [
     label: {
       ko: "서포터즈",
       en: "Supporters",
+      zh: "支持团",
+      vi: "Supporters",
     },
   },
   {
@@ -27,6 +33,8 @@ export const ANNOUNCE_CATEGORY_LIST = [
     label: {
       ko: "유니돔",
       en: "UniDorm",
+      zh: "UNIDorm",
+      vi: "UNIDorm",
     },
   },
 ] as const;
@@ -38,6 +46,8 @@ export const ANNOUNCE_SUB_CATEGORY_LIST = [
     label: {
       ko: "전체",
       en: "All",
+      zh: "全部",
+      vi: "Tất cả",
     },
   },
   {
@@ -45,6 +55,8 @@ export const ANNOUNCE_SUB_CATEGORY_LIST = [
     label: {
       ko: "생활지도",
       en: "Life Guidance",
+      zh: "生活指导",
+      vi: "Hướng dẫn",
     },
   },
   {
@@ -52,6 +64,8 @@ export const ANNOUNCE_SUB_CATEGORY_LIST = [
     label: {
       ko: "시설",
       en: "Facility",
+      zh: "设施",
+      vi: "Cơ sở vật chất",
     },
   },
   {
@@ -59,6 +73,8 @@ export const ANNOUNCE_SUB_CATEGORY_LIST = [
     label: {
       ko: "행사/강좌",
       en: "Event/Lecture",
+      zh: "活动/讲座",
+      vi: "Sự kiện/Khóa học",
     },
   },
   {
@@ -66,6 +82,8 @@ export const ANNOUNCE_SUB_CATEGORY_LIST = [
     label: {
       ko: "BTL 기숙사",
       en: "BTL Dormitory",
+      zh: "BTL宿舍",
+      vi: "KTX BTL",
     },
   },
   {
@@ -73,6 +91,8 @@ export const ANNOUNCE_SUB_CATEGORY_LIST = [
     label: {
       ko: "입퇴사 공지",
       en: "Move-in/out Notice",
+      zh: "入住/退宿公告",
+      vi: "Thông báo nhận/trả phòng",
     },
   },
   {
@@ -80,6 +100,8 @@ export const ANNOUNCE_SUB_CATEGORY_LIST = [
     label: {
       ko: "기타",
       en: "Others",
+      zh: "其他",
+      vi: "Khác",
     },
   },
 ] as const;

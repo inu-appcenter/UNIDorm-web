@@ -23,6 +23,81 @@
       "enterTitle": "Please enter a title.",
       "enterContent": "Please enter details.",
       "agreePrivacy": "Please agree to the privacy policy."
+    },
+    "types": {
+      "noise": "Noise",
+      "smoking": "Smoking",
+      "drinking": "Drinking",
+      "roomChange": "Room Change",
+      "commonArea": "Common Area"
+    },
+    "statuses": {
+      "waiting": "Pending",
+      "assigned": "Assigned",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "confirmed": "Confirmed"
+    },
+    "listPage": {
+      "guideDesc": "Submit reports to the Dormitory Office.\nReports are processed during office hours and may be delayed depending on staff availability.\nFor UNIDorm app inquiries, please use 1:1 Inquiry in My Page.",
+      "aiBannerTitle": "Ask Torch AI first!",
+      "aiBannerDesc": "Torch AI can answer simple questions right away.\nTap here to see what Torch AI can help with.",
+      "aiBannerAlt": "Torch AI",
+      "recentTitle": "Recent Report Status",
+      "myListTitle": "My Reports",
+      "myListDesc": "Only reports you submitted are shown.",
+      "periods": {
+        "all": "All",
+        "month1": "Last 1 month",
+        "month3": "Last 3 months",
+        "year": "This year"
+      },
+      "appliedKeyword": "Keyword: \"{{keyword}}\"",
+      "clearKeywordAria": "Clear keyword",
+      "loadingList": "Loading reports...",
+      "loadErrorTitle": "Couldn't load reports",
+      "loadErrorDesc": "It may be a temporary server error or network issue.",
+      "retryBtn": "Retry",
+      "emptyFiltered": "No reports match your filters.",
+      "emptyDefault": "You haven't submitted any reports yet.",
+      "resetFiltersBtn": "Reset filters",
+      "writeBtn": "✏️ Submit Report"
+    },
+    "card": {
+      "gotoDetail": "View Details >",
+      "studentNumber": "Student ID",
+      "dorm": "Dormitory",
+      "roomInfo": "Bldg / Floor / Room / Bed",
+      "incidentDateTime": "Incident Time",
+      "specificLocation": "Location"
+    },
+    "table": {
+      "status": "Status",
+      "date": "Date",
+      "type": "Type",
+      "title": "Title",
+      "officer": "Assignee",
+      "dorm": "Dormitory",
+      "roomInfo": "Room Info",
+      "studentNumber": "Student ID",
+      "bedUnit": "Bed {{bed}}"
+    },
+    "stepFlow": {
+      "selectStatus": "Please select a status."
+    },
+    "searchPlaceholder": "Search by title or content",
+    "answerCard": {
+      "officer": "Assignee"
+    },
+    "facilityModal": {
+      "title": "Facility repairs cannot be submitted here",
+      "line1": "Facility repair requests submitted under other categories (such as Common Area) will not be processed.",
+      "line2": "Please submit facility issues via INU Portal for Dorm 1, or EDUFMS for Dorm 2/3.",
+      "dorm1Title": "Dorm 1 Facility Report",
+      "dorm1Sub": "Go to INU Portal",
+      "dorm23Title": "Dorm 2 & 3 Facility Report",
+      "dorm23Sub": "Go to EDUFMS"
     }
   },
   "announcement": {
@@ -33,7 +108,8 @@
     "deleteConfirm": "Delete this announcement?",
     "deleted": "Deleted.",
     "deleteFailed": "Failed to delete.",
-    "empty": "No announcements."
+    "empty": "No announcements.",
+    "homePopupListMenu": "Home Popup Notices"
   },
   "groupPurchase": {
     "title": "Group Buy",
@@ -41,7 +117,27 @@
     "keywordSettingTitle": "Keyword Alerts",
     "appRequired": "Available after installing the app.",
     "loginRequired": "Sign in to use this feature.",
-    "empty": "No group buys found."
+    "empty": "No group buys found.",
+    "recentSearches": "Recent Searches",
+    "loadingList": "Loading group buys...",
+    "emptyFiltered": "No group buys match your filters.",
+    "writeBtn": "✏️ Write",
+    "priceUnit": "{{price}} KRW",
+    "viewsCount": "{{count}} views",
+    "peopleAlt": "Views icon",
+    "categories": {
+      "all": "All",
+      "delivery": "Delivery",
+      "grocery": "Groceries",
+      "daily": "Daily Goods",
+      "etc": "Other"
+    },
+    "sortOptions": {
+      "deadline": "Closing Soon",
+      "latest": "Latest",
+      "popular": "Popular",
+      "lowPrice": "Lowest Price"
+    }
   },
   "tip": {
     "title": "Dorm Tips",
