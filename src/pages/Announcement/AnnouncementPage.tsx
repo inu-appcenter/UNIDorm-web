@@ -50,7 +50,10 @@ import { colors, typography } from "@/styles/tokens";
 import { streamUnidormChat } from "@/apis/unidormChat";
 
 export default function AnnouncementPage() {
-  const { t } = useTranslation("board");
+  const { t, i18n } = useTranslation("board");
+  const currentLang = (["ko", "en", "zh", "vi"].includes(i18n.language)
+    ? i18n.language
+    : "ko") as "ko" | "en" | "zh" | "vi";
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isLoggedIn, isAdmin } = useUserRole();
@@ -319,7 +322,7 @@ export default function AnnouncementPage() {
       title: "공지사항",
       menuItems: [
         {
-          label: "홈 화면 공지 목록",
+          label: t("announcement.homePopupListMenu"),
           onClick: () => setIsListOpen(true),
         },
       ],
@@ -327,17 +330,17 @@ export default function AnnouncementPage() {
         <CategoryWrapper>
           {ANNOUNCE_CATEGORY_LIST.map((category) => (
             <CategoryItem
-              key={category.label.ko}
+              key={category.value}
               className={selectedCategory === category.value ? "active" : ""}
               onClick={() => handleCategoryClick(category.value)}
             >
-              {category.label.ko}
+              {(category.label as Record<string, string>)[currentLang] || category.label.ko}
             </CategoryItem>
           ))}
         </CategoryWrapper>
       ),
     }),
-    [handleCategoryClick, selectedCategory],
+    [handleCategoryClick, selectedCategory, t, currentLang],
   );
   useSetHeader(headerConfig);
 
@@ -346,7 +349,7 @@ export default function AnnouncementPage() {
       {selectedCategory === "DORMITORY" && (
         <FilterWrapper>
           <SelectableChipGroup
-            Groups={ANNOUNCE_SUB_CATEGORY_LIST.map((option) => option.label.ko)}
+            Groups={ANNOUNCE_SUB_CATEGORY_LIST.map((option) => (option.label as Record<string, string>)[currentLang] || option.label.ko)}
             selectedIndex={selectedSubCategoryIndex}
             onSelect={handleSubCategoryClick}
             unselectable

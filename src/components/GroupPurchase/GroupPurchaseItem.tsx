@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import human from "../../assets/chat/human.svg";
 import 기타 from "../../assets/groupPurchase/default-image/기타.webp";
 import 배달 from "../../assets/groupPurchase/default-image/배달.webp";
@@ -30,6 +31,7 @@ const getDefaultImageByType = (type: string) => {
 // -----------------------------------------------------------------
 
 const GroupPurchaseItem = ({ groupOrder, onClick }: GroupPurchaseItemProps) => {
+  const { t } = useTranslation("board");
   // --- 수정: 이미지가 없을 경우 groupOrderType에 맞는 기본 이미지를 사용 ---
   const hasImage = !!groupOrder.filePath;
   const imageUrl = hasImage
@@ -43,12 +45,16 @@ const GroupPurchaseItem = ({ groupOrder, onClick }: GroupPurchaseItemProps) => {
       <ItemImage $imageUrl={imageUrl} $hasDefaultImage={!hasImage} />
       {/* ------------------------------------------- */}
       <TitleLine>{groupOrder.title}</TitleLine>
-      <Price>{groupOrder.price.toLocaleString()}원</Price>
+      <Price>
+        {t("groupPurchase.priceUnit", {
+          price: groupOrder.price.toLocaleString(),
+        })}
+      </Price>
       <AdditionalLine>
         <span className="dDay">{getDeadlineText(groupOrder.deadline)}</span>
         <span className="divider">|</span>
         <span className="people">
-          <img src={human} alt="인원 아이콘" />
+          <img src={human} alt={t("groupPurchase.peopleAlt")} />
           {groupOrder.viewCount}
         </span>
       </AdditionalLine>

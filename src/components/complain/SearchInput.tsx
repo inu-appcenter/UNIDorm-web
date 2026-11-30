@@ -1,5 +1,6 @@
 import React from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
 
 interface SearchInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -59,6 +60,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
   onKeyDown,
   ...props
 }) => {
+  const { t } = useTranslation(["board", "common"]);
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && onSearch) {
       e.preventDefault();
@@ -71,14 +73,14 @@ const SearchInput: React.FC<SearchInputProps> = ({
     <Container className={className}>
       <StyledInput
         type="text"
-        placeholder="제목이나 내용으로 검색할 수 있어요"
+        placeholder={t("board:complain.searchPlaceholder")}
         onKeyDown={handleKeyDown}
         {...props}
       />
       <IconButton
         type="button"
         onClick={onSearch}
-        aria-label="검색"
+        aria-label={t("common:actions.search")}
         tabIndex={onSearch ? 0 : -1}
       >
         <SearchIcon />

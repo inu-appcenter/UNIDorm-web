@@ -1,5 +1,7 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { stripHtmlTags } from "@/utils/text";
+import { translateCollege, translateDay } from "@/utils/i18nMappings";
 import {
   MyPost_GroupOrder,
   MyPost_RoommateBoard,
@@ -18,6 +20,7 @@ interface MyPostLikeCardProps {
 }
 
 export default function MyPostLikeCard({ post, isLike }: MyPostLikeCardProps) {
+  const { t } = useTranslation(["board", "roommate", "common"]);
   const navigate = useNavigate();
 
   const handleClick = () => {
@@ -39,28 +42,46 @@ export default function MyPostLikeCard({ post, isLike }: MyPostLikeCardProps) {
       <LeftContent>
         <TopRow>
           {post.type === "GROUP_ORDER" && (
-            <TagIconWhiteBackground tagTitle="공동구매" />
+            <TagIconWhiteBackground tagTitle={t("board:groupPurchase.title")} />
           )}
           {post.type === "ROOMMATE" && (
-            <TagIconWhiteBackground tagTitle="룸메이트" />
+            <TagIconWhiteBackground tagTitle={t("roommate:title")} />
           )}
-          {post.type === "TIP" && <TagIconWhiteBackground tagTitle="꿀팁" />}
+          {post.type === "TIP" && (
+            <TagIconWhiteBackground tagTitle={t("board:tip.title")} />
+          )}
           <Title>{post.title}</Title>
         </TopRow>
 
-        {post.type === "GROUP_ORDER" && <Price>{post.price}원</Price>}
+        {post.type === "GROUP_ORDER" && (
+          <Price>
+            {t("board:groupPurchase.priceUnit", {
+              price: post.price.toLocaleString(),
+            })}
+          </Price>
+        )}
         {post.type === "TIP" && <Text>{stripHtmlTags(post.content)}</Text>}
         {post.type === "ROOMMATE" && (
           <Text>
             <TagRow>
               <Tag category="mbti">{post.mbti}</Tag>
-              <Tag category="college">{post.college}</Tag>
-              <Tag category="smoker">{post.smoking ? "흡연⭕" : "흡연❌"}</Tag>
+              <Tag category="college">{translateCollege(post.college)}</Tag>
+              <Tag category="smoker">
+                {post.smoking
+                  ? t("roommate:card.smokerYes")
+                  : t("roommate:card.smokerNo")}
+              </Tag>
               <Tag category="clean">
-                {post.arrangement ? "🧼깔끔" : "정돈보통"}
+                {post.arrangement
+                  ? t("roommate:card.cleanYes")
+                  : t("roommate:card.cleanNo")}
               </Tag>
             </TagRow>
-            <StayInfo>상주 요일: {post.dormPeriod.join(", ")}</StayInfo>
+            <StayInfo>
+              {t("roommate:card.stayDays", {
+                days: post.dormPeriod.map((d) => translateDay(d)).join(", "),
+              })}
+            </StayInfo>
             {/*기숙사 상주기간 : {post.dormPeriod} / 단과대 : {post.college} / MBTI*/}
             {/*: {post.mbti} / 취침 시간 : {post.bedTime} / 잠귀 : {post.sleeper}*/}
           </Text>
@@ -72,8 +93,8 @@ export default function MyPostLikeCard({ post, isLike }: MyPostLikeCardProps) {
               <Dday>{getDeadlineText(post.deadline)}</Dday>
               <DividerBar>|</DividerBar>
               <People>
-                <img src={사람} alt="인원수" />
-                조회수 {post.viewCount}
+                <img src={사람} alt={t("board:groupPurchase.peopleAlt")} />
+                {t("board:groupPurchase.viewsCount", { count: post.viewCount })}
               </People>
             </MetaInfo>
           </BottomRow>

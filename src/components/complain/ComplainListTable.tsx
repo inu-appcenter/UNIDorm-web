@@ -1,7 +1,13 @@
 import React from "react";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { AdminComplaint, MyComplaint } from "@/types/complain";
+import {
+  translateComplainStatus,
+  translateComplainType,
+  translateDormitory,
+} from "@/utils/i18nMappings";
 
 interface TableProps {
   data: AdminComplaint[] | MyComplaint[];
@@ -12,6 +18,7 @@ const ComplainListTable: React.FC<TableProps> = ({
   data,
   isAdmin,
 }: TableProps) => {
+  const { t } = useTranslation("board");
   const navigate = useNavigate();
   return (
     <TableWrapper>
@@ -19,16 +26,16 @@ const ComplainListTable: React.FC<TableProps> = ({
         <thead>
           <tr>
             {/* 현황 열을 첫 번째로 이동 */}
-            <TableHeader>현황</TableHeader>
-            <TableHeader>날짜</TableHeader>
-            <TableHeader>유형</TableHeader>
-            <TableHeader>제목</TableHeader>
+            <TableHeader>{t("complain.table.status")}</TableHeader>
+            <TableHeader>{t("complain.table.date")}</TableHeader>
+            <TableHeader>{t("complain.table.type")}</TableHeader>
+            <TableHeader>{t("complain.table.title")}</TableHeader>
             {isAdmin && (
               <>
-                <TableHeader>담당자</TableHeader>
-                <TableHeader>기숙사</TableHeader>
-                <TableHeader>호실 정보</TableHeader>
-                <TableHeader>학번</TableHeader>
+                <TableHeader>{t("complain.table.officer")}</TableHeader>
+                <TableHeader>{t("complain.table.dorm")}</TableHeader>
+                <TableHeader>{t("complain.table.roomInfo")}</TableHeader>
+                <TableHeader>{t("complain.table.studentNumber")}</TableHeader>
               </>
             )}
           </tr>
@@ -43,10 +50,12 @@ const ComplainListTable: React.FC<TableProps> = ({
             >
               {/* 현황 데이터 셀 */}
               <TableCell>
-                <Status status={row.status}>{row.status}</Status>
+                <Status status={row.status}>
+                  {translateComplainStatus(row.status)}
+                </Status>
               </TableCell>
               <TableCell>{row.date}</TableCell>
-              <TableCell>{row.type}</TableCell>
+              <TableCell>{translateComplainType(row.type)}</TableCell>
               {/* 제목 셀: 말줄임표 적용 대상 */}
               <TableCell title={row.title} className="title">
                 {row.title}
@@ -54,10 +63,12 @@ const ComplainListTable: React.FC<TableProps> = ({
               {isAdmin && (
                 <>
                   <TableCell>{"officer" in row && row.officer}</TableCell>
-                  <TableCell>{"dormType" in row && row.dormType}</TableCell>
+                  <TableCell>
+                    {"dormType" in row && translateDormitory(row.dormType)}
+                  </TableCell>
                   <TableCell>
                     {"building" in row &&
-                      `${row.building} ${row.floor} ${row.roomNumber} / ${row.bedNumber}침대`}
+                      `${row.building} ${row.floor} ${row.roomNumber} / ${t("complain.table.bedUnit", { bed: row.bedNumber })}`}
                   </TableCell>
                   <TableCell>
                     {"studentNumber" in row && row.studentNumber}
