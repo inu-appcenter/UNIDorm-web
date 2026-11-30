@@ -1,4 +1,5 @@
 import styled, { keyframes } from "styled-components";
+import { useTranslation } from "react-i18next";
 
 interface RecruitmentClosedModalProps {
   open: boolean;
@@ -9,19 +10,18 @@ export default function RecruitmentClosedModal({
   open,
   onClose,
 }: RecruitmentClosedModalProps) {
+  const { t } = useTranslation("chat");
   if (!open) return null;
 
   return (
     <Overlay onClick={onClose}>
       <ModalContainer onClick={(e) => e.stopPropagation()}>
-        <Title>모집이 마감된 채팅방입니다.</Title>
-        <Description>
-          이 채팅방은 모집이 마감되었어요.
-          <br />
-          새로운 채팅방을 원하신다면 직접 만들어보세요!
+        <Title>{t("openChatExtra.closedModalTitle")}</Title>
+        <Description style={{ whiteSpace: "pre-line" }}>
+          {t("openChatExtra.closedModalDesc")}
         </Description>
         <BackButton type="button" onClick={onClose}>
-          이전으로
+          {t("openChatExtra.closedModalBtn")}
         </BackButton>
       </ModalContainer>
     </Overlay>

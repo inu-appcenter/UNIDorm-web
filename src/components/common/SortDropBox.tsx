@@ -1,5 +1,6 @@
 // SortDropBox.tsx
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 interface SortDropBoxProps {
   sort: string;
@@ -7,20 +8,22 @@ interface SortDropBoxProps {
 }
 
 export default function SortDropBox({ sort, setSort }: SortDropBoxProps) {
+  const { t } = useTranslation("common");
+
   return (
     <DropBoxWrapper>
       <button
         className={sort === "date" ? "point" : ""}
         onClick={() => setSort("date")}
       >
-        최신순
+        {t("sort.latest")}
       </button>
 
       <button
         className={sort === "view" ? "point" : ""}
         onClick={() => setSort("view")}
       >
-        인기순
+        {t("sort.popular")}
       </button>
     </DropBoxWrapper>
   );

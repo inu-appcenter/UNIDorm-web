@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import LoadingSpinner from "@/components/common/LoadingSpinner.tsx";
 import { PATHS } from "@/constants/paths";
 import { useFeatureFlag } from "@/hooks/useFeatureFlags";
@@ -15,10 +16,11 @@ export default function FeatureFlagGate({
   fallbackPath = PATHS.LOGIN,
   flagKey,
 }: FeatureFlagGateProps) {
+  const { t } = useTranslation("common");
   const { flag, isLoading } = useFeatureFlag(flagKey);
 
   if (isLoading) {
-    return <LoadingSpinner overlay message="페이지를 불러오는 중..." />;
+    return <LoadingSpinner overlay message={t("states.loading")} />;
   }
 
   if (!flag) {

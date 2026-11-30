@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -27,9 +28,11 @@ interface RichTextEditorProps {
 export default function RichTextEditor({
   content = "",
   onChange,
-  placeholder = "내용을 입력해주세요...",
+  placeholder,
   minHeight = "200px",
 }: RichTextEditorProps) {
+  const { t } = useTranslation("common");
+  const resolvedPlaceholder = placeholder ?? t("editor.placeholder");
   const safeContent = content ?? "";
 
   const extensions = useMemo(
@@ -40,10 +43,10 @@ export default function RichTextEditor({
         },
       }),
       Placeholder.configure({
-        placeholder,
+        placeholder: resolvedPlaceholder,
       }),
     ],
-    [placeholder],
+    [resolvedPlaceholder],
   );
 
   const editor = useEditor({
@@ -107,7 +110,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().toggleBold().run()}
             $isActive={editor.isActive("bold")}
-            title="굵게"
+            title={t("editor.bold")}
           >
             <BoldIcon size={18} />
           </ToolbarButton>
@@ -115,7 +118,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().toggleItalic().run()}
             $isActive={editor.isActive("italic")}
-            title="기울임"
+            title={t("editor.italic")}
           >
             <ItalicIcon size={18} />
           </ToolbarButton>
@@ -123,7 +126,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().toggleStrike().run()}
             $isActive={editor.isActive("strike")}
-            title="취소선"
+            title={t("editor.strike")}
           >
             <StrikeIcon size={18} />
           </ToolbarButton>
@@ -138,7 +141,7 @@ export default function RichTextEditor({
               editor.chain().focus().toggleHeading({ level: 2 }).run()
             }
             $isActive={editor.isActive("heading", { level: 2 })}
-            title="소제목 (H2)"
+            title={t("editor.h2")}
           >
             <Heading2 size={18} />
           </ToolbarButton>
@@ -148,7 +151,7 @@ export default function RichTextEditor({
               editor.chain().focus().toggleHeading({ level: 3 }).run()
             }
             $isActive={editor.isActive("heading", { level: 3 })}
-            title="소제목 (H3)"
+            title={t("editor.h3")}
           >
             <Heading3 size={18} />
           </ToolbarButton>
@@ -161,7 +164,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().toggleBulletList().run()}
             $isActive={editor.isActive("bulletList")}
-            title="글머리 기호 목록"
+            title={t("editor.bulletList")}
           >
             <List size={18} />
           </ToolbarButton>
@@ -169,7 +172,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
             $isActive={editor.isActive("orderedList")}
-            title="번호 매기기 목록"
+            title={t("editor.orderedList")}
           >
             <ListOrdered size={18} />
           </ToolbarButton>
@@ -177,14 +180,14 @@ export default function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
             $isActive={editor.isActive("blockquote")}
-            title="인용구"
+            title={t("editor.blockquote")}
           >
             <Quote size={18} />
           </ToolbarButton>
           <ToolbarButton
             type="button"
             onClick={() => editor.chain().focus().setHorizontalRule().run()}
-            title="구분선"
+            title={t("editor.divider")}
           >
             <Minus size={18} />
           </ToolbarButton>
@@ -197,7 +200,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().undo().run()}
             disabled={!editor.can().undo()}
-            title="실행 취소"
+            title={t("editor.undo")}
           >
             <Undo2 size={18} />
           </ToolbarButton>
@@ -205,7 +208,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().redo().run()}
             disabled={!editor.can().redo()}
-            title="다시 실행"
+            title={t("editor.redo")}
           >
             <Redo2 size={18} />
           </ToolbarButton>

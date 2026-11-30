@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import profileimg from "../../assets/profileimg.png";
 
 interface Props {
@@ -28,13 +29,14 @@ const UserInfo = ({
   createDate,
   groupOrderType,
 }: Props) => {
+  const { t } = useTranslation("common");
   const imageSrc = authorImagePath || profileimg;
   const formattedCreateDate = formatCreatedDate(createDate);
 
   return (
     <Wrapper>
       <ProfileImageWrapper>
-        <ProfileImage src={imageSrc} alt="프로필 이미지" />
+        <ProfileImage src={imageSrc} alt={t("modal.profileAlt")} />
       </ProfileImageWrapper>
 
       <UserText>

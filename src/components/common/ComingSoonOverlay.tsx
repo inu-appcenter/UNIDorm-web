@@ -2,6 +2,7 @@
 
 import { FC } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import 횃불이이미지 from "../../assets/호랑이 횃불이_2.webp";
 
 // 1. Props 타입 정의 (스타일 컴포넌트에도 사용됨)
@@ -17,8 +18,11 @@ interface ComingSoonOverlayProps {
 const ComingSoonOverlay: FC<ComingSoonOverlayProps> = ({
   message,
   subMessage,
-  imageAlt = "준비 중 이미지",
+  imageAlt,
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedAlt = imageAlt ?? t("modal.comingSoonAlt");
+
   return (
     <OverlayContainer>
       {/* 1. 블러 배경 (아래 콘텐츠에 블러 효과 적용) */}
@@ -26,7 +30,7 @@ const ComingSoonOverlay: FC<ComingSoonOverlayProps> = ({
 
       {/* 2. 중앙 콘텐츠 */}
       <ContentContainer>
-        <ComingSoonImage src={횃불이이미지} alt={imageAlt} />
+        <ComingSoonImage src={횃불이이미지} alt={resolvedAlt} />
         <MessageWrapper>
           <MessageText>{message}</MessageText>
           <SubMessageText>{subMessage}</SubMessageText>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import styled from "styled-components";
 import { BsSend } from "react-icons/bs";
+import { useTranslation } from "react-i18next";
 import TopRightDropdownMenu from "../common/TopRightDropdownMenu.tsx";
 import { TipComment } from "@/types/tips";
 import { ReplyProps } from "@/types/comment";
@@ -53,6 +54,7 @@ export default function CommentSection({
   handleReplySubmit,
   handleDeleteComment,
 }: CommentSectionProps) {
+  const { t } = useTranslation("common");
   const [replyInputOpen, setReplyInputOpen] = useState<{
     [key: number]: boolean;
   }>({});
@@ -64,7 +66,7 @@ export default function CommentSection({
   // 공통 메뉴 항목
   const baseMenuItems = [
     {
-      label: "답글달기",
+      label: t("comments.reply"),
       onClick: (comment: TipComment | GroupOrderComment) => {
         const id = getCommentId(comment);
         setReplyInputOpen((prev) => ({
@@ -78,14 +80,14 @@ export default function CommentSection({
   // 본인 댓글만 가능한 항목
   const ownerMenuItems = [
     {
-      label: "삭제하기",
+      label: t("comments.delete"),
       onClick: async (comment: TipComment | GroupOrderComment) => {
-        if (!window.confirm("정말 삭제할까요?")) return;
+        if (!window.confirm(t("comments.deleteConfirm"))) return;
         try {
           await handleDeleteComment(getCommentId(comment));
-          alert("삭제되었습니다.");
+          alert(t("comments.deleted"));
         } catch (err) {
-          alert("삭제에 실패했습니다.");
+          alert(t("comments.deleteFailed"));
         }
       },
     },
@@ -108,7 +110,7 @@ export default function CommentSection({
                 <UserInfo>
                   <img
                     src={getCommentImage(reply) || profileimg}
-                    alt="프사"
+                    alt={t("comments.profileAlt")}
                     style={{
                       width: 20,
                       height: 20,
@@ -139,7 +141,7 @@ export default function CommentSection({
               {replyInputOpen[replyId] && (
                 <ReplyInputArea>
                   <ReplyInput
-                    placeholder="답글 입력"
+                    placeholder={t("comments.replyPlaceholder")}
                     value={replyInputs[replyId] || ""}
                     onChange={(e) =>
                       setReplyInputs((prev) => ({
@@ -199,7 +201,7 @@ export default function CommentSection({
                 <UserInfo>
                   <img
                     src={getCommentImage(comment) || profileimg}
-                    alt="프사"
+                    alt={t("comments.profileAlt")}
                     style={{
                       width: 24,
                       height: 24,
@@ -232,7 +234,7 @@ export default function CommentSection({
             {replyInputOpen[commentId] && (
               <ReplyInputArea>
                 <ReplyInput
-                  placeholder="답글 입력"
+                  placeholder={t("comments.replyPlaceholder")}
                   value={replyInputs[commentId] || ""}
                   onChange={(e) =>
                     setReplyInputs((prev) => ({

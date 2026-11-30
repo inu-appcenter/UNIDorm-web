@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { OpenChatRoom } from "@/types/openchat";
 
 interface Props {
@@ -16,28 +17,29 @@ export default function OpenChatJoinModal({
   onJoin,
   isJoining = false,
 }: Props) {
+  const { t } = useTranslation(["chat", "common"]);
   if (!isOpen || !room) return null;
 
   return (
     <Overlay>
       <ModalBox>
-        <Title>참여하시겠습니까?</Title>
+        <Title>{t("chat:openChatExtra.joinModalTitle")}</Title>
 
         <InfoGroup>
-          <Label>방 이름</Label>
+          <Label>{t("chat:openChatExtra.roomName")}</Label>
           <Value>{room.name}</Value>
 
-          <Label>방 설명</Label>
+          <Label>{t("chat:openChatExtra.roomDesc")}</Label>
           <Value>{room.description}</Value>
         </InfoGroup>
 
         <ButtonRow>
           <CancelButton type="button" onClick={onClose} disabled={isJoining}>
-            취소
+            {t("common:actions.cancel")}
           </CancelButton>
 
           <JoinButton type="button" onClick={onJoin} disabled={isJoining}>
-            {isJoining ? "참여 중..." : "참여하기"}
+            {isJoining ? t("chat:openChatExtra.joining") : t("chat:openChatExtra.join")}
           </JoinButton>
         </ButtonRow>
       </ModalBox>

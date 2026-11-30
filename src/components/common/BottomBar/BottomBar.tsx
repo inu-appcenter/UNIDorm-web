@@ -140,12 +140,12 @@ const Button = ({
   tooltipMessage,
   onTooltipClose,
   hasBadge = false,
-}: ButtonProps) => {
+}: ButtonProps) => { const { t } = useTranslation("common");
   return (
     <ButtonWrapper onClick={onClick}>
       {showTooltip && onTooltipClose && (
         <TooltipMessage
-          message={tooltipMessage || "룸메이트 매칭 중!"}
+          message={tooltipMessage || t("bottomBar.roommateMatchingTooltip")}
           onClose={onTooltipClose}
           position={"top"}
           align={"center"}

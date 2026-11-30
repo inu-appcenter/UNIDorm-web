@@ -1,18 +1,20 @@
 import styled from "styled-components";
+import { Trans, useTranslation } from "react-i18next";
 
 const ModalContent_AppInstall = () => {
+  const { t } = useTranslation("common");
+
   return (
     <ModalContentWrapper>
       <span className="strong">
-        <span className="blue">유니돔 앱</span>
-      </span>
-      을 설치하시면
+        <span className="blue">{t("modal.appInstall.highlight")}</span>
+      </span>{" "}
+      {t("modal.appInstall.titleSuffix")}
       <br />
-      유니돔의 모든 기능을 사용할 수 있어요.
+      {t("modal.appInstall.subtitle")}
       <br />
       <span className="secondLine">
-        공지사항, 민원 상태 알림, 공동구매 등 <br />
-        <strong>푸시알림</strong>을 사용해 보세요.
+        <Trans i18nKey="modal.appInstall.description" ns="common" />
       </span>
     </ModalContentWrapper>
   );
