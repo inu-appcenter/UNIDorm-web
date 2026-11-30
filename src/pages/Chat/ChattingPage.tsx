@@ -3129,6 +3129,20 @@ export default function ChattingPage() {
 
       let accumulated = "";
       const sessionId = `${chatType || "chat"}-${roomId}`;
+      const aiRequestId = `ai_chat_${roomId}_${Date.now()}`;
+      const aiEntrySource =
+        chatType === "roommate"
+          ? "채팅_룸메이트"
+          : chatType === "personal"
+            ? "채팅_개인"
+            : "채팅_오픈";
+      const aiStartTime = performance.now();
+      let aiFirstResponseMs: number | undefined;
+
+      mixpanelTrack.chatBuliQuestionSubmitted({
+        requestId: aiRequestId,
+        entrySource: aiEntrySource,
+      });
 
       streamUnidormChat({
         question,
@@ -3136,6 +3150,9 @@ export default function ChattingPage() {
         userId: userInfo.id,
         sessionId,
         onChunk: (chunk) => {
+          if (aiFirstResponseMs === undefined) {
+            aiFirstResponseMs = Math.round(performance.now() - aiStartTime);
+          }
           accumulated += chunk;
           setMessageList((prev) =>
             prev.map((msg) =>
@@ -3149,6 +3166,14 @@ export default function ChattingPage() {
         .then(async () => {
           // 3. 스트리밍 완료 시 소켓을 통해 방 전체에 완성된 챗불이 답변 전송
           const finalAnswer = accumulated.trim();
+          mixpanelTrack.chatBuliResponseCompleted({
+            requestId: aiRequestId,
+            entrySource: aiEntrySource,
+            status: finalAnswer ? "success" : "error",
+            firstResponseMs: aiFirstResponseMs,
+            totalMs: Math.round(performance.now() - aiStartTime),
+            ...(!finalAnswer && { errorType: "empty_response" }),
+          });
           if (finalAnswer) {
             const answerPayload = `[챗불이 답변]\n${finalAnswer}\n[CHATBULI_ANSWER]`;
             let success = false;
@@ -3177,6 +3202,14 @@ export default function ChattingPage() {
         })
         .catch((err) => {
           console.error("챗불이 스트리밍 응답 오류:", err);
+          mixpanelTrack.chatBuliResponseCompleted({
+            requestId: aiRequestId,
+            entrySource: aiEntrySource,
+            status: "error",
+            firstResponseMs: aiFirstResponseMs,
+            totalMs: Math.round(performance.now() - aiStartTime),
+            errorType: err instanceof Error ? err.name : "stream_error",
+          });
           setMessageList((prev) =>
             prev.map((msg) =>
               msg.id === tempBotMsgId
