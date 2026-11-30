@@ -1,5 +1,6 @@
 import { BsSend } from "react-icons/bs";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import UseUserStore from "../../stores/useUserStore.ts";
 
 interface CommentInputBoxProps {
@@ -13,13 +14,16 @@ export default function CommentInputBox({
   setCommentInput,
   handleCommentSubmit,
 }: CommentInputBoxProps) {
+  const { t } = useTranslation("common");
   const { tokenInfo } = UseUserStore();
   const isLoggedIn = Boolean(tokenInfo.accessToken);
 
   return (
     <CommentInput>
       <input
-        placeholder={isLoggedIn ? "댓글 입력" : "로그인 후 이용해주세요"}
+        placeholder={
+          isLoggedIn ? t("comments.placeholder") : t("comments.loginPlaceholder")
+        }
         value={commentInput}
         onChange={(e) => setCommentInput(e.target.value)}
         onKeyDown={(e) => {

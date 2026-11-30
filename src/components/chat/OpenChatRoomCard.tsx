@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { OpenChatRoom, OpenChatTab } from "@/types/openchat";
 import { User } from "lucide-react";
 import { formatChatMessagePreview } from "@/utils/chatMessagePreview";
@@ -12,20 +13,22 @@ interface Props {
 }
 
 export default function OpenChatRoomCard({ room, tab, onClick }: Props) {
+  const { t, i18n } = useTranslation(["chat", "common"]);
   const isMyChatRoom = tab === "MY";
 
   const formatActivityTime = (isoString: string) => {
-    if (!isoString) return "대화 없음";
+    if (!isoString) return t("chat:openChatExtra.noMessages");
     const date = new Date(isoString);
     const now = new Date();
     const diffMs = now.getTime() - date.getTime();
     const diffMins = Math.floor(diffMs / 60000);
     const diffHours = Math.floor(diffMins / 60);
 
-    if (diffMins < 1) return "방금 대화";
-    if (diffMins < 60) return `${diffMins}분 전`;
-    if (diffHours < 24) return `${diffHours}시간 전`;
-    return date.toLocaleDateString("ko-KR", {
+    if (diffMins < 1) return t("chat:openChatExtra.justNow");
+    if (diffMins < 60) return t("common:time.minutesAgo", { count: diffMins });
+    if (diffHours < 24) return t("common:time.hoursAgo", { count: diffHours });
+    const locale = i18n.language === "ko" ? "ko-KR" : i18n.language === "zh" ? "zh-CN" : i18n.language === "vi" ? "vi-VN" : "en-US";
+    return date.toLocaleDateString(locale, {
       month: "2-digit",
       day: "2-digit",
     });
@@ -34,9 +37,9 @@ export default function OpenChatRoomCard({ room, tab, onClick }: Props) {
   const roomTypeLabel = (type: string) => {
     switch (type) {
       case "PERSONAL":
-        return "1:1";
+        return t("chat:openChatExtra.oneToOne");
       default:
-        return "오픈채팅";
+        return t("chat:openChatExtra.openChatType");
     }
   };
 
@@ -72,7 +75,7 @@ export default function OpenChatRoomCard({ room, tab, onClick }: Props) {
               <>
                 <Divider />
                 <MetaItem>
-                  <span style={{ color: "#f04438" }}>모집 마감</span>
+                  <span style={{ color: "#f04438" }}>{t("chat:openChatExtra.closed")}</span>
                 </MetaItem>
               </>
             )}
@@ -116,11 +119,11 @@ export default function OpenChatRoomCard({ room, tab, onClick }: Props) {
       </LeftArea>
 
       {room.joined ? (
-        <JoinedButtonText>참여 중</JoinedButtonText>
+        <JoinedButtonText>{t("chat:openChatExtra.joined")}</JoinedButtonText>
       ) : isClosed ? (
-        <ClosedButtonText>모집 마감</ClosedButtonText>
+        <ClosedButtonText>{t("chat:openChatExtra.closed")}</ClosedButtonText>
       ) : (
-        <JoinButtonText>참여하기</JoinButtonText>
+        <JoinButtonText>{t("chat:openChatExtra.join")}</JoinButtonText>
       )}
     </Card>
   );

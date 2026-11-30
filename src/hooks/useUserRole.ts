@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import useUserStore from "../stores/useUserStore.ts";
 
 type RoleInfo = {
@@ -10,16 +11,8 @@ type RoleInfo = {
 };
 
 export const useUserRole = (): RoleInfo => {
+  const { t } = useTranslation("common");
   const { tokenInfo } = useUserStore();
-
-  const roleMap: Record<string, string> = {
-    ROLE_ADMIN: "관리자",
-    ROLE_DORM_MANAGER: "생활원 관리자",
-    ROLE_DORM_LIFE_MANAGER: "생활민원 담당",
-    ROLE_DORM_ROOMMATE_MANAGER: "룸메이트민원 담당",
-    ROLE_DORM_SUPPORTERS: "서포터즈",
-    ROLE_USER: "일반 사용자",
-  };
 
   const role = tokenInfo?.role ?? "ROLE_USER";
   const isLoggedIn = !!tokenInfo?.accessToken;
@@ -39,12 +32,21 @@ export const useUserRole = (): RoleInfo => {
   const isSupporters = role === "ROLE_DORM_SUPPORTERS";
   const isMainAdmin = role === "ROLE_ADMIN";
 
+  const roleKeyMap: Record<string, string> = {
+    ROLE_ADMIN: "roles.ROLE_ADMIN",
+    ROLE_DORM_MANAGER: "roles.ROLE_DORM_MANAGER",
+    ROLE_DORM_LIFE_MANAGER: "roles.ROLE_DORM_LIFE_MANAGER",
+    ROLE_DORM_ROOMMATE_MANAGER: "roles.ROLE_DORM_ROOMMATE_MANAGER",
+    ROLE_DORM_SUPPORTERS: "roles.ROLE_DORM_SUPPORTERS",
+    ROLE_USER: "roles.ROLE_USER",
+  };
+
   return {
     isLoggedIn,
     isAdmin,
     isDormAdmin,
     isSupporters,
     isMainAdmin,
-    roleName: roleMap[role] ?? "알 수 없는 권한",
+    roleName: roleKeyMap[role] ? t(roleKeyMap[role]) : t("roles.unknown"),
   };
 };

@@ -1,23 +1,24 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 const ModalContent_EventWin = () => {
+  const { t } = useTranslation("common");
+
   return (
     <ModalContentWrapper>
       <span className="strong">
-        <span className="blue">배민상품권 1만원</span>
+        <span className="blue">{t("modal.eventWin.highlight")}</span>
       </span>{" "}
-      교환권
+      {t("modal.eventWin.titleSuffix")}
       <br />
       <span className="secondLine">
-        이 화면을 캡처해서 에브리타임 자유게시판에
+        {t("modal.eventWin.line1")}
         <br />
-        제목에 '유니돔' 키워드를 담아 당첨 인증글을 올려주세요!
+        {t("modal.eventWin.line2")}
         <br />
-        에브리타임 쪽지로 쿠폰 번호를 보내드립니다 😊
+        {t("modal.eventWin.line3")}
         <br />
-        <span style={{ fontSize: "12px" }}>
-          쪽지가 오지 않는다면, 마이페이지 {"->"} 1대1 문의를 남겨주세요.
-        </span>
+        <span style={{ fontSize: "12px" }}>{t("modal.eventWin.line4")}</span>
       </span>
     </ModalContentWrapper>
   );

@@ -1,5 +1,6 @@
 import React from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import Modal from "@/components/modal/Modal";
 import { colors } from "@/styles/tokens";
 
@@ -12,20 +13,22 @@ export const FacilityComplaintModal: React.FC<FacilityComplaintModalProps> = ({
   show,
   onClose,
 }) => {
+  const { t } = useTranslation(["board", "common"]);
+
   return (
     <Modal
       show={show}
       onClose={onClose}
-      title="시설 민원은 여기서 접수할 수 없어요"
-      closeButtonText="확인"
+      title={t("board:complain.facilityModal.title")}
+      closeButtonText={t("common:actions.confirm")}
       content={
         <ModalBody>
           <WarningBanner>
-            공용공간 등 다른 카테고리를 선택하여 시설 관련 민원을 접수하시더라도 처리하지 않습니다.
+            {t("board:complain.facilityModal.line1")}
           </WarningBanner>
 
           <InstructionText>
-            시설 관련 민원은 1기숙사는 포털, 2/3기숙사는 EDUFMS에서 접수해주세요. (고장 일체 해당)
+            {t("board:complain.facilityModal.line2")}
           </InstructionText>
 
           <LinkSection>
@@ -35,8 +38,8 @@ export const FacilityComplaintModal: React.FC<FacilityComplaintModalProps> = ({
               rel="noopener noreferrer"
             >
               <LinkContent>
-                <LinkTitle>1기숙사 시설 민원</LinkTitle>
-                <LinkSub>인천대학교 포털 바로가기</LinkSub>
+                <LinkTitle>{t("board:complain.facilityModal.dorm1Title")}</LinkTitle>
+                <LinkSub>{t("board:complain.facilityModal.dorm1Sub")}</LinkSub>
               </LinkContent>
               <LinkArrow aria-hidden="true">›</LinkArrow>
             </ExternalLinkButton>
@@ -47,8 +50,8 @@ export const FacilityComplaintModal: React.FC<FacilityComplaintModalProps> = ({
               rel="noopener noreferrer"
             >
               <LinkContent>
-                <LinkTitle>2·3기숙사 시설 민원</LinkTitle>
-                <LinkSub>EDUFMS 바로가기</LinkSub>
+                <LinkTitle>{t("board:complain.facilityModal.dorm23Title")}</LinkTitle>
+                <LinkSub>{t("board:complain.facilityModal.dorm23Sub")}</LinkSub>
               </LinkContent>
               <LinkArrow aria-hidden="true">›</LinkArrow>
             </ExternalLinkButton>

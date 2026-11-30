@@ -175,7 +175,7 @@ const RoomMateBottomBar = ({
     }
 
     if (!userInfo.roommateCheckList) {
-      alert("먼저 체크리스트를 작성해주세요!");
+      alert(t("bottomBar.writeChecklistFirst"));
       navigate("/roommate/checklist");
       return;
     }
@@ -211,21 +211,23 @@ const RoomMateBottomBar = ({
         }
       >
         {isBlockedByAuthor
-          ? "상대방의 차단으로 메시지를 보낼 수 없습니다."
+          ? t("bottomBar.blockedByOther")
           : isBlockedPartner
-          ? "차단한 사람과는 대화할 수 없습니다."
+          ? t("bottomBar.blockedByMe")
           : isBlockStatusLoading
-          ? "차단 상태를 확인하고 있어요."
+          ? t("bottomBarExtra.checkingBlock")
           : !isCurrentPeriod
-          ? "지난 학기 게시글입니다"
+          ? t("bottomBarExtra.pastSemesterBtn")
           : isSameDorm
-          ? "메시지 보내기"
-          : "나와 같은 기숙사생에게만 보낼 수 있어요."}
+          ? t("bottomBarExtra.sendMessage")
+          : t("bottomBar.differentDorm")}
       </MessageButton>
 
       <HeartToggleButton
         onClick={handleLikeClick}
-        aria-label={liked ? "좋아요 취소" : "좋아요"}
+        aria-label={
+          liked ? t("bottomBarExtra.unlikeAria") : t("bottomBarExtra.likeAria")
+        }
         liked={liked}
         disabled={isLikeSubmitting}
       />

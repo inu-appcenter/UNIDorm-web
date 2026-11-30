@@ -106,5 +106,110 @@
   },
   "badges": {
     "emergency": "紧急"
+  },
+  "roles": {
+    "ROLE_ADMIN": "管理员",
+    "ROLE_DORM_MANAGER": "宿舍管理员",
+    "ROLE_DORM_LIFE_MANAGER": "生活报修负责",
+    "ROLE_DORM_ROOMMATE_MANAGER": "室友报修负责",
+    "ROLE_DORM_SUPPORTERS": "支持团",
+    "ROLE_USER": "普通用户",
+    "unknown": "未知权限"
+  },
+  "sort": {
+    "latest": "最新",
+    "popular": "热门"
+  },
+  "toggle": {
+    "active": "已启用",
+    "inactive": "已停用"
+  },
+  "search": {
+    "placeholder": "请输入搜索关键词",
+    "clear": "清除搜索词"
+  },
+  "uploader": {
+    "selectImage": "选择图片",
+    "selectFile": "选择文件",
+    "previewAlt": "预览 {{index}}"
+  },
+  "editor": {
+    "placeholder": "请输入内容...",
+    "bold": "加粗",
+    "italic": "斜体",
+    "strike": "删除线",
+    "h2": "小标题 (H2)",
+    "h3": "小标题 (H3)",
+    "bulletList": "无序列表",
+    "orderedList": "有序列表",
+    "blockquote": "引用",
+    "divider": "分隔线",
+    "undo": "撤销",
+    "redo": "重做"
+  },
+  "modal": {
+    "hideForever": "不再提示",
+    "homeNoticeListTitle": "首页弹窗公告列表",
+    "noActiveNotices": "暂无进行中的公告。",
+    "comingSoonAlt": "准备中图片",
+    "profileAlt": "头像",
+    "appInstall": {
+      "highlight": "UNIDorm 应用",
+      "titleSuffix": "安装后即可畅享",
+      "subtitle": "可以使用 UNIDorm 的全部功能。",
+      "description": "使用<strong>推送通知</strong>，及时接收公告、报修状态和拼单提醒。"
+    },
+    "eventWin": {
+      "highlight": "外卖的民族 1万韩元",
+      "titleSuffix": "兑换券",
+      "line1": "请截图此画面并发布至 Everytime 自由公告栏，",
+      "line2": "标题中请包含“유니돔”关键词以完成中奖认证！",
+      "line3": "我们将通过 Everytime 私信向您发送优惠券号码 😊",
+      "line4": "若未收到私信，请在“我的页面 -> 1对1咨询”中留言。"
+    }
+  },
+  "comments": {
+    "placeholder": "输入评论",
+    "loginPlaceholder": "请登录后使用",
+    "replyPlaceholder": "输入回复",
+    "reply": "回复",
+    "delete": "删除",
+    "deleteConfirm": "确定要删除吗？",
+    "deleted": "已删除。",
+    "deleteFailed": "删除失败。",
+    "submitFailed": "评论发布失败。",
+    "empty": "来发表第一条评论吧。",
+    "profileAlt": "头像"
+  },
+  "yearFormat": "{{year}}年",
+  "dormitoryExtra": {
+    "none": "无",
+    "block": "{{block}}栋"
+  },
+  "days": {
+    "mon": "周一",
+    "tue": "周二",
+    "wed": "周三",
+    "thu": "周四",
+    "fri": "周五",
+    "sat": "周六",
+    "sun": "周日"
+  },
+  "colleges": {
+    "사범대": "师范学院",
+    "예체대": "艺体学院",
+    "공과대": "工学院",
+    "자연과학대": "自然科学学院",
+    "법학부": "法学部",
+    "계약학과": "契约学科",
+    "사회과학대": "社会科学学院",
+    "글로벌정경대": "国际政经学院",
+    "경영대": "商学院",
+    "생명과학기술대": "生命科学技术学院",
+    "융합자유전공대": "融合自由专业学院",
+    "동북아국제통상물류학부": "东北亚国际通商物流学部",
+    "도시과학대": "城市科学学院",
+    "정보기술대": "信息技术学院",
+    "인문대": "人文学院"
   }
 }

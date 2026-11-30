@@ -1,7 +1,9 @@
 import React from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { stripHtmlTags } from "@/utils/text";
 import RichTextViewer from "@/components/common/Viewer/RichTextViewer";
+import { translateComplainType, translateDormitory } from "@/utils/i18nMappings";
 
 interface ComplainCardProps {
   miniView?: boolean;
@@ -33,6 +35,7 @@ const ComplainCard: React.FC<ComplainCardProps> = ({
   incidentTime,
   specificLocation,
 }) => {
+  const { t } = useTranslation("board");
   // 날짜 형식을 'YY.MM.DD HH:MM'으로 변경
   const formattedDate = (date || "").replace(
     /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}).*$/,
@@ -43,26 +46,28 @@ const ComplainCard: React.FC<ComplainCardProps> = ({
   return (
     <Card miniView={miniView ? miniView : false}>
       <Header>
-        <Badge>{type}</Badge>
+        <Badge>{translateComplainType(type)}</Badge>
         <DateText>{formattedDate}</DateText>
       </Header>
-      {miniView && <GotoDetail>민원 상세보기 {">"}</GotoDetail>}
+      {miniView && <GotoDetail>{t("complain.card.gotoDetail")}</GotoDetail>}
       {!miniView && (
         <Info>
           <div>
-            <strong>학번</strong> {studentNumber}
+            <strong>{t("complain.card.studentNumber")}</strong> {studentNumber}
           </div>
           <div>
-            <strong>기숙사</strong> {dorm}
+            <strong>{t("complain.card.dorm")}</strong> {translateDormitory(dorm)}
           </div>
           <div>
-            <strong>동 / 층 / 호수 / 침대번호</strong> {location}
+            <strong>{t("complain.card.roomInfo")}</strong> {location}
           </div>
           <div>
-            <strong>발생 일시</strong> {incidentDate} {incidentTime}
+            <strong>{t("complain.card.incidentDateTime")}</strong> {incidentDate}{" "}
+            {incidentTime}
           </div>
           <div>
-            <strong>발생 장소</strong> {specificLocation}
+            <strong>{t("complain.card.specificLocation")}</strong>{" "}
+            {specificLocation}
           </div>
         </Info>
       )}

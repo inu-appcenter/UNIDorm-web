@@ -1,12 +1,15 @@
+import { useTranslation } from "react-i18next";
 import TitleContentArea from "../../../common/TitleContentArea";
 import ToggleGroup from "@/components/roommate/checklist/ToggleGroup";
 import { bedtime, showerDuration, showertime } from "@/constants/constants";
 import { StepProps } from "@/types/roommates";
 
 export default function Step3LifeRhythm({ data, onChange }: StepProps) {
+  const { t } = useTranslation("roommate");
+
   return (
     <>
-      <TitleContentArea title={"희망 샤워 시기"}>
+      <TitleContentArea title={t("steps.find.showerTime")}>
         <ToggleGroup
           Groups={showertime}
           selectedIndex={data.showerHour}
@@ -14,7 +17,7 @@ export default function Step3LifeRhythm({ data, onChange }: StepProps) {
         />
       </TitleContentArea>
 
-      <TitleContentArea title={"희망 샤워 시간"}>
+      <TitleContentArea title={t("steps.find.showerDuration")}>
         <ToggleGroup
           Groups={showerDuration}
           selectedIndex={data.showerTime}
@@ -22,7 +25,7 @@ export default function Step3LifeRhythm({ data, onChange }: StepProps) {
         />
       </TitleContentArea>
 
-      <TitleContentArea title={"희망 취침 시기"}>
+      <TitleContentArea title={t("steps.find.bedtime")}>
         <ToggleGroup
           Groups={bedtime}
           selectedIndex={data.bedTime}

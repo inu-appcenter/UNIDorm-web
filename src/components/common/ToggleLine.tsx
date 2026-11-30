@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import Switch from "../../components/common/Switch.tsx";
 
 interface ToggleLineProps {
@@ -9,14 +10,20 @@ interface ToggleLineProps {
 }
 
 const ToggleLine = ({
-  label = "사용 중",
-  offLabel = "사용 안 함",
+  label,
+  offLabel,
   checked,
   onToggle,
 }: ToggleLineProps) => {
+  const { t } = useTranslation("common");
+  const activeText = label ?? t("toggle.active");
+  const inactiveText = offLabel ?? t("toggle.inactive");
+
   return (
     <ToggleWrapper $checked={checked} onClick={() => onToggle(!checked)}>
-      <StatusText $checked={checked}>{checked ? label : offLabel}</StatusText>
+      <StatusText $checked={checked}>
+        {checked ? activeText : inactiveText}
+      </StatusText>
       <div onClick={(e) => e.stopPropagation()}>
         <Switch checked={checked} onCheckedChange={() => onToggle(!checked)} />
       </div>

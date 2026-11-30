@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import styled from "styled-components";
 import { Drawer } from "vaul";
+import { useTranslation } from "react-i18next";
 import linkify from "../../utils/linkfy.tsx";
 
 interface LinkItem {
@@ -32,9 +33,12 @@ export default function HomeNoticeBottomSheet({
   setIsOpen,
   showHideAction = true,
   useStorage = true,
-  closeButtonText = "닫기",
-  hideActionText = "다시 보지 않기",
+  closeButtonText,
+  hideActionText,
 }: Props) {
+  const { t } = useTranslation("common");
+  const resolvedCloseText = closeButtonText ?? t("actions.close");
+  const resolvedHideText = hideActionText ?? t("modal.hideForever");
   const initialized = useRef(false);
 
   useEffect(() => {
@@ -127,11 +131,11 @@ export default function HomeNoticeBottomSheet({
             <CloseMenus $singleAction={!showHideAction}>
               {showHideAction && (
                 <button type="button" onClick={handleHideForever}>
-                  {hideActionText}
+                  {resolvedHideText}
                 </button>
               )}
               <button type="button" onClick={() => setIsOpen(false)}>
-                {closeButtonText}
+                {resolvedCloseText}
               </button>
             </CloseMenus>
           </FixedFooter>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import TitleContentArea from "../../../common/TitleContentArea";
 import ToggleGroup from "@/components/roommate/checklist/ToggleGroup";
 import {
@@ -9,9 +10,11 @@ import {
 import { StepProps } from "@/types/roommates";
 
 export default function Step2LifeStyle({ data, onChange }: StepProps) {
+  const { t } = useTranslation("roommate");
+
   return (
     <>
-      <TitleContentArea title={"상대방 흡연 여부"}>
+      <TitleContentArea title={t("steps.find.smoking")}>
         <ToggleGroup
           Groups={smokingDisplay}
           selectedIndex={data.smoking}
@@ -19,7 +22,7 @@ export default function Step2LifeStyle({ data, onChange }: StepProps) {
         />
       </TitleContentArea>
 
-      <TitleContentArea title={"상대방 코골이 여부"}>
+      <TitleContentArea title={t("steps.find.snoring")}>
         <ToggleGroup
           Groups={snoringDisplay}
           selectedIndex={data.snoring}
@@ -27,7 +30,7 @@ export default function Step2LifeStyle({ data, onChange }: StepProps) {
         />
       </TitleContentArea>
 
-      <TitleContentArea title={"상대방 이갈이 여부"}>
+      <TitleContentArea title={t("steps.find.toothgrinding")}>
         <ToggleGroup
           Groups={toothgrindingDisplay}
           selectedIndex={data.toothGrind}
@@ -35,8 +38,7 @@ export default function Step2LifeStyle({ data, onChange }: StepProps) {
         />
       </TitleContentArea>
 
-
-      <TitleContentArea title={"상대방 잠귀"}>
+      <TitleContentArea title={t("steps.find.lightSleeper")}>
         <ToggleGroup
           Groups={isLightSleeper}
           selectedIndex={data.sleeper}

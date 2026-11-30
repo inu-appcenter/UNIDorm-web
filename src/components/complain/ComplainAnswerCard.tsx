@@ -1,9 +1,11 @@
 // NoticeCard.tsx
 import React from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import RichTextViewer from "@/components/common/Viewer/RichTextViewer";
 import { Files } from "@/types/complain";
 import { useUserRole } from "@/hooks/useUserRole";
+import { translateComplainType } from "@/utils/i18nMappings";
 
 interface NoticeCardProps {
   date: string;
@@ -22,6 +24,7 @@ const ComplainCard: React.FC<NoticeCardProps> = ({
   content,
   images,
 }) => {
+  const { t } = useTranslation("board");
   const { isAdmin } = useUserRole();
 
   // 날짜 형식을 'YY.MM.DD HH:MM'으로 변경
@@ -34,13 +37,13 @@ const ComplainCard: React.FC<NoticeCardProps> = ({
   return (
     <Card>
       <Header>
-        <Badge>{type}</Badge>
+        <Badge>{translateComplainType(type)}</Badge>
         <DateText>{formattedDate}</DateText>
       </Header>
       {isAdmin && (
         <Info>
           <div>
-            <strong>담당자</strong> {managerName}
+            <strong>{t("complain.answerCard.officer")}</strong> {managerName}
           </div>
         </Info>
       )}

@@ -80,50 +80,50 @@ export default function OpenChatCreatePage() {
     <PageWrapper>
       <Content>
         <GuideText>
-          방 설명을 보고 참여 여부를 결정할 수 있도록 핵심 목적을 적어주세요.
+          {t("createExtra.guide")}
         </GuideText>
 
         <FormGroup>
-          <Label>방 이름</Label>
+          <Label>{t("createExtra.roomName")}</Label>
           <TextInput
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="예) 1긱 같이 배달 시킬 사람"
+            placeholder={t("create.namePlaceholder")}
             maxLength={30}
           />
         </FormGroup>
 
         <FormGroup>
-          <Label>방 설명</Label>
+          <Label>{t("createExtra.roomDesc")}</Label>
           <TextArea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder={`예) 배달, 공동구매, 생활 정보처럼 같이 이야기할\n주제를 짧게 적기`}
+            placeholder={t("create.descPlaceholder")}
             maxLength={100}
           />
         </FormGroup>
 
         {isDerivedRoom ? (
           <FormGroup>
-            <Label>검색 목록 노출 여부</Label>
+            <Label>{t("createExtra.visibility")}</Label>
             <ScopeButtonRow>
               <ChipButton active={isPublic} onClick={() => setIsPublic(true)}>
-                노출
+                {t("createExtra.visible")}
               </ChipButton>
               <ChipButton
                 active={!isPublic}
                 onClick={() => setIsPublic(false)}
               >
-                비노출
+                {t("createExtra.hidden")}
               </ChipButton>
             </ScopeButtonRow>
             <ScopeDescription>
-              비노출로 설정해도 원본 채팅방에는 입장 링크가 공유돼요.
+              {t("createExtra.visibilityDesc")}
             </ScopeDescription>
           </FormGroup>
         ) : (
           <FormGroup>
-            <Label>공개 범위</Label>
+            <Label>{t("createExtra.scope")}</Label>
 
             <ScopeButtonRow>
               <ScopeButton
@@ -131,7 +131,7 @@ export default function OpenChatCreatePage() {
                 $active={scope === "DORMITORY"}
                 onClick={() => setScope("DORMITORY")}
               >
-                내 기숙사
+                {t("createExtra.myDorm")}
               </ScopeButton>
 
               <ScopeButton
@@ -139,21 +139,20 @@ export default function OpenChatCreatePage() {
                 $active={scope === "ALL"}
                 onClick={() => setScope("ALL")}
               >
-                전체
+                {t("createExtra.all")}
               </ScopeButton>
             </ScopeButtonRow>
 
             <ScopeDescription>
-              선택한 범위에 따라 내 기숙사 방 또는 전체 방 목록에 노출됩니다.
+              {t("createExtra.scopeDesc")}
             </ScopeDescription>
           </FormGroup>
         )}
 
         <NoticeBox>
-          <NoticeTitle>안내</NoticeTitle>
+          <NoticeTitle>{t("createExtra.noticeTitle")}</NoticeTitle>
           <NoticeText>
-            개인정보 공개, 금전 거래, 외부 연락처 교환은 사용자 책임 하에
-            이루어집니다.
+            {t("createExtra.noticeText")}
           </NoticeText>
         </NoticeBox>
       </Content>
@@ -165,10 +164,10 @@ export default function OpenChatCreatePage() {
           onClick={handleSubmit}
         >
           {isSubmitting
-            ? "만드는 중..."
+            ? t("createExtra.submitting")
             : isDerivedRoom
-              ? "단체 톡방 만들기"
-              : "방 만들기"}
+              ? t("createExtra.submitDerived")
+              : t("createExtra.submit")}
         </SubmitButton>
       </SubmitArea>
     </PageWrapper>

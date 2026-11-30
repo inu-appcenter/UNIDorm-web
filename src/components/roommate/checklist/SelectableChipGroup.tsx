@@ -1,4 +1,6 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
+import { translateRoommateOption } from "@/utils/i18nMappings";
 
 interface BaseProps {
   Groups: string[];
@@ -36,6 +38,7 @@ const isMultiProps = (
 };
 
 const SelectableChipGroup = (props: SelectableChipProps) => {
+  useTranslation(["roommate", "common"]);
   const {
     Groups,
     selectedIndex,
@@ -92,7 +95,7 @@ const SelectableChipGroup = (props: SelectableChipProps) => {
             borderColor={borderColor}
             selectedBorderColor={selectedBorderColor}
           >
-            {content}
+            {translateRoommateOption(content)}
           </SelectableChip>
         );
       })}

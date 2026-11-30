@@ -1,11 +1,13 @@
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { MyRoommateInfoResponse } from "@/types/roommates";
 import default_profile_img from "../../assets/profileimg.png";
 import { MdKeyboardArrowRight } from "react-icons/md";
 import { PATHS } from "@/constants/paths";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import { CATEGORY_LIST } from "@/constants/roommate";
+import { translateCollege } from "@/utils/i18nMappings";
 
 interface RoomMateInfoAreaProps {
   roommateInfo: MyRoommateInfoResponse | null;
@@ -16,6 +18,7 @@ const RoomMateInfoArea = ({
   roommateInfo,
   notFound,
 }: RoomMateInfoAreaProps) => {
+  const { t } = useTranslation("roommate");
   const navigate = useNavigate();
 
   if (notFound) {
@@ -24,8 +27,8 @@ const RoomMateInfoArea = ({
         {/* 상단 섹션 */}
         <BannerSection>
           <TextGroup>
-            <MainText>현재 등록된 룸메이트가 없어요!</MainText>
-            <SubText>지금 바로 나와 맞는 룸메이트를 찾아보세요!</SubText>
+            <MainText>{t("infoArea.noRoommateTitle")}</MainText>
+            <SubText>{t("infoArea.noRoommateSub")}</SubText>
           </TextGroup>
           <ButtonGroup>
             <StyledButton
@@ -41,7 +44,7 @@ const RoomMateInfoArea = ({
                 });
               }}
             >
-              맞춤 룸메이트 찾기
+              {t("infoArea.findRoommateBtn")}
             </StyledButton>
           </ButtonGroup>
         </BannerSection>
@@ -51,7 +54,7 @@ const RoomMateInfoArea = ({
         {/* 하단 섹션 */}
         <BannerSection>
           <TextGroup>
-            <SubText>함께 하기로한 룸메이트가 있다면?</SubText>
+            <SubText>{t("infoArea.hasRoommateSub")}</SubText>
           </TextGroup>
           <ButtonGroup>
             <StyledButton
@@ -64,7 +67,7 @@ const RoomMateInfoArea = ({
                 navigate("/roommate/add");
               }}
             >
-              학번으로 룸메이트 등록
+              {t("infoArea.registerByIdBtn")}
             </StyledButton>
           </ButtonGroup>
         </BannerSection>
@@ -97,8 +100,14 @@ const RoomMateInfoArea = ({
           />
         </div>
         <div className="description">
-          <div className="name">{roommateInfo?.name || "닉네임"}</div>
-          <div className="college">{roommateInfo?.college || "단과대명"}</div>
+          <div className="name">
+            {roommateInfo?.name || t("infoArea.defaultName")}
+          </div>
+          <div className="college">
+            {roommateInfo?.college
+              ? translateCollege(roommateInfo.college)
+              : t("infoArea.defaultCollege")}
+          </div>
         </div>
       </LeftArea>
       {location.pathname === "/mypage" && (

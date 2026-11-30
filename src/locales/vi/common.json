@@ -106,5 +106,110 @@
   },
   "badges": {
     "emergency": "Khẩn"
+  },
+  "roles": {
+    "ROLE_ADMIN": "Quản trị viên",
+    "ROLE_DORM_MANAGER": "Quản lý KTX",
+    "ROLE_DORM_LIFE_MANAGER": "Phụ trách đời sống",
+    "ROLE_DORM_ROOMMATE_MANAGER": "Phụ trách bạn phòng",
+    "ROLE_DORM_SUPPORTERS": "Supporters",
+    "ROLE_USER": "Người dùng",
+    "unknown": "Quyền không xác định"
+  },
+  "sort": {
+    "latest": "Mới nhất",
+    "popular": "Phổ biến"
+  },
+  "toggle": {
+    "active": "Đang bật",
+    "inactive": "Đang tắt"
+  },
+  "search": {
+    "placeholder": "Nhập từ khóa tìm kiếm",
+    "clear": "Xóa từ khóa"
+  },
+  "uploader": {
+    "selectImage": "Chọn ảnh",
+    "selectFile": "Chọn tệp",
+    "previewAlt": "Xem trước {{index}}"
+  },
+  "editor": {
+    "placeholder": "Nhập nội dung...",
+    "bold": "In đậm",
+    "italic": "In nghiêng",
+    "strike": "Gạch ngang",
+    "h2": "Tiêu đề (H2)",
+    "h3": "Tiêu đề (H3)",
+    "bulletList": "Danh sách dấu đầu dòng",
+    "orderedList": "Danh sách đánh số",
+    "blockquote": "Trích dẫn",
+    "divider": "Đường kẻ ngang",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại"
+  },
+  "modal": {
+    "hideForever": "Không hiển thị lại",
+    "homeNoticeListTitle": "Danh sách thông báo bật lên",
+    "noActiveNotices": "Không có thông báo nào.",
+    "comingSoonAlt": "Hình ảnh sắp ra mắt",
+    "profileAlt": "Ảnh đại diện",
+    "appInstall": {
+      "highlight": "Ứng dụng UNIDorm",
+      "titleSuffix": "khi cài đặt",
+      "subtitle": "Bạn có thể sử dụng tất cả tính năng của UNIDorm.",
+      "description": "Nhận <strong>thông báo đẩy</strong> cho thông báo, phản ánh và mua chung."
+    },
+    "eventWin": {
+      "highlight": "Phiếu Baemin 10.000 KRW",
+      "titleSuffix": "Đổi quà",
+      "line1": "Chụp ảnh màn hình này và đăng lên bảng tự do Everytime",
+      "line2": "với từ khóa 'UNIDorm' trong tiêu đề để xác nhận trúng thưởng!",
+      "line3": "Chúng tôi sẽ gửi mã phiếu qua tin nhắn Everytime 😊",
+      "line4": "Nếu chưa nhận được, vui lòng liên hệ qua Tôi -> Hỏi đáp 1:1."
+    }
+  },
+  "comments": {
+    "placeholder": "Nhập bình luận",
+    "loginPlaceholder": "Đăng nhập để bình luận",
+    "replyPlaceholder": "Nhập phản hồi",
+    "reply": "Trả lời",
+    "delete": "Xóa",
+    "deleteConfirm": "Bạn có chắc muốn xóa không?",
+    "deleted": "Đã xóa.",
+    "deleteFailed": "Xóa thất bại.",
+    "submitFailed": "Gửi bình luận thất bại.",
+    "empty": "Hãy để lại bình luận đầu tiên.",
+    "profileAlt": "Ảnh đại diện"
+  },
+  "yearFormat": "{{year}}",
+  "dormitoryExtra": {
+    "none": "Không có",
+    "block": "Tòa {{block}}"
+  },
+  "days": {
+    "mon": "T2",
+    "tue": "T3",
+    "wed": "T4",
+    "thu": "T5",
+    "fri": "T6",
+    "sat": "T7",
+    "sun": "CN"
+  },
+  "colleges": {
+    "사범대": "Sư phạm",
+    "예체대": "Nghệ thuật & TDTT",
+    "공과대": "Kỹ thuật",
+    "자연과학대": "Khoa học Tự nhiên",
+    "법학부": "Luật",
+    "계약학과": "Ngành hợp đồng",
+    "사회과학대": "Khoa học Xã hội",
+    "글로벌정경대": "Chính trị & Kinh tế QT",
+    "경영대": "Quản trị Kinh doanh",
+    "생명과학기술대": "Khoa học & CN Sinh học",
+    "융합자유전공대": "Khai phóng & Liên ngành",
+    "동북아국제통상물류학부": "Thương mại & Logistics ĐBÁ",
+    "도시과학대": "Khoa học Đô thị",
+    "정보기술대": "Công nghệ Thông tin",
+    "인문대": "Nhân văn"
   }
 }

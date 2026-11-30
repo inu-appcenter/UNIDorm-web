@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from "react";
 import styled, { css } from "styled-components";
 import { Search, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { colors } from "@/styles/tokens";
 
 /** BottomBar(1000)·Modal(9999)·Header(10000) 아래에 위치하는 기본 z-index */
@@ -61,8 +62,8 @@ export default function FloatingSearchBar({
   onChange,
   onSearch,
   onClear,
-  placeholder = "검색어를 입력해 주세요",
-  ariaLabel = "검색",
+  placeholder,
+  ariaLabel,
   floating = true,
   hasBottomBar = false,
   bottomOffset,
@@ -77,6 +78,9 @@ export default function FloatingSearchBar({
   onFocus,
   onBlur,
 }: FloatingSearchBarProps) {
+  const { t } = useTranslation("common");
+  const resolvedPlaceholder = placeholder ?? t("search.placeholder");
+  const resolvedAriaLabel = ariaLabel ?? t("actions.search");
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(defaultValue);
   const currentValue = isControlled ? value : internalValue;
@@ -163,8 +167,8 @@ export default function FloatingSearchBar({
         onKeyDown={handleKeyDown}
         onFocus={onFocus}
         onBlur={onBlur}
-        placeholder={placeholder}
-        aria-label={ariaLabel}
+        placeholder={resolvedPlaceholder}
+        aria-label={resolvedAriaLabel}
         disabled={disabled}
         autoFocus={autoFocus}
       />
@@ -173,7 +177,7 @@ export default function FloatingSearchBar({
         <ClearButton
           type="button"
           onClick={handleClear}
-          aria-label="검색어 지우기"
+          aria-label={t("search.clear")}
         >
           <X size={13} strokeWidth={2.4} aria-hidden="true" />
         </ClearButton>

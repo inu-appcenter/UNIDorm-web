@@ -1,5 +1,6 @@
 import React, { ChangeEvent, useRef } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import LoadingSpinner from "./LoadingSpinner.tsx";
 import { ManagedFile } from "@/hooks/useFileHandler";
 
@@ -18,6 +19,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
   isLoading,
   mode = "image",
 }) => {
+  const { t } = useTranslation("common");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -50,10 +52,10 @@ const FileUploader: React.FC<FileUploaderProps> = ({
       />
 
       <AddButton type="button" onClick={triggerFileInput}>
-        {isImageMode ? "이미지 선택" : "파일 선택"}
+        {isImageMode ? t("uploader.selectImage") : t("uploader.selectFile")}
       </AddButton>
 
-      {isLoading && <LoadingSpinner message="불러오는 중..." />}
+      {isLoading && <LoadingSpinner message={t("states.loading")} />}
 
       {images.length > 0 && (
         <PreviewContainer>
@@ -62,7 +64,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
               <ImageWrapper key={index}>
                 <PreviewImage
                   src={image.preview}
-                  alt={`미리보기 ${index + 1}`}
+                  alt={t("uploader.previewAlt", { index: index + 1 })}
                 />
                 <DeleteButton
                   type="button"

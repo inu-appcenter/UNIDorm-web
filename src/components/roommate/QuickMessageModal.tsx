@@ -1,32 +1,31 @@
 // components/modal/QuickMessageModal.tsx
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 interface QuickMessageModalProps {
   onClose: () => void;
   onSelect: (message: string) => void;
 }
 
-const messages = [
-  "오늘 늦을 것 같아요",
-  "저 먼저 잘게요",
-  "오늘 언제 오시나요?",
-  "이어폰 껴주세요",
-  "조금만 조용히 해주세요",
-];
-
 export default function QuickMessageModal({
   onClose,
   onSelect,
 }: QuickMessageModalProps) {
+  const { t } = useTranslation(["roommate", "common"]);
+  const messages = t("roommate:quickMessages", {
+    returnObjects: true,
+  }) as string[];
+
   return (
     <Overlay onClick={onClose}>
       <ModalBox onClick={(e) => e.stopPropagation()}>
-        {messages.map((msg, idx) => (
-          <MessageItem key={idx} onClick={() => onSelect(msg)}>
-            {msg}
-          </MessageItem>
-        ))}
-        <CancelButton onClick={onClose}>취소</CancelButton>
+        {Array.isArray(messages) &&
+          messages.map((msg, idx) => (
+            <MessageItem key={idx} onClick={() => onSelect(msg)}>
+              {msg}
+            </MessageItem>
+          ))}
+        <CancelButton onClick={onClose}>{t("common:actions.cancel")}</CancelButton>
       </ModalBox>
     </Overlay>
   );
