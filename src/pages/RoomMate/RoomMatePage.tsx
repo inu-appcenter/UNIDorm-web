@@ -1,6 +1,7 @@
 import { isAxiosError } from "axios";
 import styled from "styled-components";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { translateRoommateOption } from "@/utils/i18nMappings";
 import TitleContentArea from "../../components/common/TitleContentArea.tsx";
 import RoomMateCard from "../../components/roommate/RoomMateCard.tsx";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -48,6 +49,7 @@ function FilterTags({
   filters: Record<string, unknown>;
   onClick: () => void;
 }) {
+  const { t } = useTranslation("roommate");
   const filteredTags = Object.values(filters).filter((value) => {
     if (value == null) return false;
     if (Array.isArray(value)) return value.length > 0;
@@ -59,11 +61,11 @@ function FilterTags({
 
   return (
     <TagsWrapper onClick={onClick} role="button" tabIndex={0}>
-      <div className="filtertitle">적용된 필터</div>
+      <div className="filtertitle">{t("page.appliedFilters")}</div>
       {filteredTags.map((value, idx) => {
         const displayValue = Array.isArray(value)
-          ? value.join(", ")
-          : String(value);
+          ? value.map((v) => translateRoommateOption(String(v))).join(", ")
+          : translateRoommateOption(String(value));
         return <Tag key={idx}>#{displayValue}</Tag>;
       })}
     </TagsWrapper>
@@ -128,12 +130,23 @@ export default function RoomMatePage() {
 
   const semesterOptions = useMemo(() => {
     if (!matchingStatus) {
-      return [{ label: `${CURRENT_YEAR}년 1학기`, value: 1 }];
+      return [
+        {
+          label: t("page.semesterLabel", {
+            year: CURRENT_YEAR,
+            semester: formatSemesterName("1"),
+          }),
+          value: 1,
+        },
+      ];
     }
     const currentVal = Number(matchingStatus.semester) || 1;
     const options = [
       {
-        label: `${matchingStatus.year}년 ${formatSemesterName(matchingStatus.semester)}`,
+        label: t("page.semesterLabel", {
+          year: matchingStatus.year,
+          semester: formatSemesterName(matchingStatus.semester),
+        }),
         value: currentVal,
       },
     ];
@@ -141,13 +154,16 @@ export default function RoomMatePage() {
     // 임시 테스트용: 현재 학기가 1학기가 아니면 1학기 옵션 추가
     if (currentVal !== 1) {
       options.push({
-        label: `${matchingStatus.year}년 1학기`,
+        label: t("page.semesterLabel", {
+          year: matchingStatus.year,
+          semester: formatSemesterName("1"),
+        }),
         value: 1,
       });
     }
 
     return options;
-  }, [matchingStatus]);
+  }, [matchingStatus, t]);
 
   const handleSemesterChange = (code: number) => {
     setSearchParams(
@@ -202,7 +218,7 @@ export default function RoomMatePage() {
             onClick={() => handleCategoryClick(category)}
             style={{ position: "relative" }}
           >
-            {category}
+            {category === CATEGORY_LIST[0] ? t("tabs.all") : t("tabs.liked")}
           </CategoryItem>
         ))}
       </CategoryWrapper>
@@ -428,12 +444,13 @@ export default function RoomMatePage() {
         <ComingSoonOverlay
           message={
             matchingStatus
-              ? `${matchingStatus.year}년 ${formatSemesterName(matchingStatus.semester)} 룸메이트 매칭 종료!`
-              : "룸메이트 매칭 종료!"
+              ? t("page.matchingClosedTitle", {
+                  year: matchingStatus.year,
+                  semester: formatSemesterName(matchingStatus.semester),
+                })
+              : t("page.matchingClosedDefault")
           }
-          subMessage={
-            "다음 룸메이트 매칭을 기대해 주세요!\n오픈되면 푸시알림으로 알려드릴게요."
-          }
+          subMessage={t("page.matchingClosedSub")}
         />
       )}
 
@@ -452,10 +469,15 @@ export default function RoomMatePage() {
               }}
             >
               <MyRoommateBannerLeft>
-                <span className="roommate-name">{roommateInfo.name}</span>님과 룸메이트 중이에요
+                <Trans
+                  i18nKey="page.myRoommateWith"
+                  ns="roommate"
+                  values={{ name: roommateInfo.name }}
+                  components={{ name: <span className="roommate-name" /> }}
+                />
               </MyRoommateBannerLeft>
               <MyRoommateBannerRight>
-                내 룸메이트 보기
+                {t("page.viewMyRoommate")}
                 <ChevronRight size={16} />
               </MyRoommateBannerRight>
             </MyRoommateBanner>
@@ -463,7 +485,7 @@ export default function RoomMatePage() {
 
           <TitleContentArea
             title={t("customRoommate")}
-            description={"조건에 맞는 글이 올라오면 알림을 받을 수 있어요."}
+            description={t("banner.matchingSub")}
             location="룸메이트_홈"
           >
             <>
@@ -492,7 +514,7 @@ export default function RoomMatePage() {
                       e.stopPropagation();
                       navigate(PATHS.ROOMMATE.FIND_SETTING);
                     }}
-                    aria-label="맞춤 필터 설정"
+                    aria-label={t("page.filterEditAria")}
                   >
                     <img
                       src={settingsSlidersIcon}
@@ -507,24 +529,23 @@ export default function RoomMatePage() {
 
               {!isLoggedIn ? (
                 <ChecklistBanner onClick={() => navigate(PATHS.LOGIN)}>
-                  로그인하시면,
+                  {t("page.loginPrefix")}
                   <br />
-                  맞춤 룸메이트가 올라왔을 때 푸시알림을 받을 수 있어요.
-                  <strong>인천대학교 포털로 로그인 →</strong>
+                  {t("page.loginDesc")}
+                  <strong>{t("page.loginAction")}</strong>
                 </ChecklistBanner>
               ) : !hasChecklist ? (
                 <ChecklistBanner
                   onClick={() => navigate(PATHS.ROOMMATE.CHECKLIST)}
                 >
-                  아직 사전 체크리스트를 작성하지 않으셨네요! <br />{" "}
-                  체크리스트를 작성하면 나와 생활패턴이 비슷한 룸메이트를
-                  추천받을 수 있어요.
-                  <strong>지금 바로 체크리스트 작성하러 가기 →</strong>
+                  {t("page.noChecklistLine1")} <br />{" "}
+                  {t("page.noChecklistLine2")}
+                  <strong>{t("page.noChecklistAction")}</strong>
                 </ChecklistBanner>
               ) : null}
 
               {isMatchingLoading ? (
-                <LoadingSpinner message="추천 목록을 불러오는 중..." />
+                <LoadingSpinner message={t("page.loadingRecommended")} />
               ) : (
                 isLoggedIn &&
                 hasChecklist && (
@@ -559,7 +580,7 @@ export default function RoomMatePage() {
                             <MatchingRailButton
                               type="button"
                               $side="left"
-                              aria-label="이전 맞춤 룸메이트 보기"
+                              aria-label={t("banner.prevAria")}
                               onClick={() => handleMatchingRailScroll("left")}
                             >
                               <ChevronLeft size={20} aria-hidden="true" />
@@ -570,7 +591,7 @@ export default function RoomMatePage() {
                             <MatchingRailButton
                               type="button"
                               $side="right"
-                              aria-label="다음 맞춤 룸메이트 보기"
+                              aria-label={t("banner.nextAria")}
                               onClick={() => handleMatchingRailScroll("right")}
                             >
                               <ChevronRight size={20} aria-hidden="true" />
@@ -579,10 +600,8 @@ export default function RoomMatePage() {
                       </MatchingCardRailWrapper>
                     ) : !isFilterSet ? (
                       <EmptyStateCard>
-                        <EmptyStateText>
-                          조건에 맞는 글이 올라오면
-                          <br />
-                          푸시 알림을 받아볼 수 있어요.
+                        <EmptyStateText style={{ whiteSpace: "pre-line" }}>
+                          {t("banner.matchingCardDesc")}
                         </EmptyStateText>
                         <PrimarySettingButton
                           type="button"
@@ -594,17 +613,15 @@ export default function RoomMatePage() {
                             )
                           }
                         >
-                          맞춤 룸메이트 설정
+                          {t("banner.settingBtn")}
                         </PrimarySettingButton>
-                        <EmptyStateSubText>
-                          필터를 아직 설정하지 않았다면
-                          <br />
-                          먼저 원하는 조건을 선택해주세요
+                        <EmptyStateSubText style={{ whiteSpace: "pre-line" }}>
+                          {t("banner.noFilterGuide")}
                         </EmptyStateSubText>
                       </EmptyStateCard>
                     ) : (
                       <EmptyMessage>
-                        필터 조건에 맞는 게시글이 없습니다.
+                        {t("page.noFilterMatches")}
                       </EmptyMessage>
                     )}
                   </>
@@ -627,7 +644,7 @@ export default function RoomMatePage() {
                 onChange={(event) => {
                   handleSemesterChange(Number(event.target.value));
                 }}
-                aria-label="학기 선택"
+                aria-label={t("page.selectSemesterAria")}
               >
                 {semesterOptions.map((opt) => (
                   <option key={opt.label} value={opt.value}>
@@ -645,14 +662,14 @@ export default function RoomMatePage() {
                   value={searchKeyword}
                   onChange={(event) => setSearchKeyword(event.target.value)}
                   placeholder={t("searchPlaceholder")}
-                  aria-label="룸메이트 게시글 검색"
+                  aria-label={t("page.searchAria")}
                 />
                 <SettingsIconButton
                   type="button"
                   onClick={() =>
                     navigate("/roommate/filter", { state: { filters } })
                   }
-                  aria-label="필터 설정"
+                  aria-label={t("page.filterSettingAria")}
                 >
                   <SettingsIcon src={settingsSlidersIcon} alt="" aria-hidden />
                 </SettingsIconButton>
@@ -666,7 +683,7 @@ export default function RoomMatePage() {
               />
 
               {isLatestLoading ? (
-                <LoadingSpinner message="최신 목록을 불러오는 중..." />
+                <LoadingSpinner message={t("page.loadingLatest")} />
               ) : searchedRoommates.length > 0 ? (
                 searchedRoommates.map((post) => (
                   <RoomMateCard
@@ -686,10 +703,10 @@ export default function RoomMatePage() {
                   />
                 ))
               ) : searchKeyword.trim() ? (
-                <EmptyMessage>검색 결과가 없습니다.</EmptyMessage>
+                <EmptyMessage>{t("page.noSearchResults")}</EmptyMessage>
               ) : Object.keys(filters).length > 0 ? (
                 <EmptyMessage>
-                  필터 조건에 맞는 게시글이 없습니다.
+                  {t("page.noFilterMatches")}
                 </EmptyMessage>
               ) : (
                 <RoommateEmptyState />
@@ -697,7 +714,7 @@ export default function RoomMatePage() {
 
               <div ref={ref} style={{ height: "20px" }}>
                 {isFetchingNextPage && (
-                  <LoadingSpinner message="추가 로딩 중..." />
+                  <LoadingSpinner message={t("page.loadingMore")} />
                 )}
               </div>
             </>
@@ -708,7 +725,11 @@ export default function RoomMatePage() {
       {selectedCategory === CATEGORY_LIST[1] && (
         <TitleContentArea
           title={t("totalSaved", { count: likedRoommates.length })}
-          description={isLoggedIn ? `모집중 ${recruitingCount}개` : undefined}
+          description={
+            isLoggedIn
+              ? t("liked.recruitingCount", { count: recruitingCount })
+              : undefined
+          }
           location="룸메이트_좋아요"
         >
           <>
@@ -718,13 +739,13 @@ export default function RoomMatePage() {
                   active={likedTabFilter === "ALL"}
                   onClick={() => setLikedTabFilter("ALL")}
                 >
-                  전체
+                  {t("liked.all")}
                 </ChipButton>
                 <ChipButton
                   active={likedTabFilter === "RECRUITING"}
                   onClick={() => setLikedTabFilter("RECRUITING")}
                 >
-                  모집중
+                  {t("liked.recruiting")}
                 </ChipButton>
               </LikedFilterChipsRow>
             )}
@@ -732,14 +753,14 @@ export default function RoomMatePage() {
             <LikedPostsSection>
               {!isLoggedIn ? (
                 <ChecklistBanner onClick={() => navigate(PATHS.LOGIN)}>
-                  로그인하시면 좋아요한 룸메이트 게시글을 모아볼 수 있어요.
-                  <strong>인천대학교 포털로 로그인 →</strong>
+                  {t("liked.loginPrompt")}
+                  <strong>{t("liked.loginAction")}</strong>
                 </ChecklistBanner>
               ) : isLikedLoading ? (
-                <LoadingSpinner message="좋아요한 게시글을 불러오는 중..." />
+                <LoadingSpinner message={t("liked.loading")} />
               ) : isLikedError ? (
                 <EmptyMessage>
-                  좋아요한 게시글을 불러오지 못했습니다.
+                  {t("liked.error")}
                 </EmptyMessage>
               ) : filteredLikedRoommates.length > 0 ? (
                 filteredLikedRoommates.map((post) => (
@@ -760,7 +781,7 @@ export default function RoomMatePage() {
                   />
                 ))
               ) : (
-                <EmptyMessage>좋아요한 게시글이 없습니다.</EmptyMessage>
+                <EmptyMessage>{t("liked.empty")}</EmptyMessage>
               )}
             </LikedPostsSection>
           </>
@@ -773,8 +794,11 @@ export default function RoomMatePage() {
           disabled={isOpeningMyPost}
           onClick={handleChecklistButtonClick}
         >
-          ✏️ 내 체크리스트{" "}
-          {isOpeningMyPost ? "불러오는 중" : hasChecklist ? "보기" : "작성"}
+          {isOpeningMyPost
+            ? t("checklistButton.loading")
+            : hasChecklist
+              ? t("checklistButton.view")
+              : t("checklistButton.write")}
         </WriteButton>
       )}
     </RoomMatePageWrapper>

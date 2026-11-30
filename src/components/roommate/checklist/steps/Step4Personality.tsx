@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import TitleContentArea from "../../../common/TitleContentArea";
 import ToggleGroup from "../ToggleGroup";
 import StyledTextInput from "../../StyledTextInput";
@@ -15,6 +16,7 @@ export default function Step4Personality({
   onChange,
   randomTitles,
 }: Step4Props) {
+  const { t } = useTranslation("roommate");
   const handleMbtiChange = (index: number, val: number | null) => {
     const newMbti = [...data.mbti];
     newMbti[index] = val;
@@ -55,14 +57,14 @@ export default function Step4Personality({
         </div>
       </TitleContentArea>
       <TitleContentArea
-        title={"제목"}
-        description={"룸메이트 게시글의 제목을 입력해주세요."}
+        title={t("steps.checklist.title")}
+        description={t("steps.checklist.titleDesc")}
       >
         <StyledTextInput
           value={data.title}
           onChange={(e) => onChange("title", e.target.value.slice(0, 30))}
           maxLength={30}
-          placeholder={"제목을 입력하세요 (최대 30자)"}
+          placeholder={t("steps.checklist.titlePlaceholder")}
         />
 
         {!data.title && (
@@ -78,11 +80,11 @@ export default function Step4Personality({
           </SortFilterWrapper>
         )}
       </TitleContentArea>
-      <TitleContentArea title={"하고 싶은 말"}>
+      <TitleContentArea title={t("steps.checklist.comment")}>
         <StyledTextArea
           value={data.comment}
           onChange={(e) => onChange("comment", e.target.value)}
-          placeholder={"추가로 자신을 어필해보세요!"}
+          placeholder={t("steps.checklist.commentPlaceholder")}
         />
       </TitleContentArea>
     </>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import TitleContentArea from "../../../common/TitleContentArea";
 import SelectableChipGroup from "../SelectableChipGroup";
 import ToggleGroup from "../ToggleGroup";
@@ -5,11 +6,13 @@ import { colleges, days, dormitory } from "@/constants/constants";
 import { StepProps } from "@/types/roommates";
 
 export default function Step1BasicInfo({ data, onChange }: StepProps) {
+  const { t } = useTranslation("roommate");
+
   return (
     <>
       <TitleContentArea
-        title={"기숙사 종류"}
-        description={"기숙사 종류는 내 정보 수정에서 변경할 수 있어요."}
+        title={t("steps.checklist.dormType")}
+        description={t("steps.checklist.dormTypeDesc")}
       >
         <ToggleGroup
           Groups={dormitory}
@@ -18,7 +21,7 @@ export default function Step1BasicInfo({ data, onChange }: StepProps) {
           disabled={true}
         />
       </TitleContentArea>
-      <TitleContentArea title={"기숙사 상주기간"}>
+      <TitleContentArea title={t("steps.checklist.stayPeriod")}>
         <SelectableChipGroup
           Groups={days}
           selectedIndices={data.dormPeriod}
@@ -27,8 +30,8 @@ export default function Step1BasicInfo({ data, onChange }: StepProps) {
         />
       </TitleContentArea>
       <TitleContentArea
-        title={"단과대학"}
-        description={"단과대학은 내 정보 수정에서 변경할 수 있어요."}
+        title={t("steps.checklist.college")}
+        description={t("steps.checklist.collegeDesc")}
       >
         <SelectableChipGroup
           Groups={colleges}

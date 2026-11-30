@@ -1,10 +1,12 @@
 import HeartIcon from "../../assets/heart.svg";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { RoomMateCardProps } from "@/types/roommates";
 import 매칭완료 from "../../assets/roommate/매칭완료2.svg";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import DormitoryBadge from "@/components/common/DormitoryBadge";
+import { translateCollege, translateDay } from "@/utils/i18nMappings";
 
 const RoomMateCard = ({
   boardId,
@@ -21,6 +23,7 @@ const RoomMateCard = ({
   matched,
   location,
 }: RoomMateCardProps) => {
+  const { t } = useTranslation("roommate");
   const navigate = useNavigate();
 
   return (
@@ -44,21 +47,31 @@ const RoomMateCard = ({
           <span>{percentage}%</span>
         </LeftCircle>
       )}
-      <CardDormBadge dormType={dormType}>{dormType}</CardDormBadge>
-      {matched && <RightBottomBadge src={매칭완료} />}
+      <CardDormBadge dormType={dormType} />
+      {matched && (
+        <RightBottomBadge src={매칭완료} alt={t("card.matchedAlt")} />
+      )}
 
       <ContentContainer>
         <span className="title">{title}</span>
         <Description>{description || "\u00a0"}</Description>
         <TagRow>
           <Tag category="mbti">{mbti}</Tag>
-          <Tag category="college">{college}</Tag>
-          <Tag category="smoker">{isSmoker ? "흡연⭕" : "흡연❌"}</Tag>
-          <Tag category="clean">{isClean ? "🧼깔끔" : "정돈보통"}</Tag>
+          <Tag category="college">{translateCollege(college)}</Tag>
+          <Tag category="smoker">
+            {isSmoker ? t("card.smokerYes") : t("card.smokerNo")}
+          </Tag>
+          <Tag category="clean">
+            {isClean ? t("card.cleanYes") : t("card.cleanNo")}
+          </Tag>
         </TagRow>
-        <StayInfo>상주 요일: {stayDays.join(", ")}</StayInfo>
+        <StayInfo>
+          {t("card.stayDays", {
+            days: stayDays.map((day) => translateDay(day)).join(", "),
+          })}
+        </StayInfo>
         <BottomLine>
-          <img src={HeartIcon} alt="좋아요 아이콘" />
+          <img src={HeartIcon} alt={t("card.likeAlt")} />
           <span>{roommateBoardLike}</span>
         </BottomLine>
       </ContentContainer>

@@ -1,8 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import type { RoommatePost } from "@/types/roommates";
 import { colors, typography } from "@/styles/tokens";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { translateCollege } from "@/utils/i18nMappings";
 import 매칭완료 from "@/assets/roommate/매칭완료2.svg";
 
 interface MatchedRoomMateCardProps {
@@ -14,6 +16,7 @@ export default function MatchedRoomMateCard({
   post,
   matchedFilterFields = [],
 }: MatchedRoomMateCardProps) {
+  const { t } = useTranslation("roommate");
   const navigate = useNavigate();
 
   const handleClick = () => {
@@ -34,9 +37,9 @@ export default function MatchedRoomMateCard({
 
   // 단과대학 및 MBTI 두 필드만 고정 추출
   const fixedTags = [
-    { key: "college", label: post.college },
+    { key: "college", label: translateCollege(post.college) },
     { key: "mbti", label: post.mbti },
-  ].filter((t) => Boolean(t.label));
+  ].filter((tag) => Boolean(tag.label));
 
   return (
     <Card
@@ -45,9 +48,11 @@ export default function MatchedRoomMateCard({
       disabled={post.matched}
       $isRead={isRead}
       $matched={post.matched}
-      aria-label={`${post.title} 룸메이트 게시글 보기`}
+      aria-label={t("card.viewPostAria", { title: post.title })}
     >
-      {post.matched && <RightBottomBadge src={매칭완료} alt="매칭 완료" />}
+      {post.matched && (
+        <RightBottomBadge src={매칭완료} alt={t("card.matchedAlt")} />
+      )}
 
       <HeaderArea>
         <Title>{post.title}</Title>
