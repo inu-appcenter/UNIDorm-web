@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import styled from "styled-components";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { useCountUp } from "@/hooks/useCountUp";
@@ -14,6 +14,7 @@ import {
   fetchAcademicInfoFromApp,
   fetchDormitoryStudentInfoFromApp,
   fetchDormitoryTabSpecificFromApp,
+  submitDormitoryPledgeFromApp,
   resolveCurrentStudentId,
   isMobileAppEnvironment,
   isExtensionAgentEnvironment,
@@ -32,6 +33,7 @@ import {
 } from "@/utils/ssvParser";
 import { PortalAccountModal } from "@/components/portal/PortalAccountModal";
 import PortalSyncProgressModal from "@/components/portal/PortalSyncProgressModal";
+import DormitoryPledgePanel from "@/components/portal/DormitoryPledgePanel";
 import { parseDormRoomAndBed } from "@/components/portal/MobileDormitoryCard";
 import { formatKoreanDateTime } from "@/utils/portalDateUtils";
 import { secureStorage } from "@/utils/secureStorage";
@@ -248,17 +250,6 @@ function mapPaymentType(code?: string): string {
 }
 
 /**
- * 서약서 동의여부 매핑
- */
-function mapConsentStatus(status?: string): string {
-  if (!status) return "-";
-  const trimmed = status.trim();
-  if (trimmed === "1" || trimmed === "Y" || trimmed === "동의") return "동의완료";
-  if (trimmed === "0" || trimmed === "N" || trimmed === "미동의") return "미동의";
-  return trimmed;
-}
-
-/**
  * 공공요금 납부상태 매핑
  */
 function mapPaymentStatus(status?: string): string {
@@ -361,18 +352,36 @@ const SHOW_DEBUG_PANEL = false;
 export default function PortalDormitoryPage() {
   const { t } = useTranslation("dormitory");
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   useSetHeader({
     title: t("portalInfo.pageTitle"),
   });
+
+  const initialTabParam = searchParams.get("tab") as ActiveTab | null;
+  const validTabs: ActiveTab[] = [
+    "address",
+    "reward",
+    "inout",
+    "apply",
+    "payment",
+    "utility",
+    "pledge",
+    "academic",
+  ];
+  const resolvedInitialTab: ActiveTab =
+    initialTabParam && validTabs.includes(initialTabParam) ? initialTabParam : "address";
 
   const [dormInfo, setDormInfo] = useState<DormitoryStudentInfo | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("");
   const [isPortalAccountModalOpen, setIsPortalAccountModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<ActiveTab>("address");
+  const [activeTab, setActiveTab] = useState<ActiveTab>(resolvedInitialTab);
   const [showRawFields, setShowRawFields] = useState(false);
+  const [isSubmittingPledge, setIsSubmittingPledge] = useState(false);
+  const [pledgeSubmitError, setPledgeSubmitError] = useState<string | null>(null);
+  const [pledgeSubmitSuccess, setPledgeSubmitSuccess] = useState<string | null>(null);
 
   // 진행 진단 로그 상태
   const [logs, setLogs] = useState<Array<{
@@ -709,6 +718,57 @@ export default function PortalDormitoryPage() {
     },
     [addLog, navigate]
   );
+
+  const handleSubmitPledge = useCallback(async () => {
+    if (!guardPortalAgent({ navigate })) {
+      return;
+    }
+
+    startTimeRef.current = Date.now();
+    setIsSubmittingPledge(true);
+    setPledgeSubmitError(null);
+    setPledgeSubmitSuccess(null);
+    addLog("PLEDGE_SUBMIT_INIT", "입사서약서 제출 요청 시작", "info");
+
+    try {
+      const myStudentId = resolveCurrentStudentId();
+      const res = await submitDormitoryPledgeFromApp({
+        yy: dormInfo?.profile?.year || undefined,
+        tmGbn: dormInfo?.profile?.term || undefined,
+        stuno: myStudentId,
+      });
+
+      if (res.success && res.data) {
+        addLog("PLEDGE_SUBMIT_SUCCESS", "입사서약서 제출 및 포털 반영 검증 완료", "success");
+        setDormInfo((prev) => {
+          if (!prev) return prev;
+          const updated: DormitoryStudentInfo = {
+            ...prev,
+            rawFields: undefined,
+            rawDatasets: {},
+            pledge: res.data!,
+          };
+          void secureStorage.setCacheWithTtl(
+            STORAGE_KEY_DORMITORY_DATA,
+            updated,
+            24 * 60 * 60 * 1000,
+          );
+          return updated;
+        });
+        setPledgeSubmitSuccess("입사서약서를 제출했어요.");
+      } else {
+        const errMsg = res.errorMessage || "입사서약서 제출에 실패했어요.";
+        addLog("PLEDGE_SUBMIT_ERROR", `입사서약서 제출 실패: ${errMsg}`, "error");
+        setPledgeSubmitError(errMsg);
+      }
+    } catch (e: unknown) {
+      const errMsg = e instanceof Error ? e.message : "입사서약서 제출 중 오류가 발생했어요.";
+      addLog("PLEDGE_SUBMIT_ERROR", `입사서약서 제출 예외: ${errMsg}`, "error", String(e));
+      setPledgeSubmitError(errMsg);
+    } finally {
+      setIsSubmittingPledge(false);
+    }
+  }, [addLog, dormInfo?.profile?.term, dormInfo?.profile?.year, navigate]);
 
   const profile = dormInfo?.profile;
 
@@ -1407,45 +1467,16 @@ export default function PortalDormitoryPage() {
 
             {/* 탭 7: 입사서약서 */}
             {activeTab === "pledge" && (
-              <div>
-                {pledge ? (
-                  <DetailCard>
-                    <DetailCardHeader>
-                      <span className="status-pill merit">입사서약서</span>
-                      <span className="sub-text">{pledge.consentDate ? `동의일자: ${formatPortalTimestamp(pledge.consentDate)}` : ""}</span>
-                    </DetailCardHeader>
-                    <DetailRow>
-                      <span className="k">동의여부</span>
-                      <span className="v font-bold">{mapConsentStatus(pledge.consentStatus)}</span>
-                    </DetailRow>
-                    {pledge.studentInfo ? (
-                      <DetailRow>
-                        <span className="k">학생정보</span>
-                        <span className="v">{pledge.studentInfo}</span>
-                      </DetailRow>
-                    ) : null}
-                    {pledge.documentContent ? (
-                      <PledgeContentBox>
-                        {pledge.documentContent}
-                      </PledgeContentBox>
-                    ) : null}
-                  </DetailCard>
-                ) : (
-                  <EmptyActionCard>
-                    <Inbox size={24} color="var(--text-tertiary)" />
-                    <span className="empty-title">입사서약서 체결 내역이 없습니다</span>
-                    <span className="empty-desc">포털 시스템에서 서약서 상세 체결 정보를 불러올 수 있습니다.</span>
-                    <CapsuleButton
-                      variant="brand"
-                      disabled={tabLoading === "pledge"}
-                      onClick={() => handleFetchTabSpecific("pledge")}
-                    >
-                      <RefreshCw size={13} className={tabLoading === "pledge" ? "spin" : ""} style={{ marginRight: 6 }} />
-                      {tabLoading === "pledge" ? "조회 중..." : "서약서 내역 불러오기"}
-                    </CapsuleButton>
-                  </EmptyActionCard>
-                )}
-              </div>
+              <DormitoryPledgePanel
+                pledge={pledge}
+                isLoadingPledge={tabLoading === "pledge"}
+                isSubmitting={isSubmittingPledge}
+                submitError={pledgeSubmitError}
+                submitSuccessMessage={pledgeSubmitSuccess}
+                onRefreshPledge={() => handleFetchTabSpecific("pledge")}
+                onSubmitPledge={handleSubmitPledge}
+                formatConsentDate={formatPortalTimestamp}
+              />
             )}
 
             {/* 탭 8: 학적/학생정보 */}
@@ -2140,21 +2171,6 @@ const EmptyActionCard = styled.div`
     color: var(--text-tertiary);
     margin-bottom: 4px;
   }
-`;
-
-const PledgeContentBox = styled.div`
-  margin-top: 6px;
-  padding: 12px;
-  background-color: var(--bg-subtle);
-  border-radius: var(--radius-sm);
-  ${typography.caption1}
-  line-height: 1.5;
-  color: var(--text-secondary);
-  white-space: pre-wrap;
-  max-height: 180px;
-  overflow-y: auto;
-  width: 100%;
-  box-sizing: border-box;
 `;
 
 const DebugSection = styled.div`
