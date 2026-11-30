@@ -1,6 +1,7 @@
 import mixpanel from "mixpanel-browser";
 import { getSessionId } from "@/utils/session";
 import { APP_VERSION, getOsHeaderValue } from "@/utils/deviceInfo";
+import { getMobilePlatform, isOfficialApp } from "@/utils/getMobilePlatform";
 
 const MIXPANEL_TOKEN = import.meta.env.VITE_MIXPANEL_TOKEN;
 const rawRecordPercent = Number(import.meta.env.VITE_MIXPANEL_RECORD_PERCENT);
@@ -26,9 +27,16 @@ export const initMixpanel = () => {
     });
 
     // 모든 이벤트에 공통으로 포함될 전역 속성 등록
+    const mobilePlatform = getMobilePlatform();
+    const isWebView = isOfficialApp();
     mixpanel.register({
       platform: "Web",
       service_name: "unidorm-web",
+      execution_env: isWebView ? "app_webview" : "web_browser",
+      is_app_webview: isWebView,
+      os: getOsHeaderValue(),
+      mobile_platform: mobilePlatform,
+      web_version: APP_VERSION,
     });
   } else {
     if (import.meta.env.DEV) {
@@ -196,10 +204,26 @@ export const mixpanelTrack = {
   moreClicked: (sectionName: string, location: string) => {
     trackEvent("더보기 클릭", { section_name: sectionName, location });
   },
-  searchPerformed: (params: { location: string; resultCount: number }) => {
+  searchPerformed: (params: {
+    location: string;
+    resultCount: number;
+    searchId?: string;
+    hasResults?: boolean;
+  }) => {
     trackEvent("검색 수행", {
       location: params.location,
       result_count: params.resultCount,
+      ...(params.searchId !== undefined && { search_id: params.searchId }),
+      ...(params.hasResults !== undefined && { has_results: params.hasResults }),
+    });
+  },
+  noticeSearchResultClicked: (params: {
+    searchId?: string;
+    noticeId: number | string;
+  }) => {
+    trackEvent("공지 검색 결과 클릭", {
+      ...(params.searchId !== undefined && { search_id: params.searchId }),
+      notice_id: params.noticeId,
     });
   },
   categoryFiltered: (
@@ -250,6 +274,9 @@ export const mixpanelTrack = {
   },
 
   // --- 4. 사용자 액션 (Actions) ---
+  postStarted: (boardType: string, location: string) => {
+    trackEvent("게시글 작성 시작", { board_type: boardType, location });
+  },
   postCreated: (boardType: string, location: string) => {
     trackEvent("게시글 작성 완료", { board_type: boardType, location });
   },
@@ -294,7 +321,7 @@ export const mixpanelTrack = {
     trackEvent("앱 설치 유도 노출", { location });
   },
   appInstallClicked: (platform: string, location: string) => {
-    trackEvent("앱 설치 클릭", { platform, location });
+    trackEvent("스토어 이동 클릭", { platform, location });
   },
   externalLinkClicked: (linkName: string, url: string, location: string) => {
     trackEvent("외부 링크 이동", {
@@ -480,6 +507,48 @@ export const mixpanelTrack = {
       room_id: params.roomId,
       room_type: params.roomType,
     });
+  },
+
+  // --- 11. 챗불이 AI & 폼·설문 퍼널 ---
+  chatBuliOpened: (entrySource: string) => {
+    trackEvent("챗불이 열기", { entry_source: entrySource });
+  },
+  chatBuliQuestionSubmitted: (params: {
+    requestId: string;
+    entrySource: string;
+  }) => {
+    trackEvent("챗불이 질문 제출", {
+      request_id: params.requestId,
+      entry_source: params.entrySource,
+    });
+  },
+  chatBuliResponseCompleted: (params: {
+    requestId: string;
+    entrySource: string;
+    status: "success" | "error" | "abort";
+    firstResponseMs?: number;
+    totalMs?: number;
+    errorType?: string;
+  }) => {
+    trackEvent("챗불이 응답 결과", {
+      request_id: params.requestId,
+      entry_source: params.entrySource,
+      status: params.status,
+      ...(params.firstResponseMs !== undefined && {
+        first_response_ms: params.firstResponseMs,
+      }),
+      ...(params.totalMs !== undefined && { total_ms: params.totalMs }),
+      ...(params.errorType !== undefined && { error_type: params.errorType }),
+    });
+  },
+  formViewed: (formId: number | string) => {
+    trackEvent("폼 상세 열람", { form_id: formId });
+  },
+  formStarted: (formId: number | string) => {
+    trackEvent("폼 작성 시작", { form_id: formId });
+  },
+  formSubmitted: (formId: number | string) => {
+    trackEvent("form_submit", { form_id: formId });
   },
 };
 
