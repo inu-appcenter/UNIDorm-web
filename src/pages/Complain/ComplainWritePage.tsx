@@ -365,7 +365,7 @@ export default function ComplainWritePage() {
   useSetHeader({ title: `생활원 민원 ${isEditMode ? "수정" : "작성"}` });
 
   return (
-    <Wrapper>
+    <Wrapper data-mp-mask="true">
       {(isLoading || isDetailLoading) && (
         <LoadingSpinner
           overlay

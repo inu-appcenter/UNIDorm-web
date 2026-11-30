@@ -79,7 +79,7 @@ export default function TipListPage() {
       {isAdmin && (
         <WriteButton
           onClick={() => {
-            mixpanelTrack.postCreated("꿀팁_시작", "꿀팁리스트");
+            mixpanelTrack.postStarted("꿀팁", "꿀팁리스트");
             navigate("/tips/write");
 
           }}
