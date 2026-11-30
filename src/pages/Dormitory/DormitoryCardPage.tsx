@@ -7,6 +7,7 @@ import { mixpanelTrack } from "@/utils/mixpanel";
 import {
   DormitoryStudentInfo,
   DormitoryInOutItem,
+  isPledgeConsented,
   parseDormitoryStudentInfo,
 } from "@/utils/ssvParser";
 import { secureStorage } from "@/utils/secureStorage";
@@ -1177,6 +1178,20 @@ export default function MobileDormitoryCardPage() {
 
       <PortalSyncProgressModal isOpen={isRefreshing} />
 
+      {isCurrentlyResident &&
+        dormInfo?.pledge &&
+        !isPledgeConsented(dormInfo.pledge.consentStatus) && (
+          <PledgeNoticeBar>
+            <PledgeNoticeText>입사서약서를 아직 제출하지 않았어요</PledgeNoticeText>
+            <PledgeActionButton
+              type="button"
+              onClick={() => navigate(`${PATHS.DORMITORY_INFO}?tab=pledge`)}
+            >
+              제출하기
+            </PledgeActionButton>
+          </PledgeNoticeBar>
+        )}
+
       <BottomButtonWrapper>
         <DormitoryInfoButton
           type="button"
@@ -1200,6 +1215,39 @@ const spinKeyframes = keyframes`
   to {
     transform: rotate(360deg);
   }
+`;
+
+const PledgeNoticeBar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 146, 0, 0.12);
+  border-radius: 14px;
+  box-sizing: border-box;
+`;
+
+const PledgeNoticeText = styled.span`
+  font-size: 13px;
+  font-weight: 600;
+  color: #9e5300;
+  word-break: keep-all;
+`;
+
+const PledgeActionButton = styled.button`
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--interactive-primary, #3182f6);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 `;
 
 const SyncInfoBar = styled.div`

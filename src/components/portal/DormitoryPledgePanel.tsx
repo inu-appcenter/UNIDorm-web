@@ -1,0 +1,349 @@
+import { useEffect, useState } from "react";
+import styled from "styled-components";
+import CapsuleButton from "@/components/common/CapsuleButton";
+import PortalConfirmModal from "@/components/portal/PortalConfirmModal";
+import { typography } from "@/styles/unidormTypography";
+import { DormitoryPledgeItem, isPledgeConsented } from "@/utils/ssvParser";
+
+export interface DormitoryPledgePanelProps {
+  pledge: DormitoryPledgeItem | null;
+  isLoadingPledge: boolean;
+  isSubmitting: boolean;
+  submitError: string | null;
+  submitSuccessMessage: string | null;
+  onRefreshPledge: () => void;
+  onSubmitPledge: () => Promise<void>;
+  formatConsentDate: (raw?: string) => string;
+}
+
+export default function DormitoryPledgePanel({
+  pledge,
+  isLoadingPledge,
+  isSubmitting,
+  submitError,
+  submitSuccessMessage,
+  onRefreshPledge,
+  onSubmitPledge,
+  formatConsentDate,
+}: DormitoryPledgePanelProps) {
+  const [agreed, setAgreed] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const isConsented = Boolean(pledge && isPledgeConsented(pledge.consentStatus));
+
+  useEffect(() => {
+    setAgreed(false);
+  }, [pledge?.consentStatus, pledge?.documentContent, isConsented]);
+
+  if (!pledge) {
+    return (
+      <EmptyCard>
+        <EmptyTitle>입사서약서 내역이 없어요</EmptyTitle>
+        <EmptyDesc>
+          포털에서 입사서약서를 불러와 내용을 확인하고 제출할 수 있어요.
+        </EmptyDesc>
+        <CapsuleButton
+          variant="brand"
+          disabled={isLoadingPledge}
+          loading={isLoadingPledge}
+          onClick={onRefreshPledge}
+        >
+          {isLoadingPledge ? "불러오는 중..." : "서약서 불러오기"}
+        </CapsuleButton>
+      </EmptyCard>
+    );
+  }
+
+  return (
+    <Wrapper>
+      <PledgeCard>
+        <HeaderRow>
+          <HeaderLeft>
+            <SectionTitle>입사서약서</SectionTitle>
+            <StatusBadge $consented={isConsented}>
+              {isConsented ? "동의완료" : "미제출"}
+            </StatusBadge>
+          </HeaderLeft>
+          {pledge.consentDate ? (
+            <DateCaption>
+              동의일자 {formatConsentDate(pledge.consentDate)}
+            </DateCaption>
+          ) : null}
+        </HeaderRow>
+
+        {pledge.studentInfo ? (
+          <MetaRow>
+            <MetaLabel>학생정보</MetaLabel>
+            <MetaValue>{pledge.studentInfo}</MetaValue>
+          </MetaRow>
+        ) : null}
+
+        {pledge.documentContent ? (
+          <DocumentBox tabIndex={0} aria-label="입사서약서 전문">
+            {pledge.documentContent}
+          </DocumentBox>
+        ) : (
+          <MissingDocNotice>
+            서약서 본문을 불러오지 못했어요. 새로고침 후 다시 확인해 주세요.
+          </MissingDocNotice>
+        )}
+
+        {submitSuccessMessage ? (
+          <SuccessBanner role="status">{submitSuccessMessage}</SuccessBanner>
+        ) : null}
+
+        {!isConsented ? (
+          <SubmitSection>
+            <ConsentLabel $disabled={isSubmitting}>
+              <ConsentCheckbox
+                type="checkbox"
+                checked={agreed}
+                disabled={isSubmitting}
+                onChange={(e) => setAgreed(e.target.checked)}
+              />
+              <ConsentText>
+                위 입사서약서 내용을 모두 확인했고 동의해요
+              </ConsentText>
+            </ConsentLabel>
+
+            {submitError ? (
+              <ErrorBanner role="alert">{submitError}</ErrorBanner>
+            ) : null}
+
+            <CapsuleButton
+              variant="brand"
+              fullWidth
+              disabled={!agreed || isSubmitting}
+              loading={isSubmitting}
+              onClick={() => setConfirmOpen(true)}
+            >
+              {isSubmitting ? "제출하고 있어요..." : "입사서약서 제출하기"}
+            </CapsuleButton>
+          </SubmitSection>
+        ) : null}
+      </PledgeCard>
+
+      <PortalConfirmModal
+        isOpen={confirmOpen}
+        onClose={() => {
+          if (!isSubmitting) setConfirmOpen(false);
+        }}
+        closeOnOverlayClick={!isSubmitting}
+        title="입사서약서를 제출할까요?"
+        description="제출한 뒤에는 취소할 수 없어요. 서약서 내용을 모두 확인하셨다면 제출해 주세요."
+        secondaryButton={{
+          text: "취소",
+          onClick: () => setConfirmOpen(false),
+          disabled: isSubmitting,
+        }}
+        primaryButton={{
+          text: "제출하기",
+          variant: "brand",
+          loading: isSubmitting,
+          disabled: isSubmitting,
+          onClick: async () => {
+            setConfirmOpen(false);
+            await onSubmitPledge();
+          },
+        }}
+      />
+    </Wrapper>
+  );
+}
+
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+`;
+
+const EmptyCard = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 36px 20px;
+  background-color: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  width: 100%;
+  box-sizing: border-box;
+`;
+
+const EmptyTitle = styled.div`
+  ${typography.title2}
+  color: var(--text-primary);
+  word-break: keep-all;
+`;
+
+const EmptyDesc = styled.p`
+  margin: 0 0 6px;
+  ${typography.caption1}
+  color: var(--text-tertiary);
+  line-height: 1.5;
+  word-break: keep-all;
+`;
+
+const PledgeCard = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px;
+  background-color: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  width: 100%;
+  box-sizing: border-box;
+`;
+
+const HeaderRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+`;
+
+const HeaderLeft = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+`;
+
+const SectionTitle = styled.h3`
+  margin: 0;
+  ${typography.title2}
+  color: var(--text-primary);
+`;
+
+const StatusBadge = styled.span<{ $consented: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: ${({ $consented }) =>
+    $consented ? "rgba(0, 191, 64, 0.12)" : "rgba(255, 146, 0, 0.14)"};
+  color: ${({ $consented }) => ($consented ? "#008f30" : "#b86200")};
+`;
+
+const DateCaption = styled.span`
+  ${typography.caption1}
+  color: var(--text-tertiary);
+`;
+
+const MetaRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+`;
+
+const MetaLabel = styled.span`
+  ${typography.caption1}
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+`;
+
+const MetaValue = styled.span`
+  ${typography.label1}
+  color: var(--text-primary);
+  text-align: right;
+  word-break: keep-all;
+`;
+
+const DocumentBox = styled.div`
+  padding: 14px;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+  ${typography.caption1}
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: keep-all;
+  max-height: 360px;
+  overflow-y: auto;
+  width: 100%;
+  box-sizing: border-box;
+
+  &:focus-visible {
+    outline: 2px solid var(--interactive-primary);
+    outline-offset: 2px;
+  }
+`;
+
+const MissingDocNotice = styled.div`
+  padding: 14px;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+  ${typography.caption1}
+  color: var(--text-tertiary);
+  word-break: keep-all;
+`;
+
+const SubmitSection = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-default);
+`;
+
+const ConsentLabel = styled.label<{ $disabled: boolean }>`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 4px;
+  cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
+  user-select: none;
+`;
+
+const ConsentCheckbox = styled.input`
+  width: 20px;
+  height: 20px;
+  accent-color: var(--interactive-primary);
+  cursor: inherit;
+  flex-shrink: 0;
+
+  &:focus-visible {
+    outline: 2px solid var(--interactive-primary);
+    outline-offset: 2px;
+  }
+`;
+
+const ConsentText = styled.span`
+  ${typography.label1}
+  color: var(--text-primary);
+  line-height: 1.45;
+  word-break: keep-all;
+`;
+
+const ErrorBanner = styled.div`
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(240, 68, 82, 0.08);
+  color: #d92d3a;
+  ${typography.caption1}
+  line-height: 1.5;
+  word-break: keep-all;
+`;
+
+const SuccessBanner = styled.div`
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(0, 191, 64, 0.1);
+  color: #008f30;
+  ${typography.caption1}
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+`;

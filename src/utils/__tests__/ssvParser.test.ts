@@ -6,6 +6,8 @@ import {
   parseTlsnTimetableList,
   parseFullAcademicReport,
   parseDormitoryStudentInfo,
+  parseSsvTransactionResult,
+  isPledgeConsented,
 } from "../ssvParser";
 
 describe("Academic SSV Parser (Web Centralized)", () => {
@@ -521,6 +523,42 @@ describe("Academic SSV Parser (Web Centralized)", () => {
       expect(restored.inOutList[0].status).toBe("01");
       expect(restored.status).toBe("01");
       expect(restored.studentDormNo).toBe("03205052");
+    });
+  });
+
+  describe("입사서약서 동의 판별 및 트랜잭션 응답 파서", () => {
+    it("isPledgeConsented는 1, Y, 동의, 동의완료만 true로 판별해야 한다", () => {
+      expect(isPledgeConsented("1")).toBe(true);
+      expect(isPledgeConsented("y")).toBe(true);
+      expect(isPledgeConsented("동의")).toBe(true);
+      expect(isPledgeConsented("동의완료")).toBe(true);
+      expect(isPledgeConsented("0")).toBe(false);
+      expect(isPledgeConsented("N")).toBe(false);
+      expect(isPledgeConsented("")).toBe(false);
+      expect(isPledgeConsented(undefined)).toBe(false);
+    });
+
+    it("parseSsvTransactionResult는 ErrorCode:int=0을 성공으로 파싱해야 한다", () => {
+      const ssv = `SSV:utf-8${RECORD_SEPARATOR}ErrorCode:int=0${RECORD_SEPARATOR}ErrorMsg:string=처리되었습니다.${RECORD_SEPARATOR}`;
+      expect(parseSsvTransactionResult(ssv)).toEqual({
+        ok: true,
+        errorCode: 0,
+        errorMessage: "처리되었습니다.",
+      });
+    });
+
+    it("parseSsvTransactionResult는 ErrorCode가 0이 아니면 실패와 ErrorMsg를 반환해야 한다", () => {
+      const ssv = `SSV:utf-8${RECORD_SEPARATOR}ErrorCode:int=-1${RECORD_SEPARATOR}ErrorMsg:string=권한이 없습니다.${RECORD_SEPARATOR}`;
+      expect(parseSsvTransactionResult(ssv)).toEqual({
+        ok: false,
+        errorCode: -1,
+        errorMessage: "권한이 없습니다.",
+      });
+    });
+
+    it("parseSsvTransactionResult는 빈 응답이나 ErrorCode 누락 시 실패를 반환해야 한다", () => {
+      expect(parseSsvTransactionResult("").ok).toBe(false);
+      expect(parseSsvTransactionResult("SSV:utf-8").ok).toBe(false);
     });
   });
 });
