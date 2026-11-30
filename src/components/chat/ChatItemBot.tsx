@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import ChatMessageContent from "./ChatMessageContent";
 import ChatBuliLogo from "@/assets/ai-chat/챗불이로고.svg";
 import useAIChatStore from "@/stores/useAIChatStore";
@@ -27,6 +28,7 @@ const ChatItemBot = ({
   onMoveToAIChat,
   onAskHere,
 }: Props) => {
+  const { t } = useTranslation("chat");
   const openChat = useAIChatStore((state) => state.openChat);
 
   // isChatBuli가 명시되지 않은 경우 title을 기반으로 자동 판정
@@ -34,7 +36,7 @@ const ChatItemBot = ({
     isChatBuli !== undefined ? isChatBuli : title === "챗불이";
 
   const displayTitle =
-    title || (isAIChatBuli ? "챗불이" : "공지봇");
+    title || (isAIChatBuli ? t("bot.chatbuli") : t("bot.noticeBot"));
   const displaySubtitle =
     subtitle ||
     (isAIChatBuli ? "기숙사 생활 도우미" : "인천대 기숙사 채팅도우미");
@@ -74,18 +76,16 @@ const ChatItemBot = ({
           <CardFooter>
             <PrimaryActionButton type="button" onClick={handleMoveToAIChat}>
               <ButtonLogo src={ChatBuliLogo} alt="" />
-              챗불이로 이동
+              {t("bot.goToChatbuli")}
             </PrimaryActionButton>
             {onAskHere && (
               <SecondaryActionButton type="button" onClick={onAskHere}>
                 <MessageSquarePlus size={14} />
-                여기서 질문
+                {t("bot.askChatbuli")}
               </SecondaryActionButton>
             )}
             <DisclaimerText>
-              챗불이는 AI이며, 인천대학교의 공식 답변이 아니에요.
-              <br />
-              실수할 수 있으니, 중요한 정보는 직접 확인하세요.
+              {t("bot.aiDisclaimer")}
             </DisclaimerText>
           </CardFooter>
         )}

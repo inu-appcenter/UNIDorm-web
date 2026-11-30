@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { OpenChatTab as OpenChatTabType } from "@/types/openchat";
 import useUserStore from "@/stores/useUserStore.ts";
+import { translateDormitory } from "@/utils/i18nMappings";
 
 interface Props {
   selectedTab: OpenChatTabType;
@@ -19,7 +20,7 @@ export default function OpenChatTab({
 
   const tabs: { label: string; value: OpenChatTabType }[] = [
     { label: t("chat:tabs.my"), value: "MY" },
-    { label: dormType ? dormType : t("chat:room.dormFallback", { defaultValue: "기숙사" }), value: "DORMITORY" },
+    { label: dormType ? translateDormitory(dormType) : t("chat:openChatExtra.dormFallback"), value: "DORMITORY" },
     { label: t("chat:tabs.open"), value: "ALL" },
   ];
 
