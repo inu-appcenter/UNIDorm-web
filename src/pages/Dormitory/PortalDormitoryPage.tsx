@@ -946,7 +946,7 @@ export default function PortalDormitoryPage() {
         </ActionBar>
 
         {/* 1. 상단 사생정보 카드 */}
-        <SectionBlock as="section">
+        <SectionBlock as="section" data-mp-mask="true">
           <SectionHeader>
             <span className="title">기본 사생정보</span>
             {year && term ? (

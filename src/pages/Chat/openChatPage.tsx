@@ -96,7 +96,7 @@ function RoommateChatCard({
             <RoomName>
               {room.partnerName || room.opponentNickname || "익명"}
             </RoomName>
-            <LastMessage>
+            <LastMessage data-mp-mask="true">
               {formatChatMessagePreview(
                 room.lastMessage,
                 "대화 내역이 없습니다.",

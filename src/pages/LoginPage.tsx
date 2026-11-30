@@ -111,20 +111,22 @@ export default function LoginPage() {
           {isFreshmanLoginEnabled ? t("login.freshmanHint") : null}
         </AuthDescription>
 
-        <AuthInputGroup>
+        <AuthInputGroup data-mp-mask="true">
           <h3>{t("login.idLabel")}</h3>
           <StyledInput
             value={studentNumber}
             onChange={(e) => setStudentNumber(e.target.value)}
+            autoComplete="username"
           />
         </AuthInputGroup>
 
-        <AuthInputGroup>
+        <AuthInputGroup data-mp-mask="true">
           <h3>{t("login.passwordLabel")}</h3>
           <StyledInput
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
           />
         </AuthInputGroup>
       </div>
