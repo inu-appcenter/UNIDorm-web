@@ -33,7 +33,7 @@ const MyPage = () => {
 
   //마이페이지 진입 (믹스패널)
   useEffect(() => {
-    mixpanelTrack.myPageViewed(isLoggedIn);
+    // 페이지 조회는 공통 라우터(ScrollToTop)에서 1회 기록하므로 중복 호출하지 않음
   }, [isLoggedIn]);
 
   useEffect(() => {

@@ -796,10 +796,7 @@ export default function MobileDormitoryCardPage() {
     !hasValidData ||
     (isForceOnboarding && (!isCurrentlyResident || isSemesterExpired));
 
-  // 1. 페이지 진입 트래킹
-  useEffect(() => {
-    mixpanelTrack.dormitoryCardPageViewed();
-  }, []);
+  // 1. 페이지 진입 트래킹은 공통 라우터(ScrollToTop)에서 1회 기록하므로 중복 호출하지 않음
 
   // 2. 발급 상태 결과 트래킹 (온보딩 노출 / 비사생 차단 / 발급 성공)
   useEffect(() => {

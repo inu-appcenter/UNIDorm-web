@@ -159,6 +159,17 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
         record_mask_text_selector: ".mp-mask, [data-mp-mask]",
       }),
     );
+    expect(mixpanel.register).toHaveBeenCalledWith(
+      expect.objectContaining({
+        platform: "Web",
+        service_name: "unidorm-web",
+        execution_env: expect.stringMatching(/^(app_webview|web_browser)$/),
+        is_app_webview: expect.any(Boolean),
+        os: expect.any(String),
+        mobile_platform: expect.any(String),
+        web_version: expect.any(String),
+      }),
+    );
   });
 
   it("로그인/로그아웃 사용자 연결(identify → Logout → reset) 순서가 올바르게 동작해야 한다", () => {
@@ -222,5 +233,83 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
 
   it("미사용 A안 이벤트(complaintEntryClick)는 제거되어야 한다", () => {
     expect((mixpanelTrack as Record<string, unknown>).complaintEntryClick).toBeUndefined();
+  });
+
+  it("꿀팁 작성 시작과 완료 이벤트가 board_type '꿀팁'으로 분리되어야 한다", () => {
+    mixpanelTrack.postStarted("꿀팁", "꿀팁리스트");
+    mixpanelTrack.postCreated("꿀팁", "꿀팁작성페이지");
+
+    expect(mixpanel.track).toHaveBeenNthCalledWith(1, "게시글 작성 시작", {
+      board_type: "꿀팁",
+      location: "꿀팁리스트",
+    });
+    expect(mixpanel.track).toHaveBeenNthCalledWith(2, "게시글 작성 완료", {
+      board_type: "꿀팁",
+      location: "꿀팁작성페이지",
+    });
+  });
+
+  it("스토어 이동 클릭 이벤트명이 '스토어 이동 클릭'으로 전송되어야 한다", () => {
+    mixpanelTrack.appInstallClicked("ios", "홈");
+    expect(mixpanel.track).toHaveBeenCalledWith("스토어 이동 클릭", {
+      platform: "ios",
+      location: "홈",
+    });
+  });
+
+  it("공지 검색 전환·챗불이 AI·폼 설문 퍼널이 원문 없이 ID 기준으로 전송되어야 한다", () => {
+    mixpanelTrack.searchPerformed({
+      location: "공지사항_리스트",
+      resultCount: 3,
+      searchId: "search_1",
+      hasResults: true,
+    });
+    mixpanelTrack.noticeSearchResultClicked({
+      searchId: "search_1",
+      noticeId: 99,
+    });
+    mixpanelTrack.chatBuliOpened("공지사항_AI개요");
+    mixpanelTrack.chatBuliQuestionSubmitted({
+      requestId: "req_1",
+      entrySource: "공지_AI개요",
+    });
+    mixpanelTrack.chatBuliResponseCompleted({
+      requestId: "req_1",
+      entrySource: "공지_AI개요",
+      status: "success",
+      firstResponseMs: 320,
+      totalMs: 1200,
+    });
+    mixpanelTrack.formViewed(10);
+    mixpanelTrack.formStarted(10);
+    mixpanelTrack.formSubmitted(10);
+
+    expect(mixpanel.track).toHaveBeenCalledWith("검색 수행", {
+      location: "공지사항_리스트",
+      result_count: 3,
+      search_id: "search_1",
+      has_results: true,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("공지 검색 결과 클릭", {
+      search_id: "search_1",
+      notice_id: 99,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("챗불이 열기", {
+      entry_source: "공지사항_AI개요",
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("챗불이 질문 제출", {
+      request_id: "req_1",
+      entry_source: "공지_AI개요",
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("챗불이 응답 결과", {
+      request_id: "req_1",
+      entry_source: "공지_AI개요",
+      status: "success",
+      first_response_ms: 320,
+      total_ms: 1200,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("폼 상세 열람", { form_id: 10 });
+    expect(mixpanel.track).toHaveBeenCalledWith("폼 작성 시작", { form_id: 10 });
+    expect(mixpanel.track).toHaveBeenCalledWith("form_submit", { form_id: 10 });
   });
 });

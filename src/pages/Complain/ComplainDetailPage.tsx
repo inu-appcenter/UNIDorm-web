@@ -146,7 +146,7 @@ const ComplainDetailPage = () => {
   useSetHeader(headerConfig);
 
   return (
-    <ComplainListPageWrapper>
+    <ComplainListPageWrapper data-mp-mask="true">
       {isLoading ? (
         <LoadingSpinner message="민원 상세 정보를 불러오는 중..." />
       ) : complaint ? (

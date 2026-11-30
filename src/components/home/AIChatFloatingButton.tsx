@@ -46,6 +46,7 @@ const AIChatFloatingButton = () => {
   const handleToggleChat = () => {
     if (!isOpen) {
       mixpanelTrack.featureClicked("챗불이", location.pathname);
+      mixpanelTrack.chatBuliOpened(location.pathname);
     }
     toggleChat();
   };
