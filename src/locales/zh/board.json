@@ -62,7 +62,9 @@
       "emptyFiltered": "没有符合条件的投诉。",
       "emptyDefault": "暂未提交任何投诉。",
       "resetFiltersBtn": "重置筛选条件",
-      "writeBtn": "✏️ 提交投诉"
+      "writeBtn": "✏️ 提交投诉",
+      "appOnlyPopupTitle": "投诉处理状态通知仅在应用内提供",
+      "appOnlyPopupMessage": "请前往应用商店安装 UNIDorm 应用后登录。"
     },
     "card": {
       "gotoDetail": "查看详情 >",
@@ -122,6 +124,8 @@
     "loadingList": "正在加载拼单列表...",
     "emptyFiltered": "没有符合条件的拼单。",
     "writeBtn": "✏️ 发布",
+    "popupTitle": "设置您关注的帖子通知吧！",
+    "popupMessage": "已有 {{count}} 位 UNI 开启了新帖通知。\n现在就来发布拼单帖吧！",
     "priceUnit": "{{price}}韩元",
     "viewsCount": "浏览 {{count}}",
     "peopleAlt": "人数图标",

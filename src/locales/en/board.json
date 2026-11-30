@@ -62,7 +62,9 @@
       "emptyFiltered": "No reports match your filters.",
       "emptyDefault": "You haven't submitted any reports yet.",
       "resetFiltersBtn": "Reset filters",
-      "writeBtn": "✏️ Submit Report"
+      "writeBtn": "✏️ Submit Report",
+      "appOnlyPopupTitle": "Report status alerts are app-only",
+      "appOnlyPopupMessage": "Install the UNIDorm app from the store and sign in."
     },
     "card": {
       "gotoDetail": "View Details >",
@@ -122,6 +124,8 @@
     "loadingList": "Loading group buys...",
     "emptyFiltered": "No group buys match your filters.",
     "writeBtn": "✏️ Write",
+    "popupTitle": "Set up alerts for posts you want!",
+    "popupMessage": "{{count}} UNIs have already enabled new post alerts.\nCreate a group buy post right now!",
     "priceUnit": "{{price}} KRW",
     "viewsCount": "{{count}} views",
     "peopleAlt": "Views icon",

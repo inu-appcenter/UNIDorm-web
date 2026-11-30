@@ -62,7 +62,9 @@
       "emptyFiltered": "해당 조건에 일치하는 민원이 없습니다.",
       "emptyDefault": "접수하신 민원이 아직 없습니다.",
       "resetFiltersBtn": "검색 조건 초기화하기",
-      "writeBtn": "✏️ 민원 작성"
+      "writeBtn": "✏️ 민원 작성",
+      "appOnlyPopupTitle": "민원 처리 상태 알림은 앱에서만 받을 수 있어요",
+      "appOnlyPopupMessage": "스토어에서 유니돔 앱을 설치 후 로그인하세요."
     },
     "card": {
       "gotoDetail": "민원 상세보기 >",
@@ -122,6 +124,8 @@
     "loadingList": "공동구매 목록을 불러오는 중...",
     "emptyFiltered": "해당 조건의 공동구매가 없습니다.",
     "writeBtn": "✏️ 글쓰기",
+    "popupTitle": "원하는 게시글 알림을 설정해보세요!",
+    "popupMessage": "벌써 {{count}}명의 UNI들이 새 글 알림을 설정했어요.\n지금 바로 공동구매 글을 작성해보세요!",
     "priceUnit": "{{price}}원",
     "viewsCount": "조회수 {{count}}",
     "peopleAlt": "인원 아이콘",

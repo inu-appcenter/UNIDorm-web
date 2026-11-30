@@ -261,5 +261,32 @@
     "validation4": "请填写性格及标题。",
     "editComplete": "完成修改",
     "createComplete": "完成填写"
+  },
+  "detailPage": {
+    "noInfo": "暂无信息",
+    "anonymous": "匿名",
+    "loadingPost": "正在加载帖子...",
+    "loadError": "无法加载帖子。",
+    "matchedCount": "匹配 {{count}} 项",
+    "sections": {
+      "basicInfo": "基本信息",
+      "lifestyle": "生活作息",
+      "sensitive": "敏感要点"
+    },
+    "labels": {
+      "semester": "招募学期",
+      "dormType": "宿舍",
+      "stayPeriod": "在校天数",
+      "college": "学院",
+      "mbti": "MBTI",
+      "bedTime": "就寝",
+      "shower": "洗澡",
+      "sleeper": "睡眠深浅",
+      "smoking": "吸烟",
+      "snoring": "打呼噜",
+      "toothGrind": "磨牙",
+      "arrangement": "整洁习惯",
+      "religion": "宗教"
+    }
   }
 }

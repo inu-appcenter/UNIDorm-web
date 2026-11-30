@@ -261,5 +261,32 @@
     "validation4": "성향 및 제목을 모두 입력해주세요.",
     "editComplete": "수정 완료",
     "createComplete": "작성 완료"
+  },
+  "detailPage": {
+    "noInfo": "정보 없음",
+    "anonymous": "익명",
+    "loadingPost": "게시글을 불러오는 중...",
+    "loadError": "게시글을 불러오지 못했습니다.",
+    "matchedCount": "{{count}}개 항목 일치",
+    "sections": {
+      "basicInfo": "기본 정보",
+      "lifestyle": "생활패턴",
+      "sensitive": "민감 포인트"
+    },
+    "labels": {
+      "semester": "모집 학기",
+      "dormType": "기숙사",
+      "stayPeriod": "상주 기간",
+      "college": "단과대",
+      "mbti": "MBTI",
+      "bedTime": "취침",
+      "shower": "샤워",
+      "sleeper": "잠귀",
+      "smoking": "흡연",
+      "snoring": "코골이",
+      "toothGrind": "이갈이",
+      "arrangement": "정리정돈",
+      "religion": "종교"
+    }
   }
 }

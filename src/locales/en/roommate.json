@@ -261,5 +261,32 @@
     "validation4": "Please complete personality & title.",
     "editComplete": "Save Changes",
     "createComplete": "Complete"
+  },
+  "detailPage": {
+    "noInfo": "No info",
+    "anonymous": "Anonymous",
+    "loadingPost": "Loading post...",
+    "loadError": "Failed to load post.",
+    "matchedCount": "{{count}} matched",
+    "sections": {
+      "basicInfo": "Basic Info",
+      "lifestyle": "Lifestyle",
+      "sensitive": "Preferences"
+    },
+    "labels": {
+      "semester": "Semester",
+      "dormType": "Dormitory",
+      "stayPeriod": "Stay Days",
+      "college": "College",
+      "mbti": "MBTI",
+      "bedTime": "Bedtime",
+      "shower": "Shower",
+      "sleeper": "Sleep Sensitivity",
+      "smoking": "Smoking",
+      "snoring": "Snoring",
+      "toothGrind": "Teeth Grinding",
+      "arrangement": "Cleanliness",
+      "religion": "Religion"
+    }
   }
 }

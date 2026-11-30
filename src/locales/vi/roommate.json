@@ -261,5 +261,32 @@
     "validation4": "Vui lòng nhập đầy đủ tính cách và tiêu đề.",
     "editComplete": "Lưu thay đổi",
     "createComplete": "Hoàn tất"
+  },
+  "detailPage": {
+    "noInfo": "Không có thông tin",
+    "anonymous": "Ẩn danh",
+    "loadingPost": "Đang tải bài viết...",
+    "loadError": "Không thể tải bài viết.",
+    "matchedCount": "Khớp {{count}} mục",
+    "sections": {
+      "basicInfo": "Thông tin cơ bản",
+      "lifestyle": "Nhịp sinh hoạt",
+      "sensitive": "Điểm lưu ý"
+    },
+    "labels": {
+      "semester": "Học kỳ",
+      "dormType": "Ký túc xá",
+      "stayPeriod": "Ngày ở KTX",
+      "college": "Khoa/Viện",
+      "mbti": "MBTI",
+      "bedTime": "Giờ ngủ",
+      "shower": "Tắm",
+      "sleeper": "Giấc ngủ",
+      "smoking": "Hút thuốc",
+      "snoring": "Ngáy ngủ",
+      "toothGrind": "Nghiến răng",
+      "arrangement": "Ngăn nắp",
+      "religion": "Tôn giáo"
+    }
   }
 }

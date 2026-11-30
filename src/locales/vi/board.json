@@ -62,7 +62,9 @@
       "emptyFiltered": "Không có phản ánh nào khớp điều kiện.",
       "emptyDefault": "Bạn chưa gửi phản ánh nào.",
       "resetFiltersBtn": "Đặt lại điều kiện tìm kiếm",
-      "writeBtn": "✏️ Viết phản ánh"
+      "writeBtn": "✏️ Viết phản ánh",
+      "appOnlyPopupTitle": "Thông báo trạng thái phản ánh chỉ có trên ứng dụng",
+      "appOnlyPopupMessage": "Hãy cài đặt ứng dụng UNIDorm từ cửa hàng và đăng nhập."
     },
     "card": {
       "gotoDetail": "Xem chi tiết >",
@@ -122,6 +124,8 @@
     "loadingList": "Đang tải danh sách mua chung...",
     "emptyFiltered": "Không có bài mua chung nào khớp điều kiện.",
     "writeBtn": "✏️ Viết bài",
+    "popupTitle": "Thiết lập thông báo cho bài viết bạn quan tâm!",
+    "popupMessage": "Đã có {{count}} UNI bật thông báo bài mới.\nHãy đăng bài mua chung ngay nhé!",
     "priceUnit": "{{price}} KRW",
     "viewsCount": "{{count}} lượt xem",
     "peopleAlt": "Biểu tượng lượt xem",

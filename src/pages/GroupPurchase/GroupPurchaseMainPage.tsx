@@ -212,8 +212,8 @@ export default function GroupPurchaseMainPage() {
       // 오늘 날짜의 알림 상태를 가져오고, 'dismissed'가 false일 때만 알림을 생성
       if (!dailyState.dismissed) {
         return {
-          title: "원하는 게시글 알림을 설정해보세요!",
-          message: `벌써 ${dailyState.count}명의 UNI들이 새 글 알림을 설정했어요.\n지금 바로 공동구매 글을 작성해보세요!`,
+          title: t("groupPurchase.popupTitle"),
+          message: t("groupPurchase.popupMessage", { count: dailyState.count }),
         };
       }
 
