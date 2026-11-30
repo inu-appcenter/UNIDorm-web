@@ -7,9 +7,12 @@ import {
   parseTlsnTimetableList,
   parseFullAcademicReport,
   parseDormitoryStudentInfo,
+  parseSsvTransactionResult,
+  isPledgeConsented,
   TimetableCourseItem,
   FullAcademicReport,
   DormitoryStudentInfo,
+  DormitoryPledgeItem,
 } from "@/utils/ssvParser";
 import {
   DormitoryAdminDatasetType,
@@ -723,6 +726,117 @@ export async function fetchDormitoryTabSpecificFromApp(
       errorMessage: err?.message || "단일 탭 데이터 파싱 실패",
     };
   }
+}
+
+/**
+ * 포털 ERP 입사서약서 동의(제출) 실행 및 재조회 검증
+ * (dmsm0120_tab07.xfdl: saveJoinPledgeData.do -> findJoinPledgeData.do)
+ */
+export async function submitDormitoryPledgeFromApp(params?: {
+  yy?: string;
+  tmGbn?: string;
+  stuno?: string;
+}): Promise<AgentActionResult<DormitoryPledgeItem>> {
+  const now = new Date();
+  const currentYy = params?.yy || String(now.getFullYear());
+  const currentMonth = now.getMonth() + 1;
+  const defaultTm =
+    currentMonth >= 2 && currentMonth <= 6
+      ? "10"
+      : currentMonth >= 8 && currentMonth <= 12
+      ? "20"
+      : currentMonth === 7
+      ? "30"
+      : "40";
+  const currentTmGbn = params?.tmGbn || defaultTm;
+  const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
+
+  if (!targetStuno) {
+    return {
+      success: false,
+      errorCode: "MISSING_STUDENT_ID",
+      errorMessage: "학번 정보를 확인하지 못했어요. 사생 정보를 먼저 불러와 주세요.",
+    };
+  }
+
+  const RS = String.fromCharCode(30);
+  const US = String.fromCharCode(31);
+  const pledgeCondBody = `Dataset:DS_COND${RS}_RowType_${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${currentYy}${US}${currentTmGbn}${RS}`;
+
+  const instruction = {
+    actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
+    authDomain: "PORTAL",
+    request: {
+      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsm0120Ctr/saveJoinPledgeData.do?menuId=M001035&pgmId=P000886",
+      method: "POST",
+      datasetName: "DS_COND",
+      params: {
+        menuId: "M001035",
+        pgmId: "P000886",
+        yy: currentYy,
+        tmGbn: currentTmGbn,
+        stuno: targetStuno,
+        persNo: targetStuno,
+      },
+      data: {
+        yy: currentYy,
+        tmGbn: currentTmGbn,
+        stuno: targetStuno,
+        persNo: targetStuno,
+      },
+      batchRequests: [
+        {
+          key: "savePledge",
+          url: "/aff/dmty/Dmsm0120Ctr/saveJoinPledgeData.do",
+          menuId: "M001035",
+          pgmId: "P000886",
+          body: pledgeCondBody,
+        },
+      ],
+    },
+  };
+
+  const saveRes = await sendBridgeAction<any>("executeAgentAction", { instruction }, 45000);
+  if (!saveRes.success) {
+    return {
+      success: false,
+      errorCode: saveRes.errorCode,
+      errorMessage: saveRes.errorMessage || "입사서약서 제출에 실패했어요.",
+    };
+  }
+
+  const rawSaveSsv =
+    typeof saveRes.data === "string"
+      ? saveRes.data
+      : (saveRes.data?.savePledge ?? saveRes.data?.ssv ?? "");
+  const txResult = parseSsvTransactionResult(rawSaveSsv);
+  if (!txResult.ok) {
+    return {
+      success: false,
+      errorCode: "PLEDGE_SAVE_FAILED",
+      errorMessage: txResult.errorMessage,
+    };
+  }
+
+  const verifyRes = await fetchDormitoryTabSpecificFromApp("pledge", {
+    yy: currentYy,
+    tmGbn: currentTmGbn,
+    stuno: targetStuno,
+  });
+  const verifiedPledge = verifyRes.data?.pledge;
+  if (!verifyRes.success || !verifiedPledge || !isPledgeConsented(verifiedPledge.consentStatus)) {
+    return {
+      success: false,
+      errorCode: "PLEDGE_VERIFY_FAILED",
+      errorMessage:
+        "제출 요청은 전달됐지만 포털 반영 여부를 확인하지 못했어요. 잠시 후 서약서를 다시 불러와 확인해 주세요.",
+    };
+  }
+
+  return {
+    success: true,
+    data: verifiedPledge,
+  };
 }
 
 export interface PortalExtensionStatus {

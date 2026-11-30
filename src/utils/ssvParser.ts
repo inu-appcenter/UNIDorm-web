@@ -1720,6 +1720,88 @@ export function parseDormitoryStudentInfo(
     };
 }
 
+/**
+ * 입사서약서 동의 여부 판별 헬퍼
+ */
+export function isPledgeConsented(status?: string): boolean {
+  const trimmed = (status || "").trim().toUpperCase();
+  return (
+    trimmed === "1" ||
+    trimmed === "Y" ||
+    trimmed === "동의" ||
+    trimmed === "동의완료"
+  );
+}
+
+export interface SsvTransactionResult {
+  ok: boolean;
+  errorCode: number;
+  errorMessage: string;
+}
+
+/**
+ * Nexacro SSV 트랜잭션 응답 헤더에서 ErrorCode / ErrorMsg를 추출해 성공 여부를 판별합니다.
+ * HTTP 200이어도 본문에 ErrorCode:int=-1 등이 포함될 수 있으므로 반드시 이 함수로 검증합니다.
+ */
+export function parseSsvTransactionResult(rawSsv: string): SsvTransactionResult {
+  if (typeof rawSsv !== "string" || !rawSsv.trim()) {
+    return {
+      ok: false,
+      errorCode: -1,
+      errorMessage: "포털 응답을 확인하지 못했어요.",
+    };
+  }
+
+  const recordSep = String.fromCharCode(30);
+  const headerPart = rawSsv.split(`${recordSep}Dataset:`)[0] || rawSsv;
+  const tokens = headerPart.split(recordSep);
+
+  let errorCode: number | null = null;
+  let errorMessage = "";
+
+  for (const token of tokens) {
+    const trimmed = token.trim();
+    if (!trimmed) continue;
+
+    if (trimmed.startsWith("ErrorCode")) {
+      const eqIdx = trimmed.indexOf("=");
+      if (eqIdx >= 0) {
+        const parsed = parseInt(trimmed.slice(eqIdx + 1).trim(), 10);
+        if (!Number.isNaN(parsed)) {
+          errorCode = parsed;
+        }
+      }
+    } else if (trimmed.startsWith("ErrorMsg")) {
+      const eqIdx = trimmed.indexOf("=");
+      if (eqIdx >= 0) {
+        errorMessage = trimmed.slice(eqIdx + 1).trim();
+      }
+    }
+  }
+
+  if (errorCode === null) {
+    return {
+      ok: false,
+      errorCode: -1,
+      errorMessage: "포털 처리 결과 코드를 확인하지 못했어요.",
+    };
+  }
+
+  if (errorCode === 0) {
+    return {
+      ok: true,
+      errorCode: 0,
+      errorMessage: errorMessage || "처리되었습니다.",
+    };
+  }
+
+  return {
+    ok: false,
+    errorCode,
+    errorMessage: errorMessage || "포털 처리 중 오류가 발생했어요.",
+  };
+}
+
 
 
 
