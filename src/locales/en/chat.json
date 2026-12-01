@@ -1,0 +1,135 @@
+{
+  "title": "Chat",
+  "tabs": {
+    "open": "Open Chat",
+    "roommate": "Roommate Chat",
+    "my": "Joined"
+  },
+  "openChat": {
+    "searchPlaceholder": "Search room name or description",
+    "cannotJoin": "Cannot join this chat room.",
+    "loginRequired": "Sign-in is required.",
+    "notFound": "Chat room not found.",
+    "full": "This chat room is full.",
+    "joinFailed": "Failed to join chat room. Please try again.",
+    "unknownError": "An unknown error occurred.",
+    "emptyTitle": "No open chat rooms yet.",
+    "emptyDescription": "Create a new open chat room to start a conversation."
+  },
+  "create": {
+    "title": "Create Open Chat",
+    "namePlaceholder": "e.g., Dorm 1 food delivery group",
+    "descPlaceholder": "e.g., Briefly describe the topic such as delivery, group buy, or dorm info"
+  },
+  "edit": {
+    "title": "Edit Open Chat",
+    "invalidRoom": "Invalid chat room.",
+    "success": "Chat room updated.",
+    "ownerOnly": "Only the host can edit chat room info.",
+    "checkInput": "Please check your input.",
+    "failed": "Failed to update chat room info."
+  },
+  "members": {
+    "title": "Members",
+    "statusChangeFailed": "Failed to update recruitment status. Please try again.",
+    "delegateAndLeaveFailed": "Failed to transfer host and leave.",
+    "directChatFailed": "Failed to create 1:1 chat. Please try again shortly.",
+    "blockedSuccess": "Blocked {{name}}.",
+    "loginRequired": "Sign-in is required.",
+    "userNotFound": "User not found.",
+    "alreadyBlocked": "User is already blocked.",
+    "blockFailed": "Failed to block user. Please try again.",
+    "blockError": "An error occurred while blocking user.",
+    "requestStudentIdConfirm": "Request student ID from {{name}}?",
+    "delegateConfirm": "Transfer host role to {{name}}?",
+    "delegateFailed": "Failed to transfer host role.",
+    "kickConfirm": "Remove {{name}} from this chat room?",
+    "kickSuccess": "Member removed.",
+    "kickFailed": "Failed to remove member.",
+    "leaveConfirm": "Leave this chat room?",
+    "leaveFailed": "Failed to leave chat room."
+  },
+  "blockList": {
+    "title": "Blocked Users",
+    "unblockError": "An error occurred while unblocking.",
+    "empty": "No blocked users."
+  },
+  "notiSettings": {
+    "title": "Chat Notification Settings"
+  },
+  "room": {
+    "cannotEnterGroup": "Could not enter the group chat.",
+    "deletedPost": "This post has been deleted.",
+    "maxPhotosAlert": "You can send up to 5 photos at a time."
+  },
+  "info": {
+    "requestRoommateConfirm": "Send a roommate request to {{name}}?",
+    "requestError": "An error occurred while sending the request.",
+    "roomOrUserNotFound": "Chat room or user not found.",
+    "alreadyRequested": "Match request already sent.",
+    "blockedUserError": "Cannot send a roommate request to a blocked user."
+  },
+  "openChatExtra": {
+    "dormFallback": "Dorm",
+    "createFab": "Create Room",
+    "join": "Join",
+    "joining": "Joining...",
+    "joined": "Joined",
+    "closed": "Closed",
+    "noMessages": "No messages",
+    "justNow": "Just now",
+    "oneToOne": "1:1",
+    "openChatType": "Open Chat",
+    "joinModalTitle": "Join this chat room?",
+    "roomName": "Room Name",
+    "roomDesc": "Description",
+    "filterTypeAria": "Chat room type",
+    "filterAll": "All",
+    "filterRoommate": "Roommate",
+    "filterGroup": "Group Chat",
+    "loginTitle": "Sign-in is required.",
+    "loginDesc": "Browse your dorm or public rooms\nand join a conversation.",
+    "loadingRooms": "Loading chat rooms...",
+    "loadingNext": "Loading more rooms...",
+    "noSearchResults": "No search results found.",
+    "noFilterResults": "No chat rooms of this type.",
+    "closedModalTitle": "Recruitment is closed.",
+    "closedModalDesc": "This chat room is no longer recruiting.\nWhy not create a new chat room yourself?",
+    "closedModalBtn": "Go Back",
+    "reopenModalTitle": "Reopen recruitment?",
+    "reopenModalDesc": "If you reopen, new participants will be able to see previous messages.\n\nPlease delete any sensitive or personal information first.",
+    "reopenModalBtn": "Reopen"
+  },
+  "createExtra": {
+    "guide": "Describe the main purpose so others can decide whether to join.",
+    "roomName": "Room Name",
+    "roomDesc": "Description",
+    "visibility": "List Visibility",
+    "visible": "Visible",
+    "hidden": "Hidden",
+    "visibilityDesc": "Even when hidden, an invite link will be shared in the original chat room.",
+    "scope": "Visibility Scope",
+    "myDorm": "My Dorm",
+    "all": "All",
+    "scopeDesc": "Displayed in your dorm list or the full room list based on your selection.",
+    "noticeTitle": "Notice",
+    "noticeText": "Sharing personal info, financial transactions, and external contacts are at your own risk.",
+    "submitting": "Creating...",
+    "submitDerived": "Create Group Chat",
+    "submit": "Create Room"
+  },
+  "editExtra": {
+    "warningTitle": "Caution",
+    "warningText": "Transactions, settlements, and sharing external contacts are at your own risk.",
+    "loading": "Loading chat room info...",
+    "saving": "Saving...",
+    "saveBtn": "Save"
+  },
+  "bot": {
+    "chatbuli": "Torch AI",
+    "noticeBot": "Notice Bot",
+    "goToChatbuli": "Go to Torch AI",
+    "aiDisclaimer": "Torch AI is an AI assistant and not an official INU response.",
+    "askChatbuli": "Ask Torch AI"
+  }
+}

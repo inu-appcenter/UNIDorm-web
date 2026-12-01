@@ -1,0 +1,176 @@
+{
+  "complain": {
+    "title": "Dormitory Reports",
+    "writeTitle": "New Report",
+    "editTitle": "Edit Report",
+    "detailTitle": "Report Details",
+    "myComplaints": "My Reports",
+    "allComplaints": "All Reports",
+    "empty": "No reports found.",
+    "deleteConfirm": "Delete this report?",
+    "deleted": "Deleted.",
+    "titlePlaceholder": "Title",
+    "contentPlaceholder": "Enter details",
+    "locationPlaceholder": "Enter exact location (e.g., in front of restroom, end of hallway)",
+    "writeSuccess": "Report submitted!",
+    "editSuccess": "Report updated!",
+    "validation": {
+      "selectTypeDorm": "Please select type, dormitory, and building.",
+      "selectRoom": "Please select floor, room, and bed.",
+      "enterLocation": "Please enter the detailed location.",
+      "selectDate": "Please select the date.",
+      "selectTime": "Please select the time.",
+      "enterTitle": "Please enter a title.",
+      "enterContent": "Please enter details.",
+      "agreePrivacy": "Please agree to the privacy policy."
+    },
+    "types": {
+      "noise": "Noise",
+      "smoking": "Smoking",
+      "drinking": "Drinking",
+      "roomChange": "Room Change",
+      "commonArea": "Common Area"
+    },
+    "statuses": {
+      "waiting": "Pending",
+      "assigned": "Assigned",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "confirmed": "Confirmed"
+    },
+    "listPage": {
+      "guideDesc": "Submit reports to the Dormitory Office.\nReports are processed during office hours and may be delayed depending on staff availability.\nFor UNIDorm app inquiries, please use 1:1 Inquiry in My Page.",
+      "aiBannerTitle": "Ask Torch AI first!",
+      "aiBannerDesc": "Torch AI can answer simple questions right away.\nTap here to see what Torch AI can help with.",
+      "aiBannerAlt": "Torch AI",
+      "recentTitle": "Recent Report Status",
+      "myListTitle": "My Reports",
+      "myListDesc": "Only reports you submitted are shown.",
+      "periods": {
+        "all": "All",
+        "month1": "Last 1 month",
+        "month3": "Last 3 months",
+        "year": "This year"
+      },
+      "appliedKeyword": "Keyword: \"{{keyword}}\"",
+      "clearKeywordAria": "Clear keyword",
+      "loadingList": "Loading reports...",
+      "loadErrorTitle": "Couldn't load reports",
+      "loadErrorDesc": "It may be a temporary server error or network issue.",
+      "retryBtn": "Retry",
+      "emptyFiltered": "No reports match your filters.",
+      "emptyDefault": "You haven't submitted any reports yet.",
+      "resetFiltersBtn": "Reset filters",
+      "writeBtn": "✏️ Submit Report"
+    },
+    "card": {
+      "gotoDetail": "View Details >",
+      "studentNumber": "Student ID",
+      "dorm": "Dormitory",
+      "roomInfo": "Bldg / Floor / Room / Bed",
+      "incidentDateTime": "Incident Time",
+      "specificLocation": "Location"
+    },
+    "table": {
+      "status": "Status",
+      "date": "Date",
+      "type": "Type",
+      "title": "Title",
+      "officer": "Assignee",
+      "dorm": "Dormitory",
+      "roomInfo": "Room Info",
+      "studentNumber": "Student ID",
+      "bedUnit": "Bed {{bed}}"
+    },
+    "stepFlow": {
+      "selectStatus": "Please select a status."
+    },
+    "searchPlaceholder": "Search by title or content",
+    "answerCard": {
+      "officer": "Assignee"
+    },
+    "facilityModal": {
+      "title": "Facility repairs cannot be submitted here",
+      "line1": "Facility repair requests submitted under other categories (such as Common Area) will not be processed.",
+      "line2": "Please submit facility issues via INU Portal for Dorm 1, or EDUFMS for Dorm 2/3.",
+      "dorm1Title": "Dorm 1 Facility Report",
+      "dorm1Sub": "Go to INU Portal",
+      "dorm23Title": "Dorm 2 & 3 Facility Report",
+      "dorm23Sub": "Go to EDUFMS"
+    }
+  },
+  "announcement": {
+    "title": "Announcements",
+    "detailTitle": "Announcement",
+    "searchPlaceholder": "Enter search keyword",
+    "loadError": "Failed to load announcements.",
+    "deleteConfirm": "Delete this announcement?",
+    "deleted": "Deleted.",
+    "deleteFailed": "Failed to delete.",
+    "empty": "No announcements.",
+    "homePopupListMenu": "Home Popup Notices"
+  },
+  "groupPurchase": {
+    "title": "Group Buy",
+    "writeTitle": "New Group Buy",
+    "keywordSettingTitle": "Keyword Alerts",
+    "appRequired": "Available after installing the app.",
+    "loginRequired": "Sign in to use this feature.",
+    "empty": "No group buys found.",
+    "recentSearches": "Recent Searches",
+    "loadingList": "Loading group buys...",
+    "emptyFiltered": "No group buys match your filters.",
+    "writeBtn": "✏️ Write",
+    "priceUnit": "{{price}} KRW",
+    "viewsCount": "{{count}} views",
+    "peopleAlt": "Views icon",
+    "categories": {
+      "all": "All",
+      "delivery": "Delivery",
+      "grocery": "Groceries",
+      "daily": "Daily Goods",
+      "etc": "Other"
+    },
+    "sortOptions": {
+      "deadline": "Closing Soon",
+      "latest": "Latest",
+      "popular": "Popular",
+      "lowPrice": "Lowest Price"
+    }
+  },
+  "tip": {
+    "title": "Dorm Tips",
+    "writeTitle": "Write / Edit Tip",
+    "titlePlaceholder": "Title",
+    "contentPlaceholder": "Enter content",
+    "deleteConfirm": "Delete this post?",
+    "deleted": "Deleted.",
+    "deleteFailed": "Failed to delete.",
+    "loginRequired": "Please sign in to use this feature.",
+    "likeFailed": "Failed to like.",
+    "commentFailed": "Failed to post comment.",
+    "replyFailed": "Failed to post reply.",
+    "writeSuccess": "Tip posted!",
+    "editSuccess": "Tip updated!",
+    "validation": {
+      "enterBoth": "Please enter both title and content.",
+      "titleMax": "Title must be 100 characters or less.",
+      "contentMax": "Content must be 2000 characters or less."
+    }
+  },
+  "form": {
+    "title": "INU Forms",
+    "searchPlaceholder": "Search form titles",
+    "answerPlaceholder": "Enter your answer",
+    "unavailable": "This form is closed or you have already submitted it.",
+    "requiredMissing": "Please answer all required questions.",
+    "submitted": "Submitted successfully!",
+    "submitError": "Failed to submit. Please try again.",
+    "closed": "Form closed.",
+    "closeFailed": "Failed to close form.",
+    "deleteConfirm": "Delete this form?\nThis action cannot be undone.",
+    "deleted": "Deleted.",
+    "deleteFailed": "Failed to delete."
+  }
+}

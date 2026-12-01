@@ -4,6 +4,7 @@ import styled, { keyframes, css } from "styled-components";
 import Friends from "../../assets/roommate/Friends.svg";
 import 눈물닦아주는횃불이 from "../../assets/눈물 닦아주는 횃불이.webp";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const headerImages: Record<number, string> = {
   1: Friends,
@@ -32,11 +33,13 @@ const Modal = ({
   content,
   showHideOption = false,
   headerImageId = null,
-  closeButtonText = "닫기",
+  closeButtonText,
   onCloseClick,
   secondaryButtonText,
   onSecondaryButtonClick,
 }: ModalProps) => {
+  const { t } = useTranslation("common");
+  const resolvedCloseText = closeButtonText ?? t("actions.close");
   // 모달이 실제로 DOM에 존재하는지 여부 (애니메이션 시간 동안 유지)
   const [visible, setVisible] = useState(show);
   // 닫히는 애니메이션 실행 중인지 여부
@@ -77,7 +80,7 @@ const Modal = ({
   return (
     <ModalBackGround onClick={handleBackgroundClick} isClosing={isClosing}>
       <ModalWrapper isClosing={isClosing}>
-        <CloseButton onClick={onClose} aria-label="닫기">
+        <CloseButton onClick={onClose} aria-label={t("actions.close")}>
           <svg
             width="24"
             height="24"
@@ -114,7 +117,7 @@ const Modal = ({
         <ButtonGroupWrapper isRow={isTwoButtonMode}>
           {showHideOption && (
             <RoundSquareWhiteButton
-              btnName={"다시 보지 않기"}
+              btnName={t("modal.hideForever")}
               onClick={() => {
                 localStorage.setItem("hideInfoModal", "true");
                 onClose();
@@ -132,7 +135,7 @@ const Modal = ({
           )}
 
           <RoundSquareButton
-            btnName={closeButtonText}
+            btnName={resolvedCloseText}
             onClick={() => {
               if (onCloseClick) {
                 onCloseClick();

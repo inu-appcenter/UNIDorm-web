@@ -10,6 +10,7 @@ import {
 
 /* 상수/경로 */
 import { PATHS, isMainTabPath } from "@/constants/paths";
+import { ONBOARDING_STORAGE_KEY } from "@/constants/onboarding";
 import { appBridge, supportsMultiWebView } from "@/utils/appBridgeAdapter";
 
 
@@ -45,6 +46,8 @@ const NotificationPage = lazy(() => import("@/pages/NotificationPage"));
 const CalendarPage = lazy(() => import("@/pages/CalendarPage"));
 const PortalDormitoryPage = lazy(() => import("@/pages/Dormitory/PortalDormitoryPage"));
 const DormitoryCardPage = lazy(() => import("@/pages/Dormitory/DormitoryCardPage"));
+const DormitoryGuidePage = lazy(() => import("@/pages/Dormitory/DormitoryGuidePage"));
+const DormitoryWebViewerPage = lazy(() => import("@/pages/Dormitory/DormitoryWebViewerPage"));
 const PortalAccountPage = lazy(() => import("@/pages/MyPage/PortalAccountPage"));
 
 const MyRoomMatePage = lazy(() => import("@/pages/RoomMate/MyRoomMatePage"));
@@ -97,6 +100,7 @@ const StatisticsPage = lazy(() => import("@/pages/Admin/StatisticsPage"));
 const OpenChatReportAdminPage = lazy(() => import("@/pages/Admin/OpenChatReportAdminPage"));
 const OpenChatBotPage = lazy(() => import("@/pages/Admin/OpenChatBotPage"));
 const OpenChatAdminPage = lazy(() => import("@/pages/Admin/OpenChatAdminPage"));
+const DormitoryResidentAdminPage = lazy(() => import("@/pages/Admin/DormitoryResidentAdminPage"));
 
 function ChattingPageRoute() {
   const { chatType, id } = useParams();
@@ -106,7 +110,7 @@ function ChattingPageRoute() {
 function RootIndexRedirect() {
   const firstVisit =
     typeof window !== "undefined"
-      ? localStorage.getItem("isFirstVisit(10.20)")
+      ? localStorage.getItem(ONBOARDING_STORAGE_KEY)
       : "false";
 
   if (firstVisit === null) {
@@ -330,6 +334,8 @@ export const router = createBrowserRouter([
             children: [
               { path: "info", element: <PortalDormitoryPage />, handle: { bg: "gray" } },
               { path: "card", element: <DormitoryCardPage />, handle: { bg: "gray" } },
+              { path: "guide", element: <DormitoryGuidePage />, handle: { bg: "white" } },
+              { path: "viewer", element: <DormitoryWebViewerPage />, handle: { bg: "white" } },
             ],
           },
 
@@ -374,6 +380,11 @@ export const router = createBrowserRouter([
               },
               { path: "open-chat-bot", element: <OpenChatBotPage />, handle: { bg: "gray" } },
               { path: "open-chat-rooms", element: <OpenChatAdminPage />, handle: { bg: "gray" } },
+              {
+                path: "dormitory-residents",
+                element: <DormitoryResidentAdminPage />,
+                handle: { bg: "gray" },
+              },
             ],
           },
         ],

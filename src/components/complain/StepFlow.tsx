@@ -1,6 +1,7 @@
 import React from "react";
 import { CheckCircle, Inbox, MessageSquare, User } from "lucide-react";
 import styled, { css } from "styled-components";
+import { useTranslation } from "react-i18next";
 
 interface StepFlowProps {
   activeIndex: number; // 0: 대기중, 1: 담당자 배정, 2: 처리중, 3: 처리완료
@@ -10,6 +11,7 @@ interface StepFlowProps {
 
 interface StepItemProps {
   label: string;
+  statusValue: string;
   active?: boolean;
   completed?: boolean;
   icon: React.ReactNode;
@@ -19,6 +21,7 @@ interface StepItemProps {
 
 const StepItem: React.FC<StepItemProps> = ({
   label,
+  statusValue,
   icon,
   active,
   completed,
@@ -30,10 +33,14 @@ const StepItem: React.FC<StepItemProps> = ({
     completed={completed}
     onClick={() => {
       if (!handleStatus) return;
-      handleStatus(label);
+      handleStatus(statusValue);
     }}
   >
-    <StepIcon active={active} completed={completed} rejected={label === "반려"}>
+    <StepIcon
+      active={active}
+      completed={completed}
+      rejected={statusValue === "반려"}
+    >
       {icon}
     </StepIcon>
     <div className="title">
@@ -49,14 +56,17 @@ const StepFlow: React.FC<StepFlowProps> = ({
   assignee,
   handleStatus,
 }) => {
+  const { t } = useTranslation("board");
+
   return (
     <Wrapper>
       {handleStatus && (
-        <div className="select-please">처리상태를 선택해주세요.</div>
+        <div className="select-please">{t("complain.stepFlow.selectStatus")}</div>
       )}
       <StepContainer>
         <StepItem
-          label="대기중"
+          label={t("complain.statuses.waiting")}
+          statusValue="대기중"
           icon={<Inbox />}
           active={activeIndex === 0}
           completed={activeIndex > 0}
@@ -65,7 +75,8 @@ const StepFlow: React.FC<StepFlowProps> = ({
         <Separator>...</Separator>
 
         <StepItem
-          label="담당자 배정"
+          label={t("complain.statuses.assigned")}
+          statusValue="담당자 배정"
           icon={<User />}
           active={activeIndex === 1}
           completed={activeIndex > 1}
@@ -74,7 +85,8 @@ const StepFlow: React.FC<StepFlowProps> = ({
         />
         <Separator>...</Separator>
         <StepItem
-          label="처리중"
+          label={t("complain.statuses.inProgress")}
+          statusValue="처리중"
           icon={<MessageSquare />}
           active={activeIndex === 2}
           completed={activeIndex > 2}
@@ -83,14 +95,16 @@ const StepFlow: React.FC<StepFlowProps> = ({
         <Separator>...</Separator>
         {activeIndex === 4 ? (
           <StepItem
-            label="반려"
+            label={t("complain.statuses.rejected")}
+            statusValue="반려"
             icon={<CheckCircle />}
             active={activeIndex === 4}
             handleStatus={handleStatus}
           />
         ) : (
           <StepItem
-            label="처리완료"
+            label={t("complain.statuses.completed")}
+            statusValue="처리완료"
             icon={<CheckCircle />}
             active={activeIndex === 3}
             handleStatus={handleStatus}

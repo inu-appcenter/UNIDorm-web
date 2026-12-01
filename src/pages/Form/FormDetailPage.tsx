@@ -2,7 +2,7 @@ import styled from "styled-components";
 import FormContent from "../../components/form/FormContent.tsx";
 import FormField from "../../components/complain/FormField.tsx";
 import SelectableChipGroup from "../../components/roommate/checklist/SelectableChipGroup.tsx";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import arrowright from "../../assets/arrow-right.svg";
 import { formatDeadlineDate } from "@/utils/dateUtils";
 import { SurveyDetail } from "@/types/formTypes";
@@ -20,6 +20,7 @@ import { useInitFromQuery } from "@/hooks/useInitFromQuery";
 import { useSurveyDetail } from "@/queries/surveys";
 import { resolveFormSubmittedState } from "@/utils/formUtils";
 import { useUserRole } from "@/hooks/useUserRole";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 const FormDetailPage = () => {
   const navigate = useNavigate();
@@ -37,6 +38,22 @@ const FormDetailPage = () => {
     form?.hasSubmitted,
   );
   const [isSubmitLoading, setIsSubmitLoading] = useState(false);
+  const hasTrackedViewRef = useRef<number | null>(null);
+  const hasTrackedStartRef = useRef(false);
+
+  useEffect(() => {
+    if (form?.id && hasTrackedViewRef.current !== form.id) {
+      hasTrackedViewRef.current = form.id;
+      mixpanelTrack.formViewed(form.id);
+    }
+  }, [form?.id]);
+
+  const trackFormStartOnce = () => {
+    if (form?.id && !hasTrackedStartRef.current) {
+      hasTrackedStartRef.current = true;
+      mixpanelTrack.formStarted(form.id);
+    }
+  };
 
   // 답변 상태 (문항 순서대로 관리)
   const [answers, setAnswers] = useState<(string | number | number[] | null)[]>(
@@ -45,6 +62,7 @@ const FormDetailPage = () => {
 
   // 텍스트 입력 변경 핸들러
   const handleTextChange = (questionIndex: number, value: string) => {
+    trackFormStartOnce();
     setAnswers((prev) => {
       const newAnswers = [...prev];
       newAnswers[questionIndex] = value;
@@ -54,6 +72,7 @@ const FormDetailPage = () => {
 
   // 단일 선택 칩 핸들러
   const handleSingleChipSelect = (questionIndex: number, chipIndex: number) => {
+    trackFormStartOnce();
     setAnswers((prev) => {
       const newAnswers = [...prev];
       newAnswers[questionIndex] = chipIndex;
@@ -66,6 +85,7 @@ const FormDetailPage = () => {
     questionIndex: number,
     selectedIndices: number[],
   ) => {
+    trackFormStartOnce();
     setAnswers((prev) => {
       const newAnswers = [...prev];
       newAnswers[questionIndex] = selectedIndices;
@@ -165,6 +185,7 @@ const FormDetailPage = () => {
 
       const res = await submitSurveyResponse(responseData);
       console.log("폼 제출 성공:", res.data); // res.data는 number (응답 ID)
+      mixpanelTrack.formSubmitted(form.id);
       alert("제출이 완료되었습니다!");
       navigate(-1);
     } catch (e) {

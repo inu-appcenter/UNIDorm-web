@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import useUserStore from "../stores/useUserStore";
 import { getMemberInfo } from "@/apis/members";
 import tokenInstance from "../apis/tokenInstance";
 // import { getMobilePlatform } from "@/utils/getMobilePlatform";
 import { PATHS } from "@/constants/paths";
+import {
+  LEGACY_ONBOARDING_STORAGE_KEYS,
+  ONBOARDING_STORAGE_KEY,
+} from "@/constants/onboarding";
 import { getRoommateChatRooms, getGroupOrderChatRooms } from "@/apis/chat";
 import { getOpenChatRooms } from "@/apis/openchat";
 import { appBridge } from "@/utils/appBridgeAdapter";
@@ -13,6 +17,7 @@ export const useAppInit = () => {
   const { tokenInfo, setUserInfo, setLoading } = useUserStore();
   const isLoggedIn = Boolean(tokenInfo.accessToken);
   const navigate = useNavigate();
+  const location = useLocation();
   const [fcmToken, setFcmToken] = useState("");
   // const platform = getMobilePlatform();
 
@@ -65,21 +70,23 @@ export const useAppInit = () => {
   // 온보딩 방문 이력 체크 (루트 또는 홈 진입 시에만 체크하여 서브 웹뷰 튕김 방지)
   useEffect(() => {
     try {
-      localStorage.removeItem("isFirstVisit");
-      const currentPath = window.location.pathname;
+      LEGACY_ONBOARDING_STORAGE_KEYS.forEach((legacyKey) => {
+        localStorage.removeItem(legacyKey);
+      });
+      const currentPath = location.pathname;
       const isRootOrHome = currentPath === PATHS.ROOT || currentPath === PATHS.HOME;
 
       // 서브 웹뷰나 상세 페이지에서는 온보딩 체크 및 리다이렉트를 수행하지 않음
       if (!isRootOrHome) return;
 
-      const firstVisit = localStorage.getItem("isFirstVisit(10.20)");
+      const firstVisit = localStorage.getItem(ONBOARDING_STORAGE_KEY);
       if (firstVisit === null) {
         navigate(PATHS.ONBOARDING, { replace: true });
       }
     } catch (e) {
       console.error("Onboarding check error:", e);
     }
-  }, [navigate]);
+  }, [location.pathname, navigate]);
 
   // 웹뷰 FCM 토큰 수신 설정
   useEffect(() => {

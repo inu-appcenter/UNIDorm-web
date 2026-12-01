@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
+import {
+  translateGroupPurchaseCategory,
+  translateGroupPurchaseSort,
+} from "@/utils/i18nMappings";
 import GroupPurchaseList from "../../components/GroupPurchase/GroupPurchaseList";
 import { useNavigate } from "react-router-dom";
 import { FaSearch } from "react-icons/fa";
@@ -120,6 +125,7 @@ interface NotificationData {
 }
 
 export default function GroupPurchaseMainPage() {
+  const { t } = useTranslation("board");
   const navigate = useNavigate();
   const { tokenInfo } = useUserStore();
   const isLoggedIn = Boolean(tokenInfo.accessToken);
@@ -186,12 +192,12 @@ export default function GroupPurchaseMainPage() {
   const handleKeywordSettingButton = () => {
     const platform = getMobilePlatform();
     if (platform === "android_browser" || platform === "ios_browser") {
-      alert("앱 설치 후 사용할 수 있습니다.");
+      alert(t("groupPurchase.appRequired"));
       return;
     }
 
     if (!isLoggedIn) {
-      alert("로그인 후 사용 가능해요");
+      alert(t("groupPurchase.loginRequired"));
       return;
     }
 
@@ -238,7 +244,7 @@ export default function GroupPurchaseMainPage() {
 
   const headerConfig = useMemo(
     () => ({
-      title: "공동구매",
+      title: t("groupPurchase.title"),
       // menuItems: [
       //   {
       //     label: "알림 수신 설정",
@@ -253,7 +259,7 @@ export default function GroupPurchaseMainPage() {
               className={selectedCategory === category ? "active" : ""}
               onClick={() => handleCategoryClick(category)} // 클릭 핸들러
             >
-              {category}
+              {translateGroupPurchaseCategory(category)}
             </CategoryItem>
           ))}
         </CategoryWrapper>
@@ -261,7 +267,7 @@ export default function GroupPurchaseMainPage() {
       settingOnClick: handleKeywordSettingButton,
       showAlarm: true,
     }),
-    [selectedCategory, navigate],
+    [selectedCategory, navigate, t],
   ); // selectedCategory 필수 포함
 
   /* 안정된 config 전달 */
@@ -283,7 +289,7 @@ export default function GroupPurchaseMainPage() {
 
       <FilterWrapper>
         <SelectableChipGroup
-          Groups={SORT_OPTIONS.map((option) => option)}
+          Groups={SORT_OPTIONS.map((option) => translateGroupPurchaseSort(option))}
           selectedIndex={selectedSortOptionIndex}
           onSelect={setSelectedSortOptionIndex}
           unselectable
@@ -295,7 +301,7 @@ export default function GroupPurchaseMainPage() {
           <FaSearch size={16} color="#999" />
           <input
             type="text"
-            placeholder="검색어를 입력하세요"
+            placeholder={t("announcement.searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => {
@@ -308,7 +314,7 @@ export default function GroupPurchaseMainPage() {
 
         {isSearchFocused && recentSearches.length > 0 && (
           <RecentSearchWrapper>
-            <Label>최근 검색어</Label>
+            <Label>{t("groupPurchase.recentSearches")}</Label>
             <TagList>
               {recentSearches.map((term) => (
                 <Tag key={term}>
@@ -326,23 +332,23 @@ export default function GroupPurchaseMainPage() {
       </SearchArea>
       {/* 🔽 로딩 상태에 따라 스피너, 목록, 빈 메시지를 조건부 렌더링합니다. */}
       {loading ? (
-        <LoadingSpinner message="공동구매 목록을 불러오는 중..." />
+        <LoadingSpinner message={t("groupPurchase.loadingList")} />
       ) : groupOrders.length > 0 ? (
         <GroupPurchaseList groupOrders={groupOrders} />
       ) : (
-        <EmptyMessage message="해당 조건의 공동구매가 없습니다." />
+        <EmptyMessage message={t("groupPurchase.emptyFiltered")} />
       )}
       <WriteButton
         onClick={() => {
           if (!isLoggedIn) {
-            alert("로그인 후 사용 가능해요.");
+            alert(t("groupPurchase.loginRequired"));
             navigate("/login");
             return;
           }
           navigate("/groupPurchase/write");
         }}
       >
-        ✏️ 글쓰기
+        {t("groupPurchase.writeBtn")}
       </WriteButton>
     </PageWrapper>
   );

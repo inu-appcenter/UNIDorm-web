@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { isAxiosError } from "axios";
 import { updateOpenChatRoom } from "@/apis/openchat";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
@@ -18,6 +19,7 @@ type EditRouteState = {
 };
 
 export default function OpenChatEditPage() {
+  const { t } = useTranslation("chat");
   const { id } = useParams();
   const roomId = Number(id);
   const navigate = useNavigate();
@@ -32,7 +34,7 @@ export default function OpenChatEditPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useSetHeader({
-    title: "채팅방 수정",
+    title: t("edit.title"),
     showAlarm: false,
   });
 
@@ -102,15 +104,15 @@ export default function OpenChatEditPage() {
           room: updatedRoom,
         },
       });
-      alert("채팅방 정보를 수정했습니다.");
+      alert(t("edit.success"));
     } catch (error) {
       console.error("채팅방 수정 실패:", error);
       if (isAxiosError(error) && error.response?.status === 403) {
-        alert("방장만 채팅방 정보를 수정할 수 있습니다.");
+        alert(t("edit.ownerOnly"));
       } else if (isAxiosError(error) && error.response?.status === 400) {
-        alert("입력한 채팅방 정보를 다시 확인해주세요.");
+        alert(t("edit.checkInput"));
       } else {
-        alert("채팅방 정보 수정에 실패했습니다.");
+        alert(t("edit.failed"));
       }
     } finally {
       setIsSubmitting(false);
@@ -118,7 +120,7 @@ export default function OpenChatEditPage() {
   };
 
   if (isLoading) {
-    return <LoadingSpinner message="채팅방 정보를 불러오고 있습니다..." />;
+    return <LoadingSpinner message={t("editExtra.loading")} />;
   }
 
   if (!room) return null;
@@ -127,14 +129,14 @@ export default function OpenChatEditPage() {
     <Page>
       <Content>
         <NoticeBox>
-          <NoticeTitle>주의</NoticeTitle>
+          <NoticeTitle>{t("editExtra.warningTitle")}</NoticeTitle>
           <NoticeText>
-            거래, 정산, 외부 연락처 교환은 사용자 책임 하에 진행됩니다.
+            {t("editExtra.warningText")}
           </NoticeText>
         </NoticeBox>
 
         <FormGroup>
-          <Label htmlFor="edit-room-name">방 이름</Label>
+          <Label htmlFor="edit-room-name">{t("createExtra.roomName")}</Label>
           <TextInput
             id="edit-room-name"
             value={name}
@@ -145,7 +147,7 @@ export default function OpenChatEditPage() {
         </FormGroup>
 
         <FormGroup>
-          <Label htmlFor="edit-room-description">방 설명</Label>
+          <Label htmlFor="edit-room-description">{t("createExtra.roomDesc")}</Label>
           <TextArea
             id="edit-room-description"
             value={description}
@@ -156,21 +158,21 @@ export default function OpenChatEditPage() {
         </FormGroup>
 
         <FormGroup>
-          <Label>공개 범위</Label>
+          <Label>{t("createExtra.scope")}</Label>
           <ChoiceRow>
             <ChoiceButton
               type="button"
               $active={scope === "DORMITORY"}
               onClick={() => setScope("DORMITORY")}
             >
-              내 기숙사
+              {t("createExtra.myDorm")}
             </ChoiceButton>
             <ChoiceButton
               type="button"
               $active={scope === "ALL"}
               onClick={() => setScope("ALL")}
             >
-              전체
+              {t("createExtra.all")}
             </ChoiceButton>
           </ChoiceRow>
         </FormGroup>
@@ -183,7 +185,7 @@ export default function OpenChatEditPage() {
           disabled={!isValid || isSubmitting}
           onClick={handleSubmit}
         >
-          {isSubmitting ? "저장 중..." : "저장하기"}
+          {isSubmitting ? t("editExtra.saving") : t("editExtra.saveBtn")}
         </SubmitButton>
       </SubmitArea>
     </Page>

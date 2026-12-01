@@ -1,0 +1,215 @@
+{
+  "languageOptions": {
+    "ko": "한국어",
+    "en": "English",
+    "zh": "中文",
+    "vi": "Tiếng Việt"
+  },
+  "actions": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "retry": "Retry",
+    "apply": "Apply",
+    "reset": "Reset",
+    "search": "Search",
+    "back": "Back",
+    "more": "More",
+    "submit": "Submit",
+    "register": "Register",
+    "viewAll": "View all",
+    "install": "Install",
+    "refresh": "Refresh",
+    "write": "Write"
+  },
+  "header": {
+    "backAlt": "Back",
+    "logoAlt": "UNIDorm Logo",
+    "installApp": "Get App",
+    "openDormitoryCard": "Open Mobile Dorm ID",
+    "dormitoryCardShort": "Dorm ID",
+    "keywordSettingTooltip": "Set up keyword &\ncategory alerts."
+  },
+  "bottomBar": {
+    "home": "Home",
+    "roommate": "Roommate",
+    "chat": "Chat",
+    "complain": "Report",
+    "mypage": "My Page",
+    "roommateMatchingTooltip": "Matching open!",
+    "roommateMatchingTooltipWithSemester": "{{semester}} '{{year}}\nMatching open!"
+  },
+  "dormitory": {
+    "dorm1": "Dorm 1",
+    "dorm2": "Dorm 2",
+    "dorm3": "Dorm 3"
+  },
+  "semester": {
+    "first": "Spring",
+    "second": "Fall",
+    "summer": "Summer",
+    "winter": "Winter",
+    "other": "Term {{value}}"
+  },
+  "states": {
+    "loading": "Loading...",
+    "processing": "Processing...",
+    "empty": "No data available.",
+    "error": "Something went wrong.",
+    "errorRetry": "Couldn't load data. Please try again.",
+    "noData": "Nothing to display.",
+    "loginRequired": "Please sign in to use this feature.",
+    "networkError": "Please check your network connection."
+  },
+  "guard": {
+    "loginRequiredConfirm": "Sign-in is required. Go to the login page?",
+    "appUpdateConfirm": "Please update the UNIDorm app to use this feature.\nOpen the store to update?",
+    "appInstallConfirm": "This feature is available in the UNIDorm app.\nOpen the store to install?",
+    "pcAppOnlyConfirm": "This feature is only available in the UNIDorm mobile app.\nOpen the store page?",
+    "portalAgentConfirm": "This feature is available in the UNIDorm mobile app or PC Chrome extension.\nOpen the UNIDorm store page?"
+  },
+  "terms": {
+    "notice": "UNIDorm is developed by <strong>INU App Center</strong> (IT Innovation Lab) in collaboration with the Dormitory Office."
+  },
+  "migrationBanner": {
+    "freshman": {
+      "title": "Link your portal account",
+      "description": "Link your freshman temporary account with your INU portal account now."
+    },
+    "portal": {
+      "title": "Freshman Account Linking Notice",
+      "description": "Please proceed <strong>only if you previously created a freshman temporary account</strong>.\nUnlinked temporary accounts will be deleted after a certain period."
+    }
+  },
+  "time": {
+    "justNow": "Just now",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "daysAgo": "{{count}}d ago",
+    "closed": "Closed",
+    "daysLeft": "D-{{count}}",
+    "hoursLeft": "{{count}}h left",
+    "minutesLeft": "{{count}}m left"
+  },
+  "notificationType": {
+    "ROOMMATE": "Roommate",
+    "GROUP_ORDER": "Group Buy",
+    "DORMITORY": "Dormitory",
+    "UNI_DORM": "UNIDorm",
+    "SUPPORTERS": "Supporters",
+    "COMPLAINT": "Report",
+    "COUPON": "Coupon",
+    "CHAT": "Chat"
+  },
+  "badges": {
+    "emergency": "Urgent"
+  },
+  "roles": {
+    "ROLE_ADMIN": "Admin",
+    "ROLE_DORM_MANAGER": "Dorm Admin",
+    "ROLE_DORM_LIFE_MANAGER": "Life Manager",
+    "ROLE_DORM_ROOMMATE_MANAGER": "Roommate Manager",
+    "ROLE_DORM_SUPPORTERS": "Supporters",
+    "ROLE_USER": "User",
+    "unknown": "Unknown Role"
+  },
+  "sort": {
+    "latest": "Latest",
+    "popular": "Popular"
+  },
+  "toggle": {
+    "active": "Enabled",
+    "inactive": "Disabled"
+  },
+  "search": {
+    "placeholder": "Enter search keyword",
+    "clear": "Clear search"
+  },
+  "uploader": {
+    "selectImage": "Select Image",
+    "selectFile": "Select File",
+    "previewAlt": "Preview {{index}}"
+  },
+  "editor": {
+    "placeholder": "Enter content...",
+    "bold": "Bold",
+    "italic": "Italic",
+    "strike": "Strikethrough",
+    "h2": "Heading 2",
+    "h3": "Heading 3",
+    "bulletList": "Bullet List",
+    "orderedList": "Ordered List",
+    "blockquote": "Blockquote",
+    "divider": "Divider",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
+  "modal": {
+    "hideForever": "Don't show again",
+    "homeNoticeListTitle": "Home Popup Notices",
+    "noActiveNotices": "No active notices.",
+    "comingSoonAlt": "Coming soon illustration",
+    "profileAlt": "Profile image",
+    "appInstall": {
+      "highlight": "UNIDorm App",
+      "titleSuffix": "unlocks everything",
+      "subtitle": "Install the app to access all UNIDorm features.",
+      "description": "Get <strong>push notifications</strong> for announcements, report updates, and group buys."
+    },
+    "eventWin": {
+      "highlight": "10,000 KRW Baemin",
+      "titleSuffix": "Gift Card",
+      "line1": "Take a screenshot of this screen and post it on the Everytime Free Board",
+      "line2": "with 'UNIDorm' in the title to verify your win!",
+      "line3": "We will send your coupon code via Everytime message 😊",
+      "line4": "If you don't receive it, please contact us via My Page -> 1:1 Inquiry."
+    }
+  },
+  "comments": {
+    "placeholder": "Write a comment",
+    "loginPlaceholder": "Sign in to comment",
+    "replyPlaceholder": "Write a reply",
+    "reply": "Reply",
+    "delete": "Delete",
+    "deleteConfirm": "Are you sure you want to delete this?",
+    "deleted": "Deleted.",
+    "deleteFailed": "Failed to delete.",
+    "submitFailed": "Failed to post comment.",
+    "empty": "Be the first to comment.",
+    "profileAlt": "Profile image"
+  },
+  "yearFormat": "{{year}}",
+  "dormitoryExtra": {
+    "none": "None",
+    "block": "Bldg {{block}}"
+  },
+  "days": {
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
+  },
+  "colleges": {
+    "사범대": "Education",
+    "예체대": "Arts & Phys. Ed.",
+    "공과대": "Engineering",
+    "자연과학대": "Natural Sciences",
+    "법학부": "Law",
+    "계약학과": "Contract Dept.",
+    "사회과학대": "Social Sciences",
+    "글로벌정경대": "Global Pol. & Econ.",
+    "경영대": "Business",
+    "생명과학기술대": "Life Sciences",
+    "융합자유전공대": "Liberal Studies",
+    "동북아국제통상물류학부": "NE Asian Int'l Trade",
+    "도시과학대": "Urban Sciences",
+    "정보기술대": "Information Tech",
+    "인문대": "Humanities"
+  }
+}

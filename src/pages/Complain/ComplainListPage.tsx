@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import SearchInput from "../../components/complain/SearchInput.tsx";
 import TitleContentArea from "../../components/common/TitleContentArea.tsx";
 import StepFlow from "../../components/complain/StepFlow.tsx";
@@ -21,6 +22,16 @@ import { AlertCircle, RotateCw, X } from "lucide-react";
 const PERIOD_MENUS = ["전체", "최근 1개월", "최근 3개월", "올해"];
 
 const ComplainListPage = () => {
+  const { t } = useTranslation(["board", "common"]);
+  const periodMenus = useMemo(
+    () => [
+      t("board:complain.listPage.periods.all"),
+      t("board:complain.listPage.periods.month1"),
+      t("board:complain.listPage.periods.month3"),
+      t("board:complain.listPage.periods.year"),
+    ],
+    [t],
+  );
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const openChat = useAIChatStore((state) => state.openChat);
@@ -161,7 +172,7 @@ const ComplainListPage = () => {
   };
 
   useSetHeader({
-    title: "생활원 민원",
+    title: t("complain.title"),
   });
 
   const hasActiveFilters = Boolean(appliedKeyword || selectedFilterIndex !== 0);
@@ -177,9 +188,7 @@ const ComplainListPage = () => {
       )}
 
       <TitleContentArea
-        description={
-          "생활원 민원을 접수할 수 있습니다.\n통합행정실 업무시간 내 처리되며, 담당자 사정에 따라 확인 및 처리가 늦어질 수 있습니다.\n유니돔 앱 관련 문의는 마이페이지의 1대1 문의를 이용해주세요."
-        }
+        description={t("board:complain.listPage.guideDesc")}
       />
 
       <AIChatBanner
@@ -190,15 +199,13 @@ const ComplainListPage = () => {
       >
         <div className="banner-content">
           <div className="banner-text">
-            <span className="banner-title">챗불이에게 먼저 물어보세요!</span>
-            <span className="banner-desc">
-              간단한 질문은 챗불이가 답해드릴 수 있어요.
-              <br />
-              여기를 눌러 챗불이가 무엇을 할 수 있는지 알아보세요.
+            <span className="banner-title">{t("board:complain.listPage.aiBannerTitle")}</span>
+            <span className="banner-desc" style={{ whiteSpace: "pre-line" }}>
+              {t("board:complain.listPage.aiBannerDesc")}
             </span>
           </div>
           <div className="banner-character">
-            <img src={ChatBulButtonImg} alt="챗불이" />
+            <img src={ChatBulButtonImg} alt={t("board:complain.listPage.aiBannerAlt")} />
           </div>
         </div>
       </AIChatBanner>
@@ -207,7 +214,7 @@ const ComplainListPage = () => {
         {/* 최근 민원 현황: 로딩 중이거나 데이터가 있을 때만 섹션을 표시 */}
         {(isRecentLoading || recentComplain) && (
           <LeftSection>
-            <TitleContentArea title={"최근 민원 현황"}>
+            <TitleContentArea title={t("board:complain.listPage.recentTitle")}>
               {isRecentLoading ? (
                 <LoadingSpinner />
               ) : recentComplain ? (
@@ -259,8 +266,8 @@ const ComplainListPage = () => {
         {/* 민원 목록 */}
         <RightSection>
           <TitleContentArea
-            title={"내 민원 목록"}
-            description={"내가 작성한 민원만 조회됩니다."}
+            title={t("board:complain.listPage.myListTitle")}
+            description={t("board:complain.listPage.myListDesc")}
           >
             <Wrapper2>
               <SearchInput
@@ -271,7 +278,7 @@ const ComplainListPage = () => {
 
               <ControlsRow>
                 <SelectableChipGroup
-                  Groups={PERIOD_MENUS}
+                  Groups={periodMenus}
                   selectedIndex={selectedFilterIndex}
                   onSelect={handleSelectPeriod}
                   backgroundColor={"transparent"}
@@ -283,38 +290,42 @@ const ComplainListPage = () => {
               {appliedKeyword && (
                 <ActiveTagsContainer>
                   <TagChip>
-                    <span>검색어: "{appliedKeyword}"</span>
+                    <span>
+                      {t("board:complain.listPage.appliedKeyword", {
+                        keyword: appliedKeyword,
+                      })}
+                    </span>
                     <TagCloseButton
                       type="button"
                       onClick={handleClearKeyword}
-                      aria-label="검색어 해제"
+                      aria-label={t("board:complain.listPage.clearKeywordAria")}
                     >
                       <X size={12} />
                     </TagCloseButton>
                   </TagChip>
                   <ResetAllButton type="button" onClick={handleResetAll}>
-                    초기화
+                    {t("common:actions.reset")}
                   </ResetAllButton>
                 </ActiveTagsContainer>
               )}
 
               {isListLoading ? (
-                <LoadingSpinner message="민원 목록을 불러오는 중..." />
+                <LoadingSpinner message={t("board:complain.listPage.loadingList")} />
               ) : isListError ? (
                 <ErrorContainer>
                   <ErrorIconWrapper>
                     <AlertCircle size={28} />
                   </ErrorIconWrapper>
-                  <ErrorTitle>민원 목록을 불러오지 못했어요</ErrorTitle>
+                  <ErrorTitle>{t("board:complain.listPage.loadErrorTitle")}</ErrorTitle>
                   <ErrorDescription>
-                    일시적인 서버 오류이거나 네트워크 연결 문제일 수 있어요.
+                    {t("board:complain.listPage.loadErrorDesc")}
                   </ErrorDescription>
                   <RetryButton
                     type="button"
                     onClick={() => void refetchList()}
                   >
                     <RotateCw size={14} />
-                    <span>다시 시도하기</span>
+                    <span>{t("board:complain.listPage.retryBtn")}</span>
                   </RetryButton>
                 </ErrorContainer>
               ) : filteredComplaints.length > 0 ? (
@@ -322,11 +333,11 @@ const ComplainListPage = () => {
               ) : (
                 <EmptyMessage>
                   {hasActiveFilters
-                    ? "해당 조건에 일치하는 민원이 없습니다."
-                    : "접수하신 민원이 아직 없습니다."}
+                    ? t("board:complain.listPage.emptyFiltered")
+                    : t("board:complain.listPage.emptyDefault")}
                   {hasActiveFilters && (
                     <EmptySubAction type="button" onClick={handleResetAll}>
-                      검색 조건 초기화하기
+                      {t("board:complain.listPage.resetFiltersBtn")}
                     </EmptySubAction>
                   )}
                 </EmptyMessage>
@@ -343,7 +354,7 @@ const ComplainListPage = () => {
             navigate("/complain/write");
           }}
         >
-          ✏️ 민원 작성
+          {t("board:complain.listPage.writeBtn")}
         </WriteButton>
       )}
     </ComplainListPageWrapper>

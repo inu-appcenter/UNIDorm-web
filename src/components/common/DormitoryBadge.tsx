@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
 
 export type DormitoryTypeKind = "1기숙사" | "2기숙사" | "3기숙사" | "other";
@@ -49,8 +50,17 @@ export const DormitoryBadge: React.FC<DormitoryBadgeProps> = ({
   className,
   ...rest
 }) => {
+  const { t } = useTranslation("common");
   const kind = parseDormitoryKind(dormType);
-  const displayText = children ?? (dormType || "-");
+  const translatedDorm =
+    kind === "1기숙사"
+      ? t("dormitory.dorm1")
+      : kind === "2기숙사"
+        ? t("dormitory.dorm2")
+        : kind === "3기숙사"
+          ? t("dormitory.dorm3")
+          : dormType || "-";
+  const displayText = children ?? translatedDorm;
 
   return (
     <StyledBadge
@@ -80,27 +90,27 @@ const getThemeStyles = ($kind: DormitoryTypeKind, $variant: "outline" | "subtle"
     switch ($kind) {
       case "1기숙사":
         return css`
-          background-color: #f2f4f6;
-          border: 1px solid #e5e8eb;
-          color: #4e5968;
+          background-color: rgba(0, 191, 64, 0.1);
+          border: 1px solid rgba(0, 191, 64, 0.2);
+          color: #00bf40;
         `;
       case "2기숙사":
         return css`
-          background-color: var(--blue-50, #e8f3ff);
+          background-color: #e6f4ff;
           border: 1px solid #bae0ff;
-          color: var(--Main-Main2, #0958d9);
+          color: #0958d9;
         `;
       case "3기숙사":
         return css`
-          background-color: #fff1f0;
-          border: 1px solid #ffa39e;
-          color: #cf1322;
+          background-color: #fffbe6;
+          border: 1px solid #ffe58f;
+          color: #faad14;
         `;
       default:
         return css`
-          background-color: var(--blue-50, #e8f3ff);
+          background-color: #e6f4ff;
           border: 1px solid #bae0ff;
-          color: var(--Main-Main2, #0958d9);
+          color: #0958d9;
         `;
     }
   }
@@ -110,26 +120,26 @@ const getThemeStyles = ($kind: DormitoryTypeKind, $variant: "outline" | "subtle"
     case "1기숙사":
       return css`
         background-color: #ffffff;
-        border: 1px solid #8e8e93;
-        color: #6f6f6f;
+        border: 1px solid #00bf40;
+        color: #00bf40;
       `;
     case "2기숙사":
       return css`
         background-color: #ffffff;
-        border: 1px solid var(--Main-Main1, #1677ff);
-        color: var(--Main-Main2, #0958d9);
+        border: 1px solid #1677ff;
+        color: #0958d9;
       `;
     case "3기숙사":
       return css`
         background-color: #ffffff;
-        border: 1px solid #ff6b6b;
-        color: #e03131;
+        border: 1px solid #faad14;
+        color: #d48806;
       `;
     default:
       return css`
         background-color: #ffffff;
-        border: 1px solid var(--Main-Main1, #1677ff);
-        color: var(--Main-Main2, #0958d9);
+        border: 1px solid #1677ff;
+        color: #0958d9;
       `;
   }
 };

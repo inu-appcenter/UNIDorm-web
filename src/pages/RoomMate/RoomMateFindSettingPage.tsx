@@ -1,5 +1,6 @@
 import { useState } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import SquareButton from "../../components/common/SquareButton";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import Step1BasicInfo from "../../components/roommate/FindSetting/steps/Step1BasicInfo";
@@ -35,6 +36,7 @@ import TitleContentArea from "@/components/common/TitleContentArea";
 import { CATEGORY_LIST } from "@/constants/roommate";
 
 export default function RoomMateFilterPage() {
+  const { t } = useTranslation(["roommate", "common"]);
   const navigate = useNavigate();
   const { data: filterData } = useRoommateNotificationFilter();
   const [isLoading, setIsLoading] = useState(false);
@@ -48,7 +50,7 @@ export default function RoomMateFilterPage() {
     religion: [] as any,
   });
 
-  useSetHeader({ title: "맞춤 룸메이트 설정" });
+  useSetHeader({ title: t("roommate:findSetting.title") });
 
   useInitFromQuery(filterData, (data) => {
     if (!data) return;
@@ -219,20 +221,20 @@ export default function RoomMateFilterPage() {
   const getHeaderInfo = () => {
     const headers = [
       {
-        step: "[STEP 1] 기본 정보",
-        desc: `원하는 룸메이트의 정보를 입력해보세요!`,
+        step: t("roommate:steps.step1Title"),
+        desc: t("roommate:steps.find.step1Desc"),
       },
       {
-        step: "[STEP 2] 생활 습관",
-        desc: `원하는 룸메이트의 생활 습관을 입력해보세요!`,
+        step: t("roommate:steps.step2Title"),
+        desc: t("roommate:findSettingPage.step2Desc"),
       },
       {
-        step: "[STEP 3] 생활 리듬",
-        desc: `원하는 룸메이트의 생활 리듬을 입력해보세요!`,
+        step: t("roommate:steps.step3Title"),
+        desc: t("roommate:findSettingPage.step3Desc"),
       },
       {
-        step: "[STEP 4] 성향",
-        desc: `원하는 룸메이트의 성향을 입력해보세요!`,
+        step: t("roommate:steps.step4Title"),
+        desc: t("roommate:findSettingPage.step4Desc"),
       },
     ];
     return headers[currentStep - 1];
@@ -241,7 +243,12 @@ export default function RoomMateFilterPage() {
 
   return (
     <Wrapper>
-      {isLoading && <LoadingSpinner overlay message="데이터 처리 중..." />}
+      {isLoading && (
+        <LoadingSpinner
+          overlay
+          message={t("roommate:findSettingPage.processing")}
+        />
+      )}
 
       <ProgressBarContainer>
         <ProgressFill width={(currentStep / TOTAL_STEPS) * 100} />
@@ -251,9 +258,7 @@ export default function RoomMateFilterPage() {
         <StickyToggleArea>
           <ToggleLine checked={isFilterActive} onToggle={handleToggle} />
           <TitleContentArea
-            description={
-              "원하는 조건과 일치하는 글을 모아보고, 새 글이 올라오면 알림을 받을 수 있습니다. 너무 많은 필터 선택은 룸메이트를 구하기 어려울 수 있으니, 꼭 필요한 필터만 선택해주세요."
-            }
+            description={t("roommate:findSettingPage.toggleGuide")}
             padding={"0 16px"}
           />
         </StickyToggleArea>
@@ -283,7 +288,11 @@ export default function RoomMateFilterPage() {
         <ButtonContainer $flex={1}>
           <SquareButton
             variant="secondary"
-            text={currentStep === 1 ? "초기화" : "이전"}
+            text={
+              currentStep === 1
+                ? t("common:actions.reset")
+                : t("roommate:findSettingPage.prevBtn")
+            }
             onClick={currentStep === 1 ? handleReset : handlePrev}
             disabled={!isFilterActive}
           />
@@ -291,7 +300,11 @@ export default function RoomMateFilterPage() {
         <ButtonContainer $flex={3}>
           <SquareButton
             variant="primary"
-            text={currentStep === TOTAL_STEPS ? "설정 완료" : "다음 단계"}
+            text={
+              currentStep === TOTAL_STEPS
+                ? t("roommate:findSettingPage.completeBtn")
+                : t("roommate:steps.next")
+            }
             onClick={handleNext}
             disabled={!isFilterActive}
           />

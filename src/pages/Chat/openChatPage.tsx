@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { isAxiosError } from "axios";
 import {
   joinOpenChatRoom,
@@ -95,7 +96,7 @@ function RoommateChatCard({
             <RoomName>
               {room.partnerName || room.opponentNickname || "익명"}
             </RoomName>
-            <LastMessage>
+            <LastMessage data-mp-mask="true">
               {formatChatMessagePreview(
                 room.lastMessage,
                 "대화 내역이 없습니다.",
@@ -132,14 +133,15 @@ type MyChatRoomFilter = "ALL" | "OPEN_CHAT" | "ROOMMATE";
 
 const MY_CHAT_ROOM_FILTERS: {
   value: MyChatRoomFilter;
-  label: string;
+  labelKey: string;
 }[] = [
-  { value: "ALL", label: "전체" },
-  { value: "OPEN_CHAT", label: "오픈채팅" },
-  { value: "ROOMMATE", label: "룸메채팅" },
+  { value: "ALL", labelKey: "openChatExtra.filterAll" },
+  { value: "OPEN_CHAT", labelKey: "tabs.open" },
+  { value: "ROOMMATE", labelKey: "openChatExtra.filterRoommate" },
 ];
 
 export default function OpenChatPage() {
+  const { t } = useTranslation("chat");
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { tokenInfo } = useUserStore();
@@ -330,19 +332,19 @@ export default function OpenChatPage() {
       if (isAxiosError(error)) {
         const status = error.response?.status;
         if (status === 400) {
-          alert("채팅방에 참여할 수 없습니다.");
+          alert(t("openChat.cannotJoin"));
         } else if (status === 401) {
-          alert("로그인이 필요합니다.");
+          alert(t("openChat.loginRequired"));
           navigate("/login");
         } else if (status === 404) {
-          alert("채팅방을 찾을 수 없습니다.");
+          alert(t("openChat.notFound"));
         } else if (status === 409) {
-          alert("참여 인원이 가득 찼습니다. (최대 인원 초과)");
+          alert(t("openChat.full"));
         } else {
-          alert("채팅방 입장에 실패했습니다. 다시 시도해 주세요.");
+          alert(t("openChat.joinFailed"));
         }
       } else {
-        alert("알 수 없는 오류가 발생했습니다.");
+        alert(t("openChat.unknownError"));
       }
       return false;
     } finally {
@@ -383,11 +385,11 @@ export default function OpenChatPage() {
   const displayPublicRooms = filteredRooms;
 
   useSetHeader({
-    title: "채팅",
+    title: t("title"),
     showAlarm: false,
     menuItems: [
       {
-        label: "차단 목록",
+        label: t("blockList.title"),
         onClick: () => navigate("/chat/blocked"),
       },
     ],
@@ -416,7 +418,7 @@ export default function OpenChatPage() {
           <SearchInput
             ref={searchInputRef}
             type="text"
-            placeholder="방 이름/설명 검색"
+            placeholder={t("openChat.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -424,7 +426,7 @@ export default function OpenChatPage() {
         </SearchBox>
 
         {isLoggedIn && selectedTab === "MY" && (
-          <MyChatFilterList aria-label="채팅방 유형">
+          <MyChatFilterList aria-label={t("openChatExtra.filterTypeAria")}>
             {MY_CHAT_ROOM_FILTERS.map((filter) => (
               <MyChatFilterButton
                 key={filter.value}
@@ -433,7 +435,7 @@ export default function OpenChatPage() {
                 $active={myChatRoomFilter === filter.value}
                 onClick={() => handleFilterChange(filter.value)}
               >
-                {filter.label}
+                {t(filter.labelKey)}
               </MyChatFilterButton>
             ))}
           </MyChatFilterList>
@@ -441,25 +443,23 @@ export default function OpenChatPage() {
 
         {!isLoggedIn ? (
           <LoginPromptWrapper>
-            <LoginTitle>로그인이 필요합니다.</LoginTitle>
-            <LoginDescription>
-              내 기숙사 방이나 전체 방에서
-              <br />
-              설명을 보고 참여해보세요
+            <LoginTitle>{t("openChatExtra.loginTitle")}</LoginTitle>
+            <LoginDescription style={{ whiteSpace: "pre-line" }}>
+              {t("openChatExtra.loginDesc")}
             </LoginDescription>
             <LoginButton type="button" onClick={() => navigate("/login")}>
-              참여하기
+              {t("openChatExtra.join")}
             </LoginButton>
           </LoginPromptWrapper>
         ) : isLoading ? (
-          <LoadingSpinner message="채팅방을 불러오는 중입니다." />
+          <LoadingSpinner message={t("openChatExtra.loadingRooms")} />
         ) : selectedTab === "MY" ? (
           displayMyRooms.length === 0 ? (
             searchQuery.trim() || myChatRoomFilter !== "ALL" ? (
               <FilteredEmptyMessage>
                 {searchQuery.trim()
-                  ? "검색 결과가 없습니다."
-                  : "해당 유형의 채팅방이 없습니다."}
+                  ? t("openChatExtra.noSearchResults")
+                  : t("openChatExtra.noFilterResults")}
               </FilteredEmptyMessage>
             ) : (
               <OpenChatEmptyState
@@ -506,7 +506,7 @@ export default function OpenChatPage() {
               <div ref={observerTargetRef} style={{ height: "1px" }} />
               {isFetchingNextPage && (
                 <MoreLoadingWrapper>
-                  <LoadingSpinner message="다음 목록을 불러오는 중입니다..." />
+                  <LoadingSpinner message={t("openChatExtra.loadingNext")} />
                 </MoreLoadingWrapper>
               )}
             </RoomList>
@@ -529,7 +529,7 @@ export default function OpenChatPage() {
             <div ref={observerTargetRef} style={{ height: "1px" }} />
             {isFetchingNextPage && (
               <MoreLoadingWrapper>
-                <LoadingSpinner message="다음 목록을 불러오는 중입니다..." />
+                <LoadingSpinner message={t("openChatExtra.loadingNext")} />
               </MoreLoadingWrapper>
             )}
           </RoomList>
@@ -542,7 +542,7 @@ export default function OpenChatPage() {
           onClick={() => navigate("/chat/open/create")}
         >
           <Plus size={20} color="white" />
-          <ButtonText>방만들기</ButtonText>
+          <ButtonText>{t("openChatExtra.createFab")}</ButtonText>
         </CreateButton>
       )}
 

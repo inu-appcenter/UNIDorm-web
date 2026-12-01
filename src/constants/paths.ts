@@ -17,6 +17,8 @@ export const PATHS = {
   MY_LIKES: "/liked",
   DORMITORY_INFO: "/dormitory/info",
   DORMITORY_CARD: "/dormitory/card",
+  DORMITORY_GUIDE: "/dormitory/guide",
+  DORMITORY_VIEWER: "/dormitory/viewer",
   PORTAL_ACCOUNT: "/mypage/portal",
   ROOMMATE: {
     ROOT: "/roommate",
@@ -79,6 +81,7 @@ export const PATHS = {
     OPEN_CHAT_REPORTS: "/admin/open-chat-reports",
     OPEN_CHAT_ROOMS: "/admin/open-chat-rooms",
     OPEN_CHAT_BOT: "/admin/open-chat-bot",
+    DORMITORY_RESIDENTS: "/admin/dormitory-residents",
   },
 } as const;
 

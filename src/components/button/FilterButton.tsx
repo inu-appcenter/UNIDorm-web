@@ -1,5 +1,6 @@
 import React from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 interface FilterButtonProps {
   active?: boolean;
@@ -29,6 +30,8 @@ const FilterButton: React.FC<FilterButtonProps> = ({
   active = false,
   onClick,
 }) => {
+  const { t } = useTranslation("common");
+
   return (
     <StyledButton active={active} onClick={onClick}>
       <svg
@@ -39,7 +42,7 @@ const FilterButton: React.FC<FilterButtonProps> = ({
       >
         <path d="M3 5h18v2l-7 7v5l-4-2v-3L3 7V5z" />
       </svg>
-      검색
+      {t("actions.search")}
     </StyledButton>
   );
 };

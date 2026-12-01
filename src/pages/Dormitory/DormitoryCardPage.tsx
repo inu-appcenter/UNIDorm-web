@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styled, { keyframes } from "styled-components";
 import { useSetHeader } from "@/hooks/useSetHeader";
@@ -6,6 +7,7 @@ import { mixpanelTrack } from "@/utils/mixpanel";
 import {
   DormitoryStudentInfo,
   DormitoryInOutItem,
+  isPledgeConsented,
   parseDormitoryStudentInfo,
 } from "@/utils/ssvParser";
 import { secureStorage } from "@/utils/secureStorage";
@@ -18,7 +20,7 @@ import { isDormitorySemesterExpired } from "@/utils/semesterGuard";
 import PortalSyncOnboarding from "@/components/portal/PortalSyncOnboarding";
 import {
   setScreenCapturePrevented,
-  isMobileAppEnvironment,
+  isPortalAgentAvailable,
   checkPortalAccountLinked,
   fetchDormitoryStudentInfoFromApp,
   resolveCurrentStudentId,
@@ -26,8 +28,7 @@ import {
 import CapsuleButton from "@/components/common/CapsuleButton";
 import Skeleton from "@/components/common/Skeleton";
 import DormitoryBadge from "@/components/common/DormitoryBadge";
-import { guardAppOnly } from "@/utils/guard";
-import { isLatestUnidormApp } from "@/utils/getMobilePlatform";
+import { guardPortalAgent } from "@/utils/guard";
 
 const STORAGE_KEY_DORMITORY_DATA = "portal_dormitory_student_info";
 
@@ -371,6 +372,7 @@ export function resolveNonResidentReasonDetail(
 }
 
 export default function MobileDormitoryCardPage() {
+  const { t } = useTranslation("dormitory");
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const modeParam = searchParams.get("mode");
@@ -599,7 +601,7 @@ export default function MobileDormitoryCardPage() {
         }
         return;
       }
-      if (isMobileAppEnvironment()) {
+      if (isPortalAgentAvailable()) {
         const accountStatus = await checkPortalAccountLinked().catch(() => ({
           linked: false,
           studentId: undefined,
@@ -628,14 +630,14 @@ export default function MobileDormitoryCardPage() {
   }, [fetchCached, isPreviewMode, isRefreshing, previewSimulatedStatus, updateLastSyncTime]);
 
   useSetHeader({
-    title: "모바일 사생증",
+    title: t("card.pageTitle"),
   });
 
-  // 우리 앱 환경이 아니거나 구버전 앱인 경우 스토어 설치/업데이트 유도
+  // 로컬 포털 에이전트(모바일 앱 또는 PC 크롬 확장) 환경이 아니면 안내 표시
   useEffect(() => {
     if (isPreviewMode) return;
-    if (!isLatestUnidormApp()) {
-      guardAppOnly({
+    if (!isPortalAgentAvailable()) {
+      guardPortalAgent({
         onCancelNavigateBack: true,
         navigate,
       });
@@ -674,6 +676,7 @@ export default function MobileDormitoryCardPage() {
   const rawFields = dormInfo?.rawFields;
 
   const hasTrackedOutcomeRef = useRef<string | null>(null);
+  const pendingSyncOutcomeRef = useRef<"issue" | "renew" | null>(null);
 
   useEffect(() => {
     if (isCurrentlyResident) {
@@ -794,10 +797,7 @@ export default function MobileDormitoryCardPage() {
     !hasValidData ||
     (isForceOnboarding && (!isCurrentlyResident || isSemesterExpired));
 
-  // 1. 페이지 진입 트래킹
-  useEffect(() => {
-    mixpanelTrack.dormitoryCardPageViewed();
-  }, []);
+  // 1. 페이지 진입 트래킹은 공통 라우터(ScrollToTop)에서 1회 기록하므로 중복 호출하지 않음
 
   // 2. 발급 상태 결과 트래킹 (온보딩 노출 / 비사생 차단 / 발급 성공)
   useEffect(() => {
@@ -856,11 +856,24 @@ export default function MobileDormitoryCardPage() {
       localStorage.setItem("unidorm_dorm_card_issue_status", "SUCCESS");
       if (hasTrackedOutcomeRef.current !== "success") {
         hasTrackedOutcomeRef.current = "success";
-        mixpanelTrack.dormitoryCardIssueSuccess({
-          dormitoryType: resolvedDormType,
-          year,
-          term,
-        });
+        const pendingOutcome = pendingSyncOutcomeRef.current;
+        if (pendingOutcome === "issue") {
+          pendingSyncOutcomeRef.current = null;
+          localStorage.setItem("unidorm_dorm_card_issued_once", "true");
+          mixpanelTrack.dormitoryCardIssueSuccess({
+            dormitoryType: resolvedDormType,
+            year,
+            term,
+          });
+        } else if (pendingOutcome === "renew") {
+          pendingSyncOutcomeRef.current = null;
+          localStorage.setItem("unidorm_dorm_card_issued_once", "true");
+          mixpanelTrack.dormitoryCardRenewSuccess({
+            dormitoryType: resolvedDormType,
+            year,
+            term,
+          });
+        }
       }
     }
   }, [
@@ -879,7 +892,7 @@ export default function MobileDormitoryCardPage() {
   if (isInitialLoading) {
     return (
       <PageContainer as="main">
-        <CardWrapper as="section">
+        <CardWrapper as="section" data-mp-mask="true">
           <Skeleton
             width="100%"
             height="100%"
@@ -900,6 +913,11 @@ export default function MobileDormitoryCardPage() {
       <PageContainer as="main">
         <PortalSyncOnboarding
           onSuccess={async () => {
+            const isRenewal =
+              modeParam === "renew" ||
+              localStorage.getItem("unidorm_dorm_card_issued_once") === "true";
+            pendingSyncOutcomeRef.current = isRenewal ? "renew" : "issue";
+            hasTrackedOutcomeRef.current = null;
             setIsForceOnboarding(false);
             setSearchParams(
               (prev) => {
@@ -1120,7 +1138,7 @@ export default function MobileDormitoryCardPage() {
 
   return (
     <PageContainer as="main">
-      <CardWrapper as="section">
+      <CardWrapper as="section" data-mp-mask="true">
         {isPreviewMode && (
           <PreviewBadge>PC 브라우저 개발 미리보기 모드 (?preview=true)</PreviewBadge>
         )}
@@ -1160,6 +1178,20 @@ export default function MobileDormitoryCardPage() {
 
       <PortalSyncProgressModal isOpen={isRefreshing} />
 
+      {isCurrentlyResident &&
+        dormInfo?.pledge &&
+        !isPledgeConsented(dormInfo.pledge.consentStatus) && (
+          <PledgeNoticeBar>
+            <PledgeNoticeText>입사서약서를 아직 제출하지 않았어요</PledgeNoticeText>
+            <PledgeActionButton
+              type="button"
+              onClick={() => navigate(`${PATHS.DORMITORY_INFO}?tab=pledge`)}
+            >
+              제출하기
+            </PledgeActionButton>
+          </PledgeNoticeBar>
+        )}
+
       <BottomButtonWrapper>
         <DormitoryInfoButton
           type="button"
@@ -1183,6 +1215,39 @@ const spinKeyframes = keyframes`
   to {
     transform: rotate(360deg);
   }
+`;
+
+const PledgeNoticeBar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 146, 0, 0.12);
+  border-radius: 14px;
+  box-sizing: border-box;
+`;
+
+const PledgeNoticeText = styled.span`
+  font-size: 13px;
+  font-weight: 600;
+  color: #9e5300;
+  word-break: keep-all;
+`;
+
+const PledgeActionButton = styled.button`
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--interactive-primary, #3182f6);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 `;
 
 const SyncInfoBar = styled.div`

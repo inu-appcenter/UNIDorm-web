@@ -1,6 +1,8 @@
 // ToggleGroup.tsx
 
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
+import { translateRoommateOption } from "@/utils/i18nMappings";
 
 interface ToggleGroupProps {
   Groups: string[];
@@ -15,6 +17,8 @@ const ToggleGroup = ({
   onSelect,
   disabled = false,
 }: ToggleGroupProps) => {
+  useTranslation(["roommate", "common"]);
+
   return (
     <ToggleGroupWrapper>
       {Groups.map((content, index) => (
@@ -32,7 +36,7 @@ const ToggleGroup = ({
           }}
           disabled={disabled} // styled-component에 넘겨서 스타일 적용도 가능
         >
-          {content}
+          {translateRoommateOption(content)}
         </ToggleItem>
       ))}
     </ToggleGroupWrapper>

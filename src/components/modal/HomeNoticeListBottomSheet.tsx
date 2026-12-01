@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { Drawer } from "vaul";
+import { useTranslation } from "react-i18next";
 import { PopupNotification } from "@/types/popup-notifications";
 import { formatTimeAgo } from "@/utils/dateUtils";
 import { getNotificationTypeLabel } from "@/utils/notificationType";
@@ -18,6 +19,8 @@ export default function HomeNoticeListBottomSheet({
   notifications,
   onSelect,
 }: Props) {
+  const { t } = useTranslation("common");
+
   return (
     <Drawer.Root open={isOpen} onOpenChange={onOpenChange}>
       <Drawer.Portal>
@@ -29,7 +32,7 @@ export default function HomeNoticeListBottomSheet({
 
           <FixedHeader>
             <Drawer.Title asChild>
-              <h2>홈 화면 팝업 공지 목록</h2>
+              <h2>{t("modal.homeNoticeListTitle")}</h2>
             </Drawer.Title>
             <Drawer.Description />
           </FixedHeader>
@@ -53,7 +56,7 @@ export default function HomeNoticeListBottomSheet({
                 ))}
               </ListWrapper>
             ) : (
-              <EmptyState>진행 중인 공지가 없습니다.</EmptyState>
+              <EmptyState>{t("modal.noActiveNotices")}</EmptyState>
             )}
           </ScrollContent>
         </Content>

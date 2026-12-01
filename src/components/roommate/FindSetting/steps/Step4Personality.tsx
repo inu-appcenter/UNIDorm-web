@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import TitleContentArea from "../../../common/TitleContentArea";
 
 import { organizationLevel, religion } from "@/constants/constants";
@@ -6,9 +7,11 @@ import ToggleGroup from "@/components/roommate/checklist/ToggleGroup";
 import SelectableChipGroup from "@/components/roommate/checklist/SelectableChipGroup";
 
 export default function Step4Personality({ data, onChange }: StepProps) {
+  const { t } = useTranslation("roommate");
+
   return (
     <>
-      <TitleContentArea title={"상대방 정리 정돈"}>
+      <TitleContentArea title={t("steps.find.arrangement")}>
         <ToggleGroup
           Groups={organizationLevel}
           selectedIndex={data.arrangement}
@@ -17,8 +20,8 @@ export default function Step4Personality({ data, onChange }: StepProps) {
       </TitleContentArea>
 
       <TitleContentArea
-        title={"희망 종교 (중복 선택)"}
-        description={"허용 가능한 상대방의 종교를 모두 선택해주세요."}
+        title={t("steps.find.religion")}
+        description={t("steps.find.religionDesc")}
       >
         <SelectableChipGroup
           Groups={religion}

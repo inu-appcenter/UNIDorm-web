@@ -1,0 +1,265 @@
+{
+  "title": "室友",
+  "titleWithSemester": "{{year}}年{{semester}} 室友",
+  "customRoommate": "专属推荐室友",
+  "allList": "全部列表",
+  "searchPlaceholder": "请输入搜索关键词",
+  "totalSaved": "共保存 {{count}} 个",
+  "noChecklistAlert": "您还没有发布室友帖，请先填写生活习惯问卷。",
+  "loadChecklistError": "无法加载我的问卷帖子。",
+  "list": {
+    "latest": "最新"
+  },
+  "my": {
+    "title": "我的室友",
+    "unmatchFailed": "解除室友关系失败。",
+    "deleteRulesConfirm": "确定要删除宿舍规则吗？",
+    "deleteRulesSuccess": "宿舍规则已删除。",
+    "deleteRulesFailed": "删除规则失败。",
+    "timetableUploaded": "课表图片已上传。",
+    "uploadFailed": "图片上传失败。",
+    "uploadError": "上传图片时出错。",
+    "sent": "已发送。",
+    "sendFailed": "发送失败。",
+    "rulesSaved": "规则已保存。",
+    "rulesSaveFailed": "保存规则失败。"
+  },
+  "add": {
+    "title": "添加室友",
+    "emptyStudentId": "请输入学号。",
+    "studentIdPlaceholder": "输入学号",
+    "sentSuccess": "已发送匹配请求！",
+    "userNotFound": "未找到该用户。",
+    "alreadySent": "已发送过匹配请求。",
+    "unknownError": "发生未知错误。"
+  },
+  "detail": {
+    "deleteConfirm": "确定要删除这篇帖子吗？",
+    "deleteSuccess": "帖子已删除。",
+    "deleteError": "删除时发生错误。"
+  },
+  "checklist": {
+    "title": "填写/修改室友习惯问卷",
+    "resetConfirm": "所有内容将被重置，确定重置吗？",
+    "noBoardId": "缺少要修改的帖子标识。",
+    "created": "问卷登记完成！",
+    "updated": "问卷修改完成！",
+    "saveFailed": "保存失败。"
+  },
+  "filter": {
+    "title": "筛选"
+  },
+  "findSetting": {
+    "title": "专属室友设置",
+    "resetSuccess": "筛选条件已重置。",
+    "actionFailed": "处理失败。",
+    "resetConfirm": "已设置的所有筛选条件将被删除，确定重置吗？",
+    "disableConfirm": "停用筛选将重置当前设置，是否继续？",
+    "saveFailed": "保存失败。"
+  },
+  "bottomBar": {
+    "loginRequired": "请先登录。",
+    "notCurrentSemester": "这不是本学期的招募帖。",
+    "differentDorm": "对方与您不在同一栋宿舍。\n请检查宿舍信息。",
+    "alreadyLiked": "您已经点赞过了。",
+    "notFound": "未找到帖子或用户信息。",
+    "error": "发生错误。",
+    "networkError": "无法连接服务器。",
+    "blockedByOther": "由于对方屏蔽了您，无法发送消息。",
+    "blockedByMe": "无法与已屏蔽的用户聊天。",
+    "pastSemester": "无法向往期学期的帖子发送消息。",
+    "writeChecklistFirst": "请先填写习惯问卷！",
+    "chatCreateFailed": "无法创建聊天室。"
+  },
+  "empty": {
+    "title": "暂无已发布的室友帖。",
+    "description": "填写生活习惯问卷即可找到合拍的室友。"
+  },
+  "tabs": {
+    "all": "全部",
+    "liked": "已赞帖子"
+  },
+  "banner": {
+    "matchingSub": "有符合条件的帖子发布时可接收通知。",
+    "matchingCardDesc": "有符合条件的帖子发布时，\n可接收推送通知。",
+    "settingBtn": "匹配室友设置",
+    "noFilterGuide": "如果尚未设置筛选条件，\n请先选择您期望的条件。",
+    "prevAria": "查看上一位匹配室友",
+    "nextAria": "查看下一位匹配室友",
+    "noMatches": "暂无符合条件的室友帖。",
+    "loadingMatches": "正在加载匹配室友..."
+  },
+  "liked": {
+    "all": "全部",
+    "recruiting": "招募中",
+    "recruitingCount": "招募中 {{count}}个",
+    "loading": "正在加载已赞帖子...",
+    "error": "无法加载已赞帖子。",
+    "empty": "暂无已赞帖子。",
+    "loginPrompt": "登录后即可集中查看已赞的室友帖。",
+    "loginAction": "使用仁川大学门户登录 →"
+  },
+  "checklistButton": {
+    "view": "✏️ 查看我的问卷",
+    "write": "✏️ 填写我的问卷",
+    "loading": "✏️ 正在加载问卷..."
+  },
+  "card": {
+    "smokerYes": "吸烟⭕",
+    "smokerNo": "不吸烟❌",
+    "cleanYes": "🧼爱整洁",
+    "cleanNo": "整洁一般",
+    "stayDays": "在校天数: {{days}}",
+    "likeAlt": "点赞图标",
+    "matchedAlt": "已匹配",
+    "viewPostAria": "查看室友帖：{{title}}"
+  },
+  "myMenu": {
+    "timetable": "课程表",
+    "roomRules": "宿舍公约",
+    "quickMessage": "快捷消息"
+  },
+  "quickMessages": [
+    "今天可能会晚点回去",
+    "我先睡啦",
+    "今天什么时候回来？",
+    "请戴一下耳机",
+    "请稍微安静一点"
+  ],
+  "infoArea": {
+    "noRoommateTitle": "当前尚未登记室友！",
+    "noRoommateSub": "现在就来寻找合拍的室友吧！",
+    "findRoommateBtn": "寻找匹配室友",
+    "hasRoommateSub": "已经有约好的室友了吗？",
+    "registerByIdBtn": "通过学号登记室友",
+    "defaultName": "昵称",
+    "defaultCollege": "学院"
+  },
+  "bottomBarExtra": {
+    "checkingBlock": "正在确认屏蔽状态...",
+    "sendMessage": "发送消息",
+    "pastSemesterBtn": "往期学期帖子",
+    "likeAria": "点赞",
+    "unlikeAria": "取消点赞"
+  },
+  "options": {
+    "nonSmoker": "不吸烟",
+    "smoker": "吸烟",
+    "noSnoring": "不打呼噜",
+    "snoring": "打呼噜",
+    "noGrinding": "不磨牙",
+    "grinding": "磨牙",
+    "lightSleeper": "浅眠",
+    "deepSleeper": "深眠",
+    "unknownSleeper": "不清楚",
+    "morning": "早上",
+    "evening": "晚上",
+    "both": "都可以",
+    "within10m": "10分钟以内",
+    "within30m": "30分钟以内",
+    "within1h": "1小时以内",
+    "earlyBed": "早睡",
+    "lateBed": "晚睡",
+    "irregularBed": "不固定",
+    "clean": "很爱整洁",
+    "open": "比较随和",
+    "moderate": "一般",
+    "christian": "基督教",
+    "buddhist": "佛教",
+    "catholic": "天主教",
+    "islam": "伊斯兰教",
+    "hindu": "印度教",
+    "jewish": "犹太教",
+    "none": "无宗教",
+    "etc": "其他"
+  },
+  "steps": {
+    "next": "下一步",
+    "complete": "完成",
+    "step1Title": "[STEP 1] 基本信息",
+    "step2Title": "[STEP 2] 生活习惯",
+    "step3Title": "[STEP 3] 作息节奏",
+    "step4Title": "[STEP 4] 性格及其他",
+    "checklist": {
+      "dormType": "宿舍类型",
+      "dormTypeDesc": "宿舍类型可在“修改我的信息”中更改。",
+      "stayPeriod": "宿舍居住时间",
+      "college": "学院",
+      "collegeDesc": "学院可在“修改我的信息”中更改。",
+      "smoking": "是否吸烟",
+      "snoring": "是否打呼噜",
+      "toothgrinding": "是否磨牙",
+      "arrangement": "整洁习惯",
+      "religion": "宗教信仰",
+      "lightSleeper": "睡眠深浅",
+      "showerTime": "洗澡时段",
+      "showerDuration": "洗澡时长",
+      "bedtime": "就寝时间",
+      "title": "标题",
+      "titleDesc": "请输入室友帖标题。",
+      "titlePlaceholder": "请输入标题（最多30字）",
+      "comment": "想说的话",
+      "commentPlaceholder": "再简单介绍一下自己吧！"
+    },
+    "find": {
+      "step1Desc": "请输入期望室友的信息！",
+      "dormType": "期望对方宿舍类型",
+      "dormTypeDesc": "仅选择宿舍即可接收该宿舍所有新帖的推送通知。",
+      "absentPeriod": "期望对方不在寝日期",
+      "absentPeriodDesc": "请选择希望对方不在宿舍的日期。",
+      "college": "期望对方学院（可多选）",
+      "collegeDesc": "请选择希望接收通知的对方学院。",
+      "smoking": "对方是否吸烟",
+      "snoring": "对方是否打呼噜",
+      "toothgrinding": "对方是否磨牙",
+      "lightSleeper": "对方睡眠深浅",
+      "showerTime": "期望洗澡时段",
+      "showerDuration": "期望洗澡时长",
+      "bedtime": "期望就寝时间",
+      "arrangement": "对方整洁习惯",
+      "religion": "期望宗教（可多选）",
+      "religionDesc": "请选择可接受的对方宗教。"
+    }
+  },
+  "page": {
+    "appliedFilters": "已应用筛选",
+    "matchingClosedTitle": "{{year}}年 {{semester}} 室友匹配已结束！",
+    "matchingClosedDefault": "室友匹配已结束！",
+    "matchingClosedSub": "敬请期待下一次室友匹配！\n开放时我们会通过推送通知提醒您。",
+    "myRoommateWith": "正在与 <name>{{name}}</name> 一起合住",
+    "viewMyRoommate": "查看我的室友",
+    "loginPrefix": "登录后，",
+    "loginDesc": "当有符合条件的室友发布帖子时可接收推送通知。",
+    "loginAction": "使用仁川大学门户登录 →",
+    "noChecklistLine1": "您还没有填写生活习惯问卷！",
+    "noChecklistLine2": "填写问卷即可获得生活节奏相似的室友推荐。",
+    "noChecklistAction": "立即前往填写问卷 →",
+    "loadingRecommended": "正在加载推荐列表...",
+    "noFilterMatches": "没有符合筛选条件的帖子。",
+    "selectSemesterAria": "选择学期",
+    "searchAria": "搜索室友帖子",
+    "filterSettingAria": "筛选设置",
+    "filterEditAria": "匹配筛选设置",
+    "loadingLatest": "正在加载最新列表...",
+    "noSearchResults": "暂无搜索结果。",
+    "loadingMore": "正在加载更多...",
+    "semesterLabel": "{{year}}年 {{semester}}"
+  },
+  "findSettingPage": {
+    "processing": "正在处理数据...",
+    "toggleGuide": "可以集中查看符合条件的帖子，并在有新帖发布时接收通知。选择过多筛选条件可能会较难找到室友，请仅选择必要条件。",
+    "step2Desc": "请输入期望室友的生活习惯！",
+    "step3Desc": "请输入期望室友的作息节奏！",
+    "step4Desc": "请输入期望室友的性格与习惯！",
+    "prevBtn": "上一步",
+    "completeBtn": "完成设置"
+  },
+  "checklistPage": {
+    "validation1": "请选择所有基本信息。",
+    "validation2": "请选择所有生活习惯。",
+    "validation3": "请选择所有作息节奏。",
+    "validation4": "请填写性格及标题。",
+    "editComplete": "完成修改",
+    "createComplete": "完成填写"
+  }
+}

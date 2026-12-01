@@ -1,6 +1,7 @@
 // components/IconTextButton.tsx
 import React from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 import Date_range_light from "../../assets/roommate/Date_range_light.svg";
 import Flag_light from "../../assets/roommate/Flag_light.svg";
@@ -21,27 +22,30 @@ interface IconTextButtonProps {
 }
 
 // 매핑 객체
-const buttonMeta: Record<ButtonType, { icon: React.ReactNode; text: string }> =
-  {
-    addtimetable: {
-      icon: <img src={Date_range_light} />,
-      text: "시간표",
-    },
-    createrules: {
-      icon: <img src={Flag_light} />,
-      text: "우리 방 규칙",
-    },
-    quickmessage: {
-      icon: <img src={comment_light} />,
-      text: "퀵 메시지",
-    },
-  };
+const buttonMeta: Record<
+  ButtonType,
+  { icon: React.ReactNode; labelKey: string }
+> = {
+  addtimetable: {
+    icon: <img src={Date_range_light} />,
+    labelKey: "myMenu.timetable",
+  },
+  createrules: {
+    icon: <img src={Flag_light} />,
+    labelKey: "myMenu.roomRules",
+  },
+  quickmessage: {
+    icon: <img src={comment_light} />,
+    labelKey: "myMenu.quickMessage",
+  },
+};
 
 const IconTextButton: React.FC<IconTextButtonProps> = ({
   type,
   onClick,
   menuItems,
 }) => {
+  const { t } = useTranslation("roommate");
   const meta = buttonMeta[type];
 
   if (!meta) return null;
@@ -50,7 +54,7 @@ const IconTextButton: React.FC<IconTextButtonProps> = ({
     <ButtonContainer onClick={onClick}>
       <LeftContainer>
         <IconWrapper>{meta.icon}</IconWrapper>
-        <TextWrapper>{meta.text}</TextWrapper>
+        <TextWrapper>{t(meta.labelKey)}</TextWrapper>
       </LeftContainer>
       {menuItems && menuItems.length > 0 && (
         <TopRightDropdownMenu items={menuItems} color={"#636366"} />

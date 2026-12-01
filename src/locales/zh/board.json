@@ -1,0 +1,176 @@
+{
+  "complain": {
+    "title": "宿舍报修与投诉",
+    "writeTitle": "提交宿舍报修/投诉",
+    "editTitle": "修改宿舍报修/投诉",
+    "detailTitle": "报修详情",
+    "myComplaints": "我的报修",
+    "allComplaints": "全部报修",
+    "empty": "暂无报修记录。",
+    "deleteConfirm": "确定要删除吗？",
+    "deleted": "已删除。",
+    "titlePlaceholder": "帖子标题",
+    "contentPlaceholder": "请输入内容",
+    "locationPlaceholder": "请输入具体位置（例：卫生间前、走廊尽头等）",
+    "writeSuccess": "报修/投诉已提交！",
+    "editSuccess": "报修/投诉已修改！",
+    "validation": {
+      "selectTypeDorm": "请选择类型、宿舍和楼栋。",
+      "selectRoom": "请选择楼层、房间号和床位。",
+      "enterLocation": "请输入具体位置。",
+      "selectDate": "请选择发生日期。",
+      "selectTime": "请选择发生时间。",
+      "enterTitle": "请输入标题。",
+      "enterContent": "请输入内容。",
+      "agreePrivacy": "请同意收集和使用个人信息。"
+    },
+    "types": {
+      "noise": "噪音",
+      "smoking": "吸烟",
+      "drinking": "饮酒",
+      "roomChange": "申请换房",
+      "commonArea": "公共区域"
+    },
+    "statuses": {
+      "waiting": "待处理",
+      "assigned": "已分配负责人",
+      "inProgress": "处理中",
+      "completed": "已完成",
+      "rejected": "已驳回",
+      "confirmed": "已确认"
+    },
+    "listPage": {
+      "guideDesc": "您可以在此提交宿舍管理处投诉/报修。\n将在综合行政室工作时间内处理，视负责人情况可能会有所延迟。\nUNIDorm 应用相关咨询请使用“我的页面”中的 1对1 咨询。",
+      "aiBannerTitle": "先问问 Torch AI 吧！",
+      "aiBannerDesc": "简单的问题可以由 Torch AI 为您解答。\n点击这里了解 Torch AI 能帮您做什么。",
+      "aiBannerAlt": "Torch AI",
+      "recentTitle": "近期处理进度",
+      "myListTitle": "我的投诉列表",
+      "myListDesc": "仅显示本人提交的投诉。",
+      "periods": {
+        "all": "全部",
+        "month1": "近1个月",
+        "month3": "近3个月",
+        "year": "今年"
+      },
+      "appliedKeyword": "搜索词：“{{keyword}}”",
+      "clearKeywordAria": "清除搜索词",
+      "loadingList": "正在加载投诉列表...",
+      "loadErrorTitle": "未能加载投诉列表",
+      "loadErrorDesc": "可能是临时服务器错误或网络连接问题。",
+      "retryBtn": "重试",
+      "emptyFiltered": "没有符合条件的投诉。",
+      "emptyDefault": "暂未提交任何投诉。",
+      "resetFiltersBtn": "重置筛选条件",
+      "writeBtn": "✏️ 提交投诉"
+    },
+    "card": {
+      "gotoDetail": "查看详情 >",
+      "studentNumber": "学号",
+      "dorm": "宿舍",
+      "roomInfo": "楼栋 / 楼层 / 房号 / 床位",
+      "incidentDateTime": "发生时间",
+      "specificLocation": "发生地点"
+    },
+    "table": {
+      "status": "状态",
+      "date": "日期",
+      "type": "类型",
+      "title": "标题",
+      "officer": "负责人",
+      "dorm": "宿舍",
+      "roomInfo": "房间信息",
+      "studentNumber": "学号",
+      "bedUnit": "{{bed}}号床"
+    },
+    "stepFlow": {
+      "selectStatus": "请选择处理状态。"
+    },
+    "searchPlaceholder": "可按标题或内容搜索",
+    "answerCard": {
+      "officer": "负责人"
+    },
+    "facilityModal": {
+      "title": "此处无法受理设施报修",
+      "line1": "即使选择公共区域等其他分类提交设施报修，也不会予以处理。",
+      "line2": "设施故障报修：1号宿舍请前往学校门户，2/3号宿舍请前往 EDUFMS 提交。",
+      "dorm1Title": "1号宿舍设施报修",
+      "dorm1Sub": "前往仁川大学门户",
+      "dorm23Title": "2·3号宿舍设施报修",
+      "dorm23Sub": "前往 EDUFMS"
+    }
+  },
+  "announcement": {
+    "title": "公告事项",
+    "detailTitle": "公告事项",
+    "searchPlaceholder": "请输入搜索关键词",
+    "loadError": "加载公告失败。",
+    "deleteConfirm": "确定要删除吗？",
+    "deleted": "已删除。",
+    "deleteFailed": "删除失败。",
+    "empty": "暂无公告。",
+    "homePopupListMenu": "首页弹窗公告"
+  },
+  "groupPurchase": {
+    "title": "拼单",
+    "writeTitle": "发布拼单",
+    "keywordSettingTitle": "关键词通知设置",
+    "appRequired": "安装应用后即可使用。",
+    "loginRequired": "登录后即可使用。",
+    "empty": "暂无拼单。",
+    "recentSearches": "最近搜索",
+    "loadingList": "正在加载拼单列表...",
+    "emptyFiltered": "没有符合条件的拼单。",
+    "writeBtn": "✏️ 发布",
+    "priceUnit": "{{price}}韩元",
+    "viewsCount": "浏览 {{count}}",
+    "peopleAlt": "人数图标",
+    "categories": {
+      "all": "全部",
+      "delivery": "外卖",
+      "grocery": "食材",
+      "daily": "生活用品",
+      "etc": "其他"
+    },
+    "sortOptions": {
+      "deadline": "即将截止",
+      "latest": "最新",
+      "popular": "热门",
+      "lowPrice": "最低价"
+    }
+  },
+  "tip": {
+    "title": "宿舍贴士",
+    "writeTitle": "发布/修改贴士",
+    "titlePlaceholder": "帖子标题",
+    "contentPlaceholder": "请输入内容",
+    "deleteConfirm": "确定要删除吗？",
+    "deleted": "已删除。",
+    "deleteFailed": "删除失败。",
+    "loginRequired": "登录后即可使用。",
+    "likeFailed": "点赞失败！",
+    "commentFailed": "发表评论失败。",
+    "replyFailed": "发表回复失败。",
+    "writeSuccess": "贴士已发布！",
+    "editSuccess": "贴士已修改！",
+    "validation": {
+      "enterBoth": "请输入标题和内容。",
+      "titleMax": "标题请控制在 100 字以内。",
+      "contentMax": "内容请控制在 2000 字以内。"
+    }
+  },
+  "form": {
+    "title": "INU 问卷",
+    "searchPlaceholder": "搜索问卷标题",
+    "answerPlaceholder": "请输入回答",
+    "unavailable": "不在问卷进行期间或您已提交过该问卷。",
+    "requiredMissing": "请填写所有必答问题。",
+    "submitted": "提交成功！",
+    "submitError": "提交时发生错误，请重试。",
+    "closed": "已截止。",
+    "closeFailed": "截止处理失败。",
+    "deleteConfirm": "确定删除吗？\n此操作无法撤销。",
+    "deleted": "已删除。",
+    "deleteFailed": "删除失败。"
+  }
+}

@@ -1,4 +1,5 @@
 import styled, { keyframes } from "styled-components";
+import { useTranslation } from "react-i18next";
 
 interface RecruitmentReopenModalProps {
   open: boolean;
@@ -11,24 +12,22 @@ export default function RecruitmentReopenModal({
   onConfirm,
   onCancel,
 }: RecruitmentReopenModalProps) {
+  const { t } = useTranslation(["chat", "common"]);
   if (!open) return null;
 
   return (
     <Overlay onClick={onCancel}>
       <ModalContainer onClick={(e) => e.stopPropagation()}>
-        <Title>모집을 재개할까요?</Title>
-        <Description>
-          모집을 재개하면 새로운 참여자도 이전 대화 내용을 볼 수 있습니다.
-          <br />
-          <br />
-          민감한 대화나 개인 정보가 있다면 먼저 삭제해 주세요.
+        <Title>{t("chat:openChatExtra.reopenModalTitle")}</Title>
+        <Description style={{ whiteSpace: "pre-line" }}>
+          {t("chat:openChatExtra.reopenModalDesc")}
         </Description>
         <ButtonGroup>
           <CancelButton type="button" onClick={onCancel}>
-            취소
+            {t("common:actions.cancel")}
           </CancelButton>
           <ConfirmButton type="button" onClick={onConfirm}>
-            모집 재개
+            {t("chat:openChatExtra.reopenModalBtn")}
           </ConfirmButton>
         </ButtonGroup>
       </ModalContainer>

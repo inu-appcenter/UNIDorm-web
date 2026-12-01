@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { colors, typography } from "@/styles/tokens";
 import TitleContentArea from "../components/common/TitleContentArea.tsx";
 import HomeNoticeCard from "../components/home/HomeNoticeCard.tsx";
@@ -39,15 +40,24 @@ import { mixpanelTrack } from "@/utils/mixpanel"; // 추가
 import useUserStore from "@/stores/useUserStore";
 import { PATHS } from "@/constants/paths";
 import HomeDormitoryPromptModal from "@/components/home/HomeDormitoryPromptModal";
-import { isLatestUnidormApp } from "@/utils/getMobilePlatform";
+import { isPortalAgentAvailable } from "@/apis/mobileAgentBridge";
 import {
   isDormitorySemesterExpired,
   getCurrentAcademicCycleKey,
 } from "@/utils/semesterGuard";
 import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/DormitoryCardPage";
 import { secureStorage } from "@/utils/secureStorage";
+import dormitoryGuideSvg from "@/assets/home/dormitory-guide-widget.svg";
+
+const GUIDE_KEYWORDS = [
+  { key: "laundry", query: "세탁" },
+  { key: "facility", query: "고장" },
+  { key: "meal", query: "식단" },
+  { key: "rules", query: "수칙" },
+] as const;
 
 export default function HomePage() {
+  const { t } = useTranslation(["home", "common"]);
   useSetAIChat({ isVisible: true, shouldAnimate: true });
   const { data: matchingStatus, isOpen: isMatchingOpen } =
     useRoommateMatchingStatus();
@@ -104,7 +114,7 @@ export default function HomePage() {
       (new URLSearchParams(window.location.search).get("preview_dorm_prompt") === "true" ||
         localStorage.getItem("preview_dorm_prompt") === "true");
 
-    if (!isLatestUnidormApp() && !isPreview) return;
+    if (!isPortalAgentAvailable() && !isPreview) return;
 
     const currentCycle = getCurrentAcademicCycleKey();
 
@@ -183,7 +193,7 @@ export default function HomePage() {
     mixpanelTrack.dormitoryCardEntryClicked("홈");
     if (!isLoggedIn) {
       const shouldLogin = window.confirm(
-        "포털 아이디를 통한 로그인이 필요해요. 로그인 페이지로 이동할까요?",
+        t("home:dormPrompt.loginRequiredConfirm"),
       );
       if (shouldLogin) {
         navigate(PATHS.LOGIN);
@@ -191,6 +201,20 @@ export default function HomePage() {
       return;
     }
     navigate(PATHS.DORMITORY_CARD);
+  };
+
+  const handleDormitoryGuideClick = () => {
+    mixpanelTrack.featureClicked("기숙사_생활안내", "홈");
+    navigate(PATHS.DORMITORY_GUIDE);
+  };
+
+  const handleDormitoryGuideKeywordClick = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    query: string,
+  ) => {
+    e.stopPropagation();
+    mixpanelTrack.featureClicked(`기숙사_생활안내_${query}`, "홈");
+    navigate(`${PATHS.DORMITORY_GUIDE}?q=${encodeURIComponent(query)}`);
   };
 
   useEffect(() => {
@@ -226,9 +250,7 @@ export default function HomePage() {
     if (shouldShowMigrationBanner && !hasSeenMigrationAlert) {
       sessionStorage.setItem("hasSeenFreshmanMigrationAlert", "true");
       mixpanelTrack.migrationAlertShown("freshman");
-      alert(
-        "지금 바로 신입생 임시 계정을 학교 포털 계정으로 통합하세요!!!\n곧 통합하지 않은 임시 계정은 삭제될 예정입니다.\n홈 중앙의 [포털 계정 통합] 배너를 클릭하세요.",
-      );
+      alert(t("home:migrationConfirm"));
       // navigate(PATHS.FRESHMAN_MIGRATION); //강제이동은 안하기..
       return;
     }
@@ -325,8 +347,8 @@ export default function HomePage() {
   useEffect(() => {
     if (isNetworkError) {
       setNotification({
-        title: "서비스 장애 안내",
-        message: `학교 인터넷에 문제가 발생했거나, 서버 점검 중입니다. 이용에 불편을 드려 죄송합니다.`,
+        title: t("home:networkError.title"),
+        message: t("home:networkError.message"),
       });
     } else {
       setNotification(null);
@@ -416,18 +438,19 @@ export default function HomePage() {
               <TitleContentArea
                 title={
                   matchingStatus
-                    ? `${matchingStatus.year}년 ${formatSemesterName(matchingStatus.semester)} 룸메이트 모집`
-                    : "룸메이트 모집"
+                    ? t("home:roommateSection.titleWithSemester", {
+                        year: matchingStatus.year,
+                        semester: formatSemesterName(matchingStatus.semester),
+                      })
+                    : t("home:roommateSection.title")
                 }
-                description={
-                  "룸메이트를 구하고 있는 다양한 UNI들을 찾아보세요!"
-                }
+                description={t("home:roommateSection.description")}
                 link={"/roommate"}
                 location="홈"
               >
                 <>
                   {isRoommateLoading ? (
-                    <LoadingSpinner message="최신 목록을 불러오는 중..." />
+                    <LoadingSpinner message={t("home:roommateSection.loading")} />
                   ) : roommates && roommates.length > 0 ? (
                     roommates
                       .slice(0, 2)
@@ -457,14 +480,60 @@ export default function HomePage() {
           )}
 
         <WidgetContainer>
+          <TitleContentArea
+            title={t("home:guideWidget.title")}
+            link={PATHS.DORMITORY_GUIDE}
+            location="홈"
+            gap={"12px"}
+          >
+            <GuideWidgetCard
+              role="button"
+              tabIndex={0}
+              onClick={handleDormitoryGuideClick}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleDormitoryGuideClick();
+                }
+              }}
+            >
+              <GuideIllustration
+                src={dormitoryGuideSvg}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+              />
+              <GuideWidgetContent>
+                <GuideWidgetSummary>
+                  {t("home:guideWidget.summary")}
+                </GuideWidgetSummary>
+                <GuideChipRow>
+                  {GUIDE_KEYWORDS.map((chip) => (
+                    <GuideKeywordChip
+                      key={chip.query}
+                      type="button"
+                      onClick={(e) =>
+                        handleDormitoryGuideKeywordClick(e, chip.query)
+                      }
+                    >
+                      {t(`home:guideWidget.keywords.${chip.key}`)}
+                    </GuideKeywordChip>
+                  ))}
+                </GuideChipRow>
+              </GuideWidgetContent>
+            </GuideWidgetCard>
+          </TitleContentArea>
+        </WidgetContainer>
+
+        <WidgetContainer>
             <TitleContentArea
-              title={"공지사항"}
+              title={t("home:noticeSection.title")}
               link={"/announcements"}
               location="홈"
               gap={"16px"}
             >
               {isAnnounceLoading ? (
-                <LoadingSpinner message={"공지사항을 불러오고 있어요!"} />
+                <LoadingSpinner message={t("home:noticeSection.loading")} />
               ) : notices.length > 0 ? (
                 <NoticeListContainer>
                   {notices
@@ -485,14 +554,14 @@ export default function HomePage() {
                     ))}
                 </NoticeListContainer>
               ) : (
-                <EmptyMessage message={"공지사항이 없습니다."} />
+                <EmptyMessage message={t("home:noticeSection.empty")} />
               )}
             </TitleContentArea>
           </WidgetContainer>
           <FormSectionWrapper>
-            <TitleContentArea title={"INU 폼"} link={"/form"} location="홈">
+            <TitleContentArea title={t("home:formSection.title")} link={"/form"} location="홈">
               {isSurveysLoading ? (
-                <LoadingSpinner message={"폼 목록을 불러오고 있어요!"} />
+                <LoadingSpinner message={t("home:formSection.loading")} />
               ) : (
                 <FormArea>
                   <FormWrapper>
@@ -510,7 +579,7 @@ export default function HomePage() {
                           />
                         ))
                     ) : (
-                      <EmptyMessage message={"조회된 폼이 없습니다."} />
+                      <EmptyMessage message={t("home:formSection.empty")} />
                     )}
                   </FormWrapper>
                   <FormGradientRight />
@@ -521,7 +590,7 @@ export default function HomePage() {
 
         <WidgetContainer>
             <TitleContentArea
-              title={"생활원 YouTube"}
+              title={t("home:youtubeSection.title")}
               externalLink={`https://www.youtube.com/channel/${CHANNEL_ID}`}
               location="홈"
             >
@@ -532,13 +601,13 @@ export default function HomePage() {
         <GridContainer>
           <WidgetContainer>
               <TitleContentArea
-                title="오늘의 Best 꿀팁"
+                title={t("home:tipsSection.title")}
                 link={"/tips"}
                 location="홈"
                 gap={"16px"}
               >
                 {isTipsLoading ? (
-                  <LoadingSpinner message={"꿀팁을 불러오고 있어요!"} />
+                  <LoadingSpinner message={t("home:tipsSection.loading")} />
                 ) : dailyTips.length > 0 ? (
                   <TipsListContainer>
                     {dailyTips.slice(0, 3).map((tip, key) => (
@@ -551,13 +620,13 @@ export default function HomePage() {
                     ))}
                   </TipsListContainer>
                 ) : (
-                  <EmptyMessage message={"오늘의 꿀팁이 없습니다."} />
+                  <EmptyMessage message={t("home:tipsSection.empty")} />
                 )}
               </TitleContentArea>
             </WidgetContainer>
           <WidgetContainer>
             <TitleContentArea
-                title={"생활원 일정"}
+                title={t("home:calendarSection.title")}
                 children={<Calendar mode={"week"} location="홈" />}
                 link={"/calendar"}
                 location="홈"
@@ -568,16 +637,16 @@ export default function HomePage() {
         {isOpenGroupPurchase && (
             <WidgetContainer>
               <TitleContentArea
-                title={"임박한 공동구매"}
+                title={t("home:groupPurchaseSection.title")}
                 link={"/groupPurchase"}
                 location="홈"
               >
                 {isGroupOrdersLoading ? (
-                  <LoadingSpinner message={"공동구매를 불러오고 있어요!"} />
+                  <LoadingSpinner message={t("home:groupPurchaseSection.loading")} />
                 ) : groupOrders.length > 0 ? (
                   <GroupPurchaseList groupOrders={groupOrders.slice(0, 4)} />
                 ) : (
-                  <EmptyMessage message={"임박한 공동구매가 없습니다."} />
+                  <EmptyMessage message={t("home:groupPurchaseSection.empty")} />
                 )}
               </TitleContentArea>
             </WidgetContainer>
@@ -765,4 +834,75 @@ const TipsListContainer = styled.div`
   flex-direction: column;
   gap: 16px;
   width: 100%;
+`;
+
+const GuideWidgetCard = styled.div`
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: ${colors.bg.bg2};
+  border-radius: 18px;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition:
+    transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.15s ease;
+
+  &:active {
+    transform: scale(0.985);
+    background: ${colors.gray.gray100};
+  }
+`;
+
+const GuideIllustration = styled.img`
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  display: block;
+  pointer-events: none;
+`;
+
+const GuideWidgetContent = styled.div`
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
+
+const GuideWidgetSummary = styled.p`
+  ${typography.body2Normal}
+  font-weight: 600;
+  margin: 0;
+  color: ${colors.text.text1};
+  word-break: keep-all;
+`;
+
+const GuideChipRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+`;
+
+const GuideKeywordChip = styled.button`
+  ${typography.label2}
+  font-weight: 600;
+  padding: 6px 11px;
+  border: none;
+  border-radius: 13px;
+  background: ${colors.blue.blue100};
+  color: ${colors.main.main2};
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.12s ease;
+
+  &:active {
+    transform: scale(0.96);
+    background: ${colors.blue.blue200};
+  }
 `;

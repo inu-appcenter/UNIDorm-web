@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import TitleContentArea from "../../../common/TitleContentArea";
 
 import { colleges, complainDormitory, days } from "@/constants/constants";
@@ -6,13 +7,13 @@ import ToggleGroup from "@/components/roommate/checklist/ToggleGroup";
 import SelectableChipGroup from "@/components/roommate/checklist/SelectableChipGroup";
 
 export default function Step1BasicInfo({ data, onChange }: StepProps) {
+  const { t } = useTranslation("roommate");
+
   return (
     <>
       <TitleContentArea
-        title={"상대방 기숙사 종류"}
-        description={
-          "기숙사만 선택하면 해당 기숙사로 올라오는 모든 새 글을 푸시알림으로 받을 수 있어요."
-        }
+        title={t("steps.find.dormType")}
+        description={t("steps.find.dormTypeDesc")}
       >
         <ToggleGroup
           Groups={complainDormitory}
@@ -22,8 +23,8 @@ export default function Step1BasicInfo({ data, onChange }: StepProps) {
       </TitleContentArea>
 
       <TitleContentArea
-        title={"상대방 '비'상주 기간"}
-        description={"상대방이 기숙사를 비웠으면 하는 날을 선택해주세요."}
+        title={t("steps.find.absentPeriod")}
+        description={t("steps.find.absentPeriodDesc")}
       >
         <SelectableChipGroup
           Groups={days}
@@ -34,8 +35,8 @@ export default function Step1BasicInfo({ data, onChange }: StepProps) {
       </TitleContentArea>
 
       <TitleContentArea
-        title={"상대방 단과대학 (중복 선택)"}
-        description={"알림을 받고 싶은 상대방의 단과대학을 모두 선택해주세요."}
+        title={t("steps.find.college")}
+        description={t("steps.find.collegeDesc")}
       >
         <SelectableChipGroup
           Groups={colleges}

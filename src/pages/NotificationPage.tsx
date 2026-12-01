@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import NotiItem from "../components/notification/NotiItem.tsx";
 import { useEffect, useRef, useState } from "react";
 import { useNotificationScroll } from "@/queries/notifications";
@@ -20,6 +21,7 @@ import { PATHS } from "@/constants/paths";
 const PAGE_SIZE = 20;
 
 const NotificationPage = () => {
+  const { t } = useTranslation(["home", "common"]);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { tokenInfo, userInfo, clearUnreadNotifications } = useUserStore();
@@ -32,11 +34,11 @@ const NotificationPage = () => {
     message: string;
   } | null>(null);
 
-  // ?�림 ?�이??무한?�크�?조회
+  // 알림 데이터 무한스크롤 조회
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, isLoading } =
     useNotificationScroll(PAGE_SIZE, { enabled: isLoggedIn });
 
-  // ?�림 ?�이지 진입 �??�탈 ??미읽???�림 ?�태 ?�제 �?브로?�캐?�트 ?�기??
+  // 알림 페이지 진입 및 이탈 시 미읽음 알림 상태 해제 및 브로드캐스트 동기화
   useEffect(() => {
     clearUnreadNotifications();
     flushAllBroadcastSync();
@@ -47,7 +49,7 @@ const NotificationPage = () => {
     };
   }, [clearUnreadNotifications]);
 
-  // ?�림 목록 ?�신 ?�에??미읽???�태가 ?�아?�다�??�제
+  // 알림 목록 수신 시에도 미읽음 상태가 남아있다면 해제
   useEffect(() => {
     if (userInfo.hasUnreadNotifications) {
       clearUnreadNotifications();
@@ -55,10 +57,10 @@ const NotificationPage = () => {
     }
   }, [userInfo.hasUnreadNotifications, clearUnreadNotifications]);
 
-  // ?�이???�탄??처리
+  // 데이터 평탄화 처리
   const notifications = data?.pages.flatMap((page) => page.data) || [];
 
-  // 관찰자 ?�정 (?�단 ?�달 ???�음 ?�이지 ?�출)
+  // 관찰자 설정 (하단 도달 시 다음 페이지 호출)
   useEffect(() => {
     if (!observerTarget.current || !hasNextPage) return;
 
@@ -75,15 +77,15 @@ const NotificationPage = () => {
     return () => observer.disconnect();
   }, [hasNextPage, fetchNextPage, isFetchingNextPage]);
 
-  // 매칭 ?�청 ?�릭 ?�들??
+  // 매칭 요청 클릭 핸들러
   const handleRoommateRequestClick = (matchingId: number, message: string) => {
     setSelectedMatching({ id: matchingId, message });
     setIsMatchModalOpen(true);
   };
 
-  // ?�락 ?�들??
+  // 수락 핸들러
   const handleAccept = async () => {
-    if (!window.confirm("?�말 매칭???�락?�까??")) {
+    if (!window.confirm(t("home:notification.acceptConfirm"))) {
       return;
     }
 
@@ -91,10 +93,8 @@ const NotificationPage = () => {
     try {
       await acceptRoommateMatching(selectedMatching.id);
       queryClient.invalidateQueries({ queryKey: roommateKeys.myInfo() });
-      alert("매칭 ?�청???�락?�었?�니??");
-      alert(
-        "UNI Dorm?�서??룸메?�트 매칭?� ?�제 기숙??룸메?�트 지?�과 무�??�며, 룸메?�트?�???�리???�활???�한 ?�비?��? ?�공?�기 ?�함?�니??\n반드??룸메?�트 ?�전 지??기간???�천?�?�교 ?�털?�서 ?�청?�주?�요!!!!",
-      );
+      alert(t("home:notification.acceptSuccess"));
+      alert(t("home:notification.acceptPortalNotice"));
       refetch();
     } catch (e: any) {
       handleError(e);
@@ -103,15 +103,15 @@ const NotificationPage = () => {
     }
   };
 
-  // 거절 ?�들??
+  // 거절 핸들러
   const handleReject = async () => {
-    if (!window.confirm("?�말 매칭??거절?�까??")) {
+    if (!window.confirm(t("home:notification.rejectConfirm"))) {
       return;
     }
     if (!selectedMatching) return;
     try {
       await rejectRoommateMatching(selectedMatching.id);
-      alert("매칭 ?�청??거절?�었?�니??");
+      alert(t("home:notification.rejectSuccess"));
       refetch();
     } catch (e: any) {
       handleError(e);
@@ -120,29 +120,29 @@ const NotificationPage = () => {
     }
   };
 
-  // ?�러 처리 ?�들??
+  // 에러 처리 핸들러
   const handleError = (e: any) => {
     if (isAxiosError(e) && e.response?.status === 409) {
-      alert("?��? 처리??매칭 ?�청?�니??");
+      alert(t("home:notification.alreadyProcessed"));
       refetch();
       return;
     }
-    alert("처리 �??�류가 발생?�습?�다.");
+    alert(t("common:states.error"));
   };
 
-  // ?�더 ?�정
+  // 헤더 설정
   useSetHeader({
-    title: "?�림",
+    title: t("home:notification.title"),
     menuItems: [
       {
-        label: "?�림 ?�신 ?�정",
+        label: t("home:notification.settingsMenu"),
         onClick: () => navigate("/notification-setting"),
       },
     ],
   });
 
   if (isLoading && !isFetchingNextPage) {
-    return <LoadingSpinner message="?�림??불러?�는 중입?�다..." />;
+    return <LoadingSpinner message={t("home:notification.loading")} />;
   }
 
   return (
@@ -157,18 +157,18 @@ const NotificationPage = () => {
                 onMatchRequestClick={handleRoommateRequestClick}
               />
             ))}
-            {/* 무한?�크�??�리�?지??*/}
+            {/* 무한스크롤 트리거 지점 */}
             <div ref={observerTarget} style={{ height: "10px" }} />
             {isFetchingNextPage && <LoadingSpinner message="" />}
           </>
         ) : isLoggedIn ? (
-          <EmptyMessage>?�림???�습?�다.</EmptyMessage>
+          <EmptyMessage>{t("home:notification.empty")}</EmptyMessage>
         ) : (
           <EmptyMessage>
-            로그?????�림???�인?????�습?�다.
+            {t("home:notification.loginPrompt")}
             <br />
             <br />
-            <LoginLink to={PATHS.LOGIN}>로그???�기</LoginLink>
+            <LoginLink to={PATHS.LOGIN}>{t("home:notification.loginAction")}</LoginLink>
           </EmptyMessage>
         )}
       </ContentWrapper>
@@ -176,12 +176,12 @@ const NotificationPage = () => {
       <Modal
         show={isMatchModalOpen}
         onClose={() => setIsMatchModalOpen(false)}
-        title={"룸메?�트 매칭 ?�청"}
+        title={t("home:notification.matchModalTitle")}
         headerImageId={1}
         content={selectedMatching ? selectedMatching.message : ""}
-        closeButtonText="?�락"
+        closeButtonText={t("home:notification.accept")}
         onCloseClick={handleAccept}
-        secondaryButtonText="거절"
+        secondaryButtonText={t("home:notification.reject")}
         onSecondaryButtonClick={handleReject}
       />
     </NotificationPageWrapper>

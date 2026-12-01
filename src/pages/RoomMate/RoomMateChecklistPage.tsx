@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import SquareButton from "../../components/common/SquareButton";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
@@ -66,7 +67,7 @@ const stepSlideVariants: Variants = {
   }),
 };
 
-export default function RoomMateChecklistPage() {
+export default function RoomMateChecklistPage() { const { t } = useTranslation(["roommate", "common"]);
   const { setUserInfo, userInfo } = useUserStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -224,10 +225,10 @@ export default function RoomMateChecklistPage() {
   const handleNext = () => {
     if (!validateStep(currentStep)) {
       const msgs = [
-        "기본 정보를 모두 선택해주세요.",
-        "생활 습관을 모두 선택해주세요.",
-        "생활 리듬을 모두 선택해주세요.",
-        "성향 및 제목을 모두 입력해주세요.",
+        t("roommate:checklistPage.validation1"),
+        t("roommate:checklistPage.validation2"),
+        t("roommate:checklistPage.validation3"),
+        t("roommate:checklistPage.validation4"),
       ];
       alert(msgs[currentStep - 1]);
       return;
@@ -317,29 +318,29 @@ export default function RoomMateChecklistPage() {
     const name = userInfo.name || "OO";
     const headers = [
       {
-        step: "[STEP 1] 기본 정보",
+        step: t("roommate:steps.step1Title"),
         desc: `${name}님께서 거주하고 계신 기숙사 정보와\n단과대를 입력해주세요!`,
       },
       {
-        step: "[STEP 2] 생활 습관",
+        step: t("roommate:steps.step2Title"),
         desc: `${name}님의 기숙사 생활 습관을 입력해주세요!`,
       },
       {
-        step: "[STEP 3] 생활 리듬",
+        step: t("roommate:steps.step3Title"),
         desc: `${name}님의 평소 생활 리듬을 입력해주세요!`,
       },
-      { step: "[STEP 4] 성향", desc: `${name}님의 성향을 입력해주세요!` },
+      { step: t("roommate:steps.step4Title"), desc: `${name}님의 성향을 입력해주세요!` },
     ];
     return headers[currentStep - 1];
   };
 
   const headerInfo = getStepHeader();
 
-  useSetHeader({ title: "사전 체크리스트 작성/수정" });
+  useSetHeader({ title: t("roommate:checklist.title") });
 
   return (
     <Wrapper>
-      {isLoading && <LoadingSpinner overlay message="저장 중..." />}
+      {isLoading && <LoadingSpinner overlay message={t("common:states.processing")} />}
 
       <ProgressBarContainer>
         <ProgressFill width={(currentStep / TOTAL_STEPS) * 100} />
@@ -385,7 +386,7 @@ export default function RoomMateChecklistPage() {
         <ButtonContainer $flex={1}>
           <SquareButton
             variant="secondary"
-            text={currentStep === 1 ? "초기화" : "이전"}
+            text={currentStep === 1 ? t("common:actions.reset") : t("roommate:findSettingPage.prevBtn")}
             onClick={currentStep === 1 ? handleReset : handlePrev}
           />
         </ButtonContainer>
@@ -395,9 +396,9 @@ export default function RoomMateChecklistPage() {
             text={
               currentStep === TOTAL_STEPS
                 ? isEditMode
-                  ? "수정 완료"
-                  : "작성 완료"
-                : "다음 단계"
+                  ? t("roommate:checklistPage.editComplete")
+                  : t("roommate:checklistPage.createComplete")
+                : t("roommate:steps.next")
             }
             onClick={handleNext}
           />

@@ -1,0 +1,135 @@
+{
+  "title": "聊天",
+  "tabs": {
+    "open": "公开群聊",
+    "roommate": "室友聊天",
+    "my": "已加入"
+  },
+  "openChat": {
+    "searchPlaceholder": "搜索聊天室名称/简介",
+    "cannotJoin": "无法加入该聊天室。",
+    "loginRequired": "需要登录。",
+    "notFound": "未找到该聊天室。",
+    "full": "参与人数已满（超过上限）。",
+    "joinFailed": "进入聊天室失败，请重试。",
+    "unknownError": "发生未知错误。",
+    "emptyTitle": "暂无公开聊天室。",
+    "emptyDescription": "创建一个新的公开聊天室开始交流吧。"
+  },
+  "create": {
+    "title": "创建公开聊天室",
+    "namePlaceholder": "例：1号宿舍一起拼外卖",
+    "descPlaceholder": "例：简短写下拼外卖、拼单或生活信息等\n交流主题"
+  },
+  "edit": {
+    "title": "修改公开聊天室",
+    "invalidRoom": "无效的聊天室。",
+    "success": "聊天室信息已修改。",
+    "ownerOnly": "仅群主可以修改聊天室信息。",
+    "checkInput": "请重新核对输入的聊天室信息。",
+    "failed": "修改聊天室信息失败。"
+  },
+  "members": {
+    "title": "成员列表",
+    "statusChangeFailed": "更改招募状态失败，请重试。",
+    "delegateAndLeaveFailed": "转让群主并退出失败。",
+    "directChatFailed": "创建 1:1 聊天室失败，请稍后重试。",
+    "blockedSuccess": "已屏蔽 {{name}}。",
+    "loginRequired": "需要登录。",
+    "userNotFound": "未找到要屏蔽的用户。",
+    "alreadyBlocked": "已屏蔽该用户。",
+    "blockFailed": "屏蔽用户失败，请重试。",
+    "blockError": "屏蔽用户时发生错误。",
+    "requestStudentIdConfirm": "要向 {{name}} 请求分享学号吗？",
+    "delegateConfirm": "要将群主转让给 {{name}} 吗？",
+    "delegateFailed": "转让群主失败。",
+    "kickConfirm": "要将 {{name}} 移出该聊天室吗？",
+    "kickSuccess": "已移出该成员。",
+    "kickFailed": "移出成员失败。",
+    "leaveConfirm": "确定要退出聊天室吗？",
+    "leaveFailed": "退出聊天室失败。"
+  },
+  "blockList": {
+    "title": "屏蔽列表",
+    "unblockError": "取消屏蔽时发生错误。",
+    "empty": "暂无屏蔽的用户。"
+  },
+  "notiSettings": {
+    "title": "聊天通知设置"
+  },
+  "room": {
+    "cannotEnterGroup": "无法进入群聊。",
+    "deletedPost": "该帖子已被删除。",
+    "maxPhotosAlert": "一次最多可发送 5 张照片。"
+  },
+  "info": {
+    "requestRoommateConfirm": "要向 {{name}} 发送室友请求吗？",
+    "requestError": "发送请求时发生错误。",
+    "roomOrUserNotFound": "未找到聊天室或用户。",
+    "alreadyRequested": "已发送过匹配请求。",
+    "blockedUserError": "无法向已屏蔽的用户申请室友。"
+  },
+  "openChatExtra": {
+    "dormFallback": "宿舍",
+    "createFab": "创建群聊",
+    "join": "加入",
+    "joining": "加入中...",
+    "joined": "已加入",
+    "closed": "招募已结束",
+    "noMessages": "暂无消息",
+    "justNow": "刚刚",
+    "oneToOne": "1:1",
+    "openChatType": "公开群聊",
+    "joinModalTitle": "要加入该聊天室吗？",
+    "roomName": "聊天室名称",
+    "roomDesc": "聊天室简介",
+    "filterTypeAria": "聊天室类型",
+    "filterAll": "全部",
+    "filterRoommate": "室友",
+    "filterGroup": "群聊",
+    "loginTitle": "需要登录。",
+    "loginDesc": "查看我的宿舍群或公开群简介并加入聊天吧。",
+    "loadingRooms": "正在加载聊天室...",
+    "loadingNext": "正在加载更多...",
+    "noSearchResults": "暂无搜索结果。",
+    "noFilterResults": "暂无该类型的聊天室。",
+    "closedModalTitle": "该聊天室已结束招募。",
+    "closedModalDesc": "该聊天室已停止招募。\n如需新聊天室，不妨亲自创建一个吧！",
+    "closedModalBtn": "返回",
+    "reopenModalTitle": "要重新开放招募吗？",
+    "reopenModalDesc": "重新开放后，新加入的成员也能看到之前的聊天内容。\n\n如有敏感对话或个人信息，请先删除。",
+    "reopenModalBtn": "重新开放"
+  },
+  "createExtra": {
+    "guide": "请简要说明建群目的，方便大家参考简介决定是否加入。",
+    "roomName": "聊天室名称",
+    "roomDesc": "聊天室简介",
+    "visibility": "搜索列表公开设置",
+    "visible": "公开",
+    "hidden": "隐藏",
+    "visibilityDesc": "即使设为隐藏，入群链接仍会分享至原聊天室。",
+    "scope": "公开范围",
+    "myDorm": "我的宿舍",
+    "all": "全部",
+    "scopeDesc": "将根据所选范围显示在我的宿舍列表或全部聊天室列表中。",
+    "noticeTitle": "提示",
+    "noticeText": "公开个人信息、金钱交易及交换外部联系方式均由用户自行承担责任。",
+    "submitting": "创建中...",
+    "submitDerived": "创建群聊",
+    "submit": "创建聊天室"
+  },
+  "editExtra": {
+    "warningTitle": "注意",
+    "warningText": "交易、结算及交换外部联系方式均由用户自行承担责任。",
+    "loading": "正在加载聊天室信息...",
+    "saving": "保存中...",
+    "saveBtn": "保存"
+  },
+  "bot": {
+    "chatbuli": "Torch AI",
+    "noticeBot": "公告机器人",
+    "goToChatbuli": "前往 Torch AI",
+    "aiDisclaimer": "Torch AI 为人工智能，并非仁川大学官方答复。",
+    "askChatbuli": "向 Torch AI 提问"
+  }
+}

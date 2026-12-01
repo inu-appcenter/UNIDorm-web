@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { BsEye } from "react-icons/bs";
 import { Bell } from "lucide-react";
@@ -49,6 +50,10 @@ import { colors, typography } from "@/styles/tokens";
 import { streamUnidormChat } from "@/apis/unidormChat";
 
 export default function AnnouncementPage() {
+  const { t, i18n } = useTranslation("board");
+  const currentLang = (["ko", "en", "zh", "vi"].includes(i18n.language)
+    ? i18n.language
+    : "ko") as "ko" | "en" | "zh" | "vi";
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isLoggedIn, isAdmin } = useUserRole();
@@ -207,6 +212,28 @@ export default function AnnouncementPage() {
     return (data?.pages.flat() ?? []) as AnnouncementPost[];
   }, [data]);
 
+  const lastTrackedSearchIdRef = useRef(0);
+  const activeSearchIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (
+      submittedSearch.trim() !== "" &&
+      searchRequestId > 0 &&
+      searchRequestId !== lastTrackedSearchIdRef.current &&
+      !isLoading &&
+      !isError
+    ) {
+      lastTrackedSearchIdRef.current = searchRequestId;
+      const nextSearchId = `notice_search_${searchRequestId}_${Date.now()}`;
+      activeSearchIdRef.current = nextSearchId;
+      mixpanelTrack.searchPerformed({
+        location: "공지사항_리스트",
+        resultCount: notices.length,
+        searchId: nextSearchId,
+        hasResults: notices.length > 0,
+      });
+    }
+  }, [submittedSearch, searchRequestId, isLoading, isError, notices.length]);
+
   useEffect(() => {
     if (!isAIOverviewVisible) return;
 
@@ -217,6 +244,14 @@ export default function AnnouncementPage() {
     setAIError(null);
     setIsAILoading(true);
 
+    const aiRequestId = `ai_notice_${searchRequestId}_${Date.now()}`;
+    const aiStartTime = performance.now();
+    let aiFirstResponseMs: number | undefined;
+    mixpanelTrack.chatBuliQuestionSubmitted({
+      requestId: aiRequestId,
+      entrySource: "공지_AI개요",
+    });
+
     streamUnidormChat({
       question: submittedSearch,
       history: [],
@@ -224,16 +259,46 @@ export default function AnnouncementPage() {
       sessionId: "notice-search",
       signal: controller.signal,
       onChunk: (chunk) => {
+        if (aiFirstResponseMs === undefined) {
+          aiFirstResponseMs = Math.round(performance.now() - aiStartTime);
+        }
         accumulatedAnswer += chunk;
         setAIAnswer(accumulatedAnswer);
       },
     })
       .then(() => {
+        const isEmpty = accumulatedAnswer.trim() === "";
+        mixpanelTrack.chatBuliResponseCompleted({
+          requestId: aiRequestId,
+          entrySource: "공지_AI개요",
+          status: controller.signal.aborted
+            ? "abort"
+            : isEmpty
+              ? "error"
+              : "success",
+          firstResponseMs: aiFirstResponseMs,
+          totalMs: Math.round(performance.now() - aiStartTime),
+          ...(!controller.signal.aborted &&
+            isEmpty && { errorType: "empty_response" }),
+        });
         if (!controller.signal.aborted && accumulatedAnswer.trim() === "") {
           setAIError("답변을 받지 못했어요. 아래 관련 공지를 확인해 주세요.");
         }
       })
       .catch((error: unknown) => {
+        const isAborted =
+          controller.signal.aborted ||
+          (error instanceof DOMException && error.name === "AbortError");
+        mixpanelTrack.chatBuliResponseCompleted({
+          requestId: aiRequestId,
+          entrySource: "공지_AI개요",
+          status: isAborted ? "abort" : "error",
+          firstResponseMs: aiFirstResponseMs,
+          totalMs: Math.round(performance.now() - aiStartTime),
+          ...(!isAborted && {
+            errorType: error instanceof Error ? error.name : "stream_error",
+          }),
+        });
         if (
           controller.signal.aborted ||
           (error instanceof DOMException && error.name === "AbortError")
@@ -260,7 +325,7 @@ export default function AnnouncementPage() {
     if (trimmedTerm === "") return;
 
     // 검색 수행 추적 추가
-    mixpanelTrack.searchPerformed(trimmedTerm, "공지사항_리스트");
+    // 검색 수행 결과는 데이터 로드 완료 시점의 useEffect에서 기록한다.
 
     const updatedSearches = [
       trimmedTerm,
@@ -300,7 +365,7 @@ export default function AnnouncementPage() {
       title: "공지사항",
       menuItems: [
         {
-          label: "홈 화면 공지 목록",
+          label: t("announcement.homePopupListMenu"),
           onClick: () => setIsListOpen(true),
         },
       ],
@@ -308,17 +373,17 @@ export default function AnnouncementPage() {
         <CategoryWrapper>
           {ANNOUNCE_CATEGORY_LIST.map((category) => (
             <CategoryItem
-              key={category.label.ko}
+              key={category.value}
               className={selectedCategory === category.value ? "active" : ""}
               onClick={() => handleCategoryClick(category.value)}
             >
-              {category.label.ko}
+              {(category.label as Record<string, string>)[currentLang] || category.label.ko}
             </CategoryItem>
           ))}
         </CategoryWrapper>
       ),
     }),
-    [handleCategoryClick, selectedCategory],
+    [handleCategoryClick, selectedCategory, t, currentLang],
   );
   useSetHeader(headerConfig);
 
@@ -327,7 +392,7 @@ export default function AnnouncementPage() {
       {selectedCategory === "DORMITORY" && (
         <FilterWrapper>
           <SelectableChipGroup
-            Groups={ANNOUNCE_SUB_CATEGORY_LIST.map((option) => option.label.ko)}
+            Groups={ANNOUNCE_SUB_CATEGORY_LIST.map((option) => (option.label as Record<string, string>)[currentLang] || option.label.ko)}
             selectedIndex={selectedSubCategoryIndex}
             onSelect={handleSubCategoryClick}
             unselectable
@@ -347,7 +412,7 @@ export default function AnnouncementPage() {
           </SearchSubmitButton>
           <AnnouncementSearchInput
             type="search"
-            placeholder="검색어를 입력하세요"
+            placeholder={t("announcement.searchPlaceholder")}
             value={searchDraft}
             onChange={(e) => setSearchDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -389,9 +454,18 @@ export default function AnnouncementPage() {
             isLoading={isAILoading}
             error={aiError}
             notices={notices}
-            onOpenNotice={(noticeId) => navigate(`/announcements/${noticeId}`)}
+            onOpenNotice={(noticeId) => {
+              if (activeSearchIdRef.current) {
+                mixpanelTrack.noticeSearchResultClicked({
+                  searchId: activeSearchIdRef.current,
+                  noticeId,
+                });
+              }
+              navigate(`/announcements/${noticeId}`);
+            }}
             onOpenChat={() => {
               mixpanelTrack.featureClicked("챗불이 AI", "공지사항_AI개요");
+              mixpanelTrack.chatBuliOpened("공지사항_AI개요");
               openAIChat();
             }}
           />
@@ -426,6 +500,12 @@ export default function AnnouncementPage() {
                     notice.title,
                     "공지사항_리스트",
                   );
+                  if (submittedSearch.trim() !== "" && activeSearchIdRef.current) {
+                    mixpanelTrack.noticeSearchResultClicked({
+                      searchId: activeSearchIdRef.current,
+                      noticeId: notice.id,
+                    });
+                  }
                   navigate(`/announcements/${notice.id}`);
                 }}
               >

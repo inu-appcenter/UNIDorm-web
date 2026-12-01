@@ -82,6 +82,7 @@ import type { StudentIdDisclosureStatus } from "@/apis/studentIdDisclosure";
 import { isAxiosError } from "axios";
 import { blockUser, getBlockedUsers } from "@/apis/block";
 import { getMobilePlatform } from "@/utils/getMobilePlatform";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 type MessageType = {
   id: number;
@@ -536,6 +537,7 @@ function DerivedRoomCardItem({
 
 export default function ChattingPage() {
   const isLeavingRef = useRef(false);
+  const viewedChatRoomRef = useRef<string | null>(null);
   const { chatType, id } = useParams();
   const [typeString, setTypeString] = useState<string>("");
   const [messageList, setMessageList] = useState<MessageType[]>([]);
@@ -2593,6 +2595,15 @@ export default function ChattingPage() {
         setIsHistoryLoading(true);
         setIsBlockedByPartner(Boolean(routeRoom?.isBlockedByPartner));
 
+        let resolvedRoomType: "OPEN" | "DERIVED" | "PERSONAL" =
+          chatType === "personal"
+            ? "PERSONAL"
+            : routeRoom?.roomType === "DERIVED" ||
+                Boolean((routeRoom as any)?.originRoomId) ||
+                Boolean(location.state?.isDerived)
+              ? "DERIVED"
+              : "OPEN";
+
         if (chatType === "open" || chatType === "personal") {
           try {
             const roomsResponse = await getOpenChatRooms("MY", 0, 50);
@@ -2606,11 +2617,16 @@ export default function ChattingPage() {
             if (currentRoom) {
               setOpenChatRoomName(currentRoom.name);
               setIsBlockedByPartner(Boolean(currentRoom.isBlockedByPartner));
-              if (
+              if (currentRoom.roomType === "PERSONAL" || chatType === "personal") {
+                resolvedRoomType = "PERSONAL";
+              } else if (
                 currentRoom.roomType === "DERIVED" ||
                 Boolean((currentRoom as any).originRoomId)
               ) {
                 setIsDerivedRoom(true);
+                resolvedRoomType = "DERIVED";
+              } else if (currentRoom.roomType === "OPEN") {
+                resolvedRoomType = "OPEN";
               }
               if (currentRoom.recruitmentStatus) {
                 const isClosed =
@@ -2623,6 +2639,15 @@ export default function ChattingPage() {
           } catch (error) {
             console.error("오픈채팅방 정보 조회 실패:", error);
           }
+        }
+
+        const viewKey = `${resolvedRoomType}:${roomId}`;
+        if (roomId && viewedChatRoomRef.current !== viewKey) {
+          viewedChatRoomRef.current = viewKey;
+          mixpanelTrack.chatRoomViewed({
+            roomId,
+            roomType: resolvedRoomType,
+          });
         }
 
         try {
@@ -3104,6 +3129,20 @@ export default function ChattingPage() {
 
       let accumulated = "";
       const sessionId = `${chatType || "chat"}-${roomId}`;
+      const aiRequestId = `ai_chat_${roomId}_${Date.now()}`;
+      const aiEntrySource =
+        chatType === "roommate"
+          ? "채팅_룸메이트"
+          : chatType === "personal"
+            ? "채팅_개인"
+            : "채팅_오픈";
+      const aiStartTime = performance.now();
+      let aiFirstResponseMs: number | undefined;
+
+      mixpanelTrack.chatBuliQuestionSubmitted({
+        requestId: aiRequestId,
+        entrySource: aiEntrySource,
+      });
 
       streamUnidormChat({
         question,
@@ -3111,6 +3150,9 @@ export default function ChattingPage() {
         userId: userInfo.id,
         sessionId,
         onChunk: (chunk) => {
+          if (aiFirstResponseMs === undefined) {
+            aiFirstResponseMs = Math.round(performance.now() - aiStartTime);
+          }
           accumulated += chunk;
           setMessageList((prev) =>
             prev.map((msg) =>
@@ -3124,6 +3166,14 @@ export default function ChattingPage() {
         .then(async () => {
           // 3. 스트리밍 완료 시 소켓을 통해 방 전체에 완성된 챗불이 답변 전송
           const finalAnswer = accumulated.trim();
+          mixpanelTrack.chatBuliResponseCompleted({
+            requestId: aiRequestId,
+            entrySource: aiEntrySource,
+            status: finalAnswer ? "success" : "error",
+            firstResponseMs: aiFirstResponseMs,
+            totalMs: Math.round(performance.now() - aiStartTime),
+            ...(!finalAnswer && { errorType: "empty_response" }),
+          });
           if (finalAnswer) {
             const answerPayload = `[챗불이 답변]\n${finalAnswer}\n[CHATBULI_ANSWER]`;
             let success = false;
@@ -3152,6 +3202,14 @@ export default function ChattingPage() {
         })
         .catch((err) => {
           console.error("챗불이 스트리밍 응답 오류:", err);
+          mixpanelTrack.chatBuliResponseCompleted({
+            requestId: aiRequestId,
+            entrySource: aiEntrySource,
+            status: "error",
+            firstResponseMs: aiFirstResponseMs,
+            totalMs: Math.round(performance.now() - aiStartTime),
+            errorType: err instanceof Error ? err.name : "stream_error",
+          });
           setMessageList((prev) =>
             prev.map((msg) =>
               msg.id === tempBotMsgId
@@ -3849,6 +3907,7 @@ export default function ChattingPage() {
         onScroll={handleScroll}
         $chatType={chatType}
         $hasStatusBar={chatType === "open" && isDerivedRoom}
+        data-mp-mask="true"
       >
         {isHistoryLoading ? (
           <LoadingSpinner message="채팅 내역을 가져오고 있습니다..." />
@@ -4672,6 +4731,7 @@ export default function ChattingPage() {
 
           <S.FloatingInput
             $hasBadge={isChatBuliActive}
+            data-mp-mask="true"
             placeholder={
               isChatBlocked
                 ? blockedChatMessage
