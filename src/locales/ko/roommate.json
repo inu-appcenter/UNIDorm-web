@@ -320,7 +320,8 @@
     "loading": "게시글을 불러오는 중...",
     "loadError": "게시글을 불러오지 못했습니다.",
     "anonymous": "익명",
-    "matchedCount": "{{count}}개 항목 일치"
+    "matchedCount": "{{count}}개 항목 일치",
+    "timetableAlt": "시간표 원본"
   },
   "filterExtra": {
     "title": "필터",
@@ -390,5 +391,8 @@
     "disableConfirm": "필터를 비활성화하면 설정이 초기화됩니다. 진행할까요?",
     "saveSuccess": "맞춤 필터 설정이 완료되었습니다!\n조건이 일치하는 새 글이 올라오면 알려드릴게요.",
     "saveFailed": "저장 실패"
+  },
+  "emptyExtra": {
+    "illustrationAlt": "첫 번째 룸메이트 게시글 작성 안내 횃불이 일러스트"
   }
 }

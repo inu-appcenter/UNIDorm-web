@@ -41,7 +41,7 @@ const ComplainDetailPage = () => {
           contentType: "",
           imageUrl: url,
           fileSize: 0,
-          imageName: `이미지 ${index + 1}`,
+          imageName: t("complainDetailExtra.imageAlt", { index: index + 1 }),
         }),
       ),
     [complaint],
@@ -125,7 +125,7 @@ const ComplainDetailPage = () => {
         complaint?.status === "대기중"
           ? [
               {
-                label: "수정하기",
+                label: t("complainDetailExtra.edit"),
                 onClick: () => {
                   navigate(`${PATHS.COMPLAIN.WRITE}?id=${complainId}`, {
                     state: {
@@ -136,7 +136,7 @@ const ComplainDetailPage = () => {
                 },
               },
               {
-                label: "삭제하기",
+                label: t("complainDetailExtra.delete"),
                 onClick: handleDelete,
               },
             ]
@@ -150,7 +150,7 @@ const ComplainDetailPage = () => {
   return (
     <ComplainListPageWrapper data-mp-mask="true">
       {isLoading ? (
-        <LoadingSpinner message="민원 상세 정보를 불러오는 중..." />
+        <LoadingSpinner message={t("complainDetailExtra.loading")} />
       ) : complaint ? (
         <>
           <StepFlow
@@ -187,7 +187,7 @@ const ComplainDetailPage = () => {
             {complaint.reply && (
               <ComplainAnswerCard
                 date={complaint.reply.createdDate}
-                type="답변"
+                type={t("complainDetailExtra.replyType")}
                 managerName={complaint.reply.responderName}
                 title={complaint.reply.replyTitle}
                 content={complaint.reply.replyContent}
@@ -197,7 +197,7 @@ const ComplainDetailPage = () => {
           </ComplainCardsContainer>
         </>
       ) : (
-        <EmptyMessage message="민원 정보를 불러올 수 없습니다." />
+        <EmptyMessage message={t("complainDetailExtra.loadError")} />
       )}
 
       {showModal && (
@@ -205,8 +205,8 @@ const ComplainDetailPage = () => {
           <Modal>
             <ModalContentWrapper>
               <ModalHeader>
-                <h2>담당자 배정</h2>
-                <span>해당 민원에 대한 담당자를 설정해주세요.</span>
+                <h2>{t("complainDetailExtra.assignTitle")}</h2>
+                <span>{t("complainDetailExtra.assignSubtitle")}</span>
               </ModalHeader>
 
               <ModalScrollArea>
@@ -218,14 +218,14 @@ const ComplainDetailPage = () => {
                     display: "block",
                   }}
                 >
-                  담당자명 입력
+                  {t("complainDetailExtra.assigneeLabel")}
                 </label>
                 <input
                   type="text"
                   id="manager"
                   value={selectedManager}
                   onChange={(e) => setSelectedManager(e.target.value)}
-                  placeholder="담당자를 입력하세요"
+                  placeholder={t("complainDetailExtra.assigneePlaceholder")}
                   style={{
                     width: "100%",
                     padding: "8px",
@@ -239,10 +239,10 @@ const ComplainDetailPage = () => {
 
             <ButtonGroupWrapper>
               <RoundSquareWhiteButton
-                btnName={"취소"}
+                btnName={t("complainDetailExtra.cancel")}
                 onClick={() => setShowModal(false)}
               />
-              <RoundSquareButton btnName={"확인"} onClick={handleAssign} />
+              <RoundSquareButton btnName={t("complainDetailExtra.confirm")} onClick={handleAssign} />
             </ButtonGroupWrapper>
           </Modal>
         </ModalBackGround>
@@ -260,7 +260,7 @@ const ComplainDetailPage = () => {
             })
           }
         >
-          ✏️ 답변 {complaint.reply ? "수정" : "작성"}
+          ✏️ {complaint.reply ? t("complainDetailExtra.replyEdit") : t("complainDetailExtra.replyWrite")}
         </WriteButton>
       )}
     </ComplainListPageWrapper>

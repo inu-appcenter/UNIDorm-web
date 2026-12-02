@@ -102,7 +102,17 @@
     "SUPPORTERS": "서포터즈",
     "COMPLAINT": "민원",
     "COUPON": "쿠폰",
-    "CHAT": "채팅"
+    "CHAT": "채팅",
+    "desc": {
+      "UNI_DORM": "알림함과 발송 미리보기 상단 타입 라벨에 '유니돔'으로 표시됩니다.",
+      "DORMITORY": "알림함과 발송 미리보기 상단 타입 라벨에 '생활원'으로 표시됩니다.",
+      "ROOMMATE": "알림함과 발송 미리보기 상단 타입 라벨에 '룸메이트'로 표시됩니다.",
+      "GROUP_ORDER": "알림함과 발송 미리보기 상단 타입 라벨에 '공동구매'로 표시됩니다.",
+      "SUPPORTERS": "알림함과 발송 미리보기 상단 타입 라벨에 '서포터즈'로 표시됩니다.",
+      "COMPLAINT": "알림함과 발송 미리보기 상단 타입 라벨에 '민원'으로 표시됩니다.",
+      "COUPON": "알림함과 발송 미리보기 상단 타입 라벨에 '쿠폰'으로 표시됩니다.",
+      "CHAT": "알림함과 발송 미리보기 상단 타입 라벨에 '채팅'으로 표시됩니다."
+    }
   },
   "badges": {
     "emergency": "긴급"
@@ -237,5 +247,22 @@
     "roommateType": "룸메이트",
     "roommateRequestTitle": "룸메이트 신청이 도착했습니다!",
     "roommateRequestDesc": "{{name}}님이 룸메이트 신청을 보냈습니다."
+  },
+  "onboardingLogoAlt": "UNI Dorm 로고",
+  "calendar": {
+    "unknownLocation": "알수없음"
+  },
+  "portalDate": {
+    "fullFormat": "{{year}}년 {{month}}월 {{day}}일 {{hours}}시 {{minutes}}분 {{seconds}}초",
+    "today": "오늘",
+    "daysAgo": "{{count}}일 전",
+    "justNow": "방금 전",
+    "minutesAgo": "{{count}}분 전",
+    "hoursAgo": "{{count}}시간 전"
+  },
+  "formStatus": {
+    "before": "진행 전",
+    "inProgress": "진행 중",
+    "closed": "마감"
   }
 }

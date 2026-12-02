@@ -302,5 +302,11 @@
     "clear": "Clear Logs",
     "emptyTitle": "No saved logs yet.",
     "emptyDesc": "Logs will appear here when token refresh runs."
+  },
+  "menuGroupTitle": "My Page",
+  "menuGroupTitleWithSection": "My Page - {{title}}",
+  "agreementExtra": {
+    "termsRequired": "(Required) UNIDorm Terms of Service",
+    "privacyRequired": "(Required) UNIDorm Privacy Policy & Consent"
   }
 }

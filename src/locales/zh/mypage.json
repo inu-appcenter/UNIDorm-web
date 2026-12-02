@@ -302,5 +302,11 @@
     "clear": "删除日志",
     "emptyTitle": "暂无保存的日志。",
     "emptyDesc": "发生刷新操作后可在此页面查看。"
+  },
+  "menuGroupTitle": "我的页面",
+  "menuGroupTitleWithSection": "我的页面 - {{title}}",
+  "agreementExtra": {
+    "termsRequired": "（必填）UNIDorm服务条款",
+    "privacyRequired": "（必填）UNIDorm个人信息收集及使用同意"
   }
 }

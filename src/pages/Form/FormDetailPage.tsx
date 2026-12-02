@@ -205,38 +205,38 @@ const FormDetailPage = () => {
     if (!formId) return;
     if (
       !window.confirm(
-        "정말 마감할까요?\n더 이상 응답을 받지 않으며, 이 작업은 되돌릴 수 없습니다.",
+        t("formDetailExtra.closeConfirm"),
       )
     )
       return;
     try {
       const res = await closeSurvey(Number(formId));
       console.log("폼 마감 처리 성공", res);
-      alert("마감 처리 되었습니다.");
+      alert(t("formDetailExtra.closeSuccess"));
       // navigate(-1);
     } catch (err) {
       if (err instanceof Error) {
-        alert("마감 처리에 실패했습니다. - " + err.message);
+        alert(t("formDetailExtra.closeFailWithMsg", { message: err.message }));
       } else {
-        alert("마감 처리에 실패했습니다.");
+        alert(t("formDetailExtra.closeFail"));
       }
     }
   };
 
   const handleDelete = async () => {
     if (!formId) return;
-    if (!window.confirm("정말 삭제할까요?\n이 작업은 되돌릴 수 없습니다."))
+    if (!window.confirm(t("formDetailExtra.deleteConfirm")))
       return;
     try {
       const res = await deleteSurvey(Number(formId));
       console.log("폼 삭제 성공", res);
-      alert("삭제되었습니다.");
+      alert(t("formDetailExtra.deleteSuccess"));
       navigate(-1);
     } catch (err) {
       if (err instanceof Error) {
-        alert("삭제에 실패했습니다. - " + err.message);
+        alert(t("formDetailExtra.deleteFailWithMsg", { message: err.message }));
       } else {
-        alert("삭제에 실패했습니다.");
+        alert(t("formDetailExtra.deleteFail"));
       }
     }
   };
@@ -259,27 +259,27 @@ const FormDetailPage = () => {
 
   const headerConfig = useMemo(
     () => ({
-      title: "폼 상세",
+      title: t("formDetailExtra.headerTitle"),
       menuItems: isAdmin
         ? [
             {
-              label: "응답 결과 보기",
+              label: t("formDetailExtra.menuViewResult"),
               onClick: () => {
                 navigate(`/admin/form/${formId}/result`);
               },
             },
             {
-              label: "폼 마감하기",
+              label: t("formDetailExtra.menuClose"),
               onClick: handleFormClose,
             },
             {
-              label: "폼 수정하기",
+              label: t("formDetailExtra.menuEdit"),
               onClick: () => {
                 navigate(`/admin/form/create?id=${formId}`, { state: { form } });
               },
             },
             {
-              label: "폼 삭제하기",
+              label: t("formDetailExtra.menuDelete"),
               onClick: handleDelete,
             },
           ]
@@ -307,7 +307,7 @@ const FormDetailPage = () => {
               miniView={false}
             />
             {form.status === "진행전" || form.status === "마감" ? (
-              <EmptyMessage>진행 기간이 아닙니다.</EmptyMessage>
+              <EmptyMessage>{t("formDetailExtra.notInPeriod")}</EmptyMessage>
             ) : !isAlreadySubmitted ? ( //제출하지 않은 사용자인 경우에만 폼 필드 보여줌
               <>
                 {/* 질문 리스트 */}
@@ -321,7 +321,7 @@ const FormDetailPage = () => {
                         key={index}
                       >
                         <Input
-                          placeholder="답변을 입력하세요"
+                          placeholder={t("formDetailExtra.answerPlaceholder")}
                           value={(answers[index] as string) || ""}
                           onChange={(e) =>
                             handleTextChange(index, e.target.value)
@@ -380,16 +380,16 @@ const FormDetailPage = () => {
                 })}
               </>
             ) : (
-              <EmptyMessage>이미 제출한 폼입니다.</EmptyMessage>
+              <EmptyMessage>{t("formDetailExtra.alreadySubmitted")}</EmptyMessage>
             )}
           </>
         ) : (
-          <EmptyMessage>삭제된 폼이거나, 오류가 발생했습니다.</EmptyMessage>
+          <EmptyMessage>{t("formDetailExtra.loadError")}</EmptyMessage>
         )}
 
         <LastLine>
           <Button onClick={handleSubmit} disabled={isBlockSubmit()}>
-            제출 <img src={arrowright} />
+            {t("formDetailExtra.submitBtn")} <img src={arrowright} />
           </Button>
         </LastLine>
       </FormBoxGray>
@@ -407,7 +407,8 @@ const PageWrapper = styled.div`
   gap: 32px;
   box-sizing: border-box;
 
-  overflow-y: auto;
+  overflow-y: auto;
+
   flex: 1;
   align-items: center; // 🖥️ PC 레이아웃을 위해 중앙 정렬 추가
 

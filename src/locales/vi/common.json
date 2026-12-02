@@ -95,14 +95,24 @@
     "minutesLeft": "Còn {{count}} phút"
   },
   "notificationType": {
-    "ROOMMATE": "Bạn phòng",
+    "ROOMMATE": "Bạn cùng phòng",
     "GROUP_ORDER": "Mua chung",
-    "DORMITORY": "KTX",
+    "DORMITORY": "Ban KTX",
     "UNI_DORM": "UNIDorm",
-    "SUPPORTERS": "Supporters",
-    "COMPLAINT": "Phản ánh",
+    "SUPPORTERS": "Cộng tác viên",
+    "COMPLAINT": "Khiếu nại",
     "COUPON": "Phiếu ưu đãi",
-    "CHAT": "Chat"
+    "CHAT": "Trò chuyện",
+    "desc": {
+      "UNI_DORM": "Hiển thị là 'UNIDorm' trong hộp thông báo và bản xem trước.",
+      "DORMITORY": "Hiển thị là 'Ban KTX' trong hộp thông báo và bản xem trước.",
+      "ROOMMATE": "Hiển thị là 'Bạn cùng phòng' trong hộp thông báo và bản xem trước.",
+      "GROUP_ORDER": "Hiển thị là 'Mua chung' trong hộp thông báo và bản xem trước.",
+      "SUPPORTERS": "Hiển thị là 'Cộng tác viên' trong hộp thông báo và bản xem trước.",
+      "COMPLAINT": "Hiển thị là 'Khiếu nại' trong hộp thông báo và bản xem trước.",
+      "COUPON": "Hiển thị là 'Phiếu ưu đãi' trong hộp thông báo và bản xem trước.",
+      "CHAT": "Hiển thị là 'Trò chuyện' trong hộp thông báo và bản xem trước."
+    }
   },
   "badges": {
     "emergency": "Khẩn"
@@ -237,5 +247,22 @@
     "roommateType": "Bạn cùng phòng",
     "roommateRequestTitle": "Bạn nhận được lời mời ở ghép!",
     "roommateRequestDesc": "{{name}} đã gửi lời mời bạn cùng phòng."
+  },
+  "onboardingLogoAlt": "Logo UNI Dorm",
+  "calendar": {
+    "unknownLocation": "Không rõ"
+  },
+  "portalDate": {
+    "fullFormat": "{{day}}/{{month}}/{{year}} {{hours}}:{{minutes}}:{{seconds}}",
+    "today": "Hôm nay",
+    "daysAgo": "{{count}} ngày trước",
+    "justNow": "Vừa xong",
+    "minutesAgo": "{{count}} phút trước",
+    "hoursAgo": "{{count}} giờ trước"
+  },
+  "formStatus": {
+    "before": "Sắp diễn ra",
+    "inProgress": "Đang diễn ra",
+    "closed": "Đã đóng"
   }
 }

@@ -489,16 +489,17 @@ export default function DormitoryGuidePage() {
 
   const shortcutHeading =
     selectedFilter === "all"
-      ? "기숙사생이 자주 찾아요"
-      : `${selectedFilter}생이 자주 찾아요`;
+      ? t("guide.ui.frequentAll")
+      : t("guide.ui.frequentDorm", { dorm: selectedDormLabel });
 
-  const filterCountLabel = `${
-    selectedFilter === "all" ? "전체" : selectedFilter
-  } 기준 ${categoryItems.length}개`;
+  const filterCountLabel = t("guide.ui.itemCount", {
+    filter: selectedDormLabel,
+    count: categoryItems.length,
+  });
 
   const activeInfoPoints = useMemo(() => {
     if (!activeInfoItem?.infoModal) return [];
-    const translated = t(`guide.items.${activeInfoItem.id}.infoModal.points`, {
+    const translated = t(`guide.items.${activeInfoItem.id}.modalPoints`, {
       returnObjects: true,
       defaultValue: activeInfoItem.infoModal.points,
     });
@@ -524,11 +525,9 @@ export default function DormitoryGuidePage() {
               }}
             >
               <HeroContent>
-                <HeroPill>AI 상담</HeroPill>
-                <HeroTitle>챗불이에게 물어보세요</HeroTitle>
-                <HeroSubtitle>
-                  통금·상벌점·입퇴사, 무엇이든 물어보세요
-                </HeroSubtitle>
+                <HeroPill>{t("guide.ui.aiPill")}</HeroPill>
+                <HeroTitle>{t("guide.ui.aiTitle")}</HeroTitle>
+                <HeroSubtitle>{t("guide.ui.aiSubtitle")}</HeroSubtitle>
                 <HeroAskButton
                   type="button"
                   onClick={(event) => {
@@ -536,12 +535,12 @@ export default function DormitoryGuidePage() {
                     handleOpenChatBuli();
                   }}
                 >
-                  <span>질문하기</span>
+                  <span>{t("guide.ui.askBtn")}</span>
                   <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
                 </HeroAskButton>
               </HeroContent>
               <HeroMascotFrame>
-                <HeroMascotImage src={chatbuliLogo} alt="챗불이" />
+                <HeroMascotImage src={chatbuliLogo} alt={t("guide.items.chatbuli.shortLabel1")} />
               </HeroMascotFrame>
             </ChatbotHero>
           </HeroSection>
@@ -550,7 +549,7 @@ export default function DormitoryGuidePage() {
             <ShortcutHeader>
               <ShortcutHeading>{shortcutHeading}</ShortcutHeading>
               <EditShortcutButton type="button" onClick={handleOpenShortcutEdit}>
-                편집
+                {t("guide.ui.editBtn")}
               </EditShortcutButton>
             </ShortcutHeader>
             <ShortcutCarousel aria-label={shortcutHeading}>
@@ -571,8 +570,16 @@ export default function DormitoryGuidePage() {
                       />
                     </ShortcutIconTile>
                     <ShortcutLabel>
-                      <span>{item.shortLabel[0]}</span>
-                      <span>{item.shortLabel[1]}</span>
+                      <span>
+                        {t(`guide.items.${item.id}.shortLabel1`, {
+                          defaultValue: item.shortLabel[0],
+                        })}
+                      </span>
+                      <span>
+                        {t(`guide.items.${item.id}.shortLabel2`, {
+                          defaultValue: item.shortLabel[1],
+                        })}
+                      </span>
                     </ShortcutLabel>
                   </ShortcutCard>
                 );
@@ -580,7 +587,7 @@ export default function DormitoryGuidePage() {
             </ShortcutCarousel>
           </ShortcutSection>
 
-          <CategoryTabsBar role="tablist" aria-label="생활 안내 카테고리">
+          <CategoryTabsBar role="tablist" aria-label={t("guide.ui.tabBarAria")}>
             {DORMITORY_GUIDE_CATEGORY_TABS.map((tab) => {
               const isActive = selectedCategory === tab.category;
               return (
@@ -593,7 +600,9 @@ export default function DormitoryGuidePage() {
                   onClick={() => handleCategorySelect(tab.category)}
                 >
                   <CategoryTabLabel $active={isActive}>
-                    {tab.label}
+                    {t(`guide.categoryTabs.${tab.category}`, {
+                      defaultValue: tab.label,
+                    })}
                   </CategoryTabLabel>
                   <CategoryTabIndicator $active={isActive} />
                 </CategoryTabButton>
@@ -658,11 +667,9 @@ export default function DormitoryGuidePage() {
           <EmptyResultContainer>
             <EmptyState padding="16px 0">
               <EmptyResultText>
-                <EmptyResultTitle>
-                  선택한 기숙사에 해당하는 항목이 없어요.
-                </EmptyResultTitle>
+                <EmptyResultTitle>{t("guide.ui.emptyTitle")}</EmptyResultTitle>
                 <EmptyResultDescription>
-                  전체 기숙사로 전환하거나 다른 탭을 확인해 보세요.
+                  {t("guide.ui.emptyDesc")}
                 </EmptyResultDescription>
               </EmptyResultText>
             </EmptyState>
@@ -688,7 +695,7 @@ export default function DormitoryGuidePage() {
       {!isSearching && (
         <HelpCardSection>
           <HelpCard>
-            <HelpCardTitle>도움이 필요할 때</HelpCardTitle>
+            <HelpCardTitle>{t("guide.ui.helpTitle")}</HelpCardTitle>
             <HelpCardGrid>
               {helpCardItems.map((helpItem) => (
                 <HelpCardButton
@@ -709,8 +716,16 @@ export default function DormitoryGuidePage() {
                       />
                     )}
                   </HelpIconCircle>
-                  <HelpButtonTitle>{helpItem.title}</HelpButtonTitle>
-                  <HelpButtonSubtitle>{helpItem.subtitle}</HelpButtonSubtitle>
+                  <HelpButtonTitle>
+                    {t(`guide.helpCards.${helpItem.id}.title`, {
+                      defaultValue: helpItem.title,
+                    })}
+                  </HelpButtonTitle>
+                  <HelpButtonSubtitle>
+                    {t(`guide.helpCards.${helpItem.id}.subtitle`, {
+                      defaultValue: helpItem.subtitle,
+                    })}
+                  </HelpButtonSubtitle>
                 </HelpCardButton>
               ))}
             </HelpCardGrid>
@@ -744,9 +759,9 @@ export default function DormitoryGuidePage() {
         id="dormitory-guide-dorm-select"
         isOpen={isDormSheetOpen}
         setIsOpen={setIsDormSheetOpen}
-        title="기숙사 선택"
-        subtitle="선택한 기숙사에 맞춰 안내를 보여드려요"
-        closeButtonText="닫기"
+        title={t("guide.ui.selectDormTitle")}
+        subtitle={t("guide.ui.selectDormSubtitle")}
+        closeButtonText={t("guide.ui.closeBtn")}
       >
         <SheetBody>
           <CandidateList>
@@ -757,12 +772,12 @@ export default function DormitoryGuidePage() {
               });
               const optionDesc =
                 option.value === "all"
-                  ? "1·2·3기숙사 모든 안내를 함께 봐요"
+                  ? t("guide.filters.allDesc")
                   : option.value === "1기숙사"
-                    ? "메타클럽 세탁 · INU 포털 시설 고장 접수"
+                    ? t("guide.filters.dorm1Desc")
                     : option.value === "2기숙사"
-                      ? "메타클럽 세탁 · 에듀맥 시설 고장 접수"
-                      : "현장 결제 세탁실 · 에듀맥 시설 고장 접수";
+                      ? t("guide.filters.dorm2Desc")
+                      : t("guide.filters.dorm3Desc");
 
               return (
                 <CandidateButton
@@ -803,19 +818,24 @@ export default function DormitoryGuidePage() {
         id="dormitory-guide-shortcut-edit"
         isOpen={isShortcutSheetOpen}
         setIsOpen={setIsShortcutSheetOpen}
-        title="자주 찾는 바로가기 편집"
-        subtitle="최대 6개까지 고를 수 있어요"
-        closeButtonText="저장하기"
+        title={t("guide.ui.editShortcutTitle")}
+        subtitle={t("guide.ui.editShortcutSubtitle", {
+          max: MAX_CUSTOM_SHORTCUT_COUNT,
+        })}
+        closeButtonText={t("guide.ui.saveBtn")}
         onCloseClick={handleSaveShortcuts}
       >
         <SheetBody>
           <SheetToolbar>
             <SheetCountText>
-              {draftShortcutIds.length}/{MAX_CUSTOM_SHORTCUT_COUNT} 선택됨
+              {t("guide.ui.selectedCount", {
+                count: draftShortcutIds.length,
+                max: MAX_CUSTOM_SHORTCUT_COUNT,
+              })}
             </SheetCountText>
             <ResetButton type="button" onClick={handleResetShortcuts}>
               <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
-              <span>기본 추천으로 복원</span>
+              <span>{t("guide.ui.resetBtn")}</span>
             </ResetButton>
           </SheetToolbar>
           <CandidateList>
@@ -843,8 +863,16 @@ export default function DormitoryGuidePage() {
                       />
                     </CandidateIconTile>
                     <CandidateText>
-                      <CandidateTitle>{item.title}</CandidateTitle>
-                      <CandidateCategory>{item.category}</CandidateCategory>
+                      <CandidateTitle>
+                        {t(`guide.items.${item.id}.title`, {
+                          defaultValue: item.title,
+                        })}
+                      </CandidateTitle>
+                      <CandidateCategory>
+                        {t(`guide.categories.${item.category}`, {
+                          defaultValue: item.category,
+                        })}
+                      </CandidateCategory>
                     </CandidateText>
                   </CandidateLeft>
                   <CheckCircle $checked={checked}>
@@ -862,14 +890,14 @@ export default function DormitoryGuidePage() {
         onClose={() => setActiveInfoItem(null)}
         title={
           activeInfoItem?.infoModal
-            ? t(`guide.items.${activeInfoItem.id}.infoModal.title`, {
+            ? t(`guide.items.${activeInfoItem.id}.modalTitle`, {
                 defaultValue: activeInfoItem.infoModal.title,
               })
             : ""
         }
         subtitle={
           activeInfoItem?.infoModal?.subtitle
-            ? t(`guide.items.${activeInfoItem.id}.infoModal.subtitle`, {
+            ? t(`guide.items.${activeInfoItem.id}.modalSubtitle`, {
                 defaultValue: activeInfoItem.infoModal.subtitle,
               })
             : undefined
@@ -887,29 +915,29 @@ export default function DormitoryGuidePage() {
       <Modal
         show={isFacilityModalOpen}
         onClose={() => setIsFacilityModalOpen(false)}
-        title="시설 고장·보수 신청 안내"
-        subtitle="거주 중인 기숙사에 따라 접수 사이트가 달라요"
-        closeButtonText="닫기"
+        title={t("guide.ui.facilityModalTitle")}
+        subtitle={t("guide.ui.facilityModalSubtitle")}
+        closeButtonText={t("guide.ui.closeBtn")}
         content={
           <FacilityModalActions>
             <SquareButton
               variant="secondary"
-              text="제1기숙사 · INU 포털 열기"
+              text={t("guide.ui.facilityDorm1Btn")}
               onClick={() => {
                 setIsFacilityModalOpen(false);
                 openExternalUrl(
-                  "제1기숙사 시설 고장·보수 신청",
+                  t("guide.ui.facilityDorm1UrlTitle"),
                   "https://portal.inu.ac.kr:444/enview/",
                 );
               }}
             />
             <SquareButton
               variant="primary"
-              text="제2·3기숙사 · 에듀맥 열기"
+              text={t("guide.ui.facilityDorm23Btn")}
               onClick={() => {
                 setIsFacilityModalOpen(false);
                 openExternalUrl(
-                  "제2·3기숙사 시설 고장·보수 신청",
+                  t("guide.ui.facilityDorm23UrlTitle"),
                   "https://edumac.kr/mon/index.do?schlType=Univ",
                 );
               }}

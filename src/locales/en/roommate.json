@@ -320,7 +320,8 @@
     "loading": "Loading post...",
     "loadError": "Could not load post.",
     "anonymous": "Anonymous",
-    "matchedCount": "{{count}} matched"
+    "matchedCount": "{{count}} matched",
+    "timetableAlt": "Original timetable"
   },
   "filterExtra": {
     "title": "Filters",
@@ -390,5 +391,8 @@
     "disableConfirm": "Disabling filters will reset your settings. Continue?",
     "saveSuccess": "Custom filter saved!\nWe'll notify you when a matching post is uploaded.",
     "saveFailed": "Failed to save."
+  },
+  "emptyExtra": {
+    "illustrationAlt": "Torch mascot illustration for writing your first roommate post"
   }
 }

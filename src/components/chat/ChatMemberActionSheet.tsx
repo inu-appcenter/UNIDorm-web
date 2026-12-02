@@ -180,7 +180,7 @@ export default function ChatMemberActionSheet({
                   }
                 }}
               >
-                {submitting ? "생성 중..." : "만들기"}
+                {submitting ? t("memberSheetExtra.creating") : t("memberSheetExtra.create")}
               </PrimaryButton>
             </SheetBody>
           </Sheet>

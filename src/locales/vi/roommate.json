@@ -320,7 +320,8 @@
     "loading": "Đang tải bài viết...",
     "loadError": "Không thể tải bài viết.",
     "anonymous": "Ẩn danh",
-    "matchedCount": "Khớp {{count}} mục"
+    "matchedCount": "Khớp {{count}} mục",
+    "timetableAlt": "Thời khóa biểu gốc"
   },
   "filterExtra": {
     "title": "Bộ lọc",
@@ -390,5 +391,8 @@
     "disableConfirm": "Tắt bộ lọc sẽ đặt lại cài đặt. Tiếp tục chứ?",
     "saveSuccess": "Đã lưu bộ lọc tùy chỉnh!\nSẽ thông báo khi có bài phù hợp.",
     "saveFailed": "Lưu thất bại"
+  },
+  "emptyExtra": {
+    "illustrationAlt": "Hình minh họa linh vật hướng dẫn đăng bài tìm bạn cùng phòng đầu tiên"
   }
 }

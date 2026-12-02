@@ -302,5 +302,11 @@
     "clear": "Xóa nhật ký",
     "emptyTitle": "Chưa có nhật ký nào.",
     "emptyDesc": "Nhật ký sẽ hiển thị tại đây khi làm mới token."
+  },
+  "menuGroupTitle": "Trang của tôi",
+  "menuGroupTitleWithSection": "Trang của tôi - {{title}}",
+  "agreementExtra": {
+    "termsRequired": "(Bắt buộc) Điều khoản dịch vụ UNIDorm",
+    "privacyRequired": "(Bắt buộc) Đồng ý thu thập & sử dụng thông tin cá nhân"
   }
 }

@@ -7,7 +7,11 @@
       "all": "전체",
       "1기숙사": "1기숙사",
       "2기숙사": "2기숙사",
-      "3기숙사": "3기숙사"
+      "3기숙사": "3기숙사",
+      "allDesc": "1·2·3기숙사 모든 안내를 함께 봐요",
+      "dorm1Desc": "메타클럽 세탁 · INU 포털 시설 고장 접수",
+      "dorm2Desc": "메타클럽 세탁 · 에듀맥 시설 고장 접수",
+      "dorm3Desc": "현장 결제 세탁실 · 에듀맥 시설 고장 접수"
     },
     "categories": {
       "생활·시설": "생활·시설",
@@ -28,9 +32,12 @@
     "installApp": "{{label}} 설치",
     "items": {
       "laundry-metaclub": {
-        "title": "세탁·건조기 (메타클럽)",
+        "title": "세탁·건조기",
         "description": "1·2기숙사 세탁기·건조기 현황 확인과 결제에 사용해요.",
-        "actionLabel": "앱 열기"
+        "actionLabel": "앱 열기",
+        "shortLabel1": "세탁·건조기",
+        "shortLabel2": "현황 보기",
+        "chip": "메타클럽 앱에서 열려요"
       },
       "laundry-dorm3": {
         "title": "3기숙사 세탁실",
@@ -43,92 +50,212 @@
             "세탁실 내 결제 단말기에서 현금 또는 충전카드로 이용할 수 있어요.",
             "기기 고장이나 이용 중 문제가 생기면 에듀맥 시설 고장 신청 또는 제3기숙사 관리사무실(032-858-7222)로 문의해 주세요."
           ]
-        }
+        },
+        "shortLabel1": "세탁실",
+        "shortLabel2": "이용 안내",
+        "chip": "현장 결제 · 앱 미지원",
+        "actionLabel": "안내 보기",
+        "modalTitle": "3기숙사 세탁실 이용 안내",
+        "modalSubtitle": "전용 앱 미지원 · 현장 결제 이용",
+        "modalPoints": [
+          "3기숙사 세탁실은 메타클럽 등 전용 앱을 지원하지 않아요.",
+          "세탁실 내 결제 단말기에서 현금 또는 충전카드로 이용할 수 있어요.",
+          "기기 고장이나 이용 중 문제가 생기면 에듀맥 시설 고장 신청 또는 제3기숙사 관리사무실(032-858-7222)로 문의해 주세요."
+        ]
       },
       "facility-dorm1": {
         "title": "시설 고장·보수 신청",
         "description": "제1기숙사 시설 불편은 INU 포털 통합정보시스템에서 접수해요.",
-        "actionLabel": "포털 열기"
+        "actionLabel": "포털 열기",
+        "shortLabel1": "시설 고장",
+        "shortLabel2": "신청하기",
+        "chip": "INU 포털로 이동"
       },
       "facility-dorm23": {
         "title": "시설 고장·보수 신청",
         "description": "제2·3기숙사(BTL) 고장·수리는 에듀맥 시설관리시스템에서 접수해요.",
-        "actionLabel": "에듀맥 열기"
+        "actionLabel": "에듀맥 열기",
+        "shortLabel1": "시설 고장",
+        "shortLabel2": "신청하기",
+        "chip": "에듀맥 웹으로 이동"
       },
       "unidorm-complain": {
         "title": "기타 생활 민원",
         "description": "시설 고장 외 생활 불편은 유니돔 민원에서 접수하고 처리 현황을 볼 수 있어요.",
-        "actionLabel": "민원 이동"
+        "actionLabel": "민원 이동",
+        "shortLabel1": "생활 민원",
+        "shortLabel2": "접수하기",
+        "chip": "유니돔에서 접수해요"
       },
       "intip-menu": {
         "title": "기숙사 식당·학식 메뉴",
         "description": "제1기숙사 식당과 교내 학식 메뉴를 INTIP에서 확인해요.",
         "actionLabel": "식단 보기",
-        "secondaryAppLabel": "INTIP 앱"
+        "secondaryAppLabel": "INTIP 앱",
+        "shortLabel1": "오늘 학식",
+        "shortLabel2": "메뉴 보기",
+        "chip": "INTIP 식단 바로 보기"
       },
       "portal-apply": {
         "title": "재학생 입·퇴사 신청",
         "description": "INU 포털에서 재학생 입사신청과 정기·중도퇴사를 신청해요.",
-        "actionLabel": "포털 열기"
+        "actionLabel": "포털 열기",
+        "shortLabel1": "재학생",
+        "shortLabel2": "입·퇴사 신청",
+        "chip": "INU 포털로 이동"
       },
       "erp-freshman-apply": {
         "title": "신·편입생 입사 신청",
         "description": "포털 아이디가 없는 신·편입생 전용 입사신청 페이지예요.",
-        "actionLabel": "신청 이동"
+        "actionLabel": "신청 이동",
+        "shortLabel1": "신·편입생",
+        "shortLabel2": "입사 신청",
+        "chip": "통합정보시스템으로 이동"
       },
       "dorm-lecture": {
         "title": "생활원 교양강좌 신청",
         "description": "기숙사생 무료 교양강좌 일정 확인과 신청 안내예요.",
-        "actionLabel": "안내 보기"
+        "actionLabel": "안내 보기",
+        "shortLabel1": "교양강좌",
+        "shortLabel2": "신청하기",
+        "chip": "유니돔에서 바로 보기"
       },
       "dorm-rules": {
         "title": "생활 수칙",
         "description": "출입 통제 시간(05:00~02:00), 외박·택배실·공용시설 이용 규정이에요.",
-        "actionLabel": "보기"
+        "actionLabel": "보기",
+        "shortLabel1": "생활 수칙",
+        "shortLabel2": "확인하기",
+        "chip": "유니돔에서 바로 보기"
       },
       "dorm-facilities": {
         "title": "기숙사별 편의시설 현황",
         "description": "편의점, 택배실, 체력단련실, 간이취사실 등 층별 위치를 확인해요.",
-        "actionLabel": "보기"
+        "actionLabel": "보기",
+        "shortLabel1": "편의시설",
+        "shortLabel2": "위치 보기",
+        "chip": "유니돔에서 바로 보기"
       },
       "dorm-archive": {
         "title": "상·벌점표 및 자료실",
         "description": "최신 기숙사 상·벌점 기준표와 생활 안내문 자료실이에요.",
-        "actionLabel": "보기"
+        "actionLabel": "보기",
+        "shortLabel1": "상·벌점표",
+        "shortLabel2": "자료실",
+        "chip": "유니돔에서 바로 보기"
       },
       "dorm-home": {
         "title": "인천대학교 생활원 홈페이지",
         "description": "생활원 공식 홈페이지로 이동해요.",
-        "actionLabel": "열기"
+        "actionLabel": "열기",
+        "shortLabel1": "생활원",
+        "shortLabel2": "홈페이지",
+        "chip": "생활원 웹으로 이동"
       },
       "chatbuli": {
         "title": "챗불이에게 물어보기",
         "description": "통금, 상·벌점, 입퇴사 등 기숙사 궁금증을 AI 챗봇에게 물어보세요.",
-        "actionLabel": "질문하기"
+        "actionLabel": "질문하기",
+        "shortLabel1": "챗불이",
+        "shortLabel2": "질문하기",
+        "chip": "유니돔 AI 상담"
       },
       "dorm-qna": {
         "title": "생활원 질문과 답변 (Q&A)",
         "description": "생활원 행정실 공식 1:1 문의 게시판이에요.",
-        "actionLabel": "열기"
+        "actionLabel": "열기",
+        "shortLabel1": "생활원 Q&A",
+        "shortLabel2": "1:1 문의",
+        "chip": "생활원 Q&A로 이동"
       },
       "tel-admin": {
         "title": "통합행정실",
         "description": "입·퇴사 및 일반 행정 문의 (032-835-9810)",
-        "actionLabel": "전화 걸기"
+        "actionLabel": "전화 걸기",
+        "shortLabel1": "통합행정실",
+        "shortLabel2": "전화 연결",
+        "chip": "전화로 바로 연결"
       },
       "tel-dorm2": {
         "title": "제2기숙사 관리사무실",
         "description": "제2기숙사 시설·생활 문의 (032-858-7233)",
-        "actionLabel": "전화 걸기"
+        "actionLabel": "전화 걸기",
+        "shortLabel1": "2기숙사",
+        "shortLabel2": "관리실 전화",
+        "chip": "전화로 바로 연결"
       },
       "tel-dorm3": {
         "title": "제3기숙사 관리사무실",
         "description": "제3기숙사 시설·생활 문의 (032-858-7222)",
-        "actionLabel": "전화 걸기"
+        "actionLabel": "전화 걸기",
+        "shortLabel1": "3기숙사",
+        "shortLabel2": "관리실 전화",
+        "chip": "전화로 바로 연결"
       }
     },
     "changeDormMenu": "기숙사 변경 ({{dorm}})",
-    "pageTitleWithDorm": "{{dorm}} 생활 안내"
+    "pageTitleWithDorm": "{{dorm}} 생활 안내",
+    "categoryTabs": {
+      "생활·시설": "생활·시설",
+      "식단·캠퍼스": "식단",
+      "입·퇴사·행정": "행정",
+      "생활 정보": "정보",
+      "질문·문의": "문의"
+    },
+    "ui": {
+      "frequentAll": "기숙사생이 자주 찾아요",
+      "frequentDorm": "{{dorm}}생이 자주 찾아요",
+      "itemCount": "{{filter}} 기준 {{count}}개",
+      "aiPill": "AI 상담",
+      "aiTitle": "챗불이에게 물어보세요",
+      "aiSubtitle": "통금·상벌점·입퇴사, 무엇이든 물어보세요",
+      "askBtn": "질문하기",
+      "editBtn": "편집",
+      "tabBarAria": "생활 안내 카테고리",
+      "emptyTitle": "선택한 기숙사에 해당하는 항목이 없어요.",
+      "emptyDesc": "전체 기숙사로 전환하거나 다른 탭을 확인해 보세요.",
+      "helpTitle": "도움이 필요할 때",
+      "selectDormTitle": "기숙사 선택",
+      "selectDormSubtitle": "선택한 기숙사에 맞춰 안내를 보여드려요",
+      "closeBtn": "닫기",
+      "editShortcutTitle": "자주 찾는 바로가기 편집",
+      "editShortcutSubtitle": "최대 {{max}}개까지 고를 수 있어요",
+      "saveBtn": "저장하기",
+      "selectedCount": "{{count}}/{{max}} 선택됨",
+      "resetBtn": "기본 추천으로 복원",
+      "facilityModalTitle": "시설 고장·보수 신청 안내",
+      "facilityModalSubtitle": "거주 중인 기숙사에 따라 접수 사이트가 달라요",
+      "facilityDorm1Btn": "제1기숙사 · INU 포털 열기",
+      "facilityDorm23Btn": "제2·3기숙사 · 에듀맥 열기",
+      "facilityDorm1UrlTitle": "제1기숙사 시설 고장·보수 신청",
+      "facilityDorm23UrlTitle": "제2·3기숙사 시설 고장·보수 신청"
+    },
+    "helpCards": {
+      "help-admin": {
+        "title": "통합행정실",
+        "subtitle": "835-9810"
+      },
+      "help-qna": {
+        "title": "생활원 Q&A",
+        "subtitle": "1:1 문의"
+      },
+      "help-dorm2": {
+        "title": "2기숙사 관리실",
+        "subtitle": "858-7233"
+      },
+      "help-dorm3": {
+        "title": "3기숙사 관리실",
+        "subtitle": "858-7222"
+      },
+      "help-facility-dorm1": {
+        "title": "시설 고장 신청",
+        "subtitle": "INU 포털"
+      },
+      "help-facility-all": {
+        "title": "시설 고장 신청",
+        "subtitle": "포털·에듀맥"
+      }
+    }
   },
   "viewer": {
     "defaultTitle": "생활 안내 뷰어",
@@ -373,5 +500,48 @@
     "confirmDesc": "제출한 뒤에는 취소할 수 없어요. 서약서 내용을 모두 확인하셨다면 제출해 주세요.",
     "cancel": "취소",
     "submit": "제출하기"
+  },
+  "portalDormitoryExtra": {
+    "dorm1": "제1기숙사",
+    "dorm2": "제2기숙사",
+    "dorm2Btl": "제2기숙사(BTL)",
+    "dorm3": "제3기숙사",
+    "dorm3Btl": "제3기숙사(BTL)",
+    "gradeSuffix": "{{grade}}학년",
+    "idMismatchAlert": "학적 정보 불일치가 감지되어 조회를 중단했습니다. 마이페이지에서 포털 계정을 다시 확인해 주세요.",
+    "unnamedStudent": "(이름 없음)",
+    "fetchError": "사생 정보 조회 중 오류가 발생했습니다.",
+    "fetchFailed": "사생 정보 조회 실패",
+    "tabFetchError": "상세 내역을 불러오는 중 오류가 발생했습니다.",
+    "tabFetchFailed": "상세 내역 조회 실패",
+    "pledgeSubmitSuccess": "입사서약서를 제출했어요.",
+    "pledgeSubmitError": "입사서약서 제출에 실패했어요.",
+    "pledgeSubmitException": "입사서약서 제출 중 오류가 발생했어요.",
+    "logHeader": "진행 진단 로그 ({{count}}건 기록)",
+    "errorDetected": "오류 감지",
+    "inProgress": "진행 중",
+    "fold": "접기",
+    "expand": "펼치기",
+    "logSummary": "총 {{count}}개 로그 | 단계별 추적",
+    "copySuccess": "복사 완료!",
+    "copyLogs": "로그 복사",
+    "clearLogs": "지우기",
+    "emptyLogs": "기록된 진행 로그가 없습니다. [정보 새로고침]을 누르면 단계별 로그가 기록됩니다.",
+    "rawFieldsHeader": "원시 데이터 확인 ({{count}}개 필드)",
+    "emptyValue": "(빈값)",
+    "photoTitle": "전체 데이터: {{count}}자"
+  },
+  "cardExtra": {
+    "pastTerm": "과거학기",
+    "resigned": "퇴사",
+    "unassigned": "미배정",
+    "other": "기타",
+    "demoName": "김유니",
+    "demoDept": "컴퓨터공학부",
+    "demoDorm": "제2기숙사 B동",
+    "demoGender": "남",
+    "demoNationality": "대한민국",
+    "demoAddress": "인천광역시 연수구 아카데미로 119",
+    "demoDetailAddress": "기숙사"
   }
 }

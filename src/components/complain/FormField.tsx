@@ -1,5 +1,6 @@
 // components/common/FormField.tsx
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { ReactNode } from "react";
 
 interface Props {
@@ -18,6 +19,7 @@ export default function FormField({
   descriptionGray,
   children,
 }: Props) {
+  const { t } = useTranslation("board");
   return (
     <Wrapper>
       <LabelWrapper>
@@ -38,17 +40,17 @@ export default function FormField({
         </Description>
       )}
 
-      {label === "유형" && (
+      {(label === "유형" || label === t("complainWriteExtra.labelType")) && (
         <Description>
-          시설 관련 민원은 1기숙사는{" "}
+          {t("complainWriteExtra.facilityNoticePrefix")}
           <a
             href="https://portal.inu.ac.kr"
             target="_blank"
             rel="noopener noreferrer"
           >
-            포털
+            {t("complainWriteExtra.facilityNoticePortal")}
           </a>
-          , 2/3기숙사는{" "}
+          {t("complainWriteExtra.facilityNoticeMid")}
           <a
             href="https://edumac.kr/mon/index.do?schlType=Univ"
             target="_blank"
@@ -56,7 +58,7 @@ export default function FormField({
           >
             EDUFMS
           </a>
-          에서 접수해주세요.(고장 일체 해당)
+          {t("complainWriteExtra.facilityNoticeSuffix")}
         </Description>
       )}
 

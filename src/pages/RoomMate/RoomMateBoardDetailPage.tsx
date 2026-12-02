@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import styled from "styled-components";
+import i18n from "@/i18n";
 
 import { deleteRoommatePost } from "@/apis/roommate";
 import {
@@ -38,7 +39,7 @@ interface DetailSection {
 }
 
 const getDisplayValue = (value?: string | null) => {
-  if (!value) return "정보 없음";
+  if (!value) return i18n.t("roommate:detailExtra.noInfo");
   if (value === "안골아요") return "안 골아요";
   if (value === "안갈아요") return "안 갈아요";
   if (value === "안피워요") return "안 피워요";
@@ -344,7 +345,8 @@ const RoomMateDetailPageWrapper = styled.div`
   min-height: calc(100vh - 70px);
   padding-bottom: 104px;
   box-sizing: border-box;
-  overflow-y: auto;
+  overflow-y: auto;
+
 `;
 
 const DetailContent = styled.div`

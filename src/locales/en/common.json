@@ -96,13 +96,23 @@
   },
   "notificationType": {
     "ROOMMATE": "Roommate",
-    "GROUP_ORDER": "Group Buy",
+    "GROUP_ORDER": "Group Order",
     "DORMITORY": "Dormitory",
     "UNI_DORM": "UNIDorm",
     "SUPPORTERS": "Supporters",
-    "COMPLAINT": "Report",
+    "COMPLAINT": "Complaint",
     "COUPON": "Coupon",
-    "CHAT": "Chat"
+    "CHAT": "Chat",
+    "desc": {
+      "UNI_DORM": "Displayed as 'UNIDorm' in the notification inbox and preview.",
+      "DORMITORY": "Displayed as 'Dormitory' in the notification inbox and preview.",
+      "ROOMMATE": "Displayed as 'Roommate' in the notification inbox and preview.",
+      "GROUP_ORDER": "Displayed as 'Group Order' in the notification inbox and preview.",
+      "SUPPORTERS": "Displayed as 'Supporters' in the notification inbox and preview.",
+      "COMPLAINT": "Displayed as 'Complaint' in the notification inbox and preview.",
+      "COUPON": "Displayed as 'Coupon' in the notification inbox and preview.",
+      "CHAT": "Displayed as 'Chat' in the notification inbox and preview."
+    }
   },
   "badges": {
     "emergency": "Urgent"
@@ -237,5 +247,22 @@
     "roommateType": "Roommate",
     "roommateRequestTitle": "New roommate request!",
     "roommateRequestDesc": "{{name}} sent you a roommate request."
+  },
+  "onboardingLogoAlt": "UNI Dorm Logo",
+  "calendar": {
+    "unknownLocation": "Unknown"
+  },
+  "portalDate": {
+    "fullFormat": "{{year}}-{{month}}-{{day}} {{hours}}:{{minutes}}:{{seconds}}",
+    "today": "Today",
+    "daysAgo": "{{count}}d ago",
+    "justNow": "Just now",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago"
+  },
+  "formStatus": {
+    "before": "Upcoming",
+    "inProgress": "In Progress",
+    "closed": "Closed"
   }
 }

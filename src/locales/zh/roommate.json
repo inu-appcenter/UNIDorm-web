@@ -295,7 +295,7 @@
     "rulesSaveFailedAlert": "保存规则失败。"
   },
   "detailExtra": {
-    "noInfo": "暂无信息",
+    "noInfo": "无信息",
     "deleteConfirm": "确定要删除这篇帖子吗？",
     "deletedAlert": "帖子已删除。",
     "deleteErrorAlert": "删除时发生错误。",
@@ -320,7 +320,8 @@
     "loading": "正在加载帖子...",
     "loadError": "无法加载帖子。",
     "anonymous": "匿名",
-    "matchedCount": "匹配 {{count}} 项"
+    "matchedCount": "匹配 {{count}} 项",
+    "timetableAlt": "课表原图"
   },
   "filterExtra": {
     "title": "筛选",
@@ -390,5 +391,8 @@
     "disableConfirm": "停用筛选将重置设置，确定继续吗？",
     "saveSuccess": "定制筛选设置完成！\n有符合条件的新帖时会通知您。",
     "saveFailed": "保存失败"
+  },
+  "emptyExtra": {
+    "illustrationAlt": "引导发布第一篇室友帖的火炬吉祥物插画"
   }
 }

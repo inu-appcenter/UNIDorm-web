@@ -7,12 +7,16 @@
       "all": "Tất cả",
       "1기숙사": "KTX 1",
       "2기숙사": "KTX 2",
-      "3기숙사": "KTX 3"
+      "3기숙사": "KTX 3",
+      "allDesc": "Xem hướng dẫn cho cả KTX 1, 2 và 3",
+      "dorm1Desc": "Giặt sấy MetaClub · Báo hỏng INU Portal",
+      "dorm2Desc": "Giặt sấy MetaClub · Báo hỏng Edumac",
+      "dorm3Desc": "Giặt sấy trả trực tiếp · Báo hỏng Edumac"
     },
     "categories": {
-      "생활·시설": "Sinh hoạt & Cơ sở",
-      "식단·캠퍼스": "Ẩm thực & Khuôn viên",
-      "입·퇴사·행정": "Nhận/Trả phòng & Hành chính",
+      "생활·시설": "Đời sống & Cơ sở",
+      "식단·캠퍼스": "Thực đơn & Khuôn viên",
+      "입·퇴사·행정": "Nhập/Rời KTX & Hành chính",
       "생활 정보": "Thông tin đời sống",
       "질문·문의": "Hỏi đáp & Liên hệ"
     },
@@ -28,13 +32,16 @@
     "installApp": "Cài đặt {{label}}",
     "items": {
       "laundry-metaclub": {
-        "title": "Máy giặt & Máy sấy (MetaClub)",
-        "description": "Xem tình trạng máy giặt/sấy và thanh toán tại KTX 1 & 2.",
-        "actionLabel": "Mở app"
+        "title": "Máy giặt & Máy sấy",
+        "description": "Kiểm tra trạng thái và thanh toán máy giặt/sấy cho KTX 1 & 2.",
+        "actionLabel": "Mở App",
+        "shortLabel1": "Giặt & Sấy",
+        "shortLabel2": "Xem trạng thái",
+        "chip": "Mở trong app MetaClub"
       },
       "laundry-dorm3": {
         "title": "Phòng giặt KTX 3",
-        "description": "Không dùng app riêng, thanh toán bằng tiền mặt hoặc thẻ nạp. Nhấn để xem hướng dẫn.",
+        "description": "Thanh toán bằng tiền mặt hoặc thẻ nạp tại chỗ. Nhấn để xem hướng dẫn.",
         "infoModal": {
           "title": "Hướng dẫn phòng giặt KTX 3",
           "subtitle": "Không hỗ trợ app · Thanh toán tại chỗ",
@@ -43,92 +50,212 @@
             "Bạn có thể thanh toán bằng tiền mặt hoặc thẻ nạp tại máy thanh toán trong phòng giặt.",
             "Nếu máy hỏng hoặc gặp sự cố, vui lòng báo hỏng qua Edumac hoặc liên hệ Văn phòng KTX 3 (032-858-7222)."
           ]
-        }
+        },
+        "shortLabel1": "Phòng giặt",
+        "shortLabel2": "Hướng dẫn",
+        "chip": "Trả tại chỗ · Không app",
+        "actionLabel": "Xem hướng dẫn",
+        "modalTitle": "Hướng dẫn phòng giặt KTX 3",
+        "modalSubtitle": "Không hỗ trợ app · Thanh toán tại chỗ",
+        "modalPoints": [
+          "Phòng giặt KTX 3 không hỗ trợ ứng dụng MetaClub.",
+          "Thanh toán bằng tiền mặt hoặc thẻ nạp tại máy thanh toán trong phòng giặt.",
+          "Nếu máy hỏng, vui lòng báo qua Edumac hoặc liên hệ văn phòng KTX 3 (032-858-7222)."
+        ]
       },
       "facility-dorm1": {
-        "title": "Báo hỏng & Sửa chữa",
-        "description": "Báo cáo sự cố cơ sở vật chất KTX 1 trên hệ thống INU Portal.",
-        "actionLabel": "Mở Portal"
+        "title": "Yêu cầu sửa chữa cơ sở",
+        "description": "Báo cáo sự cố cơ sở vật chất KTX 1 qua INU Portal.",
+        "actionLabel": "Mở Portal",
+        "shortLabel1": "Báo hỏng",
+        "shortLabel2": "Đăng ký",
+        "chip": "Đến INU Portal"
       },
       "facility-dorm23": {
-        "title": "Báo hỏng & Sửa chữa",
-        "description": "Báo hỏng & sửa chữa KTX 2·3 (BTL) trên hệ thống Edumac.",
-        "actionLabel": "Mở Edumac"
+        "title": "Yêu cầu sửa chữa cơ sở",
+        "description": "Báo cáo sửa chữa KTX 2 & 3 (BTL) qua hệ thống Edumac.",
+        "actionLabel": "Mở Edumac",
+        "shortLabel1": "Báo hỏng",
+        "shortLabel2": "Đăng ký",
+        "chip": "Đến trang Edumac"
       },
       "unidorm-complain": {
-        "title": "Phản ánh sinh hoạt khác",
-        "description": "Gửi phản ánh ngoài sự cố kỹ thuật và theo dõi xử lý trên UNIDorm.",
-        "actionLabel": "Đến Phản ánh"
+        "title": "Khiếu nại đời sống khác",
+        "description": "Gửi khiếu nại ngoài sửa chữa cơ sở trên UNIDorm và theo dõi tiến độ.",
+        "actionLabel": "Đến Khiếu nại",
+        "shortLabel1": "Khiếu nại",
+        "shortLabel2": "Gửi đơn",
+        "chip": "Gửi trên UNIDorm"
       },
       "intip-menu": {
-        "title": "Thực đơn KTX & Canteen",
-        "description": "Xem thực đơn nhà ăn KTX 1 và canteen trường trên INTIP.",
+        "title": "Thực đơn nhà ăn KTX & trường",
+        "description": "Xem thực đơn nhà ăn KTX 1 và căng tin trường trên INTIP.",
         "actionLabel": "Xem thực đơn",
-        "secondaryAppLabel": "App INTIP"
+        "secondaryAppLabel": "App INTIP",
+        "shortLabel1": "Thực đơn",
+        "shortLabel2": "Xem hôm nay",
+        "chip": "Xem trên INTIP"
       },
       "portal-apply": {
-        "title": "Đăng ký vào/ra KTX (SV hiện tại)",
-        "description": "Đăng ký ở KTX và xin ra KTX định kỳ/giữa kỳ trên INU Portal.",
-        "actionLabel": "Mở Portal"
+        "title": "Đăng ký nhập/rời KTX (SV)",
+        "description": "Đăng ký ở KTX hoặc rời KTX định kỳ/giữa kỳ trên INU Portal.",
+        "actionLabel": "Mở Portal",
+        "shortLabel1": "Sinh viên",
+        "shortLabel2": "Nhập/Rời KTX",
+        "chip": "Đến INU Portal"
       },
       "erp-freshman-apply": {
-        "title": "Đăng ký KTX (Tân SV / Chuyển tiếp)",
-        "description": "Trang đăng ký dành cho tân sinh viên chưa có ID Portal.",
-        "actionLabel": "Đăng ký ngay"
+        "title": "Đăng ký KTX Tân sinh viên",
+        "description": "Trang đăng ký KTX dành cho tân sinh viên chưa có tài khoản Portal.",
+        "actionLabel": "Đăng ký",
+        "shortLabel1": "Tân SV",
+        "shortLabel2": "Đăng ký",
+        "chip": "Đến hệ thống ERP"
       },
       "dorm-lecture": {
-        "title": "Đăng ký lớp chuyên đề KTX",
-        "description": "Xem lịch và hướng dẫn đăng ký các lớp miễn phí cho sinh viên KTX.",
-        "actionLabel": "Xem hướng dẫn"
+        "title": "Đăng ký bài giảng văn hóa KTX",
+        "description": "Xem lịch và đăng ký bài giảng miễn phí cho sinh viên KTX.",
+        "actionLabel": "Xem thông tin",
+        "shortLabel1": "Bài giảng",
+        "shortLabel2": "Đăng ký",
+        "chip": "Xem trên UNIDorm"
       },
       "dorm-rules": {
-        "title": "Nội quy sinh hoạt",
-        "description": "Giờ giới nghiêm (05:00–02:00), quy định xin ra ngoài, phòng bưu phẩm & khu chung.",
-        "actionLabel": "Xem"
+        "title": "Nội quy ký túc xá",
+        "description": "Giờ giới nghiêm (05:00-02:00), qua đêm, phòng bưu phẩm và khu vực chung.",
+        "actionLabel": "Xem",
+        "shortLabel1": "Nội quy",
+        "shortLabel2": "Xem chi tiết",
+        "chip": "Xem trên UNIDorm"
       },
       "dorm-facilities": {
-        "title": "Tiện ích theo từng KTX",
-        "description": "Xem vị trí cửa hàng tiện lợi, phòng bưu phẩm, phòng gym, bếp nhỏ.",
-        "actionLabel": "Xem"
+        "title": "Cơ sở tiện ích theo KTX",
+        "description": "Xem vị trí cửa hàng tiện lợi, phòng bưu phẩm, phòng gym, bếp theo tầng.",
+        "actionLabel": "Xem",
+        "shortLabel1": "Tiện ích",
+        "shortLabel2": "Xem vị trí",
+        "chip": "Xem trên UNIDorm"
       },
       "dorm-archive": {
-        "title": "Bảng điểm thưởng/phạt & Tài liệu",
-        "description": "Bảng tiêu chí điểm thưởng/phạt mới nhất và kho tài liệu hướng dẫn.",
-        "actionLabel": "Xem"
+        "title": "Bảng điểm & Tài liệu",
+        "description": "Bảng tiêu chí điểm thưởng/phạt mới nhất và tài liệu hướng dẫn.",
+        "actionLabel": "Xem",
+        "shortLabel1": "Bảng điểm",
+        "shortLabel2": "Tài liệu",
+        "chip": "Xem trên UNIDorm"
       },
       "dorm-home": {
         "title": "Trang chủ Ban Quản lý KTX INU",
-        "description": "Chuyển đến trang web chính thức của KTX Đại học Incheon.",
-        "actionLabel": "Mở"
+        "description": "Truy cập trang web chính thức của Ban Quản lý KTX.",
+        "actionLabel": "Mở",
+        "shortLabel1": "Trang chủ",
+        "shortLabel2": "KTX INU",
+        "chip": "Đến trang web KTX"
       },
       "chatbuli": {
-        "title": "Hỏi Torch AI",
-        "description": "Hỏi chatbot AI về giờ giới nghiêm, điểm thưởng/phạt, thủ tục vào/ra KTX.",
-        "actionLabel": "Hỏi ngay"
+        "title": "Hỏi Chatbuli",
+        "description": "Hỏi chatbot AI về giờ giới nghiêm, điểm thưởng/phạt, nhập/rời KTX.",
+        "actionLabel": "Hỏi",
+        "shortLabel1": "Chatbuli",
+        "shortLabel2": "Hỏi AI",
+        "chip": "Tư vấn AI UNIDorm"
       },
       "dorm-qna": {
         "title": "Hỏi đáp KTX (Q&A)",
-        "description": "Bảng hỏi đáp 1:1 chính thức với Văn phòng KTX.",
-        "actionLabel": "Mở"
+        "description": "Bảng hỏi đáp 1:1 chính thức của văn phòng KTX.",
+        "actionLabel": "Mở",
+        "shortLabel1": "KTX Q&A",
+        "shortLabel2": "Liên hệ 1:1",
+        "chip": "Đến KTX Q&A"
       },
       "tel-admin": {
-        "title": "Văn phòng hành chính tổng hợp",
-        "description": "Hỏi đáp vào/ra KTX & hành chính chung (032-835-9810)",
-        "actionLabel": "Gọi điện"
+        "title": "Văn phòng hành chính",
+        "description": "Thắc mắc nhập/rời KTX & hành chính chung (032-835-9810)",
+        "actionLabel": "Gọi",
+        "shortLabel1": "Hành chính",
+        "shortLabel2": "Gọi điện",
+        "chip": "Gọi trực tiếp"
       },
       "tel-dorm2": {
         "title": "Văn phòng quản lý KTX 2",
-        "description": "Hỏi đáp cơ sở vật chất & đời sống KTX 2 (032-858-7233)",
-        "actionLabel": "Gọi điện"
+        "description": "Thắc mắc cơ sở & đời sống KTX 2 (032-858-7233)",
+        "actionLabel": "Gọi",
+        "shortLabel1": "KTX 2",
+        "shortLabel2": "Gọi quản lý",
+        "chip": "Gọi trực tiếp"
       },
       "tel-dorm3": {
         "title": "Văn phòng quản lý KTX 3",
-        "description": "Hỏi đáp cơ sở vật chất & đời sống KTX 3 (032-858-7222)",
-        "actionLabel": "Gọi điện"
+        "description": "Thắc mắc cơ sở & đời sống KTX 3 (032-858-7222)",
+        "actionLabel": "Gọi",
+        "shortLabel1": "KTX 3",
+        "shortLabel2": "Gọi quản lý",
+        "chip": "Gọi trực tiếp"
       }
     },
     "changeDormMenu": "Đổi KTX ({{dorm}})",
-    "pageTitleWithDorm": "Hướng dẫn {{dorm}}"
+    "pageTitleWithDorm": "Hướng dẫn {{dorm}}",
+    "categoryTabs": {
+      "생활·시설": "Đời sống",
+      "식단·캠퍼스": "Thực đơn",
+      "입·퇴사·행정": "Hành chính",
+      "생활 정보": "Thông tin",
+      "질문·문의": "Liên hệ"
+    },
+    "ui": {
+      "frequentAll": "Được sinh viên KTX tìm nhiều",
+      "frequentDorm": "Phổ biến cho {{dorm}}",
+      "itemCount": "{{count}} mục cho {{filter}}",
+      "aiPill": "Tư vấn AI",
+      "aiTitle": "Hỏi Chatbuli",
+      "aiSubtitle": "Giờ giới nghiêm, điểm thưởng/phạt, nhập/rời KTX — hỏi bất cứ điều gì",
+      "askBtn": "Đặt câu hỏi",
+      "editBtn": "Chỉnh sửa",
+      "tabBarAria": "Danh mục hướng dẫn đời sống",
+      "emptyTitle": "Không có mục nào cho ký túc xá đã chọn.",
+      "emptyDesc": "Chuyển sang Tất cả hoặc xem tab khác.",
+      "helpTitle": "Khi cần trợ giúp",
+      "selectDormTitle": "Chọn ký túc xá",
+      "selectDormSubtitle": "Hiển thị hướng dẫn phù hợp với ký túc xá bạn chọn",
+      "closeBtn": "Đóng",
+      "editShortcutTitle": "Chỉnh sửa lối tắt",
+      "editShortcutSubtitle": "Có thể chọn tối đa {{max}} mục",
+      "saveBtn": "Lưu",
+      "selectedCount": "Đã chọn {{count}}/{{max}}",
+      "resetBtn": "Khôi phục mặc định",
+      "facilityModalTitle": "Hướng dẫn báo hỏng cơ sở",
+      "facilityModalSubtitle": "Trang tiếp nhận khác nhau tùy theo ký túc xá",
+      "facilityDorm1Btn": "KTX 1 · Mở INU Portal",
+      "facilityDorm23Btn": "KTX 2 & 3 · Mở Edumac",
+      "facilityDorm1UrlTitle": "Báo hỏng cơ sở KTX 1",
+      "facilityDorm23UrlTitle": "Báo hỏng cơ sở KTX 2 & 3"
+    },
+    "helpCards": {
+      "help-admin": {
+        "title": "Văn phòng hành chính",
+        "subtitle": "835-9810"
+      },
+      "help-qna": {
+        "title": "Hỏi đáp KTX",
+        "subtitle": "Liên hệ 1:1"
+      },
+      "help-dorm2": {
+        "title": "Văn phòng KTX 2",
+        "subtitle": "858-7233"
+      },
+      "help-dorm3": {
+        "title": "Văn phòng KTX 3",
+        "subtitle": "858-7222"
+      },
+      "help-facility-dorm1": {
+        "title": "Báo hỏng cơ sở",
+        "subtitle": "INU Portal"
+      },
+      "help-facility-all": {
+        "title": "Báo hỏng cơ sở",
+        "subtitle": "Portal · Edumac"
+      }
+    }
   },
   "viewer": {
     "defaultTitle": "Xem hướng dẫn",
@@ -373,5 +500,48 @@
     "confirmDesc": "Sau khi nộp sẽ không thể hủy. Vui lòng kiểm tra kỹ trước khi nộp.",
     "cancel": "Hủy",
     "submit": "Nộp"
+  },
+  "portalDormitoryExtra": {
+    "dorm1": "Ký túc xá 1",
+    "dorm2": "Ký túc xá 2",
+    "dorm2Btl": "Ký túc xá 2 (BTL)",
+    "dorm3": "Ký túc xá 3",
+    "dorm3Btl": "Ký túc xá 3 (BTL)",
+    "gradeSuffix": "Năm {{grade}}",
+    "idMismatchAlert": "Phát hiện mã sinh viên không khớp. Vui lòng kiểm tra lại tài khoản Portal tại Trang của tôi.",
+    "unnamedStudent": "(Không có tên)",
+    "fetchError": "Đã xảy ra lỗi khi tra cứu thông tin nội trú.",
+    "fetchFailed": "Tra cứu thông tin nội trú thất bại",
+    "tabFetchError": "Đã xảy ra lỗi khi tải chi tiết.",
+    "tabFetchFailed": "Tải chi tiết thất bại",
+    "pledgeSubmitSuccess": "Đã gửi bản cam kết nội trú.",
+    "pledgeSubmitError": "Gửi bản cam kết nội trú thất bại.",
+    "pledgeSubmitException": "Đã xảy ra lỗi khi gửi bản cam kết.",
+    "logHeader": "Nhật ký chẩn đoán ({{count}})",
+    "errorDetected": "Phát hiện lỗi",
+    "inProgress": "Đang xử lý",
+    "fold": "Thu gọn",
+    "expand": "Mở rộng",
+    "logSummary": "Tổng {{count}} nhật ký | Theo dõi từng bước",
+    "copySuccess": "Đã sao chép!",
+    "copyLogs": "Sao chép nhật ký",
+    "clearLogs": "Xóa",
+    "emptyLogs": "Chưa có nhật ký. Nhấn [Làm mới] để ghi lại từng bước.",
+    "rawFieldsHeader": "Dữ liệu thô ({{count}} trường)",
+    "emptyValue": "(trống)",
+    "photoTitle": "Tổng dữ liệu: {{count}} ký tự"
+  },
+  "cardExtra": {
+    "pastTerm": "Học kỳ trước",
+    "resigned": "Đã trả phòng",
+    "unassigned": "Chưa phân phòng",
+    "other": "Khác",
+    "demoName": "Yuni Kim",
+    "demoDept": "Khoa học Máy tính",
+    "demoDorm": "Ký túc xá 2 Tòa B",
+    "demoGender": "Nam",
+    "demoNationality": "Hàn Quốc",
+    "demoAddress": "119 Academy-ro, Yeonsu-gu, Incheon",
+    "demoDetailAddress": "Ký túc xá"
   }
 }

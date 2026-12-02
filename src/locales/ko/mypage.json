@@ -302,5 +302,11 @@
     "clear": "로그 삭제",
     "emptyTitle": "아직 저장된 로그가 없습니다.",
     "emptyDesc": "리프레시가 발생하면 이 페이지에서 바로 확인할 수 있어요."
+  },
+  "menuGroupTitle": "마이페이지",
+  "menuGroupTitleWithSection": "마이페이지 - {{title}}",
+  "agreementExtra": {
+    "termsRequired": "(필수) 유니돔 서비스 이용약관",
+    "privacyRequired": "(필수) 유니돔 서비스 개인정보 수집 및 이용 동의"
   }
 }

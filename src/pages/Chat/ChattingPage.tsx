@@ -3005,7 +3005,7 @@ export default function ChattingPage() {
     // 0. 메시지 수정 처리
     if (editingMessage) {
       if (!trimmedInput) {
-        alert("수정할 메시지를 입력해주세요.");
+        alert(t("roomExtra.editEmptyAlert"));
         return;
       }
 
@@ -3035,7 +3035,7 @@ export default function ChattingPage() {
         );
       } catch (error) {
         console.error("메시지 수정 실패:", error);
-        alert("메시지 수정에 실패했습니다. 다시 시도해 주세요.");
+        alert(t("roomExtra.editFailAlert"));
       } finally {
         handleCancelEdit();
       }
@@ -3045,7 +3045,7 @@ export default function ChattingPage() {
     if (!trimmedInput && !isChatBuliActive) return;
 
     if (trimmedInput.startsWith("[STUDENT_ID_SHARE_")) {
-      alert("올바르지 않은 메시지 형식입니다.");
+      alert(t("roomExtra.invalidFormatAlert"));
       return;
     }
 
@@ -3062,7 +3062,7 @@ export default function ChattingPage() {
       }
 
       if (!question) {
-        alert("챗불이에게 물어볼 질문을 입력해주세요.");
+        alert(t("roomExtra.chatbuliEmptyAlert"));
         return;
       }
 
@@ -3195,7 +3195,7 @@ export default function ChattingPage() {
                         ...msg,
                         content:
                           accumulated +
-                          "\n\n(⚠️ 네트워크 접속 오류로 채팅방에 답변이 전송되지 않았습니다. 다른 사람에게 보이지 않으며, 다시 접속 시 사라집니다.)",
+                          t("roomExtra.chatbuliNetworkErrorNote"),
                       }
                     : msg,
                 ),
@@ -3220,7 +3220,7 @@ export default function ChattingPage() {
                     ...msg,
                     content:
                       accumulated ||
-                      "챗불이 답변을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+                      t("roomExtra.chatbuliFetchError"),
                   }
                 : msg,
             ),
@@ -3256,7 +3256,7 @@ export default function ChattingPage() {
     if (sent) {
       setReplyTarget(null);
     } else {
-      alert("채팅 서버와 연결이 불안정하여 전송에 실패했습니다. 다시 시도해 주세요.");
+      alert(t("roomExtra.sendFailAlert"));
       setInputValue(trimmedInput);
       if (inputRef.current) {
         inputRef.current.value = trimmedInput;
@@ -3330,7 +3330,7 @@ export default function ChattingPage() {
     } catch (error) {
       console.error("사진 전송 실패:", error);
       alert(
-        "사진 전송에 실패했습니다. 이미지 형식과 네트워크 상태를 확인해주세요.",
+        t("roomExtra.photoFailAlert"),
       );
       throw error;
     }
@@ -3389,7 +3389,7 @@ export default function ChattingPage() {
       setMessageMenuOpen(false);
     } catch (error) {
       console.error("메시지 삭제 실패:", error);
-      alert("메시지 삭제에 실패했습니다. 다시 시도해 주세요.");
+      alert(t("roomExtra.deleteFailAlert"));
     } finally {
       setIsDeletingMessage(false);
     }
@@ -3398,13 +3398,13 @@ export default function ChattingPage() {
   const handleReportMessage = async (reason: OpenChatReportReason) => {
     if (!selectedMessage) return;
     await reportOpenChatMessage(selectedMessage.id, reason);
-    alert("신고가 접수되었습니다.");
+    alert(t("roomExtra.reportSuccessAlert"));
   };
 
   const handleKickSender = async () => {
     if (!selectedMessage?.senderId) return;
     await kickOpenChatParticipant(roomId, selectedMessage.senderId, "OTHER");
-    alert("참여자를 퇴장시켰습니다.");
+    alert(t("roomExtra.kickSuccessAlert"));
   };
 
   const handleAvatarClick = (msg: MessageType) => {
@@ -3421,7 +3421,7 @@ export default function ChattingPage() {
       const found = participants.find((p) => p.userId === msg.senderId);
       const target: OpenChatParticipant = found ?? {
         userId: msg.senderId,
-        nickname: msg.nickname || "익명",
+        nickname: msg.nickname || t("roomExtra.anonymous"),
         joinedAt: "",
         isHost: false,
         isAdmin: false,
@@ -3431,7 +3431,7 @@ export default function ChattingPage() {
     } else if (chatType === "personal" || chatType === "roommate") {
       const target: OpenChatParticipant = {
         userId: msg.senderId,
-        nickname: msg.nickname || partnerName || "상대방",
+        nickname: msg.nickname || partnerName || t("roomExtra.partner"),
         joinedAt: "",
         isHost: false,
         isAdmin: false,
@@ -3445,7 +3445,7 @@ export default function ChattingPage() {
     if (!selectedMember) return;
     try {
       const response = await createPersonalOpenChatRoom({
-        name: selectedMember.nickname.trim() || "1:1 채팅",
+        name: selectedMember.nickname.trim() || t("roomExtra.oneToOneDefault"),
         targetUserId: selectedMember.userId,
       });
       navigate(`/chat/personal/${response.data.roomId}`, {
@@ -3473,14 +3473,14 @@ export default function ChattingPage() {
         }
       }
       console.error("1:1 채팅방 생성 실패:", error);
-      alert("1:1 채팅방 생성에 실패했습니다. 잠시 후 다시 시도해주세요.");
+      alert(t("roomExtra.createOneToOneFailAlert"));
     }
   };
 
   const handleTransferHostFromSheet = async () => {
     if (!selectedMember) return;
     if (
-      !window.confirm(`${selectedMember.nickname}님에게 방장을 위임할까요?`)
+      !window.confirm(t("roomExtra.delegateConfirm", { nickname: selectedMember.nickname }))
     ) {
       return;
     }
@@ -3489,24 +3489,24 @@ export default function ChattingPage() {
       setIsOpenChatHost(false);
       const res = await getOpenChatParticipants(roomId);
       setParticipants(res.data.participants);
-      alert("방장을 위임했습니다.");
+      alert(t("roomExtra.delegateSuccessAlert"));
     } catch (error) {
       console.error("방장 위임 실패:", error);
-      alert("방장 위임에 실패했습니다.");
+      alert(t("roomExtra.delegateFailAlert"));
     }
   };
 
   const handleKickUserFromSheet = async () => {
     if (!selectedMember) return;
-    if (!window.confirm(`${selectedMember.nickname}님을 강퇴할까요?`)) return;
+    if (!window.confirm(t("roomExtra.kickConfirm", { nickname: selectedMember.nickname }))) return;
     try {
       await kickOpenChatParticipant(roomId, selectedMember.userId, "OTHER");
       const res = await getOpenChatParticipants(roomId);
       setParticipants(res.data.participants);
-      alert("참여자를 강퇴했습니다.");
+      alert(t("roomExtra.kickSuccessAlert"));
     } catch (error) {
       console.error("참여자 강퇴 실패:", error);
-      alert("참여자 강퇴에 실패했습니다.");
+      alert(t("roomExtra.kickFailAlert"));
     }
   };
 
@@ -3514,7 +3514,7 @@ export default function ChattingPage() {
     if (!selectedMember) return;
     if (
       !window.confirm(
-        `${selectedMember.nickname}님을 차단할까요?\n차단 후 해당 사용자와 1:1 채팅방 생성 및 메시지 전송이 제한됩니다.`,
+        t("roomExtra.blockConfirm", { nickname: selectedMember.nickname }),
       )
     ) {
       return;
@@ -3522,21 +3522,21 @@ export default function ChattingPage() {
     try {
       await blockUser(selectedMember.userId);
       setIsBlockedPartner(true);
-      alert(`${selectedMember.nickname}님을 차단했습니다.`);
+      alert(t("roomExtra.blockSuccessAlert", { nickname: selectedMember.nickname }));
     } catch (error) {
       console.error("사용자 차단 실패:", error);
-      alert("사용자 차단에 실패했습니다. 다시 시도해 주세요.");
+      alert(t("roomExtra.blockFailAlert"));
     }
   };
 
   const basePartnerName =
-    chatType === "roommate" ? "룸메이트 채팅" : "1대1 채팅";
+    chatType === "roommate" ? t("roomExtra.roommateChatType") : t("roomExtra.oneToOneType");
   const headerTitle =
-    chatType === "open" ? openChatRoomName || "오픈채팅방" : basePartnerName;
+    chatType === "open" ? openChatRoomName || t("roomExtra.openChatDefault") : basePartnerName;
 
   useSetHeader({
     title: headerTitle,
-    titleBadge: chatType === "open" && isOpenChatHost ? "방장" : null,
+    titleBadge: chatType === "open" && isOpenChatHost ? t("roomExtra.hostBadge") : null,
     hamburgerOnClick: () => {
       navigate(`/chat/${chatType}/${roomId}/members`, {
         state: {
@@ -3643,10 +3643,10 @@ export default function ChattingPage() {
         : openChatOpponentIdRef.current;
 
     if (!targetId) {
-      alert("상대방 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
+      alert(t("roomExtra.loadingPartnerAlert"));
       return;
     }
-    if (!window.confirm("학번 공유를 요청할까요?")) return;
+    if (!window.confirm(t("roomExtra.shareIdConfirm"))) return;
 
     try {
       const res = await requestStudentIdDisclosure(roomId, targetId);
@@ -3687,7 +3687,7 @@ export default function ChattingPage() {
     } catch (error) {
       console.error("학번 공유 요청 실패:", error);
       alert(
-        "학번 공유 요청에 실패했습니다. 이미 요청을 보냈거나 처리 중일 수 있습니다.",
+        t("roomExtra.shareIdFailAlert"),
       );
     }
   };
@@ -3697,7 +3697,7 @@ export default function ChattingPage() {
     if (!linkedRoomId || joiningLinkedRoomId) return;
 
     setJoiningLinkedRoomId(linkedRoomId);
-    const targetRoomName = message.linkedRoomName ?? "단체 톡방";
+    const targetRoomName = message.linkedRoomName ?? t("roomExtra.groupRoomDefault");
     const isClosed =
       message.linkedRoomRecruitmentStatus === "CLOSED" ||
       Boolean(message.linkedRoomRecruitmentClosed);

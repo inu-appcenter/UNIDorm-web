@@ -20,11 +20,11 @@ const FormResultQuestionHeader = ({
   const statusKey = () => {
     switch (type) {
       case "SHORT_ANSWER":
-        return "주관식";
+        return t("formResultExtra.shortAnswer");
       case "MULTIPLE_CHOICE":
-        return "객관식";
+        return t("formResultExtra.multipleChoice");
       default:
-        return "알 수 없음";
+        return t("formResultExtra.unknownType");
     }
   };
   const typeLabel = () => {

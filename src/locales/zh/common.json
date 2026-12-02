@@ -96,13 +96,23 @@
   },
   "notificationType": {
     "ROOMMATE": "室友",
-    "GROUP_ORDER": "拼单",
-    "DORMITORY": "宿舍管理处",
+    "GROUP_ORDER": "团购",
+    "DORMITORY": "生活院",
     "UNI_DORM": "UNIDorm",
-    "SUPPORTERS": "支持团",
-    "COMPLAINT": "报修",
+    "SUPPORTERS": "宣传大使",
+    "COMPLAINT": "投诉",
     "COUPON": "优惠券",
-    "CHAT": "聊天"
+    "CHAT": "聊天",
+    "desc": {
+      "UNI_DORM": "在通知栏和发送预览顶部显示为“UNIDorm”。",
+      "DORMITORY": "在通知栏和发送预览顶部显示为“生活院”。",
+      "ROOMMATE": "在通知栏和发送预览顶部显示为“室友”。",
+      "GROUP_ORDER": "在通知栏和发送预览顶部显示为“团购”。",
+      "SUPPORTERS": "在通知栏和发送预览顶部显示为“宣传大使”。",
+      "COMPLAINT": "在通知栏和发送预览顶部显示为“投诉”。",
+      "COUPON": "在通知栏和发送预览顶部显示为“优惠券”。",
+      "CHAT": "在通知栏和发送预览顶部显示为“聊天”。"
+    }
   },
   "badges": {
     "emergency": "紧急"
@@ -237,5 +247,22 @@
     "roommateType": "室友",
     "roommateRequestTitle": "收到室友申请！",
     "roommateRequestDesc": "{{name}}向您发送了室友申请。"
+  },
+  "onboardingLogoAlt": "UNI Dorm 标志",
+  "calendar": {
+    "unknownLocation": "未知"
+  },
+  "portalDate": {
+    "fullFormat": "{{year}}年{{month}}月{{day}}日 {{hours}}时{{minutes}}分{{seconds}}秒",
+    "today": "今天",
+    "daysAgo": "{{count}}天前",
+    "justNow": "刚刚",
+    "minutesAgo": "{{count}}分钟前",
+    "hoursAgo": "{{count}}小时前"
+  },
+  "formStatus": {
+    "before": "未开始",
+    "inProgress": "进行中",
+    "closed": "已截止"
   }
 }

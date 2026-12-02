@@ -263,7 +263,7 @@ export default function OpenChatPage() {
       state: {
         partnerName: room.partnerName,
         partnerProfileImageUrl: room.partnerProfileImageUrl,
-        roommateBoardTitle: opponentBoardTitle || "삭제된 게시물입니다",
+        roommateBoardTitle: opponentBoardTitle || t("roomExtra.deletedPostTitle"),
         roommateBoardOwner: "opponent",
         isMyRoommate,
         isBlockedByPartner: room.isBlockedByPartner,

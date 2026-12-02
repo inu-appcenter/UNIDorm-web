@@ -566,7 +566,7 @@ export default function PortalDormitoryPage() {
           const warnMsg = `조회된 사생 학번(${returnedId})이 본인 학번(${myStudentId})과 일치하지 않습니다.`;
           addLog("SECURITY_ALERT", warnMsg, "error", "타인 정보 노출 방지를 위해 데이터를 거부했습니다.");
           setShowLogs(true);
-          alert("학적 정보 불일치가 감지되어 조회를 중단했습니다. 마이페이지에서 포털 계정을 다시 확인해 주세요.");
+          alert(t("portalDormitoryExtra.idMismatchAlert"));
           return;
         }
 
@@ -755,14 +755,14 @@ export default function PortalDormitoryPage() {
           );
           return updated;
         });
-        setPledgeSubmitSuccess("입사서약서를 제출했어요.");
+        setPledgeSubmitSuccess(t("portalDormitoryExtra.pledgeSubmitSuccess"));
       } else {
-        const errMsg = res.errorMessage || "입사서약서 제출에 실패했어요.";
+        const errMsg = res.errorMessage || t("portalDormitoryExtra.pledgeSubmitError");
         addLog("PLEDGE_SUBMIT_ERROR", `입사서약서 제출 실패: ${errMsg}`, "error");
         setPledgeSubmitError(errMsg);
       }
     } catch (e: unknown) {
-      const errMsg = e instanceof Error ? e.message : "입사서약서 제출 중 오류가 발생했어요.";
+      const errMsg = e instanceof Error ? e.message : t("portalDormitoryExtra.pledgeSubmitException");
       addLog("PLEDGE_SUBMIT_ERROR", `입사서약서 제출 예외: ${errMsg}`, "error", String(e));
       setPledgeSubmitError(errMsg);
     } finally {
@@ -1570,26 +1570,28 @@ export default function PortalDormitoryPage() {
           >
             <div className="title">
               <Terminal size={13} />
-              <span>진행 진단 로그 ({logs.length}건 기록)</span>
+              <span>{t("portalDormitoryExtra.logHeader", { count: logs.length })}</span>
               {logs.some((l) => l.level === "error") && (
                 <span className="log-badge error">
-                  <AlertTriangle size={10} /> 오류 감지
+                  <AlertTriangle size={10} /> {t("portalDormitoryExtra.errorDetected")}
                 </span>
               )}
               {isLoading && (
                 <span className="log-badge running">
-                  <RefreshCw size={10} className="spin" /> 진행 중
+                  <RefreshCw size={10} className="spin" /> {t("portalDormitoryExtra.inProgress")}
                 </span>
               )}
             </div>
-            <span className="toggle-hint">{showLogs ? "접기" : "펼치기"}</span>
+            <span className="toggle-hint">
+              {showLogs ? t("portalDormitoryExtra.fold") : t("portalDormitoryExtra.expand")}
+            </span>
           </DebugHeader>
 
           {showLogs && (
             <LogConsoleBody>
               <LogToolbar>
                 <span className="log-meta">
-                  총 {logs.length}개 로그 | 단계별 추적
+                  {t("portalDormitoryExtra.logSummary", { count: logs.length })}
                 </span>
                 <div className="log-actions">
                   <LogActionButton
@@ -1599,18 +1601,20 @@ export default function PortalDormitoryPage() {
                     {isCopiedLogs ? (
                       <>
                         <Check size={12} color="var(--border-success)" />
-                        <span style={{ color: "var(--border-success)" }}>복사 완료!</span>
+                        <span style={{ color: "var(--border-success)" }}>
+                          {t("portalDormitoryExtra.copySuccess")}
+                        </span>
                       </>
                     ) : (
                       <>
                         <Copy size={12} />
-                        <span>로그 복사</span>
+                        <span>{t("portalDormitoryExtra.copyLogs")}</span>
                       </>
                     )}
                   </LogActionButton>
                   {logs.length > 0 && (
                     <LogActionButton onClick={() => setLogs([])}>
-                      지우기
+                      {t("portalDormitoryExtra.clearLogs")}
                     </LogActionButton>
                   )}
                 </div>
@@ -1618,7 +1622,7 @@ export default function PortalDormitoryPage() {
 
               {logs.length === 0 ? (
                 <LogEmptyNotice>
-                  기록된 진행 로그가 없습니다. [정보 새로고침]을 누르면 단계별 로그가 기록됩니다.
+                  {t("portalDormitoryExtra.emptyLogs")}
                 </LogEmptyNotice>
               ) : (
                 <LogStream>
@@ -1655,9 +1659,11 @@ export default function PortalDormitoryPage() {
           >
             <div className="title">
               <Database size={13} />
-              <span>원시 데이터 확인 ({rawEntries.length}개 필드)</span>
+              <span>{t("portalDormitoryExtra.rawFieldsHeader", { count: rawEntries.length })}</span>
             </div>
-            <span className="toggle-hint">{showRawFields ? "접기" : "펼치기"}</span>
+            <span className="toggle-hint">
+              {showRawFields ? t("portalDormitoryExtra.fold") : t("portalDormitoryExtra.expand")}
+            </span>
           </DebugHeader>
 
           {showRawFields && (
@@ -1687,9 +1693,12 @@ export default function PortalDormitoryPage() {
                         <td className="key">{k}</td>
                         <td className="val">
                           {v === "" ? (
-                            <span className="empty-val">(빈값)</span>
+                            <span className="empty-val">{t("portalDormitoryExtra.emptyValue")}</span>
                           ) : isPhoto ? (
-                            <span className="photo-val" title={`전체 데이터: ${v.length}자`}>
+                            <span
+                              className="photo-val"
+                              title={t("portalDormitoryExtra.photoTitle", { count: v.length })}
+                            >
                               {String(v).slice(0, 45)}...
                             </span>
                           ) : (

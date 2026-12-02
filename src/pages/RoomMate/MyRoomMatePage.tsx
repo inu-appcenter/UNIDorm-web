@@ -423,7 +423,7 @@ export default function MyRoomMatePage() {
           <img
             src={selectedImageUrl}
             style={{ maxWidth: "100%" }}
-            alt="시간표 원본"
+            alt={t("detailExtra.timetableAlt")}
           />
         </div>
       </CommonBottomSheet>
