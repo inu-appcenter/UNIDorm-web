@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { statusText } from "@/utils/formUtils";
 import { DividerBar, People } from "@/styles/groupPurchase";
 import 사람 from "../../assets/chat/human.svg";
@@ -11,17 +12,27 @@ type Props = {
 };
 
 const FormResultHeader = ({ status, duration, title, viewCount }: Props) => {
+  const { t } = useTranslation("board");
+  const normalizedStatus = statusText(status);
+  const statusLabel =
+    normalizedStatus === "진행 전"
+      ? t("form.status.before")
+      : normalizedStatus === "진행 중"
+        ? t("form.status.ongoing")
+        : t("form.status.closed");
+
   return (
     <FormContentWrapper>
       <FirstLine>
-        <Badge status={statusText(status)}>{statusText(status)}</Badge>
+        <Badge status={normalizedStatus}>{statusLabel}</Badge>
       </FirstLine>
       <Title>{title}</Title>
       <LastLine>
         <Duration>{duration}</Duration>
         <DividerBar>|</DividerBar>
         <People>
-          <img src={사람} alt="인원수" />총 참여 {viewCount}
+          <img src={사람} alt={t("form.result.peopleAlt")} />
+          {t("form.result.totalParticipants", { count: viewCount })}
         </People>
       </LastLine>
     </FormContentWrapper>

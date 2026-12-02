@@ -96,13 +96,23 @@
   },
   "notificationType": {
     "ROOMMATE": "室友",
-    "GROUP_ORDER": "拼单",
-    "DORMITORY": "宿舍管理处",
+    "GROUP_ORDER": "团购",
+    "DORMITORY": "生活院",
     "UNI_DORM": "UNIDorm",
-    "SUPPORTERS": "支持团",
-    "COMPLAINT": "报修",
+    "SUPPORTERS": "宣传大使",
+    "COMPLAINT": "投诉",
     "COUPON": "优惠券",
-    "CHAT": "聊天"
+    "CHAT": "聊天",
+    "desc": {
+      "UNI_DORM": "在通知栏和发送预览顶部显示为“UNIDorm”。",
+      "DORMITORY": "在通知栏和发送预览顶部显示为“生活院”。",
+      "ROOMMATE": "在通知栏和发送预览顶部显示为“室友”。",
+      "GROUP_ORDER": "在通知栏和发送预览顶部显示为“团购”。",
+      "SUPPORTERS": "在通知栏和发送预览顶部显示为“宣传大使”。",
+      "COMPLAINT": "在通知栏和发送预览顶部显示为“投诉”。",
+      "COUPON": "在通知栏和发送预览顶部显示为“优惠券”。",
+      "CHAT": "在通知栏和发送预览顶部显示为“聊天”。"
+    }
   },
   "badges": {
     "emergency": "紧急"
@@ -211,5 +221,48 @@
     "도시과학대": "城市科学学院",
     "정보기술대": "信息技术学院",
     "인문대": "人文学院"
+  },
+  "errorBoundary": {
+    "copiedAlert": "已复制错误信息。",
+    "copyFailedAlert": "复制失败。",
+    "title": "应用发生错误。",
+    "desc": "请将以下信息发送给开发人员。",
+    "copyBtn": "复制错误",
+    "homeBtn": "返回首页"
+  },
+  "logout": {
+    "alert": "已退出登录。",
+    "processing": "正在退出登录..."
+  },
+  "hooks": {
+    "firstLoginAlert": "首次登录！请先填写会员信息。",
+    "maxFilesAlert": "最多可上传 {{count}} 个文件。",
+    "imageOnlyAlert": "仅支持上传图片文件。",
+    "maxSizeAlert": "文件大小不能超过 {{size}}MB。",
+    "migrationConfirm": "将前往新生临时账号登录页面。\n\n请先使用临时账号登录，然后在首页横幅中进行门户账号合并。\n\n如未使用过临时账号，请直接使用门户账号登录。",
+    "migrationDisabledAlert": "当前已停用账号合并功能。"
+  },
+  "notiItem": {
+    "noticeIconAlt": "公告图标",
+    "roommateType": "室友",
+    "roommateRequestTitle": "收到室友申请！",
+    "roommateRequestDesc": "{{name}}向您发送了室友申请。"
+  },
+  "onboardingLogoAlt": "UNI Dorm 标志",
+  "calendar": {
+    "unknownLocation": "未知"
+  },
+  "portalDate": {
+    "fullFormat": "{{year}}年{{month}}月{{day}}日 {{hours}}时{{minutes}}分{{seconds}}秒",
+    "today": "今天",
+    "daysAgo": "{{count}}天前",
+    "justNow": "刚刚",
+    "minutesAgo": "{{count}}分钟前",
+    "hoursAgo": "{{count}}小时前"
+  },
+  "formStatus": {
+    "before": "未开始",
+    "inProgress": "进行中",
+    "closed": "已截止"
   }
 }

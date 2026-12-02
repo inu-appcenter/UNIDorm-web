@@ -1,6 +1,7 @@
 // 📄 components/complain/ComplainFilter.tsx
 
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import FormField from "./FormField.tsx";
 import SelectableChipGroup from "../roommate/checklist/SelectableChipGroup.tsx";
 import {
@@ -40,6 +41,7 @@ const ComplainFilter = ({
   onReset,
   onClose,
 }: ComplainFilterProps) => {
+  const { t } = useTranslation("board");
   // initialFilters로부터 인덱스 및 필드 값 복원
   const getInitialDormIndex = () => {
     if (!initialFilters?.dormType) return null;
@@ -181,9 +183,9 @@ const ComplainFilter = ({
     <Wrapper>
       {/* 1. 고정 헤더 영역 */}
       <HeaderRow>
-        <FilterTitle>필터</FilterTitle>
+        <FilterTitle>{t("complain.filter.title")}</FilterTitle>
         {onClose && (
-          <CloseButton type="button" onClick={onClose} aria-label="필터 닫기">
+          <CloseButton type="button" onClick={onClose} aria-label={t("complain.filter.closeAria")}>
             <X size={18} />
           </CloseButton>
         )}
@@ -191,7 +193,7 @@ const ComplainFilter = ({
 
       {/* 2. 내부 스크롤 가능한 본문 영역 */}
       <ScrollableContent>
-        <FormField label="기숙사">
+        <FormField label={t("complain.filter.dorm")}>
           <SelectableChipGroup
             Groups={complainDormitory}
             selectedIndex={dormitoryIndex}
@@ -199,15 +201,15 @@ const ComplainFilter = ({
           />
         </FormField>
 
-        <FormField label="담당자">
+        <FormField label={t("complain.filter.manager")}>
           <Input
-            placeholder="담당자 이름을 입력해주세요"
+            placeholder={t("complain.filter.managerPlaceholder")}
             value={manager}
             onChange={(e) => setManager(e.target.value)}
           />
         </FormField>
 
-        <FormField label="유형">
+        <FormField label={t("complain.filter.type")}>
           <SelectableChipGroup
             Groups={ComplainType}
             selectedIndex={typeIndex}
@@ -215,7 +217,7 @@ const ComplainFilter = ({
           />
         </FormField>
 
-        <FormField label="현황">
+        <FormField label={t("complain.filter.status")}>
           <SelectableChipGroup
             Groups={complainStatus}
             selectedIndex={statusIndex}
@@ -223,7 +225,7 @@ const ComplainFilter = ({
           />
         </FormField>
 
-        <FormField label="동">
+        <FormField label={t("complain.filter.building")}>
           <SelectableChipGroup
             Groups={dormitoryBlocks}
             selectedIndex={blockIndex}
@@ -231,7 +233,7 @@ const ComplainFilter = ({
           />
         </FormField>
 
-        <FormField label="층/호수/침대">
+        <FormField label={t("complain.filter.location")}>
           <DropdownContainer>
             <Dropdown
               value={floor}
@@ -240,7 +242,7 @@ const ComplainFilter = ({
               disabled={floorOptions.length === 0}
             >
               <option value="" disabled>
-                층
+                {t("complain.filter.floor")}
               </option>
               {floorOptions.map((f) => (
                 <option key={f} value={f}>
@@ -255,7 +257,7 @@ const ComplainFilter = ({
               disabled={roomOptions.length === 0}
             >
               <option value="" disabled>
-                호수
+                {t("complain.filter.room")}
               </option>
               {roomOptions.map((r) => (
                 <option key={r} value={r}>
@@ -270,7 +272,7 @@ const ComplainFilter = ({
               disabled={bedOptions.length === 0}
             >
               <option value="" disabled>
-                침대
+                {t("complain.filter.bed")}
               </option>
               {bedOptions.map((b) => (
                 <option key={b} value={b}>
@@ -281,13 +283,13 @@ const ComplainFilter = ({
           </DropdownContainer>
         </FormField>
 
-        <FormField label="접수 기간">
+        <FormField label={t("complain.filter.period")}>
           <DateRangeContainer>
             <DateInput
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              aria-label="접수 시작일"
+              aria-label={t("complain.filter.startDateAria")}
             />
             <DateSeparator>~</DateSeparator>
             <DateInput
@@ -295,23 +297,23 @@ const ComplainFilter = ({
               value={endDate}
               min={startDate || undefined}
               onChange={(e) => setEndDate(e.target.value)}
-              aria-label="접수 종료일"
+              aria-label={t("complain.filter.endDateAria")}
             />
           </DateRangeContainer>
         </FormField>
 
         <GuideText>
-          화면 우측 상단 메뉴에서 현재 조회된 민원 목록을 CSV로 다운로드할 수 있어요.
+          {t("complain.filter.csvNotice")}
         </GuideText>
       </ScrollableContent>
 
       {/* 3. 고정 하단 액션 버튼 영역 (스크롤 영향받지 않음) */}
       <FooterRow>
         <ResetButton type="button" onClick={handleReset}>
-          초기화
+          {t("complain.filter.reset")}
         </ResetButton>
         <ApplyButton type="button" onClick={handleApply}>
-          필터 적용
+          {t("complain.filter.apply")}
         </ApplyButton>
       </FooterRow>
     </Wrapper>

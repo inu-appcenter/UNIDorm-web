@@ -124,18 +124,15 @@ export default function ChatListPage() {
                 >
                   {isLoggedIn ? (
                     <>
-                      아직 공동구매 채팅이 없습니다. <br />
-                      <br /> 지금 바로 공동구매 탭으로 이동해서
-                      <br />
-                      같이 살 물건을 찾아보세요!
+                      {t("chatList.emptyGroup")} <br />
+                      <br /> {t("chatList.emptyGroupAction")}
                     </>
                   ) : (
                     <>
-                      공동구매 채팅 목록을 확인하려면 <br />
-                      로그인이 필요합니다.
+                      {t("chatList.loginRequiredGroup")}
                       <br />
                       <br />
-                      <span className="login">로그인하러 가기</span>
+                      <span className="login">{t("chatList.goToLogin")}</span>
                     </>
                   )}
                 </EmptyMessage>
@@ -170,17 +167,14 @@ export default function ChatListPage() {
               >
                 {isLoggedIn ? (
                   <>
-                    아직 룸메이트 채팅이 없습니다.
+                    {t("chatList.emptyRoommate")}
                     <br />
                     <br />
-                    지금 바로 룸메이트 탭으로 이동해서
-                    <br />
-                    룸메이트를 찾아보세요!
+                    {t("chatList.emptyRoommateAction")}
                   </>
                 ) : (
                   <>
-                    룸메이트 채팅 목록을 확인하려면 <br />
-                    로그인이 필요합니다.
+                    {t("chatList.loginRequiredRoommate")}
                     <br />
                     <br />
                     <span
@@ -189,7 +183,7 @@ export default function ChatListPage() {
                         navigate("/login");
                       }}
                     >
-                      로그인하러 가기
+                      {t("chatList.goToLogin")}
                     </span>
                   </>
                 )}

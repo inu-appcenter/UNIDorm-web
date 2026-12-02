@@ -1,16 +1,20 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import 버블친구 from "../../assets/groupPurchase/버블친구.webp";
 
 const CheckBeforeContent = () => {
+  const { t } = useTranslation("board");
   return (
     <Wrapper>
-      <Title>거래 전 확인하세요!</Title>
+      <Title>{t("groupPurchase.checkBefore.title")}</Title>
       <img src={버블친구} />
       <Text>
         <div className="text1">
-          학생증 등으로 <span className="strong">신원을 확인</span>해 보세요.
+          {t("groupPurchase.checkBefore.line1Prefix")}
+          <span className="strong">{t("groupPurchase.checkBefore.line1Strong")}</span>
+          {t("groupPurchase.checkBefore.line1Suffix")}
         </div>
-        <div className="text2">휴대폰 번호를 교환하면 좀 더 안전해요.</div>
+        <div className="text2">{t("groupPurchase.checkBefore.line2")}</div>
       </Text>
     </Wrapper>
   );

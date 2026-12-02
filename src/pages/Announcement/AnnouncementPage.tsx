@@ -282,7 +282,7 @@ export default function AnnouncementPage() {
             isEmpty && { errorType: "empty_response" }),
         });
         if (!controller.signal.aborted && accumulatedAnswer.trim() === "") {
-          setAIError("답변을 받지 못했어요. 아래 관련 공지를 확인해 주세요.");
+          setAIError(t("announcementPage.aiError"));
         }
       })
       .catch((error: unknown) => {
@@ -307,7 +307,7 @@ export default function AnnouncementPage() {
         }
 
         setAIError(
-          "챗불이 답변을 불러오지 못했어요. 아래 관련 공지를 확인해 주세요.",
+          t("announcementPage.chatbuliError"),
         );
       })
       .finally(() => {
@@ -362,7 +362,7 @@ export default function AnnouncementPage() {
 
   const headerConfig = useMemo(
     () => ({
-      title: "공지사항",
+      title: t("announcementPage.title"),
       menuItems: [
         {
           label: t("announcement.homePopupListMenu"),
@@ -405,7 +405,7 @@ export default function AnnouncementPage() {
         <AnnouncementSearchBar>
           <SearchSubmitButton
             type="button"
-            aria-label="공지사항 검색"
+            aria-label={t("announcementPage.searchAria")}
             onClick={handleSearchSubmit}
           >
             <SearchIcon src={searchIcon} alt="" aria-hidden />
@@ -424,7 +424,7 @@ export default function AnnouncementPage() {
 
         {isSearchFocused && recentSearches.length > 0 && (
           <RecentSearchWrapper>
-            <Label>최근 검색어</Label>
+            <Label>{t("announcementPage.recentSearch")}</Label>
             <TagList>
               {recentSearches.map((term) => (
                 <Tag
@@ -471,8 +471,8 @@ export default function AnnouncementPage() {
           />
 
           <ResultHeader>
-            <h2>관련 게시글</h2>
-            <p>검색어와 관련된 공지사항을 보여드려요.</p>
+            <h2>{t("announcementPage.relatedTitle")}</h2>
+            <p>{t("announcementPage.relatedSubtitle")}</p>
           </ResultHeader>
         </>
       )}
@@ -481,12 +481,12 @@ export default function AnnouncementPage() {
         <LoadingSpinner
           message={
             submittedSearch
-              ? "관련 공지사항을 불러오는 중..."
-              : "최신 공지사항을 불러오는 중..."
+              ? t("announcementPage.loadingRelated")
+              : t("announcementPage.loadingLatest")
           }
         />
       ) : isError ? (
-        <EmptyMessage message="공지사항을 불러오지 못했습니다." />
+        <EmptyMessage message={t("announcementPage.loadError")} />
       ) : notices.length > 0 ? (
         <>
           <NoticeList>
@@ -512,7 +512,7 @@ export default function AnnouncementPage() {
                 <NoticeTop>
                   <NoticeTitle>{notice.title}</NoticeTitle>
                   <NoticeTagWrapper>
-                    {notice.emergency && <UrgentBadge>긴급</UrgentBadge>}
+                    {notice.emergency && <UrgentBadge>{t("announcementPage.urgent")}</UrgentBadge>}
                     <TypeBadge type={notice.type}>
                       {getLabelByValue(notice.type)}
                     </TypeBadge>
@@ -535,7 +535,7 @@ export default function AnnouncementPage() {
 
           <div ref={ref} style={{ height: "20px" }}>
             {isFetchingNextPage && (
-              <LoadingSpinner message="추가 데이터 로딩 중..." />
+              <LoadingSpinner message={t("announcementPage.loadingMore")} />
             )}
           </div>
         </>
@@ -543,15 +543,15 @@ export default function AnnouncementPage() {
         <EmptyMessage
           message={
             submittedSearch
-              ? "관련 공지사항이 없습니다."
-              : "등록된 공지사항이 없습니다."
+              ? t("announcementPage.emptyRelated")
+              : t("announcementPage.emptyDefault")
           }
         />
       )}
 
       {isAdmin && (
         <WriteButton onClick={() => navigate("/announcements/write")}>
-          ✏️ 공지사항 작성
+          ✏️ {t("announcementPage.writeBtn")}
         </WriteButton>
       )}
 
@@ -595,7 +595,7 @@ export default function AnnouncementPage() {
           navigate("/notification-setting");
         }}
       >
-        <Bell size={18} />새 글 알림 설정
+        <Bell size={18} />{t("announcementPage.newPostAlertBtn")}
       </FloatingAlertButton>
     </NoticePageWrapper>
   );
@@ -607,7 +607,8 @@ const NoticePageWrapper = styled.div`
   flex-direction: column;
   gap: 16px;
   box-sizing: border-box;
-  overflow-y: auto;
+  overflow-y: auto;
+
   flex: 1;
 `;
 

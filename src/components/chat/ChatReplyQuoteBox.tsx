@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { ReplySourceDto } from "@/types/openchat";
 import { MessageSquare, Image as ImageIcon } from "lucide-react";
 
@@ -15,6 +16,7 @@ export default function ChatReplyQuoteBox({
   thumbnailUrl,
   onClick,
 }: ChatReplyQuoteBoxProps) {
+  const { t } = useTranslation("chat");
   const isDeleted = replySource.status === "DELETED";
   const isNotFound = replySource.status === "NOT_FOUND";
   const isDerivedRoom =
@@ -22,27 +24,28 @@ export default function ChatReplyQuoteBox({
     replySource.status === "RECRUITING" ||
     replySource.status === "RECRUITMENT_CLOSED";
 
-  const senderName = replySource.replyToSenderNickname || "익명";
+  const senderName = replySource.replyToSenderNickname || t("common.anonymous");
 
-  let headerTitle = `${senderName}에게 답장`;
+  let headerTitle = t("message.replyTo", { name: senderName });
   if (isDerivedRoom) {
-    headerTitle = replySource.contentPreview || "파생 톡방";
+    headerTitle =
+      replySource.contentPreview || t("message.derivedRoomTitleFallback");
   }
 
   let bodyText = replySource.contentPreview || "";
   let isImage = Boolean(thumbnailUrl);
 
   if (isDeleted) {
-    bodyText = "삭제된 메시지입니다.";
+    bodyText = t("message.deleted");
   } else if (isNotFound) {
-    bodyText = "원본 메시지를 확인할 수 없습니다.";
+    bodyText = t("message.originalUnavailable");
   } else if (
     bodyText === "사진" ||
     /\.(jpeg|jpg|gif|png|webp)($|\?)/i.test(bodyText) ||
     Boolean(thumbnailUrl)
   ) {
     isImage = true;
-    bodyText = "사진";
+    bodyText = t("common.photo");
   }
 
   return (
@@ -72,7 +75,7 @@ export default function ChatReplyQuoteBox({
 
       <PreviewRow>
         {!isDeleted && !isNotFound && thumbnailUrl ? (
-          <ThumbnailImg src={thumbnailUrl} alt="사진" />
+          <ThumbnailImg src={thumbnailUrl} alt={t("common.photo")} />
         ) : isImage && !isDeleted && !isNotFound ? (
           <ImageIcon
             size={13}

@@ -45,7 +45,7 @@ export default function RoommateEmptyState({
       <IllustWrapper>
         <IllustImage
           src={hwatbuliImg}
-          alt="첫 번째 룸메이트 게시글 작성 안내 횃불이 일러스트"
+          alt={t("emptyExtra.illustrationAlt")}
         />
       </IllustWrapper>
 

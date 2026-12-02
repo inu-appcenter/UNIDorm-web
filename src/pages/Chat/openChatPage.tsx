@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 import { isAxiosError } from "axios";
 import {
   joinOpenChatRoom,
@@ -40,9 +41,9 @@ const formatTime = (isoString: string) => {
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMins / 60);
 
-  if (diffMins < 1) return "방금";
-  if (diffMins < 60) return `${diffMins}분 전`;
-  if (diffHours < 24) return `${diffHours}시간 전`;
+  if (diffMins < 1) return i18n.t("chat:common.justNow");
+  if (diffMins < 60) return i18n.t("chat:common.minutesAgo", { count: diffMins });
+  if (diffHours < 24) return i18n.t("chat:common.hoursAgo", { count: diffHours });
   return date.toLocaleDateString("ko-KR", {
     month: "2-digit",
     day: "2-digit",
@@ -58,6 +59,7 @@ function RoommateChatCard({
   hasUnreadTotal?: boolean;
   onClick: () => void;
 }) {
+  const { t } = useTranslation("chat");
   const [unreadCount, setUnreadCount] = useState(room.unreadCount ?? 0);
 
   useEffect(() => {
@@ -86,20 +88,20 @@ function RoommateChatCard({
       <CardLeft>
         {isMyRoommate && (
           <RoommateBadge>
-            <MapPin size={12} color="#1677ff" style={{ marginRight: 4 }} />내
-            룸메이트
+            <MapPin size={12} color="#1677ff" style={{ marginRight: 4 }} />
+            {t("openChat.myRoommateBadge")}
           </RoommateBadge>
         )}
         <MainRow>
           <ChatAvatar imageUrl={room.partnerProfileImageUrl} />
           <TextCol>
             <RoomName>
-              {room.partnerName || room.opponentNickname || "익명"}
+              {room.partnerName || room.opponentNickname || t("common.anonymous")}
             </RoomName>
             <LastMessage data-mp-mask="true">
               {formatChatMessagePreview(
                 room.lastMessage,
-                "대화 내역이 없습니다.",
+                t("common.noMessages"),
               )}
             </LastMessage>
           </TextCol>
@@ -111,7 +113,7 @@ function RoommateChatCard({
           </MetaItem>
           <Divider />
           <MetaItem>
-            <span>룸메채팅</span>
+            <span>{t("openChat.roommateChatLabel")}</span>
           </MetaItem>
         </MetaArea>
       </CardLeft>
@@ -261,7 +263,7 @@ export default function OpenChatPage() {
       state: {
         partnerName: room.partnerName,
         partnerProfileImageUrl: room.partnerProfileImageUrl,
-        roommateBoardTitle: opponentBoardTitle || "삭제된 게시물입니다",
+        roommateBoardTitle: opponentBoardTitle || t("roomExtra.deletedPostTitle"),
         roommateBoardOwner: "opponent",
         isMyRoommate,
         isBlockedByPartner: room.isBlockedByPartner,
@@ -396,7 +398,7 @@ export default function OpenChatPage() {
     headerRightElement: !isLoggedIn ? (
       <HeaderSearchButton
         type="button"
-        aria-label="채팅방 검색"
+        aria-label={t("openChat.searchAria")}
         onClick={() => searchInputRef.current?.focus()}
       >
         <Search size={28} />

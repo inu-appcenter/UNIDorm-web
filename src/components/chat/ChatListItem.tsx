@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import GroupPurchaseInfo from "./GroupPurchaseInfo.tsx";
 import { useRoommateChatUnreadCount } from "@/queries/chat";
 import ChatAvatar from "./ChatAvatar";
@@ -33,6 +34,7 @@ const ChatListItem = ({
   isRoommate,
   boardTitle,
 }: ChatItemProps) => {
+  const { t } = useTranslation("chat");
   const { data: serverUnreadCount } = useRoommateChatUnreadCount(
     selectedTab === "룸메이트" ? chatRoomId : undefined,
   );
@@ -64,7 +66,7 @@ const ChatListItem = ({
         {isRoommate && (
           <RoommateBadge>
             <MapPin size={12} color="#1677ff" style={{ marginRight: 4 }} />
-            내 룸메
+            {t("common.myRoommate")}
           </RoommateBadge>
         )}
         <MainRow>
@@ -74,7 +76,7 @@ const ChatListItem = ({
           />
           <ContentWrapper $isUnread={unreadCount > 0}>
             <div className="titleLine">
-              <div className="title">{title ?? "익명 1"}</div>
+              <div className="title">{title ?? t("common.anonymousOne")}</div>
               {selectedTab === "공구" && (
                 <GroupPurchaseInfo
                   currentPeople={currentPeople}
@@ -85,7 +87,7 @@ const ChatListItem = ({
             </div>
             {boardTitle && <BoardTitleText>{boardTitle}</BoardTitleText>}
             <div className="message">
-              {message ?? "대화 내역이 없습니다."}
+              {message ?? t("common.noMessages")}
             </div>
           </ContentWrapper>
         </MainRow>

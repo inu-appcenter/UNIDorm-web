@@ -39,7 +39,7 @@ const ChatItemBot = ({
     title || (isAIChatBuli ? t("bot.chatbuli") : t("bot.noticeBot"));
   const displaySubtitle =
     subtitle ||
-    (isAIChatBuli ? "기숙사 생활 도우미" : "인천대 기숙사 채팅도우미");
+    (isAIChatBuli ? t("message.chatbuliDesc") : t("message.noticeBotDesc"));
 
   const handleMoveToAIChat = () => {
     if (onMoveToAIChat) {

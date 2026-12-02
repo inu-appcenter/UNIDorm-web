@@ -1,3 +1,5 @@
+import i18n from "@/i18n";
+
 /**
  * ISO 날짜 문자열을 한국어 형식으로 변환
  * @param isoString ISO 8601 날짜 문자열
@@ -15,7 +17,14 @@ export const formatKoreanDateTime = (isoString: string | null): string => {
   const minutes = date.getMinutes();
   const seconds = date.getSeconds();
 
-  return `${year}년 ${month}월 ${day}일 ${hours}시 ${minutes}분 ${seconds}초`;
+  return i18n.t("common:portalDate.fullFormat", {
+    year,
+    month,
+    day,
+    hours,
+    minutes,
+    seconds,
+  });
 };
 
 /**
@@ -53,10 +62,10 @@ export const formatTimeAgo = (
       const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
       if (diffDays <= 0) {
-        return "오늘";
+        return i18n.t("common:portalDate.today");
       }
       if (diffDays < 7) {
-        return `${diffDays}일 전`;
+        return i18n.t("common:portalDate.daysAgo", { count: diffDays });
       }
 
       const pad = (n: number) => String(n).padStart(2, "0");
@@ -70,7 +79,7 @@ export const formatTimeAgo = (
 
     // 미래의 시간일 경우 처리
     if (diffMs < 0) {
-      return "방금 전";
+      return i18n.t("common:portalDate.justNow");
     }
 
     const diffMins = Math.floor(diffMs / (1000 * 60));
@@ -78,16 +87,16 @@ export const formatTimeAgo = (
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
     if (diffMins < 1) {
-      return "방금 전";
+      return i18n.t("common:portalDate.justNow");
     }
     if (diffMins < 60) {
-      return `${diffMins}분 전`;
+      return i18n.t("common:portalDate.minutesAgo", { count: diffMins });
     }
     if (diffHours < 24) {
-      return `${diffHours}시간 전`;
+      return i18n.t("common:portalDate.hoursAgo", { count: diffHours });
     }
     if (diffDays < 7) {
-      return `${diffDays}일 전`;
+      return i18n.t("common:portalDate.daysAgo", { count: diffDays });
     }
 
     // 7일 이상은 YYYY.MM.DD 포맷으로 반환

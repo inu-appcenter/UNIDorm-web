@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { tipKeys, useTipDetail } from "@/queries/tips";
@@ -14,6 +15,7 @@ import { mixpanelTrack } from "@/utils/mixpanel";
 import RichTextEditor from "../../components/common/Editor/RichTextEditor.tsx";
 
 export default function TipWritePage() {
+  const { t } = useTranslation("board");
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -80,15 +82,15 @@ export default function TipWritePage() {
   // 폼 제출 핸들러
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
-      alert("제목과 내용을 모두 입력해주세요.");
+      alert(t("tip.emptyTitleOrContent"));
       return;
     }
     if (title.length > 100) {
-      alert("제목은 100자 이하로 입력해주세요.");
+      alert(t("tip.titleMaxAlert"));
       return;
     }
     if (content.length > 2000) {
-      alert("내용은 2000자 이하로 입력해주세요.");
+      alert(t("tip.contentMaxAlert"));
       return;
     }
 
@@ -110,56 +112,54 @@ export default function TipWritePage() {
       if (isEditMode) {
         await updateTip(Number(tipid), formData);
         await queryClient.invalidateQueries({ queryKey: tipKeys.all });
-        alert("팁이 수정되었습니다!");
+        alert(t("tip.updatedAlert"));
       } else {
         await createTip(formData);
         await queryClient.invalidateQueries({ queryKey: tipKeys.all });
         mixpanelTrack.postCreated("꿀팁", "꿀팁작성페이지");
-        alert("팁이 등록되었습니다!");
+        alert(t("tip.createdAlert"));
       }
       navigate(-1);
     } catch (err: any) {
       console.error("Submit failed:", err);
       const message =
-        err.response?.data?.message || "처리 중 오류가 발생했습니다.";
+        err.response?.data?.message || t("tip.processError");
       alert(message);
     } finally {
       setIsLoading(false);
     }
   };
 
-  useSetHeader({ title: "TIP 등록/수정" });
+  useSetHeader({ title: t("tip.writeHeader") });
 
   return (
     <Wrapper>
       {(isLoading || isDetailLoading) && (
         <LoadingSpinner
           message={
-            isDetailLoading ? "꿀팁 불러오는 중..." : "글 쓰는 중..."
+            isDetailLoading ? t("tip.loadingTip") : t("tip.submittingTip")
           }
           overlay={true}
         />
       )}
 
       <Content>
-        <Label>제목</Label>
+        <Label>{t("tip.titleLabel")}</Label>
         <Input
-          placeholder="글 제목"
+          placeholder={t("tip.titlePlaceholder")}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
-        <Label>내용</Label>
+        <Label>{t("tip.contentLabel")}</Label>
         <RichTextEditor
           content={content}
           onChange={(html) => setContent(html)}
-          placeholder="내용을 입력해주세요"
+          placeholder={t("tip.contentPlaceholder")}
           minHeight="220px"
         />
-        <Label>이미지 ({files.length}/10)</Label>
+        <Label>{t("tip.imageCountLabel", { count: files.length })}</Label>
         {isEditMode && (
-          <InfoText>
-            이미지를 새로 첨부하면 기존 이미지는 모두 대체됩니다.
-          </InfoText>
+          <InfoText>{t("tip.imageReplaceNotice")}</InfoText>
         )}
 
         <FileUploader
@@ -172,7 +172,7 @@ export default function TipWritePage() {
 
       <ButtonWrapper>
         <SquareButton
-          text={isEditMode ? "수정하기" : "등록하기"}
+          text={isEditMode ? t("tip.editBtn") : t("tip.submitBtn")}
           onClick={handleSubmit}
         />
       </ButtonWrapper>

@@ -5,22 +5,6 @@ import SquareButton from "../../components/common/SquareButton.tsx";
 import { putUserAgreement } from "@/apis/members";
 import { useNavigate } from "react-router-dom";
 
-// --- 약관 정보 ---
-const agreements = [
-  {
-    id: "terms",
-    label: "(필수) 유니돔 서비스 이용약관",
-    url: "https://unidorm.inuappcenter.kr/terms-of-use.html",
-    required: true,
-  },
-  {
-    id: "privacy",
-    label: "(필수) 유니돔 서비스 개인정보 수집 및 이용 동의",
-    url: "https://unidorm.inuappcenter.kr/privacy-policy.html",
-    required: true,
-  },
-];
-
 // --- React Component ---
 const AgreementPage: React.FC = () => {
   const { t } = useTranslation("mypage");
@@ -44,7 +28,7 @@ const AgreementPage: React.FC = () => {
   const [agreementsState, setAgreementsState] = useState<{
     [key: string]: boolean;
   }>(
-    agreements.reduce(
+    agreementItems.reduce(
       (acc, agreement) => ({ ...acc, [agreement.id]: false }),
       {},
     ),
@@ -53,7 +37,7 @@ const AgreementPage: React.FC = () => {
   const [allAgreed, setAllAgreed] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const allRequiredAgreed = agreements
+  const allRequiredAgreed = agreementItems
     .filter((a) => a.required)
     .every((a) => agreementsState[a.id]);
 
@@ -165,7 +149,8 @@ const Container = styled.div`
 
   width: 100%;
   height: 100%;
-  overflow-y: auto;
+  overflow-y: auto;
+
 
   .description {
     font-size: 14px;

@@ -22,7 +22,11 @@ const FormListPage = () => {
   const [searchTerm, setSearchTerm] = useState<string>("");
 
   // 2. 요청하신 대로 필터 이름 변경
-  const filter = ["등록순", "신청 시작순", "마감 임박순"];
+  const filter = [
+    t("form.sortOptions.latest"),
+    t("form.sortOptions.startDate"),
+    t("form.sortOptions.deadline"),
+  ];
   const [selectedFilterIndex, setSelectedFilterIndex] = useState(0);
 
   // 3. 검색 및 정렬 로직 추가
@@ -78,14 +82,14 @@ const FormListPage = () => {
 
             {/* 4. 렌더링 시 forms 대신 filteredAndSortedForms 사용 */}
             {isListLoading ? (
-              <LoadingSpinner message="폼 목록을 불러오는 중..." />
+              <LoadingSpinner message={t("form.loadingList")} />
             ) : filteredAndSortedForms.length > 0 ? (
               filteredAndSortedForms.map((form, i) => (
                 <FormCard key={form.id || i} SurveySummary={form} />
               ))
             ) : (
               <EmptyMessage>
-                {searchTerm ? "검색 결과가 없습니다." : "조회된 폼이 없습니다."}
+                {searchTerm ? t("form.emptySearch") : t("form.emptyList")}
               </EmptyMessage>
             )}
           </Wrapper2>
@@ -94,7 +98,7 @@ const FormListPage = () => {
 
       {isAdmin && (
         <WriteButton onClick={() => navigate("/admin/form/create")}>
-          ✏️ 폼 등록
+          {t("form.registerBtn")}
         </WriteButton>
       )}
     </PageWrapper>

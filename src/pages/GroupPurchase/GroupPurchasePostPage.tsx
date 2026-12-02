@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { FaRegHeart } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { GroupOrderDetail, GroupOrderImage } from "@/types/grouporder";
@@ -33,6 +34,7 @@ import { useSetHeader } from "@/hooks/useSetHeader";
 import { useGroupPurchaseDetail } from "@/queries/groupPurchases";
 
 export default function GroupPurchasePostPage() {
+  const { t } = useTranslation("board");
   const { tokenInfo } = useUserStore();
   const isLoggedIn = Boolean(tokenInfo.accessToken);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -77,7 +79,7 @@ export default function GroupPurchasePostPage() {
   const handleLikeClick = async () => {
     if (!post) return;
     if (!isLoggedIn) {
-      alert("로그인 후 사용할 수 있습니다.");
+      alert(t("groupPurchase.post.loginRequired"));
       return;
     }
     try {
@@ -92,10 +94,10 @@ export default function GroupPurchasePostPage() {
   };
 
   const handleDelete = async () => {
-    if (!post || !window.confirm("정말 삭제할까요?")) return;
+    if (!post || !window.confirm(t("groupPurchase.post.deleteConfirm"))) return;
     try {
       await deleteGroupPurchase(post.id);
-      alert("삭제되었습니다.");
+      alert(t("groupPurchase.post.deletedAlert"));
       navigate("/groupPurchase", { replace: true });
     } catch (error) {
       console.error("게시글 삭제 실패:", error);
@@ -105,7 +107,7 @@ export default function GroupPurchasePostPage() {
   const handleCompletionToggle = async () => {
     if (!post) return;
     if (post.openChatLink === "") {
-      alert("오픈채팅방 링크를 등록해주세요!");
+      alert(t("groupPurchase.post.missingLinkAlert"));
       navigate("/groupPurchase/write", {
         state: { post, curImages: images },
       });
@@ -113,8 +115,8 @@ export default function GroupPurchasePostPage() {
     }
 
     const confirmMessage = post.recruitmentComplete
-      ? "모집 완료를 취소할까요?"
-      : "공구 모집을 완료로 처리할까요?";
+      ? t("groupPurchase.post.cancelCompleteConfirm")
+      : t("groupPurchase.post.markCompleteConfirm");
     if (!window.confirm(confirmMessage)) return;
     try {
       const apiCall = post.recruitmentComplete
@@ -122,7 +124,7 @@ export default function GroupPurchasePostPage() {
         : completeGroupPurchase;
       await apiCall(post.id);
       setPost({ ...post, recruitmentComplete: !post.recruitmentComplete });
-      alert("처리되었습니다.");
+      alert(t("groupPurchase.post.processedAlert"));
     } catch (error) {
       console.error("모집 완료 처리 실패:", error);
     }
@@ -130,7 +132,7 @@ export default function GroupPurchasePostPage() {
 
   const handleCommentSubmit = async () => {
     if (!commentInput.trim() || !isLoggedIn) {
-      if (!isLoggedIn) alert("로그인 후 사용해주세요.");
+      if (!isLoggedIn) alert(t("groupPurchase.post.commentLoginRequired"));
       return;
     }
     try {
@@ -142,7 +144,7 @@ export default function GroupPurchasePostPage() {
       setCommentInput("");
       void refetch();
     } catch (err) {
-      alert("댓글 등록 실패");
+      alert(t("groupPurchase.post.commentFailed"));
     }
   };
 
@@ -164,7 +166,7 @@ export default function GroupPurchasePostPage() {
       setReplyInputOpen((prev) => ({ ...prev, [parentCommentId]: false }));
       void refetch();
     } catch (err) {
-      alert("대댓글 등록 실패");
+      alert(t("groupPurchase.post.replyFailed"));
     }
   };
 
@@ -178,7 +180,7 @@ export default function GroupPurchasePostPage() {
 
   const menuItems = [
     {
-      label: "수정하기",
+      label: t("groupPurchase.post.editMenu"),
       onClick: () =>
         navigate(`/groupPurchase/write?id=${boardId}`, {
           state: { post, curImages: images },

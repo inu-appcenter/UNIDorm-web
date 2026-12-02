@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import {
   clearDebugLogs,
@@ -33,6 +34,7 @@ const formatDetailValue = (value: unknown) => {
 };
 
 const DebugLogPage = () => {
+  const { t } = useTranslation("mypage");
   const [logs, setLogs] = useState<DebugLogEntry[]>([]);
 
   const syncLogs = () => {
@@ -40,7 +42,7 @@ const DebugLogPage = () => {
   };
 
   useSetHeader({
-    title: "로그 확인",
+    title: t("debugLog.title"),
   });
 
   useEffect(() => {
@@ -56,7 +58,7 @@ const DebugLogPage = () => {
   }, []);
 
   const handleClearLogs = () => {
-    if (!window.confirm("저장된 로그를 모두 삭제할까요?")) {
+    if (!window.confirm(t("debugLog.clearConfirm"))) {
       return;
     }
 
@@ -67,28 +69,26 @@ const DebugLogPage = () => {
     <PageWrapper>
       <TopSection>
         <SummaryCard>
-          <SummaryTitle>토큰 리프레시 디버그 로그</SummaryTitle>
-          <SummaryText>
-            `tokenInstance`와 `refresh()`의 주요 동작을 로컬에 기록합니다.
-          </SummaryText>
-          <SummaryMeta>최신순 표시, 최대 500개까지 보관</SummaryMeta>
+          <SummaryTitle>{t("debugLog.summaryTitle")}</SummaryTitle>
+          <SummaryText>{t("debugLog.summaryDesc")}</SummaryText>
+          <SummaryMeta>{t("debugLog.summaryMeta")}</SummaryMeta>
         </SummaryCard>
 
         <ButtonRow>
           <ActionButton type="button" onClick={syncLogs}>
-            새로고침
+            {t("debugLog.refresh")}
           </ActionButton>
           <DangerButton type="button" onClick={handleClearLogs}>
-            로그 삭제
+            {t("debugLog.clear")}
           </DangerButton>
         </ButtonRow>
       </TopSection>
 
       {logs.length === 0 ? (
         <EmptyState>
-          아직 저장된 로그가 없습니다.
+          {t("debugLog.emptyTitle")}
           <br />
-          리프레시가 발생하면 이 페이지에서 바로 확인할 수 있어요.
+          {t("debugLog.emptyDesc")}
         </EmptyState>
       ) : (
         <LogList>

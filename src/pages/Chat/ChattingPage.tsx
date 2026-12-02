@@ -1,6 +1,7 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import ChatInfo from "../../components/chat/ChatInfo.tsx";
 import ChatItemOtherPerson from "../../components/chat/ChatItemOtherPerson.tsx";
 import ChatItemMy from "../../components/chat/ChatItemMy.tsx";
@@ -480,6 +481,7 @@ function DerivedRoomCardItem({
   onJoin: () => void;
   onOpenMenu: (rect?: DOMRect) => void;
 }) {
+  const { t } = useTranslation("chat");
   const cardRef = useRef<HTMLButtonElement>(null);
   const isLongPressRef = useRef(false);
   const isClosed =
@@ -512,9 +514,9 @@ function DerivedRoomCardItem({
     >
       <S.RoomLinkTextArea>
         <S.RoomLinkLabel $isClosed={isClosed}>
-          {msg.type === "REOPEN_CARD" ? "재모집 톡방" : "새 단체 톡방"}
+          {msg.type === "REOPEN_CARD" ? t("roomExtra.reopenCard") : t("roomExtra.newGroupCard")}
         </S.RoomLinkLabel>
-        <S.RoomLinkName>{msg.linkedRoomName || "단체 톡방"}</S.RoomLinkName>
+        <S.RoomLinkName>{msg.linkedRoomName || t("message.derivedRoomFallback")}</S.RoomLinkName>
         {msg.linkedRoomDescription && (
           <S.RoomLinkDescription>
             {msg.linkedRoomDescription}
@@ -523,11 +525,11 @@ function DerivedRoomCardItem({
       </S.RoomLinkTextArea>
       {isClosed ? (
         <S.RoomLinkClosedAction>
-          {isJoining ? "입장 중..." : "모집 마감"}
+          {isJoining ? t("roomExtra.joining") : t("openChatExtra.closed")}
         </S.RoomLinkClosedAction>
       ) : (
         <S.RoomLinkAction>
-          {isJoining ? "입장 중..." : "참여하기"}
+          {isJoining ? t("roomExtra.joining") : t("openChatExtra.join")}
           {!isJoining && <ArrowRight size={18} />}
         </S.RoomLinkAction>
       )}
@@ -536,6 +538,7 @@ function DerivedRoomCardItem({
 }
 
 export default function ChattingPage() {
+  const { t } = useTranslation("chat");
   const isLeavingRef = useRef(false);
   const viewedChatRoomRef = useRef<string | null>(null);
   const { chatType, id } = useParams();
@@ -547,8 +550,8 @@ export default function ChattingPage() {
   const [isBlockedByPartner, setIsBlockedByPartner] = useState(false);
   const isChatBlocked = isBlockedPartner || isBlockedByPartner;
   const blockedChatMessage = isBlockedByPartner
-    ? "상대방의 차단으로 메시지를 보낼 수 없습니다."
-    : "차단한 사람과는 대화할 수 없습니다.";
+    ? t("roomExtra.blockedByPartner")
+    : t("roomExtra.blockedPartner");
   const { tokenInfo, userInfo } = useUserStore();
   const navigate = useNavigate();
 
@@ -863,7 +866,7 @@ export default function ChattingPage() {
     } catch (error) {
       console.error("모집 상태 변경 실패:", error);
       setCurrentRoomRecruitmentStatus(prevStatus);
-      alert("모집 상태 변경에 실패했습니다. 다시 시도해 주세요.");
+      alert(t("members.statusChangeFailed"));
     } finally {
       setIsUpdatingRecruitmentStatus(false);
     }
@@ -988,7 +991,7 @@ export default function ChattingPage() {
         (inMemoryMsg.isDeleted ||
           inMemoryMsg.content === "삭제된 메시지입니다.")
       ) {
-        alert("원본 메시지가 삭제되어 확인할 수 없습니다.");
+        alert(t("message.originalDeletedAlert"));
         return;
       }
 
@@ -1000,7 +1003,7 @@ export default function ChattingPage() {
           (inMemoryMsg.isDeleted ||
             inMemoryMsg.content === "삭제된 메시지입니다.")
         ) {
-          alert("원본 메시지가 삭제되어 확인할 수 없습니다.");
+          alert(t("message.originalDeletedAlert"));
           return;
         }
         existingEl.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1021,7 +1024,7 @@ export default function ChattingPage() {
         !hasNextMessages ||
         nextCursor == null
       ) {
-        alert("원본 메시지가 삭제되어 확인할 수 없습니다.");
+        alert(t("message.originalDeletedAlert"));
         return;
       }
 
@@ -1069,7 +1072,7 @@ export default function ChattingPage() {
               matchedOlder.isDeleted ||
               matchedOlder.content === "삭제된 메시지입니다."
             ) {
-              alert("원본 메시지가 삭제되어 확인할 수 없습니다.");
+              alert(t("message.originalDeletedAlert"));
               return;
             }
             found = true;
@@ -1093,16 +1096,16 @@ export default function ChattingPage() {
             }
           }, 150);
         } else {
-          alert("원본 메시지가 삭제되어 확인할 수 없습니다.");
+          alert(t("message.originalDeletedAlert"));
         }
       } catch (err) {
         console.error("과거 메시지 탐색 실패:", err);
-        alert("이전 대화 목록을 불러오지 못했습니다.");
+        alert(t("roomExtra.loadHistoryFailed"));
       } finally {
         isNavigatingToMessageRef.current = false;
       }
     },
-    [chatType, hasNextMessages, messageList, nextCursor, roomId, toMessageType],
+    [chatType, hasNextMessages, messageList, nextCursor, roomId, t, toMessageType],
   );
 
   const handleStartReply = useCallback(
@@ -1113,9 +1116,9 @@ export default function ChattingPage() {
         message.type === "IMAGE" ||
         /\.(jpeg|jpg|gif|png|webp)($|\?)/i.test(message.content);
 
-      let senderName = message.nickname || "익명";
+      let senderName = message.nickname || t("common.anonymous");
       if (message.sender === "me") {
-        senderName = userInfo.name || "나";
+        senderName = userInfo.name || t("common.me");
       }
 
       let thumbnailUrl: string | undefined = undefined;
@@ -1570,7 +1573,7 @@ export default function ChattingPage() {
       }
     } catch (error) {
       console.error("학번 공유 취소 실패:", error);
-      alert("학번 공유 취소에 실패했습니다.");
+      alert(t("roomExtra.studentIdCancelFailed"));
     } finally {
       setProcessingDisclosureId(null);
     }
@@ -1600,7 +1603,7 @@ export default function ChattingPage() {
       }
     } catch (error) {
       console.error("학번 공유 거절 실패:", error);
-      alert("학번 공유 거절에 실패했습니다.");
+      alert(t("roomExtra.studentIdDeclineFailed"));
     } finally {
       setProcessingDisclosureId(null);
     }
@@ -1635,7 +1638,7 @@ export default function ChattingPage() {
       }
     } catch (error) {
       console.error("학번 공유 수락 실패:", error);
-      alert("학번 공유 수락에 실패했습니다.");
+      alert(t("roomExtra.studentIdAcceptFailed"));
     } finally {
       setProcessingDisclosureId(null);
     }
@@ -1728,7 +1731,7 @@ export default function ChattingPage() {
           if (selectedImageMessageIdRef.current === deleteTargetId) {
             setSelectedImageUrl(null);
             selectedImageMessageIdRef.current = null;
-            alert("삭제된 사진입니다.");
+            alert(t("message.deletedPhoto"));
           }
           setMessageList((prev) =>
             prev.map((m) =>
@@ -1902,7 +1905,7 @@ export default function ChattingPage() {
           if (selectedImageMessageIdRef.current === msg.messageId) {
             setSelectedImageUrl(null);
             selectedImageMessageIdRef.current = null;
-            alert("삭제된 사진입니다.");
+            alert(t("message.deletedPhoto"));
           }
           setMessageList((prev) =>
             prev.map((m) =>
@@ -3002,7 +3005,7 @@ export default function ChattingPage() {
     // 0. 메시지 수정 처리
     if (editingMessage) {
       if (!trimmedInput) {
-        alert("수정할 메시지를 입력해주세요.");
+        alert(t("roomExtra.editEmptyAlert"));
         return;
       }
 
@@ -3032,7 +3035,7 @@ export default function ChattingPage() {
         );
       } catch (error) {
         console.error("메시지 수정 실패:", error);
-        alert("메시지 수정에 실패했습니다. 다시 시도해 주세요.");
+        alert(t("roomExtra.editFailAlert"));
       } finally {
         handleCancelEdit();
       }
@@ -3042,7 +3045,7 @@ export default function ChattingPage() {
     if (!trimmedInput && !isChatBuliActive) return;
 
     if (trimmedInput.startsWith("[STUDENT_ID_SHARE_")) {
-      alert("올바르지 않은 메시지 형식입니다.");
+      alert(t("roomExtra.invalidFormatAlert"));
       return;
     }
 
@@ -3059,7 +3062,7 @@ export default function ChattingPage() {
       }
 
       if (!question) {
-        alert("챗불이에게 물어볼 질문을 입력해주세요.");
+        alert(t("roomExtra.chatbuliEmptyAlert"));
         return;
       }
 
@@ -3192,7 +3195,7 @@ export default function ChattingPage() {
                         ...msg,
                         content:
                           accumulated +
-                          "\n\n(⚠️ 네트워크 접속 오류로 채팅방에 답변이 전송되지 않았습니다. 다른 사람에게 보이지 않으며, 다시 접속 시 사라집니다.)",
+                          t("roomExtra.chatbuliNetworkErrorNote"),
                       }
                     : msg,
                 ),
@@ -3217,7 +3220,7 @@ export default function ChattingPage() {
                     ...msg,
                     content:
                       accumulated ||
-                      "챗불이 답변을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+                      t("roomExtra.chatbuliFetchError"),
                   }
                 : msg,
             ),
@@ -3253,7 +3256,7 @@ export default function ChattingPage() {
     if (sent) {
       setReplyTarget(null);
     } else {
-      alert("채팅 서버와 연결이 불안정하여 전송에 실패했습니다. 다시 시도해 주세요.");
+      alert(t("roomExtra.sendFailAlert"));
       setInputValue(trimmedInput);
       if (inputRef.current) {
         inputRef.current.value = trimmedInput;
@@ -3327,7 +3330,7 @@ export default function ChattingPage() {
     } catch (error) {
       console.error("사진 전송 실패:", error);
       alert(
-        "사진 전송에 실패했습니다. 이미지 형식과 네트워크 상태를 확인해주세요.",
+        t("roomExtra.photoFailAlert"),
       );
       throw error;
     }
@@ -3386,7 +3389,7 @@ export default function ChattingPage() {
       setMessageMenuOpen(false);
     } catch (error) {
       console.error("메시지 삭제 실패:", error);
-      alert("메시지 삭제에 실패했습니다. 다시 시도해 주세요.");
+      alert(t("roomExtra.deleteFailAlert"));
     } finally {
       setIsDeletingMessage(false);
     }
@@ -3395,13 +3398,13 @@ export default function ChattingPage() {
   const handleReportMessage = async (reason: OpenChatReportReason) => {
     if (!selectedMessage) return;
     await reportOpenChatMessage(selectedMessage.id, reason);
-    alert("신고가 접수되었습니다.");
+    alert(t("roomExtra.reportSuccessAlert"));
   };
 
   const handleKickSender = async () => {
     if (!selectedMessage?.senderId) return;
     await kickOpenChatParticipant(roomId, selectedMessage.senderId, "OTHER");
-    alert("참여자를 퇴장시켰습니다.");
+    alert(t("roomExtra.kickSuccessAlert"));
   };
 
   const handleAvatarClick = (msg: MessageType) => {
@@ -3418,7 +3421,7 @@ export default function ChattingPage() {
       const found = participants.find((p) => p.userId === msg.senderId);
       const target: OpenChatParticipant = found ?? {
         userId: msg.senderId,
-        nickname: msg.nickname || "익명",
+        nickname: msg.nickname || t("roomExtra.anonymous"),
         joinedAt: "",
         isHost: false,
         isAdmin: false,
@@ -3428,7 +3431,7 @@ export default function ChattingPage() {
     } else if (chatType === "personal" || chatType === "roommate") {
       const target: OpenChatParticipant = {
         userId: msg.senderId,
-        nickname: msg.nickname || partnerName || "상대방",
+        nickname: msg.nickname || partnerName || t("roomExtra.partner"),
         joinedAt: "",
         isHost: false,
         isAdmin: false,
@@ -3442,7 +3445,7 @@ export default function ChattingPage() {
     if (!selectedMember) return;
     try {
       const response = await createPersonalOpenChatRoom({
-        name: selectedMember.nickname.trim() || "1:1 채팅",
+        name: selectedMember.nickname.trim() || t("roomExtra.oneToOneDefault"),
         targetUserId: selectedMember.userId,
       });
       navigate(`/chat/personal/${response.data.roomId}`, {
@@ -3470,14 +3473,14 @@ export default function ChattingPage() {
         }
       }
       console.error("1:1 채팅방 생성 실패:", error);
-      alert("1:1 채팅방 생성에 실패했습니다. 잠시 후 다시 시도해주세요.");
+      alert(t("roomExtra.createOneToOneFailAlert"));
     }
   };
 
   const handleTransferHostFromSheet = async () => {
     if (!selectedMember) return;
     if (
-      !window.confirm(`${selectedMember.nickname}님에게 방장을 위임할까요?`)
+      !window.confirm(t("roomExtra.delegateConfirm", { nickname: selectedMember.nickname }))
     ) {
       return;
     }
@@ -3486,24 +3489,24 @@ export default function ChattingPage() {
       setIsOpenChatHost(false);
       const res = await getOpenChatParticipants(roomId);
       setParticipants(res.data.participants);
-      alert("방장을 위임했습니다.");
+      alert(t("roomExtra.delegateSuccessAlert"));
     } catch (error) {
       console.error("방장 위임 실패:", error);
-      alert("방장 위임에 실패했습니다.");
+      alert(t("roomExtra.delegateFailAlert"));
     }
   };
 
   const handleKickUserFromSheet = async () => {
     if (!selectedMember) return;
-    if (!window.confirm(`${selectedMember.nickname}님을 강퇴할까요?`)) return;
+    if (!window.confirm(t("roomExtra.kickConfirm", { nickname: selectedMember.nickname }))) return;
     try {
       await kickOpenChatParticipant(roomId, selectedMember.userId, "OTHER");
       const res = await getOpenChatParticipants(roomId);
       setParticipants(res.data.participants);
-      alert("참여자를 강퇴했습니다.");
+      alert(t("roomExtra.kickSuccessAlert"));
     } catch (error) {
       console.error("참여자 강퇴 실패:", error);
-      alert("참여자 강퇴에 실패했습니다.");
+      alert(t("roomExtra.kickFailAlert"));
     }
   };
 
@@ -3511,7 +3514,7 @@ export default function ChattingPage() {
     if (!selectedMember) return;
     if (
       !window.confirm(
-        `${selectedMember.nickname}님을 차단할까요?\n차단 후 해당 사용자와 1:1 채팅방 생성 및 메시지 전송이 제한됩니다.`,
+        t("roomExtra.blockConfirm", { nickname: selectedMember.nickname }),
       )
     ) {
       return;
@@ -3519,21 +3522,21 @@ export default function ChattingPage() {
     try {
       await blockUser(selectedMember.userId);
       setIsBlockedPartner(true);
-      alert(`${selectedMember.nickname}님을 차단했습니다.`);
+      alert(t("roomExtra.blockSuccessAlert", { nickname: selectedMember.nickname }));
     } catch (error) {
       console.error("사용자 차단 실패:", error);
-      alert("사용자 차단에 실패했습니다. 다시 시도해 주세요.");
+      alert(t("roomExtra.blockFailAlert"));
     }
   };
 
   const basePartnerName =
-    chatType === "roommate" ? "룸메이트 채팅" : "1대1 채팅";
+    chatType === "roommate" ? t("roomExtra.roommateChatType") : t("roomExtra.oneToOneType");
   const headerTitle =
-    chatType === "open" ? openChatRoomName || "오픈채팅방" : basePartnerName;
+    chatType === "open" ? openChatRoomName || t("roomExtra.openChatDefault") : basePartnerName;
 
   useSetHeader({
     title: headerTitle,
-    titleBadge: chatType === "open" && isOpenChatHost ? "방장" : null,
+    titleBadge: chatType === "open" && isOpenChatHost ? t("roomExtra.hostBadge") : null,
     hamburgerOnClick: () => {
       navigate(`/chat/${chatType}/${roomId}/members`, {
         state: {
@@ -3640,10 +3643,10 @@ export default function ChattingPage() {
         : openChatOpponentIdRef.current;
 
     if (!targetId) {
-      alert("상대방 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
+      alert(t("roomExtra.loadingPartnerAlert"));
       return;
     }
-    if (!window.confirm("학번 공유를 요청할까요?")) return;
+    if (!window.confirm(t("roomExtra.shareIdConfirm"))) return;
 
     try {
       const res = await requestStudentIdDisclosure(roomId, targetId);
@@ -3684,7 +3687,7 @@ export default function ChattingPage() {
     } catch (error) {
       console.error("학번 공유 요청 실패:", error);
       alert(
-        "학번 공유 요청에 실패했습니다. 이미 요청을 보냈거나 처리 중일 수 있습니다.",
+        t("roomExtra.shareIdFailAlert"),
       );
     }
   };
@@ -3694,7 +3697,7 @@ export default function ChattingPage() {
     if (!linkedRoomId || joiningLinkedRoomId) return;
 
     setJoiningLinkedRoomId(linkedRoomId);
-    const targetRoomName = message.linkedRoomName ?? "단체 톡방";
+    const targetRoomName = message.linkedRoomName ?? t("roomExtra.groupRoomDefault");
     const isClosed =
       message.linkedRoomRecruitmentStatus === "CLOSED" ||
       Boolean(message.linkedRoomRecruitmentClosed);
@@ -3775,12 +3778,12 @@ export default function ChattingPage() {
           return;
         }
         if (error.response?.status === 409) {
-          alert("참여 인원이 가득 찬 단체 톡방입니다.");
+          alert(t("roomExtra.fullGroupAlert"));
         } else {
-          alert("단체 톡방에 입장하지 못했습니다.");
+          alert(t("roomExtra.cannotEnterGroupAlert"));
         }
       } else {
-        alert("단체 톡방에 입장하지 못했습니다.");
+        alert(t("roomExtra.cannotEnterGroupAlert"));
       }
     } finally {
       setJoiningLinkedRoomId(null);
@@ -3791,7 +3794,7 @@ export default function ChattingPage() {
     if (!roommateBoardLink) return;
 
     if (roommateBoardLink.title === "삭제된 게시물입니다") {
-      alert("삭제된 게시물입니다.");
+      alert(t("room.deletedPost"));
       return;
     }
 
@@ -3834,13 +3837,13 @@ export default function ChattingPage() {
                 $isClosed={currentRoomRecruitmentStatus === "CLOSED"}
               >
                 {currentRoomRecruitmentStatus === "CLOSED"
-                  ? "모집 마감"
-                  : "모집 중"}
+                  ? t("openChatExtra.closed")
+                  : t("membersExtra.recruiting")}
               </S.RecruitmentStatusBadge>
               <S.RecruitmentStatusText>
                 {currentRoomRecruitmentStatus === "CLOSED"
-                  ? "현재 새로운 참여자를 모집하지 않습니다."
-                  : "현재 새로운 참여자를 모집 중입니다."}
+                  ? t("roomExtra.notRecruitingDesc")
+                  : t("roomExtra.recruitingDesc")}
               </S.RecruitmentStatusText>
             </S.RecruitmentStatusLeft>
             {isOpenChatHost && (
@@ -3855,8 +3858,8 @@ export default function ChattingPage() {
                 }
               >
                 {currentRoomRecruitmentStatus === "OPEN"
-                  ? "마감하기"
-                  : "모집 재개"}
+                  ? t("roomExtra.closeRecruitment")
+                  : t("roomExtra.reopenRecruitment")}
               </S.RecruitmentStatusToggleButton>
             )}
           </S.RecruitmentStatusBar>
@@ -3873,7 +3876,7 @@ export default function ChattingPage() {
                 <S.InfoIconWrapper>
                   <Info size={20} color="#0958d9" />
                 </S.InfoIconWrapper>
-                <S.NoticeTitle>방 설명 / 활용 예시</S.NoticeTitle>
+                <S.NoticeTitle>{t("roomExtra.roomDescTitle")}</S.NoticeTitle>
               </S.NoticeTitleArea>
               <S.ChevronWrapper $expanded={isNoticeExpanded}>
                 <ChevronDown size={20} color="#8b8b8b" />
@@ -3884,15 +3887,15 @@ export default function ChattingPage() {
               <S.NoticeParagraph>
                 {routeRoomDescription?.trim()
                   ? routeRoomDescription.replace(/\\n/g, "\n").trim()
-                  : "생활 정보 공유, 공동구매, 배달 메이트 등 자유롭게 이야기해보세요."}
+                  : t("roomExtra.roomDescFallback")}
               </S.NoticeParagraph>
               {!routeRoomDescription?.trim() && (
                 <>
                   <S.NoticeParagraph>
-                    예시: 같이 배달 시키기 / 생필품 공동구매 / 분실물 문의
+                    {t("roomExtra.roomDescExample")}
                   </S.NoticeParagraph>
                   <S.NoticeParagraph style={{ color: "#8b8b8b" }}>
-                    채팅방의 목적에 맞는 대화를 나눠주세요.
+                    {t("roomExtra.roomDescRule")}
                   </S.NoticeParagraph>
                 </>
               )}
@@ -3910,7 +3913,7 @@ export default function ChattingPage() {
         data-mp-mask="true"
       >
         {isHistoryLoading ? (
-          <LoadingSpinner message="채팅 내역을 가져오고 있습니다..." />
+          <LoadingSpinner message={t("roomExtra.loadingHistory")} />
         ) : (
           <>
             {isInitialScrollReady && hasNextMessages && (
@@ -4019,11 +4022,11 @@ export default function ChattingPage() {
                       time={msg.time}
                       showTime={showMessageTime}
                       isChatBuli={isChatBuli}
-                      title={isChatBuli ? "챗불이" : "공지봇"}
+                      title={isChatBuli ? t("message.chatbuliName") : t("message.noticeBotName")}
                       subtitle={
                         isChatBuli
-                          ? "기숙사 생활 도우미"
-                          : "인천대 기숙사 채팅도우미"
+                          ? t("message.chatbuliDesc")
+                          : t("message.noticeBotDesc")
                       }
                       onAskHere={
                         isChatBuli
@@ -4075,13 +4078,13 @@ export default function ChattingPage() {
                   CANCELED_DISCLOSURE_STATUSES.has(normalizedStatus);
 
                 const requestCardTitle = isMe
-                  ? "학번 공유를 요청했어요"
-                  : "학번을 공유하시겠습니까?";
+                  ? t("roomExtra.studentIdRequested")
+                  : t("roomExtra.studentIdPrompt");
 
                 const requestCardSubtitle = (
                   <>
-                    <p>수락하면 이 1:1 채팅방에서만</p>
-                    <p>닉네임과 학번이 함께 표시됩니다.</p>
+                    <p>{t("roomExtra.studentIdShareDesc1")}</p>
+                    <p>{t("roomExtra.studentIdShareDesc2")}</p>
                   </>
                 );
 
@@ -4090,19 +4093,19 @@ export default function ChattingPage() {
                     <S.ShareSuccessCard>
                       <S.ShareSuccessTitle>
                         <CheckCircle2 size={20} color="#3B7CF6" />
-                        학번 공유 완료
+                        {t("roomExtra.studentIdShared")}
                       </S.ShareSuccessTitle>
                       <S.ShareSuccessInfo>
                         <S.ShareSuccessInfoRow>
-                          <span className="label">나</span>
+                          <span className="label">{t("common.me")}</span>
                           <span className="value">
-                            {userInfo.studentNumber || "알 수 없음"}
+                            {userInfo.studentNumber || t("common.unknown")}
                           </span>
                         </S.ShareSuccessInfoRow>
                         <S.ShareSuccessInfoRow>
-                          <span className="label-other">상대방</span>
+                          <span className="label-other">{t("common.partner")}</span>
                           <span className="value">
-                            {openChatOpponentStudentNumber || "알 수 없음"}
+                            {openChatOpponentStudentNumber || t("common.unknown")}
                           </span>
                         </S.ShareSuccessInfoRow>
                       </S.ShareSuccessInfo>
@@ -4132,7 +4135,7 @@ export default function ChattingPage() {
                       <S.ShareCardRowOther>
                         <S.ShareRejectedCard>
                           <XCircle size={20} aria-hidden="true" />
-                          학번 공개 요청 거절됨
+                          {t("roomExtra.studentIdDeclined")}
                         </S.ShareRejectedCard>
                       </S.ShareCardRowOther>
                     </React.Fragment>
@@ -4150,7 +4153,7 @@ export default function ChattingPage() {
                       <S.ShareCardRowOther>
                         <S.ShareRejectedCard>
                           <XCircle size={20} aria-hidden="true" />
-                          학번 공개 요청 취소됨
+                          {t("roomExtra.studentIdCancelled")}
                         </S.ShareRejectedCard>
                       </S.ShareCardRowOther>
                     </React.Fragment>
@@ -4168,7 +4171,7 @@ export default function ChattingPage() {
                       <S.ShareCardRowOther>
                         <S.ShareRejectedCard>
                           <XCircle size={20} aria-hidden="true" />
-                          이전 학번 공개 요청
+                          {t("roomExtra.studentIdPrevRequest")}
                         </S.ShareRejectedCard>
                       </S.ShareCardRowOther>
                     </React.Fragment>
@@ -4200,8 +4203,8 @@ export default function ChattingPage() {
                               onClick={() => handleCancelShare(requestId)}
                             >
                               {processingDisclosureId === requestId
-                                ? "처리 중"
-                                : "취소"}
+                                ? t("common.processingShort")
+                                : t("common.cancel")}
                             </S.ShareCardButton>
                           </S.ShareCardButtonGroup>
                         </S.ShareCardWrapper>
@@ -4224,8 +4227,8 @@ export default function ChattingPage() {
                               onClick={() => handleDeclineShare(requestId)}
                             >
                               {processingDisclosureId === requestId
-                                ? "처리 중"
-                                : "거절"}
+                                ? t("common.processingShort")
+                                : t("roomExtra.decline")}
                             </S.ShareCardButton>
                             <S.ShareCardButton
                               $variant="primary"
@@ -4233,8 +4236,8 @@ export default function ChattingPage() {
                               onClick={() => handleAcceptShare(requestId)}
                             >
                               {processingDisclosureId === requestId
-                                ? "처리 중"
-                                : "수락"}
+                                ? t("common.processingShort")
+                                : t("roomExtra.accept")}
                             </S.ShareCardButton>
                           </S.ShareCardButtonGroup>
                         </S.ShareCardWrapper>
@@ -4299,21 +4302,21 @@ export default function ChattingPage() {
                           <S.ShareSuccessCard>
                             <S.ShareSuccessTitle>
                               <CheckCircle2 size={20} color="#3B7CF6" />
-                              학번 공유 완료
+                              {t("roomExtra.studentIdShared")}
                             </S.ShareSuccessTitle>
                             <S.ShareSuccessInfo>
                               <S.ShareSuccessInfoRow>
-                                <span className="label">나</span>
+                                <span className="label">{t("common.me")}</span>
                                 <span className="value">
-                                  {userInfo.studentNumber || "알 수 없음"}
+                                  {userInfo.studentNumber || t("common.unknown")}
                                 </span>
                               </S.ShareSuccessInfoRow>
                               <S.ShareSuccessInfoRow>
-                                <span className="label-other">상대방</span>
+                                <span className="label-other">{t("common.partner")}</span>
                                 <span className="value">
                                   {roommateDisclosureStatus?.targetStudentNumber ||
                                     opponentStudentNumber ||
-                                    "알 수 없음"}
+                                    t("common.unknown")}
                                 </span>
                               </S.ShareSuccessInfoRow>
                             </S.ShareSuccessInfo>
@@ -4334,7 +4337,7 @@ export default function ChattingPage() {
                         <S.ShareCardRowOther>
                           <S.ShareRejectedCard>
                             <XCircle size={20} aria-hidden="true" />
-                            학번 공개 요청 거절
+                            {t("roomExtra.studentIdDeclinedSimple")}
                           </S.ShareRejectedCard>
                         </S.ShareCardRowOther>
                       </React.Fragment>
@@ -4357,11 +4360,11 @@ export default function ChattingPage() {
                           <S.ShareCardWrapper>
                             <S.ShareCardTextSection>
                               <S.ShareCardTitle>
-                                학번 공유를 요청했어요
+                                {t("roomExtra.studentIdRequested")}
                               </S.ShareCardTitle>
                               <S.ShareCardSubtitle>
-                                <p>수락하면 이 1:1 채팅방에서만</p>
-                                <p>닉네임과 학번이 함께 표시됩니다.</p>
+                                <p>{t("roomExtra.studentIdShareDesc1")}</p>
+                                <p>{t("roomExtra.studentIdShareDesc2")}</p>
                               </S.ShareCardSubtitle>
                             </S.ShareCardTextSection>
                             <S.ShareCardButtonGroup>
@@ -4375,8 +4378,8 @@ export default function ChattingPage() {
                                 }
                               >
                                 {processingDisclosureId === parsed.requestId
-                                  ? "처리 중"
-                                  : "취소"}
+                                  ? t("common.processingShort")
+                                  : t("common.cancel")}
                               </S.ShareCardButton>
                             </S.ShareCardButtonGroup>
                           </S.ShareCardWrapper>
@@ -4395,11 +4398,11 @@ export default function ChattingPage() {
                           <S.ShareCardWrapper>
                             <S.ShareCardTextSection>
                               <S.ShareCardTitle>
-                                학번을 공유하시겠습니까?
+                                {t("roomExtra.studentIdPrompt")}
                               </S.ShareCardTitle>
                               <S.ShareCardSubtitle>
-                                <p>수락하면 이 1:1 채팅방에서만</p>
-                                <p>닉네임과 학번이 함께 표시됩니다.</p>
+                                <p>{t("roomExtra.studentIdShareDesc1")}</p>
+                                <p>{t("roomExtra.studentIdShareDesc2")}</p>
                               </S.ShareCardSubtitle>
                             </S.ShareCardTextSection>
                             <S.ShareCardButtonGroup>
@@ -4413,8 +4416,8 @@ export default function ChattingPage() {
                                 }
                               >
                                 {processingDisclosureId === parsed.requestId
-                                  ? "처리 중"
-                                  : "거절"}
+                                  ? t("common.processingShort")
+                                  : t("roomExtra.decline")}
                               </S.ShareCardButton>
                               <S.ShareCardButton
                                 $variant="primary"
@@ -4426,8 +4429,8 @@ export default function ChattingPage() {
                                 }
                               >
                                 {processingDisclosureId === parsed.requestId
-                                  ? "처리 중"
-                                  : "수락"}
+                                  ? t("common.processingShort")
+                                  : t("roomExtra.accept")}
                               </S.ShareCardButton>
                             </S.ShareCardButtonGroup>
                           </S.ShareCardWrapper>
@@ -4460,17 +4463,17 @@ export default function ChattingPage() {
                     <S.ShareSuccessCard>
                       <S.ShareSuccessTitle>
                         <CheckCircle2 size={20} color="#3B7CF6" />
-                        학번 공유 완료
+                        {t("roomExtra.studentIdShared")}
                       </S.ShareSuccessTitle>
                       <S.ShareSuccessInfo>
                         <S.ShareSuccessInfoRow>
-                          <span className="label">나</span>
-                          <span className="value">{myNum || "알 수 없음"}</span>
+                          <span className="label">{t("common.me")}</span>
+                          <span className="value">{myNum || t("common.unknown")}</span>
                         </S.ShareSuccessInfoRow>
                         <S.ShareSuccessInfoRow>
-                          <span className="label-other">상대방</span>
+                          <span className="label-other">{t("common.partner")}</span>
                           <span className="value">
-                            {partnerNum || "알 수 없음"}
+                            {partnerNum || t("common.unknown")}
                           </span>
                         </S.ShareSuccessInfoRow>
                       </S.ShareSuccessInfo>
@@ -4500,7 +4503,7 @@ export default function ChattingPage() {
                       <S.ShareCardRowOther>
                         <S.ShareRejectedCard>
                           <XCircle size={20} aria-hidden="true" />
-                          학번 공개 요청 거절
+                          {t("roomExtra.studentIdDeclinedSimple")}
                         </S.ShareRejectedCard>
                       </S.ShareCardRowOther>
                     </React.Fragment>
@@ -4583,8 +4586,8 @@ export default function ChattingPage() {
                         userImageUrl={msg.userImageUrl}
                         senderName={
                           chatType === "open" || chatType === "personal"
-                            ? msg.nickname || "익명 01"
-                            : msg.nickname || partnerName || "상대방"
+                            ? msg.nickname || t("common.anonymousZeroOne")
+                            : msg.nickname || partnerName || t("common.partner")
                         }
                         imageUrls={msg.imageUrls}
                         isBotQuestion={msg.isBotQuestion}
@@ -4634,7 +4637,7 @@ export default function ChattingPage() {
             !isChatBlocked &&
             showStudentIdTooltip && (
               <TooltipMessage
-                message={"상대방에게\n학번 공유를 요청해보세요!"}
+                message={t("roomExtra.emptyShareHint")}
                 onClose={handleCloseStudentIdTooltip}
                 position={"top"}
                 align={"left"}
@@ -4647,7 +4650,7 @@ export default function ChattingPage() {
             aria-label={
               isChatBlocked
                 ? blockedChatMessage
-                : "채팅 추가 기능"
+                : t("roomExtra.extraFeaturesAria")
             }
             onClick={() => setMenuOpen((prev) => !prev)}
           >
@@ -4664,7 +4667,7 @@ export default function ChattingPage() {
               }}
             >
               <S.FloatingMenuIcon src={ChatBuliLogo} alt="" />
-              챗불이에게 질문
+              {t("message.askChatbuli")}
             </S.FloatingMenuItem>
             <S.FloatingMenuItem
               onClick={() => {
@@ -4672,7 +4675,7 @@ export default function ChattingPage() {
                 setPhotoSheetOpen(true);
               }}
             >
-              사진 첨부
+              {t("roomExtra.attachPhoto")}
             </S.FloatingMenuItem>
             {chatType === "open" ? (
               <S.FloatingMenuItem
@@ -4681,11 +4684,11 @@ export default function ChattingPage() {
                   navigate(`/chat/open/create?originRoomId=${roomId}`);
                 }}
               >
-                단체 톡방 만들기
+                {t("roomExtra.createDerivedRoom")}
               </S.FloatingMenuItem>
             ) : chatType === "roommate" || chatType === "personal" ? (
               <S.FloatingMenuItem onClick={handleRequestShareClick}>
-                학번 공유하기
+                {t("membersExtra.shareStudentId")}
               </S.FloatingMenuItem>
             ) : null}
           </S.FloatingMenu>
@@ -4693,18 +4696,18 @@ export default function ChattingPage() {
 
         {isSlashMenuOpen && !isChatBuliActive && (
           <S.SlashMenuContainer ref={slashMenuContainerRef}>
-            <S.SlashMenuHeader>기능 선택</S.SlashMenuHeader>
+            <S.SlashMenuHeader>{t("roomExtra.slashHeader")}</S.SlashMenuHeader>
             <S.SlashMenuItem
               type="button"
               onClick={() => handleSelectCommand("챗불이")}
             >
               <S.SlashIconWrapper>
-                <img src={ChatBuliLogo} alt="챗불이" />
+                <img src={ChatBuliLogo} alt={t("message.chatbuliName")} />
               </S.SlashIconWrapper>
               <S.SlashMeta>
-                <S.SlashName>/챗불이</S.SlashName>
+                <S.SlashName>{t("roomExtra.slashChatbuli")}</S.SlashName>
                 <S.SlashDescription>
-                  기숙사 생활에 대해 챗불이에게 질문하기
+                  {t("roomExtra.slashChatbuliDesc")}
                 </S.SlashDescription>
               </S.SlashMeta>
             </S.SlashMenuItem>
@@ -4715,14 +4718,14 @@ export default function ChattingPage() {
           {isChatBuliActive && (
             <S.InputBadge>
               <img src={ChatBuliLogo} alt="" />
-              <span>/챗불이</span>
+              <span>{t("roomExtra.slashChatbuli")}</span>
               <button
                 type="button"
                 onClick={() => {
                   setIsChatBuliActive(false);
                   inputRef.current?.focus();
                 }}
-                aria-label="기능 취소"
+                aria-label={t("roomExtra.cancelCommandAria")}
               >
                 <X size={12} />
               </button>
@@ -4736,10 +4739,10 @@ export default function ChattingPage() {
               isChatBlocked
                 ? blockedChatMessage
                 : isChatBuliActive
-                  ? "질문할 내용을 입력하세요"
+                  ? t("roomExtra.inputAskPlaceholder")
                   : editingMessage
-                    ? "수정할 메시지를 입력하세요"
-                    : "메시지 보내기 (/ 입력 시 기능 선택)"
+                    ? t("roomExtra.inputEditPlaceholder")
+                    : t("roomExtra.inputDefaultPlaceholder")
             }
             disabled={isChatBlocked}
             ref={inputRef}
@@ -4813,8 +4816,8 @@ export default function ChattingPage() {
       <ChatMessageActionSheet
         open={messageSheetOpen}
         onOpenChange={setMessageSheetOpen}
-        senderName={selectedMessage?.nickname || "익명"}
-        content={selectedMessage?.content || "사진"}
+        senderName={selectedMessage?.nickname || t("common.anonymous")}
+        content={selectedMessage?.content || t("common.photo")}
         canKick={isOpenChatHost}
         onReport={handleReportMessage}
         onKick={handleKickSender}

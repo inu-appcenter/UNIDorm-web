@@ -1,9 +1,14 @@
-const DISCLOSURE_PREVIEWS = {
-  request: "학번 공유를 요청했어요.",
-  accept: "학번 공유가 완료됐어요.",
-  decline: "학번 공유 요청을 거절했어요.",
-  cancel: "학번 공유 요청을 취소했어요.",
-} as const;
+import i18n from "@/i18n";
+
+const getDisclosurePreview = (type: "request" | "accept" | "decline" | "cancel") => {
+  const keyMap = {
+    request: "chat:roomExtra.previewRequest",
+    accept: "chat:roomExtra.previewAccept",
+    decline: "chat:roomExtra.previewDecline",
+    cancel: "chat:roomExtra.previewCancel",
+  } as const;
+  return i18n.t(keyMap[type]);
+};
 
 const isDisclosureRequestPayload = (value: unknown) => {
   if (!value || typeof value !== "object") return false;
@@ -31,7 +36,7 @@ const getDerivedRoomPreview = (value: unknown) => {
     return null;
   }
 
-  return "새 단체 톡방을 만들었어요.";
+  return i18n.t("chat:roomExtra.previewNewGroup");
 };
 
 export const formatChatMessagePreview = (message: unknown, fallback = "") => {
@@ -39,16 +44,16 @@ export const formatChatMessagePreview = (message: unknown, fallback = "") => {
   if (!rawMessage) return fallback;
 
   if (rawMessage.startsWith("[STUDENT_ID_SHARE_REQUEST:")) {
-    return DISCLOSURE_PREVIEWS.request;
+    return getDisclosurePreview("request");
   }
   if (rawMessage.startsWith("[STUDENT_ID_SHARE_ACCEPT:")) {
-    return DISCLOSURE_PREVIEWS.accept;
+    return getDisclosurePreview("accept");
   }
   if (rawMessage.startsWith("[STUDENT_ID_SHARE_DECLINE:")) {
-    return DISCLOSURE_PREVIEWS.decline;
+    return getDisclosurePreview("decline");
   }
   if (rawMessage.startsWith("[STUDENT_ID_SHARE_CANCEL:")) {
-    return DISCLOSURE_PREVIEWS.cancel;
+    return getDisclosurePreview("cancel");
   }
 
   if (rawMessage.includes("[CHATBULI_QUESTION]")) {
@@ -68,7 +73,7 @@ export const formatChatMessagePreview = (message: unknown, fallback = "") => {
     try {
       const payload = JSON.parse(rawMessage) as unknown;
       if (isDisclosureRequestPayload(payload)) {
-        return DISCLOSURE_PREVIEWS.request;
+        return getDisclosurePreview("request");
       }
 
       const derivedRoomPreview = getDerivedRoomPreview(payload);

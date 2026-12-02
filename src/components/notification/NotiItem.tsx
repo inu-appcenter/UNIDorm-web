@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Notification } from "@/types/notifications";
 import { ReceivedMatchingRequest } from "@/types/roommates";
 import { useCouponStore } from "@/stores/useCouponStore";
@@ -35,6 +36,7 @@ const NotiItem = ({
   handleRoommateRequest,
   onMatchRequestClick,
 }: NotiItemProps) => {
+  const { t } = useTranslation("common");
   const navigate = useNavigate();
   const setIsCouponWinOpen = useCouponStore(
     (state) => state.setIsCouponWinOpen,
@@ -100,7 +102,7 @@ const NotiItem = ({
       <IconWrapper>
         <img
           src={!notidata ? roommate : selectNotificationIcon(notidata.notificationType)}
-          alt="공지 아이콘"
+          alt={t("notiItem.noticeIconAlt")}
         />
       </IconWrapper>
 
@@ -122,11 +124,11 @@ const NotiItem = ({
       {receivedRoommateRequest && (
         <ContentWrapper>
           <TopRow>
-            <div className="notificationType">룸메이트</div>
+            <div className="notificationType">{t("notiItem.roommateType")}</div>
           </TopRow>
-          <div className="title">룸메이트 신청이 도착했습니다!</div>
+          <div className="title">{t("notiItem.roommateRequestTitle")}</div>
           <div className="body">
-            {receivedRoommateRequest.senderName}님이 룸메이트 신청을 보냈습니다.
+            {t("notiItem.roommateRequestDesc", { name: receivedRoommateRequest.senderName })}
           </div>
         </ContentWrapper>
       )}

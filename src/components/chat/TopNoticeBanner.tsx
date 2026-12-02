@@ -1,5 +1,6 @@
 import { useState } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 export type TopNoticeBannerProps = {
   message?: string;
@@ -96,13 +97,15 @@ const CloseButton = styled.button`
 `;
 
 export default function TopNoticeBanner({
-  message = "당분간 채팅 푸시 알림이 제공되지 않습니다.\n채팅 페이지를 자주 확인해 주세요!",
+  message,
   visible = true,
   onClose,
   actionLabel,
   actionHref,
 }: TopNoticeBannerProps) {
+  const { t } = useTranslation("chat");
   const [isVisible, setIsVisible] = useState(visible);
+  const displayMessage = message ?? t("noticeBanner.defaultMessage");
 
   if (!isVisible) return null;
 
@@ -129,7 +132,7 @@ export default function TopNoticeBanner({
               fill="currentColor"
             />
           </svg>
-          <span>{message}</span>
+          <span>{displayMessage}</span>
         </MessageWrap>
 
         <div style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
@@ -137,7 +140,7 @@ export default function TopNoticeBanner({
             <ActionLink href={actionHref}>{actionLabel}</ActionLink>
           )}
           {/* 닫기 버튼 */}
-          <CloseButton onClick={handleClose} aria-label="공지 닫기">
+          <CloseButton onClick={handleClose} aria-label={t("noticeBanner.closeAria")}>
             <svg
               width="18"
               height="18"

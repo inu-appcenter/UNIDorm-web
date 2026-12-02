@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import i18n from "@/i18n";
 import { urlToFile } from "@/utils/fileUtils";
 
 // 서버에서 받아오는 초기 파일 데이터 타입 (모드별 DTO 형태 반영)
@@ -146,14 +147,14 @@ export const useFileHandler = ({
       const maxSizeInBytes = maxSizeMB * 1024 * 1024;
 
       if (files.length + filesArray.length > maxCount) {
-        alert(`파일은 최대 ${maxCount}개까지 첨부할 수 있습니다.`);
+        alert(i18n.t("common:hooks.maxFilesAlert", { count: maxCount }));
         return;
       }
 
       if (mode === "image") {
         const nonImageFiles = filesArray.filter((file) => !isImageFile(file));
         if (nonImageFiles.length > 0) {
-          alert("이미지 파일만 업로드할 수 있습니다.");
+          alert(i18n.t("common:hooks.imageOnlyAlert"));
           return;
         }
       }
@@ -162,7 +163,7 @@ export const useFileHandler = ({
         (file) => file.size > maxSizeInBytes,
       );
       if (oversizedFiles.length > 0) {
-        alert(`파일은 ${maxSizeMB}MB 이하만 업로드 가능합니다.`);
+        alert(i18n.t("common:hooks.maxSizeAlert", { size: maxSizeMB }));
         return;
       }
 

@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import ChatMessageContent from "./ChatMessageContent";
 import ChatReplyQuoteBox from "./ChatReplyQuoteBox";
 import type { ReplySourceDto } from "@/types/openchat";
@@ -55,6 +56,7 @@ const ChatItemMy = ({
       ? content.split("\n\n")
       : [content, null];
 
+  const { t } = useTranslation("chat");
   const isMessageDeleted =
     Boolean(isDeleted) || content === "삭제된 메시지입니다.";
 
@@ -114,7 +116,7 @@ const ChatItemMy = ({
       >
         {isMessageDeleted ? (
           <DeletedMessageBubble>
-            삭제된 메시지입니다.
+            {t("message.deleted")}
           </DeletedMessageBubble>
         ) : imageUrls?.length ? (
           <div>
@@ -131,7 +133,7 @@ const ChatItemMy = ({
                 <img
                   key={url}
                   src={url}
-                  alt="첨부 사진"
+                  alt={t("common.attachedPhotoAlt")}
                   onClick={(e) => {
                     if (onImageClick) {
                       e.stopPropagation();
@@ -146,7 +148,7 @@ const ChatItemMy = ({
           <BotQuestionMessage>
             <BotQuestionHeader>
               <img src={ChatBuliLogo} alt="" />
-              <span>챗불이에게 질문</span>
+              <span>{t("message.askChatbuli")}</span>
             </BotQuestionHeader>
             <BotQuestionBody>
               <ChatMessageContent content={questionText} />
@@ -169,7 +171,7 @@ const ChatItemMy = ({
               />
             )}
             <ChatMessageContent content={content} />
-            {isEdited && !isDeleted && <EditedTag $isMy={true}>수정됨</EditedTag>}
+            {isEdited && !isDeleted && <EditedTag $isMy={true}>{t("message.edited")}</EditedTag>}
           </div>
         )}
       </ContentArea>

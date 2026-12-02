@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { statusText } from "@/utils/formUtils";
 
 type FormContentProps = {
@@ -16,10 +17,19 @@ const FormContent = ({
   description,
   miniView, // 변경된 부분: miniView prop 받기
 }: FormContentProps) => {
+  const { t } = useTranslation("board");
+  const normalizedStatus = statusText(status);
+  const statusLabel =
+    normalizedStatus === "진행 전"
+      ? t("form.status.before")
+      : normalizedStatus === "진행 중"
+        ? t("form.status.ongoing")
+        : t("form.status.closed");
+
   return (
     <FormContentWrapper>
       <FirstLine>
-        <Badge status={statusText(status)}>{statusText(status)}</Badge>
+        <Badge status={normalizedStatus}>{statusLabel}</Badge>
         <Duration>{duration}</Duration>
       </FirstLine>
       <Title>{title}</Title>

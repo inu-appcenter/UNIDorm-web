@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { Ban, ChevronRight, User } from "lucide-react";
 import { Drawer } from "vaul";
@@ -26,11 +27,12 @@ import RecruitmentReopenModal from "@/components/modal/RecruitmentReopenModal";
 type Sheet = "profile" | "create" | null;
 
 export default function ChatMembersPage() {
+  const { t } = useTranslation("chat");
   const { chatType, id } = useParams();
   const roomId = Number(id);
   const navigate = useNavigate();
   const location = useLocation();
-  const partnerName = location.state?.partnerName ?? "상대방";
+  const partnerName = location.state?.partnerName ?? t("common.partner");
   const routeRoom = location.state?.room as OpenChatRoom | undefined;
   const partnerProfileImageUrl =
     location.state?.partnerProfileImageUrl ?? undefined;
@@ -135,7 +137,7 @@ export default function ChatMembersPage() {
     } catch (error) {
       console.error("모집 상태 변경 실패:", error);
       setRecruitmentStatus(prevStatus);
-      alert("모집 상태 변경에 실패했습니다. 다시 시도해주세요.");
+      alert(t("members.statusChangeFailed"));
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -196,7 +198,7 @@ export default function ChatMembersPage() {
   );
 
   useSetHeader({
-    title: "참여중인 인원",
+    title: t("membersExtra.pageTitle"),
     headerRightElement: (
       <HeaderRight>
         <User size={16} color="#8b8b8b" />
@@ -210,7 +212,7 @@ export default function ChatMembersPage() {
     if (blockedUserIds.has(participant.userId)) return;
     if (selectingNewHost) {
       const confirmed = window.confirm(
-        `${participant.nickname}님에게 방장을 위임하고 채팅방을 나갈까요?`,
+        t("membersExtra.delegateAndLeaveConfirm", { name: participant.nickname }),
       );
       if (!confirmed) return;
       setSubmitting(true);
@@ -219,7 +221,7 @@ export default function ChatMembersPage() {
         navigate("/chat");
       } catch (error) {
         console.error("방장 위임 후 나가기 실패:", error);
-        alert("방장 위임 후 나가기에 실패했습니다.");
+        alert(t("members.delegateAndLeaveFailed"));
       } finally {
         setSubmitting(false);
       }
@@ -284,7 +286,7 @@ export default function ChatMembersPage() {
 
     try {
       const response = await createPersonalOpenChatRoom({
-        name: selectedUser.nickname.trim() || "1:1 채팅",
+        name: selectedUser.nickname.trim() || t("membersExtra.directChatDefault"),
         targetUserId: selectedUser.userId,
       });
       navigateToPersonalChat(response.data.roomId);
@@ -315,7 +317,7 @@ export default function ChatMembersPage() {
         }
       }
 
-      alert("1:1 채팅방 생성에 실패했습니다. 잠시 후 다시 시도해주세요.");
+      alert(t("members.directChatFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -328,7 +330,7 @@ export default function ChatMembersPage() {
     if (blockedUserIds.has(targetUser.userId)) return;
     if (
       !window.confirm(
-        `${targetUser.nickname}님을 차단할까요?\n차단 후 해당 사용자와 1:1 채팅방 생성 및 메시지 전송이 제한됩니다.`,
+        t("membersExtra.blockConfirm", { name: targetUser.nickname }),
       )
     ) {
       return;
@@ -344,23 +346,23 @@ export default function ChatMembersPage() {
       });
       setActiveSheet(null);
       setSelectedUser(null);
-      alert(`${targetUser.nickname}님을 차단했습니다.`);
+      alert(t("members.blockedSuccess", { name: targetUser.nickname }));
     } catch (error) {
       console.error("사용자 차단 실패:", error);
 
       if (isAxiosError(error)) {
         if (error.response?.status === 401) {
-          alert("로그인이 필요합니다.");
+          alert(t("members.loginRequired"));
           navigate("/login");
         } else if (error.response?.status === 404) {
-          alert("차단할 사용자를 찾을 수 없습니다.");
+          alert(t("members.userNotFound"));
         } else if (error.response?.status === 409) {
-          alert("이미 차단한 사용자입니다.");
+          alert(t("members.alreadyBlocked"));
         } else {
-          alert("사용자 차단에 실패했습니다. 다시 시도해 주세요.");
+          alert(t("members.blockFailed"));
         }
       } else {
-        alert("사용자 차단 중 오류가 발생했습니다.");
+        alert(t("members.blockError"));
       }
     } finally {
       setSubmitting(false);
@@ -377,7 +379,7 @@ export default function ChatMembersPage() {
     }
 
     if (
-      !window.confirm(`${selectedUser.nickname}님에게 학번 공유를 요청할까요?`)
+      !window.confirm(t("members.requestStudentIdConfirm", { name: selectedUser.nickname }))
     ) {
       return;
     }
@@ -400,9 +402,7 @@ export default function ChatMembersPage() {
       });
     } catch (error) {
       console.error("학번 공유 요청 실패:", error);
-      alert(
-        "학번 공유 요청에 실패했습니다. 이미 요청을 보냈거나 처리 중일 수 있습니다.",
-      );
+      alert(t("membersExtra.studentIdRequestFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -410,7 +410,7 @@ export default function ChatMembersPage() {
 
   const handleTransferHost = async () => {
     if (!selectedUser || submitting) return;
-    if (!window.confirm(`${selectedUser.nickname}님에게 방장을 위임할까요?`))
+    if (!window.confirm(t("members.delegateConfirm", { name: selectedUser.nickname })))
       return;
     setSubmitting(true);
     try {
@@ -418,7 +418,7 @@ export default function ChatMembersPage() {
       setActiveSheet(null);
     } catch (error) {
       console.error("방장 위임 실패:", error);
-      alert("방장 위임에 실패했습니다.");
+      alert(t("members.delegateFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -428,7 +428,7 @@ export default function ChatMembersPage() {
     if (!selectedUser || submitting || !me?.isHost || selectedUser.isHost)
       return;
     if (
-      !window.confirm(`${selectedUser.nickname}님을 이 채팅방에서 강퇴할까요?`)
+      !window.confirm(t("members.kickConfirm", { name: selectedUser.nickname }))
     ) {
       return;
     }
@@ -438,10 +438,10 @@ export default function ChatMembersPage() {
       await kickOpenChatParticipant(roomId, selectedUser.userId, "OTHER");
       setActiveSheet(null);
       setSelectedUser(null);
-      alert("참여자를 강퇴했습니다.");
+      alert(t("members.kickSuccess"));
     } catch (error) {
       console.error("참여자 강퇴 실패:", error);
-      alert("참여자 강퇴에 실패했습니다.");
+      alert(t("members.kickFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -449,13 +449,13 @@ export default function ChatMembersPage() {
 
   const handleLeaveRoom = async () => {
     if (chatType === "roommate") {
-      if (!window.confirm("정말 채팅방을 나갈까요?")) return;
+      if (!window.confirm(t("members.leaveConfirm"))) return;
       try {
         await deleteRoommateChatRoom(roomId);
         navigate("/chat", { replace: true });
       } catch (error) {
         console.error("채팅방 나가기 실패:", error);
-        alert("채팅방 나가기에 실패했습니다.");
+        alert(t("members.leaveFailed"));
       }
       return;
     }
@@ -470,29 +470,29 @@ export default function ChatMembersPage() {
       return;
     }
 
-    if (!window.confirm("정말 채팅방을 나갈까요?")) return;
+    if (!window.confirm(t("members.leaveConfirm"))) return;
     try {
       await leaveOpenChatRoom(roomId);
       navigate("/chat");
     } catch (error) {
       console.error("오픈채팅방 나가기 실패:", error);
-      alert("채팅방 나가기에 실패했습니다.");
+      alert(t("members.leaveFailed"));
     }
   };
 
   return (
     <Page>
       {selectingNewHost && (
-        <Guide>새 방장으로 지정할 참여자를 선택해주세요.</Guide>
+        <Guide>{t("membersExtra.selectNewHostGuide")}</Guide>
       )}
       <Scroll>
         {loading ? (
-          <LoadingSpinner message="참여자를 불러오고 있습니다..." />
+          <LoadingSpinner message={t("membersExtra.loadingParticipants")} />
         ) : isOpenChatRoom ? (
           <>
             {isRecruitmentSupportedRoom && (
               <Section>
-                <SectionTitle>모집 상태</SectionTitle>
+                <SectionTitle>{t("membersExtra.recruitmentStatus")}</SectionTitle>
                 {me?.isHost ? (
                   <StatusToggleGroup>
                     <StatusToggleButton
@@ -501,7 +501,7 @@ export default function ChatMembersPage() {
                       disabled={isUpdatingStatus}
                       onClick={() => handleToggleRecruitmentStatus("OPEN")}
                     >
-                      모집 중
+                      {t("membersExtra.recruiting")}
                     </StatusToggleButton>
                     <StatusToggleButton
                       type="button"
@@ -509,14 +509,16 @@ export default function ChatMembersPage() {
                       disabled={isUpdatingStatus}
                       onClick={() => handleToggleRecruitmentStatus("CLOSED")}
                     >
-                      모집 마감
+                      {t("membersExtra.recruitmentClosed")}
                     </StatusToggleButton>
                   </StatusToggleGroup>
                 ) : (
                   <ReadOnlyStatusCard>
-                    <StatusLabel>현재 모집 상태</StatusLabel>
+                    <StatusLabel>{t("membersExtra.currentRecruitmentStatus")}</StatusLabel>
                     <ReadOnlyBadge $status={recruitmentStatus}>
-                      {recruitmentStatus === "OPEN" ? "모집 중" : "모집 마감"}
+                      {recruitmentStatus === "OPEN"
+                        ? t("membersExtra.recruiting")
+                        : t("membersExtra.recruitmentClosed")}
                     </ReadOnlyBadge>
                   </ReadOnlyStatusCard>
                 )}
@@ -524,17 +526,17 @@ export default function ChatMembersPage() {
             )}
             {me && (
               <Section>
-                <SectionTitle>나</SectionTitle>
+                <SectionTitle>{t("common.me")}</SectionTitle>
                 <ParticipantCard $selectable={false}>
                   <NameArea>
                     <ParticipantName>{me.nickname}</ParticipantName>
-                    {me.isHost && <HostBadge>방장</HostBadge>}
+                    {me.isHost && <HostBadge>{t("membersExtra.hostBadge")}</HostBadge>}
                   </NameArea>
                 </ParticipantCard>
               </Section>
             )}
             <Section>
-              <SectionTitle>다른 참여자</SectionTitle>
+              <SectionTitle>{t("membersExtra.otherParticipants")}</SectionTitle>
               <ParticipantList>
                 {others.map((participant) => {
                   const isBlocked = blockedUserIds.has(participant.userId);
@@ -550,10 +552,10 @@ export default function ChatMembersPage() {
                     >
                       <NameArea>
                         <ParticipantName>{participant.nickname}</ParticipantName>
-                        {participant.isHost && <HostBadge>방장</HostBadge>}
+                        {participant.isHost && <HostBadge>{t("membersExtra.hostBadge")}</HostBadge>}
                       </NameArea>
                       {isBlocked ? (
-                        <Ban size={20} color="#bfbfbf" aria-label="차단된 사용자" />
+                        <Ban size={20} color="#bfbfbf" aria-label={t("membersExtra.blockedUserAria")} />
                       ) : (
                         <ChevronRight size={18} color="#555" />
                       )}
@@ -565,10 +567,10 @@ export default function ChatMembersPage() {
           </>
         ) : (
           <Section>
-            <SectionTitle>참여자</SectionTitle>
+            <SectionTitle>{t("membersExtra.participants")}</SectionTitle>
             <ParticipantList>
               <ParticipantCard $selectable={false}>
-                <ParticipantName>나</ParticipantName>
+                <ParticipantName>{t("common.me")}</ParticipantName>
               </ParticipantCard>
               <ParticipantCard
                 as="button"
@@ -594,7 +596,7 @@ export default function ChatMembersPage() {
                     <Ban
                       size={20}
                       color="#bfbfbf"
-                      aria-label="차단된 사용자"
+                      aria-label={t("membersExtra.blockedUserAria")}
                     />
                   ) : (
                     <ChevronRight size={18} color="#555" />
@@ -615,7 +617,7 @@ export default function ChatMembersPage() {
               })
             }
           >
-            채팅방 수정
+            {t("membersExtra.editRoom")}
           </EditRoomAction>
         )}
         <TextAction
@@ -625,9 +627,9 @@ export default function ChatMembersPage() {
             })
           }
         >
-          알림 설정
+          {t("membersExtra.notiSettings")}
         </TextAction>
-        <LeaveAction onClick={handleLeaveRoom}>채팅방 나가기</LeaveAction>
+        <LeaveAction onClick={handleLeaveRoom}>{t("membersExtra.leaveRoom")}</LeaveAction>
       </BottomActions>
 
       <Drawer.Root
@@ -643,10 +645,10 @@ export default function ChatMembersPage() {
                 <Drawer.Title>{selectedUser.nickname}</Drawer.Title>
                 <Drawer.Description>
                   {chatType === "open"
-                    ? "1긱 오픈채팅 참여중"
+                    ? t("membersExtra.inDormOpenChat")
                     : chatType === "roommate"
-                      ? "룸메이트 채팅 참여중"
-                      : "1:1 채팅 참여중"}
+                      ? t("membersExtra.inRoommateChat")
+                      : t("membersExtra.inDirectChat")}
                 </Drawer.Description>
                 <SheetButtons>
                   {chatType === "open" ? (
@@ -661,7 +663,7 @@ export default function ChatMembersPage() {
                             setActiveSheet("create");
                           }}
                         >
-                          1:1 채팅하기
+                          {t("membersExtra.startDirectChat")}
                         </PrimaryButton>
                         {me?.isHost && !selectedUser.isHost && (
                           <DarkButton
@@ -669,7 +671,7 @@ export default function ChatMembersPage() {
                             disabled={submitting}
                             onClick={handleTransferHost}
                           >
-                            방장 위임하기
+                            {t("membersExtra.delegateHost")}
                           </DarkButton>
                         )}
                       </OpenChatPrimaryActions>
@@ -680,7 +682,7 @@ export default function ChatMembersPage() {
                             disabled={submitting}
                             onClick={handleKickUser}
                           >
-                            강퇴시키기
+                            {t("membersExtra.kickUser")}
                           </DangerActionButton>
                         )}
                         <DangerActionButton
@@ -692,10 +694,10 @@ export default function ChatMembersPage() {
                           onClick={handleBlockUser}
                         >
                           {blockedUserIds.has(selectedUser.userId)
-                            ? "차단됨"
+                            ? t("membersExtra.blocked")
                             : submitting
-                              ? "처리 중..."
-                              : "차단하기"}
+                              ? t("common.processing")
+                              : t("membersExtra.blockUser")}
                         </DangerActionButton>
                       </DangerActionList>
                     </>
@@ -709,17 +711,17 @@ export default function ChatMembersPage() {
                         onClick={handleBlockUser}
                       >
                         {blockedUserIds.has(selectedUser.userId)
-                          ? "차단됨"
+                          ? t("membersExtra.blocked")
                           : submitting
-                            ? "처리 중..."
-                            : "차단하기"}
+                            ? t("common.processing")
+                            : t("membersExtra.blockUser")}
                       </BlockButton>
                       <PrimaryButton
                         type="button"
                         disabled={submitting}
                         onClick={handleRequestStudentIdDisclosure}
                       >
-                        {submitting ? "처리 중..." : "학번 공유하기"}
+                        {submitting ? t("common.processing") : t("membersExtra.shareStudentId")}
                       </PrimaryButton>
                     </ProfileActionRow>
                   )}
@@ -740,15 +742,15 @@ export default function ChatMembersPage() {
           <Sheet>
             <Handle />
             <SheetBody>
-              <Drawer.Title>1:1 채팅 만들기</Drawer.Title>
+              <Drawer.Title>{t("membersExtra.createDirectChatTitle")}</Drawer.Title>
               <Drawer.Description>
-                {selectedUser?.nickname}님과 1:1 채팅을 시작합니다.
+                {t("membersExtra.createDirectChatDesc", { name: selectedUser?.nickname })}
               </Drawer.Description>
               <PrimaryButton
                 disabled={submitting}
                 onClick={handleCreatePersonalChat}
               >
-                만들기
+                {t("common.create")}
               </PrimaryButton>
             </SheetBody>
           </Sheet>
@@ -758,15 +760,15 @@ export default function ChatMembersPage() {
       {leavePromptOpen && (
         <ModalOverlay role="presentation">
           <Modal role="dialog" aria-modal="true" aria-labelledby="leave-title">
-            <h2 id="leave-title">새 방장을 먼저 위임해 주세요</h2>
+            <h2 id="leave-title">{t("membersExtra.delegateRequiredTitle")}</h2>
             <p>
-              방장은 위임 없이 채팅방 나가기가 불가해요.
+              {t("membersExtra.delegateRequiredDesc1")}
               <br />
-              확인 후 팀원에게 방장을 위임해 주세요.
+              {t("membersExtra.delegateRequiredDesc2")}
             </p>
             <ModalButtons>
               <ModalCancel onClick={() => setLeavePromptOpen(false)}>
-                취소
+                {t("common.cancel")}
               </ModalCancel>
               <ModalConfirm
                 onClick={() => {
@@ -774,7 +776,7 @@ export default function ChatMembersPage() {
                   setSelectingNewHost(true);
                 }}
               >
-                확인
+                {t("common.confirm")}
               </ModalConfirm>
             </ModalButtons>
           </Modal>

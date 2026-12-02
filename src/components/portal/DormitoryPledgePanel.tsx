@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import CapsuleButton from "@/components/common/CapsuleButton";
 import PortalConfirmModal from "@/components/portal/PortalConfirmModal";
 import { typography } from "@/styles/unidormTypography";
@@ -26,6 +27,7 @@ export default function DormitoryPledgePanel({
   onSubmitPledge,
   formatConsentDate,
 }: DormitoryPledgePanelProps) {
+  const { t } = useTranslation("dormitory");
   const [agreed, setAgreed] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -38,17 +40,15 @@ export default function DormitoryPledgePanel({
   if (!pledge) {
     return (
       <EmptyCard>
-        <EmptyTitle>입사서약서 내역이 없어요</EmptyTitle>
-        <EmptyDesc>
-          포털에서 입사서약서를 불러와 내용을 확인하고 제출할 수 있어요.
-        </EmptyDesc>
+        <EmptyTitle>{t("pledge.emptyTitle")}</EmptyTitle>
+        <EmptyDesc>{t("pledge.emptyDesc")}</EmptyDesc>
         <CapsuleButton
           variant="brand"
           disabled={isLoadingPledge}
           loading={isLoadingPledge}
           onClick={onRefreshPledge}
         >
-          {isLoadingPledge ? "불러오는 중..." : "서약서 불러오기"}
+          {isLoadingPledge ? t("pledge.loadingBtn") : t("pledge.loadBtn")}
         </CapsuleButton>
       </EmptyCard>
     );
@@ -59,33 +59,33 @@ export default function DormitoryPledgePanel({
       <PledgeCard>
         <HeaderRow>
           <HeaderLeft>
-            <SectionTitle>입사서약서</SectionTitle>
+            <SectionTitle>{t("pledge.sectionTitle")}</SectionTitle>
             <StatusBadge $consented={isConsented}>
-              {isConsented ? "동의완료" : "미제출"}
+              {isConsented ? t("pledge.consented") : t("pledge.notSubmitted")}
             </StatusBadge>
           </HeaderLeft>
           {pledge.consentDate ? (
             <DateCaption>
-              동의일자 {formatConsentDate(pledge.consentDate)}
+              {t("pledge.consentDate", {
+                date: formatConsentDate(pledge.consentDate),
+              })}
             </DateCaption>
           ) : null}
         </HeaderRow>
 
         {pledge.studentInfo ? (
           <MetaRow>
-            <MetaLabel>학생정보</MetaLabel>
+            <MetaLabel>{t("pledge.studentInfoLabel")}</MetaLabel>
             <MetaValue>{pledge.studentInfo}</MetaValue>
           </MetaRow>
         ) : null}
 
         {pledge.documentContent ? (
-          <DocumentBox tabIndex={0} aria-label="입사서약서 전문">
+          <DocumentBox tabIndex={0} aria-label={t("pledge.documentAriaLabel")}>
             {pledge.documentContent}
           </DocumentBox>
         ) : (
-          <MissingDocNotice>
-            서약서 본문을 불러오지 못했어요. 새로고침 후 다시 확인해 주세요.
-          </MissingDocNotice>
+          <MissingDocNotice>{t("pledge.missingDoc")}</MissingDocNotice>
         )}
 
         {submitSuccessMessage ? (
@@ -101,9 +101,7 @@ export default function DormitoryPledgePanel({
                 disabled={isSubmitting}
                 onChange={(e) => setAgreed(e.target.checked)}
               />
-              <ConsentText>
-                위 입사서약서 내용을 모두 확인했고 동의해요
-              </ConsentText>
+              <ConsentText>{t("pledge.agreeCheckbox")}</ConsentText>
             </ConsentLabel>
 
             {submitError ? (
@@ -117,7 +115,7 @@ export default function DormitoryPledgePanel({
               loading={isSubmitting}
               onClick={() => setConfirmOpen(true)}
             >
-              {isSubmitting ? "제출하고 있어요..." : "입사서약서 제출하기"}
+              {isSubmitting ? t("pledge.submittingBtn") : t("pledge.submitBtn")}
             </CapsuleButton>
           </SubmitSection>
         ) : null}
@@ -129,15 +127,15 @@ export default function DormitoryPledgePanel({
           if (!isSubmitting) setConfirmOpen(false);
         }}
         closeOnOverlayClick={!isSubmitting}
-        title="입사서약서를 제출할까요?"
-        description="제출한 뒤에는 취소할 수 없어요. 서약서 내용을 모두 확인하셨다면 제출해 주세요."
+        title={t("pledge.confirmTitle")}
+        description={t("pledge.confirmDesc")}
         secondaryButton={{
-          text: "취소",
+          text: t("pledge.cancel"),
           onClick: () => setConfirmOpen(false),
           disabled: isSubmitting,
         }}
         primaryButton={{
-          text: "제출하기",
+          text: t("pledge.submit"),
           variant: "brand",
           loading: isSubmitting,
           disabled: isSubmitting,

@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import profile from "../../assets/profileimg.png";
 import { useLongPress } from "@/hooks/useLongPress";
 import { useSwipeToReply } from "@/hooks/useSwipeToReply";
@@ -59,6 +60,7 @@ const ChatItemOtherPerson = ({
         : null
       : null;
 
+  const { t } = useTranslation("chat");
   const isMessageDeleted =
     Boolean(isDeleted) || content === "삭제된 메시지입니다.";
 
@@ -106,7 +108,7 @@ const ChatItemOtherPerson = ({
         $hidden={!showSenderInfo}
         $clickable={Boolean(onAvatarClick)}
         src={userImageUrl && userImageUrl !== "string" ? userImageUrl : profile}
-        alt="상대방"
+        alt={t("common.partner")}
         onError={(e) => {
           e.currentTarget.onerror = null;
           e.currentTarget.src = profile;
@@ -143,7 +145,7 @@ const ChatItemOtherPerson = ({
         )}
         {isMessageDeleted ? (
           <DeletedMessageBubble ref={bubbleRef}>
-            삭제된 메시지입니다.
+            {t("message.deleted")}
           </DeletedMessageBubble>
         ) : imageUrls?.length ? (
           <div>
@@ -166,7 +168,7 @@ const ChatItemOtherPerson = ({
                 <img
                   key={url}
                   src={url}
-                  alt="첨부 사진"
+                  alt={t("common.attachedPhotoAlt")}
                   onClick={(e) => {
                     if (onImageClick) {
                       e.stopPropagation();
@@ -187,7 +189,7 @@ const ChatItemOtherPerson = ({
           >
             <BotQuestionHeader>
               <img src={ChatBuliLogo} alt="" />
-              <span>챗불이에게 질문</span>
+              <span>{t("message.askChatbuli")}</span>
             </BotQuestionHeader>
             <ChatMessageContent content={content} />
           </BotQuestionBubble>
@@ -208,7 +210,7 @@ const ChatItemOtherPerson = ({
               />
             )}
             <ChatMessageContent content={content} />
-            {isEdited && !isDeleted && <EditedTag $isMy={false}>수정됨</EditedTag>}
+            {isEdited && !isDeleted && <EditedTag $isMy={false}>{t("message.edited")}</EditedTag>}
           </MessageBubble>
         )}
       </ContentArea>

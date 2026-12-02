@@ -95,19 +95,19 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
 
   // 초기 랜덤 제목 설정
   useEffect(() => {
-    const TITLES = [
-      "룸메 급구!",
-      "기숙사 구해요",
-      "조용한 분 환영",
-      "함께 지낼 룸메",
-      "생활 깔끔한 분",
-      "방 있어요!",
-      "착한 룸메 찾음",
-      "MBTI 안 따짐!",
-      "잠버릇 없어야 해요",
-      "공부 집중 잘 되는 환경",
-    ];
-    setRandomTitles([...TITLES].sort(() => 0.5 - Math.random()).slice(0, 6));
+    setRandomTitles(
+      [
+        ...(Array.isArray(
+          t("roommate:checklistExtra.recommendedTitles", { returnObjects: true }),
+        )
+          ? (t("roommate:checklistExtra.recommendedTitles", {
+              returnObjects: true,
+            }) as string[])
+          : []),
+      ]
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 6),
+    );
   }, []);
 
   const { data: myChecklistData } = useMyChecklist({ enabled: isEditMode });
@@ -244,7 +244,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
   };
 
   const handleReset = () => {
-    if (window.confirm("모든 내용이 초기화돼요. 정말 초기화할까요?")) {
+    if (window.confirm(t("roommate:checklistExtra.resetConfirm"))) {
       setFormData((prev) => ({
         ...INITIAL_FORM_STATE,
         dormType: prev.dormType,
@@ -286,7 +286,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
 
       if (isEditMode) {
         if (!editingBoardId) {
-          alert("수정할 게시글 식별자가 없습니다.");
+          alert(t("roommate:checklistExtra.missingEditId"));
           return;
         }
         await putRoommatePost(editingBoardId, body);
@@ -303,10 +303,10 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
       });
       flushServerDataSync();
 
-      alert(`체크리스트 ${isEditMode ? "수정" : "등록"} 완료!`);
+      alert(isEditMode ? t("roommate:checklistExtra.editSuccess") : t("roommate:checklistExtra.createSuccess"));
       navigate("/roommate");
     } catch (err) {
-      alert("저장 실패");
+      alert(t("roommate:checklistExtra.saveFailed"));
       console.error(err);
     } finally {
       setIsLoading(false);
@@ -319,17 +319,17 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
     const headers = [
       {
         step: t("roommate:steps.step1Title"),
-        desc: `${name}님께서 거주하고 계신 기숙사 정보와\n단과대를 입력해주세요!`,
+        desc: t("roommate:checklistExtra.step1Desc", { name }),
       },
       {
         step: t("roommate:steps.step2Title"),
-        desc: `${name}님의 기숙사 생활 습관을 입력해주세요!`,
+        desc: t("roommate:checklistExtra.step2Desc", { name }),
       },
       {
         step: t("roommate:steps.step3Title"),
-        desc: `${name}님의 평소 생활 리듬을 입력해주세요!`,
+        desc: t("roommate:checklistExtra.step3Desc", { name }),
       },
-      { step: t("roommate:steps.step4Title"), desc: `${name}님의 성향을 입력해주세요!` },
+      { step: t("roommate:steps.step4Title"), desc: t("roommate:checklistExtra.step4Desc", { name }) },
     ];
     return headers[currentStep - 1];
   };

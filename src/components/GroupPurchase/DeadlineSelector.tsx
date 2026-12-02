@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 
 // --- 새로운 헬퍼 함수 ---
@@ -90,6 +91,7 @@ export default function DeadlineSelector({
   deadline,
   onDeadlineChange,
 }: DeadlineSelectorProps) {
+  const { t } = useTranslation("board");
   const today = useMemo(() => new Date(), []);
   const isDelivery = category === "배달";
   const isOtherCategory = ["생활용품", "식자재", "기타"].includes(category);
@@ -298,15 +300,9 @@ export default function DeadlineSelector({
         />
       </DeadlineRow>
 
-      <WarningText>설정한 마감 시간이 지나면 게시물은 삭제됩니다.</WarningText>
-      <WarningText>
-        ‘배달’ 카테고리의 경우, 당일 24시 내 시각으로만 설정 가능합니다. (타
-        요일 설정 불가)
-      </WarningText>
-      <WarningText>
-        ‘생활용품’, ‘식자재’, ‘기타’ 카테고리의 경우, 7일 이내 날짜로만 설정
-        가능합니다. (24시 기준)
-      </WarningText>
+      <WarningText>{t("groupPurchase.deadline.warning")}</WarningText>
+      <WarningText>{t("groupPurchase.deadline.deliveryNote")}</WarningText>
+      <WarningText>{t("groupPurchase.deadline.otherNote")}</WarningText>
     </>
   );
 }

@@ -40,7 +40,15 @@
     "title": "宿舍日程",
     "pageTitle": "宿舍日程",
     "pageDescription": "仁川大学宿舍管理处各项活动日程。部分日程由火炬 AI 基于公告生成，重要日程请直接核对原公告。",
-    "weekdays": ["日", "一", "二", "三", "四", "五", "六"],
+    "weekdays": [
+      "日",
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+      "六"
+    ],
     "emptyForDate": "该日期暂无日程。",
     "aiGenerated": "本内容由火炬 AI 生成。"
   },
@@ -80,5 +88,35 @@
     "title": "服务故障通知",
     "message": "校园网络可能出现异常或服务器正在维护，敬请谅解。"
   },
-  "migrationConfirm": "请立即将新生临时账号绑定至学校门户账号。\n未绑定的临时账号将在不久后被删除。"
+  "migrationConfirm": "请立即将新生临时账号绑定至学校门户账号。\n未绑定的临时账号将在不久后被删除。",
+  "dormCardButton": {
+    "subtitleDefault": "用手机刷卡进入宿舍",
+    "titleDefault": "手机住宿证",
+    "actionOpen": "打开",
+    "subtitleExpired": "使用期限已过",
+    "titleRenew": "更新新学期住宿证",
+    "actionRenew": "更新",
+    "subtitleResident": "宿舍居住中",
+    "titleResidentNamed": "{{name}} 住宿证通行",
+    "titleResidentDefault": "手机住宿证通行",
+    "actionEnter": "通行",
+    "titleIssue": "签发手机住宿证",
+    "actionIssue": "签发"
+  },
+  "aiChatButton": {
+    "openAria": "打开 AI 聊天机器人",
+    "tooltip": "Beta 公测！\n关于宿舍的一切\n都可以提问！",
+    "alt": "AI 聊天机器人"
+  },
+  "banner": {
+    "alt3": "生活院指南 3",
+    "alt1": "生活院指南 1",
+    "viewAria": "查看第 {{index}} 张横幅"
+  },
+  "formCard": {
+    "submitted": "已提交",
+    "apply": "前往申请",
+    "closed": "已截止",
+    "loginRequiredAlert": "请先登录后再使用。"
+  }
 }

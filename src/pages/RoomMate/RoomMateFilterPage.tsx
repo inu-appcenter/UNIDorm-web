@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import TitleContentArea from "../../components/common/TitleContentArea.tsx";
 import SelectableChipGroup from "../../components/roommate/checklist/SelectableChipGroup.tsx";
@@ -29,6 +30,7 @@ import { PATHS } from "@/constants/paths";
 import { CATEGORY_LIST } from "@/constants/roommate";
 
 export default function RoomMateFilterPage() {
+  const { t } = useTranslation("roommate");
   const { userInfo } = useUserStore();
   const navigate = useNavigate();
   const location = useLocation();
@@ -224,12 +226,12 @@ export default function RoomMateFilterPage() {
     }
   };
 
-  useSetHeader({ title: "필터" });
+  useSetHeader({ title: t("filterExtra.title") });
 
   return (
     <RoomMateChecklistPageWrapper>
       <TitleContentArea
-        title={"기숙사 종류"}
+        title={t("filterExtra.dormType")}
         children={
           <ToggleGroup
             Groups={dormitory}
@@ -240,7 +242,7 @@ export default function RoomMateFilterPage() {
         }
       />
       <TitleContentArea
-        title={"단과대학"}
+        title={t("filterExtra.college")}
         children={
           <SelectableChipGroup
             Groups={colleges}
@@ -252,7 +254,7 @@ export default function RoomMateFilterPage() {
       />
 
       <TitleContentArea
-        title={"기숙사 상주기간"}
+        title={t("filterExtra.dormPeriod")}
         children={
           <SelectableChipGroup
             Groups={days}
@@ -298,7 +300,7 @@ export default function RoomMateFilterPage() {
       />
 
       <TitleContentArea
-        title={"흡연 여부"}
+        title={t("filterExtra.smoking")}
         children={
           <ToggleGroup
             Groups={smoking}
@@ -309,7 +311,7 @@ export default function RoomMateFilterPage() {
         }
       />
       <TitleContentArea
-        title={"코골이 여부"}
+        title={t("filterExtra.snoring")}
         children={
           <ToggleGroup
             Groups={snoring}
@@ -320,7 +322,7 @@ export default function RoomMateFilterPage() {
         }
       />
       <TitleContentArea
-        title={"이갈이 여부"}
+        title={t("filterExtra.toothGrind")}
         children={
           <ToggleGroup
             Groups={toothgrinding}
@@ -331,7 +333,7 @@ export default function RoomMateFilterPage() {
         }
       />
       <TitleContentArea
-        title={"잠귀"}
+        title={t("filterExtra.sleeper")}
         children={
           <ToggleGroup
             Groups={isLightSleeper}
@@ -342,7 +344,7 @@ export default function RoomMateFilterPage() {
         }
       />
       <TitleContentArea
-        title={"샤워 시기"}
+        title={t("filterExtra.showerHour")}
         children={
           <ToggleGroup
             Groups={showertime}
@@ -353,7 +355,7 @@ export default function RoomMateFilterPage() {
         }
       />
       <TitleContentArea
-        title={"샤워 시간"}
+        title={t("filterExtra.showerTime")}
         children={
           <ToggleGroup
             Groups={showerDuration}
@@ -364,7 +366,7 @@ export default function RoomMateFilterPage() {
         }
       />
       <TitleContentArea
-        title={"취침 시기"}
+        title={t("filterExtra.bedTime")}
         children={
           <ToggleGroup
             Groups={bedtime}
@@ -375,7 +377,7 @@ export default function RoomMateFilterPage() {
         }
       />
       <TitleContentArea
-        title={"정리 정돈"}
+        title={t("filterExtra.arrangement")}
         children={
           <ToggleGroup
             Groups={organizationLevel}
@@ -386,7 +388,7 @@ export default function RoomMateFilterPage() {
         }
       />
       <TitleContentArea
-        title={"종교"}
+        title={t("filterExtra.religion")}
         children={
           <SelectableChipGroup
             Groups={religion}
@@ -404,14 +406,14 @@ export default function RoomMateFilterPage() {
             <div style={{ flex: 1 }}>
               <SquareButton
                 variant="secondary"
-                text="초기화"
+                text={t("filterExtra.resetBtn")}
                 onClick={handleReset}
               />
             </div>
             <div style={{ flex: 2.5 }}>
               <SquareButton
                 variant="primary"
-                text="필터 적용하기"
+                text={t("filterExtra.applyBtn")}
                 onClick={handleSubmit}
               />
             </div>

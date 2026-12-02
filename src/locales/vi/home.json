@@ -40,7 +40,15 @@
     "title": "Lịch trình KTX",
     "pageTitle": "Lịch trình KTX",
     "pageDescription": "Lịch sự kiện của KTX Đại học Incheon. Một số lịch do AI tạo từ thông báo, vui lòng kiểm tra trực tiếp các lịch quan trọng.",
-    "weekdays": ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
+    "weekdays": [
+      "CN",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7"
+    ],
     "emptyForDate": "Không có lịch trình vào ngày này.",
     "aiGenerated": "Nội dung được tạo bởi Torch AI."
   },
@@ -80,5 +88,35 @@
     "title": "Thông báo sự cố dịch vụ",
     "message": "Mạng trường đang gặp sự cố hoặc máy chủ đang bảo trì. Xin lỗi vì sự bất tiện này."
   },
-  "migrationConfirm": "Hãy liên kết tài khoản tân sinh viên tạm thời với tài khoản Portal trường ngay.\nCác tài khoản chưa liên kết sẽ sớm bị xóa."
+  "migrationConfirm": "Hãy liên kết tài khoản tân sinh viên tạm thời với tài khoản Portal trường ngay.\nCác tài khoản chưa liên kết sẽ sớm bị xóa.",
+  "dormCardButton": {
+    "subtitleDefault": "Ra vào ký túc xá bằng điện thoại",
+    "titleDefault": "Thẻ nội trú di động",
+    "actionOpen": "Mở",
+    "subtitleExpired": "Đã hết hạn",
+    "titleRenew": "Gia hạn thẻ học kỳ mới",
+    "actionRenew": "Gia hạn",
+    "subtitleResident": "Đang cư trú tại KTX",
+    "titleResidentNamed": "Thẻ KTX · {{name}}",
+    "titleResidentDefault": "Ra vào bằng Thẻ KTX",
+    "actionEnter": "Mở thẻ",
+    "titleIssue": "Cấp thẻ nội trú di động",
+    "actionIssue": "Cấp thẻ"
+  },
+  "aiChatButton": {
+    "openAria": "Mở Chatbot AI",
+    "tooltip": "Mở Beta!\nHỏi bất cứ điều gì\nvề ký túc xá!",
+    "alt": "Chatbot AI"
+  },
+  "banner": {
+    "alt3": "Hướng dẫn KTX 3",
+    "alt1": "Hướng dẫn KTX 1",
+    "viewAria": "Xem banner thứ {{index}}"
+  },
+  "formCard": {
+    "submitted": "Đã nộp",
+    "apply": "Đăng ký ngay",
+    "closed": "Đã đóng",
+    "loginRequiredAlert": "Vui lòng đăng nhập trước."
+  }
 }

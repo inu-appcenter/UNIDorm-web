@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Drawer } from "vaul";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { OpenChatParticipant } from "@/types/openchat";
 
 interface Props {
@@ -30,6 +31,7 @@ export default function ChatMemberActionSheet({
   onKickUser,
   onRequestStudentIdDisclosure,
 }: Props) {
+  const { t } = useTranslation("chat");
   const [submitting, setSubmitting] = useState(false);
   const [isCreateConfirmOpen, setIsCreateConfirmOpen] = useState(false);
 
@@ -61,10 +63,10 @@ export default function ChatMemberActionSheet({
               <Drawer.Title>{selectedUser.nickname}</Drawer.Title>
               <Drawer.Description>
                 {chatType === "open"
-                  ? "오픈채팅 참여중"
+                  ? t("membersExtra.inOpenChat")
                   : chatType === "roommate"
-                    ? "룸메이트 채팅 참여중"
-                    : "1:1 채팅 참여중"}
+                    ? t("membersExtra.inRoommateChat")
+                    : t("membersExtra.inDirectChat")}
               </Drawer.Description>
               <SheetButtons>
                 {chatType === "open" ? (
@@ -79,7 +81,7 @@ export default function ChatMemberActionSheet({
                           setIsCreateConfirmOpen(true);
                         }}
                       >
-                        1:1 채팅하기
+                        {t("membersExtra.startDirectChat")}
                       </PrimaryButton>
                       {isHost && !selectedUser.isHost && (
                         <DarkButton
@@ -87,7 +89,7 @@ export default function ChatMemberActionSheet({
                           disabled={submitting}
                           onClick={() => handleAction(onTransferHost)}
                         >
-                          방장 위임하기
+                          {t("membersExtra.delegateHost")}
                         </DarkButton>
                       )}
                     </OpenChatPrimaryActions>
@@ -98,7 +100,7 @@ export default function ChatMemberActionSheet({
                           disabled={submitting}
                           onClick={() => handleAction(onKickUser)}
                         >
-                          강퇴시키기
+                          {t("membersExtra.kickUser")}
                         </DangerActionButton>
                       )}
                       <DangerActionButton
@@ -107,10 +109,10 @@ export default function ChatMemberActionSheet({
                         onClick={() => handleAction(onBlockUser)}
                       >
                         {isBlocked
-                          ? "차단됨"
+                          ? t("membersExtra.blocked")
                           : submitting
-                            ? "처리 중..."
-                            : "차단하기"}
+                            ? t("common.processing")
+                            : t("membersExtra.blockUser")}
                       </DangerActionButton>
                     </DangerActionList>
                   </>
@@ -122,10 +124,10 @@ export default function ChatMemberActionSheet({
                       onClick={() => handleAction(onBlockUser)}
                     >
                       {isBlocked
-                        ? "차단됨"
+                        ? t("membersExtra.blocked")
                         : submitting
-                          ? "처리 중..."
-                          : "차단하기"}
+                          ? t("common.processing")
+                          : t("membersExtra.blockUser")}
                     </BlockButton>
                     <PrimaryButton
                       type="button"
@@ -135,7 +137,7 @@ export default function ChatMemberActionSheet({
                         onRequestStudentIdDisclosure?.();
                       }}
                     >
-                      {submitting ? "처리 중..." : "학번 공유하기"}
+                      {submitting ? t("common.processing") : t("membersExtra.shareStudentId")}
                     </PrimaryButton>
                   </ProfileActionRow>
                 )}
@@ -160,9 +162,9 @@ export default function ChatMemberActionSheet({
           <Sheet>
             <Handle />
             <SheetBody>
-              <Drawer.Title>1:1 채팅 만들기</Drawer.Title>
+              <Drawer.Title>{t("membersExtra.createDirectChatTitle")}</Drawer.Title>
               <Drawer.Description>
-                {selectedUser.nickname}님과 1:1 채팅을 시작합니다.
+                {t("membersExtra.createDirectChatDesc", { name: selectedUser.nickname })}
               </Drawer.Description>
               <PrimaryButton
                 disabled={submitting}
@@ -178,7 +180,7 @@ export default function ChatMemberActionSheet({
                   }
                 }}
               >
-                {submitting ? "생성 중..." : "만들기"}
+                {submitting ? t("memberSheetExtra.creating") : t("memberSheetExtra.create")}
               </PrimaryButton>
             </SheetBody>
           </Sheet>

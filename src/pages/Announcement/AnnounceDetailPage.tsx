@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { deleteAnnouncement } from "@/apis/announcements";
 import { useAnnouncementDetail } from "@/queries/announcements";
@@ -22,6 +23,7 @@ import { appBridge } from "@/utils/appBridgeAdapter";
 import RichTextViewer from "@/components/common/Viewer/RichTextViewer";
 
 export default function AnnounceDetailPage() {
+  const { t } = useTranslation("board");
   const { boardId } = useParams<{ boardId: string }>();
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -59,8 +61,8 @@ export default function AnnounceDetailPage() {
   }, [boardId]);
 
   useEffect(() => {
-    if (isError) alert("공지사항을 불러오는 데 실패했습니다.");
-  }, [isError]);
+    if (isError) alert(t("announcement.loadFailed"));
+  }, [isError, t]);
 
   // 상세 조회 추적 (공지당 한 번)
   const trackedIdRef = useRef<number | null>(null);
@@ -72,14 +74,14 @@ export default function AnnounceDetailPage() {
 
   const handleDelete = async () => {
     if (!boardId) return;
-    if (!window.confirm("정말 삭제하시겠습니까?")) return;
+    if (!window.confirm(t("announcement.deleteConfirm"))) return;
 
     try {
       await deleteAnnouncement(Number(boardId));
-      alert("삭제되었습니다.");
+      alert(t("announcement.deletedAlert"));
       navigate(-1);
     } catch {
-      alert("삭제에 실패했습니다.");
+      alert(t("announcement.deleteFailed"));
     }
   };
 
@@ -87,7 +89,7 @@ export default function AnnounceDetailPage() {
     // 기본 메뉴 (수정/삭제)
     const baseMenuItems = [
       {
-        label: "수정하기",
+        label: t("announcement.editMenu"),
         onClick: () => {
           navigate(`/announcements/write?id=${boardId}`, {
             state: { announce, announceFiles: images },
@@ -95,7 +97,7 @@ export default function AnnounceDetailPage() {
         },
       },
       {
-        label: "삭제하기",
+        label: t("announcement.deleteMenu"),
         onClick: handleDelete,
       },
     ];
@@ -104,7 +106,7 @@ export default function AnnounceDetailPage() {
     const optionalItems = announce?.link
       ? [
           {
-            label: "생활원 홈페이지에서 보기",
+            label: t("announcement.viewOnDormWeb"),
             onClick: () => window.open(announce.link, "_blank"),
           },
         ]
@@ -116,10 +118,10 @@ export default function AnnounceDetailPage() {
       : optionalItems;
 
     return {
-      title: "공지사항 상세",
+      title: t("announcement.detailTitle"),
       menuItems: menuItems.length > 0 ? menuItems : null, // 메뉴가 없으면 null 처리
     };
-  }, [announce, images, isAdmin, navigate, handleDelete, boardId]); // 의존성 배열에 모두 추가
+  }, [announce, images, isAdmin, navigate, handleDelete, boardId, t]); // 의존성 배열에 모두 추가
 
   /* 3. 헤더 주입 */
   useSetHeader(headerConfig);
@@ -138,13 +140,13 @@ export default function AnnounceDetailPage() {
       {/*<ScrollArea>*/}
       <Content>
         {isLoading ? (
-          <LoadingSpinner message="공지사항을 불러오는 중..." />
+          <LoadingSpinner message={t("announcement.loadingDetail")} />
         ) : announce ? (
           <>
             <TitleArea>
               <Title>{announce.title}</Title>
               <NoticeTagWrapper>
-                {announce.emergency && <UrgentBadge>긴급</UrgentBadge>}
+                {announce.emergency && <UrgentBadge>{t("announcement.urgent")}</UrgentBadge>}
                 <TypeBadge type={announce.announcementType}>
                   {getLabelByValue(announce.announcementType)}
                 </TypeBadge>
@@ -154,7 +156,7 @@ export default function AnnounceDetailPage() {
             <UserInfo>
               <UserText>
                 <Nickname>{announce.writer}</Nickname>
-                <Date>{announce?.createdDate || "날짜 불러오는 중..."}</Date>
+                <Date>{announce?.createdDate || t("announcement.loadingDate")}</Date>
               </UserText>
             </UserInfo>
             <GrayDivider margin={"16px 0"} />
@@ -169,7 +171,7 @@ export default function AnnounceDetailPage() {
                 >
                   <img
                     src={images[currentImage].filePath}
-                    alt={`공지사항 이미지 ${currentImage + 1}`}
+                    alt={t("announcement.imageAlt", { index: currentImage + 1 })}
                     style={{
                       width: "100%",
                       height: "100%",
@@ -195,7 +197,7 @@ export default function AnnounceDetailPage() {
             <RichTextViewer content={announce.content} />
           </>
         ) : (
-          <EmptyMessage message="공지사항을 불러올 수 없습니다." />
+          <EmptyMessage message={t("announcement.emptyDetail")} />
         )}
       </Content>
       {/*</ScrollArea>*/}
@@ -209,7 +211,7 @@ export default function AnnounceDetailPage() {
           <img
             src={previewUrl || undefined}
             style={{ maxWidth: "100%" }}
-            alt="미리보기"
+            alt={t("announcement.previewAlt")}
           />
         </div>
       </CommonBottomSheet>

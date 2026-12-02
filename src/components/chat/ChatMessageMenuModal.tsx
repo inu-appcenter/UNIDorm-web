@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import styled, { keyframes } from "styled-components";
+import { useTranslation } from "react-i18next";
 
 export interface ChatMessageMenuProps {
   open: boolean;
@@ -33,6 +34,7 @@ export default function ChatMessageMenuModal({
   onEdit,
   onReport,
 }: ChatMessageMenuProps) {
+  const { t } = useTranslation("chat");
   const menuRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState<{ top: number; left: number }>({
     top: 0,
@@ -98,7 +100,7 @@ export default function ChatMessageMenuModal({
               onClose();
             }}
           >
-            답장
+            {t("common.reply")}
           </MenuItem>
         ) : isMyMessage ? (
           <>
@@ -109,7 +111,7 @@ export default function ChatMessageMenuModal({
                 onClose();
               }}
             >
-              답장
+              {t("common.reply")}
             </MenuItem>
             <Divider />
             <MenuItem
@@ -119,7 +121,7 @@ export default function ChatMessageMenuModal({
                 onClose();
               }}
             >
-              삭제
+              {t("common.delete")}
             </MenuItem>
             {!isImageMessage && (
               <>
@@ -131,7 +133,7 @@ export default function ChatMessageMenuModal({
                     onClose();
                   }}
                 >
-                  수정
+                  {t("common.edit")}
                 </MenuItem>
               </>
             )}
@@ -145,7 +147,7 @@ export default function ChatMessageMenuModal({
                 onClose();
               }}
             >
-              답장
+              {t("common.reply")}
             </MenuItem>
             <Divider />
             <MenuItem
@@ -155,7 +157,7 @@ export default function ChatMessageMenuModal({
                 onClose();
               }}
             >
-              신고
+              {t("common.report")}
             </MenuItem>
           </>
         )}

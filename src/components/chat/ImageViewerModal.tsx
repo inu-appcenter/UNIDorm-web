@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   imageUrl: string | null;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export default function ImageViewerModal({ imageUrl, onClose }: Props) {
+  const { t } = useTranslation("chat");
   if (!imageUrl) return null;
 
   return (
@@ -16,12 +18,12 @@ export default function ImageViewerModal({ imageUrl, onClose }: Props) {
           e.stopPropagation();
           onClose();
         }}
-        aria-label="닫기"
+        aria-label={t("common.close")}
       >
         <X size={22} color="#ffffff" />
       </CloseButton>
       <ImageContainer onClick={(e) => e.stopPropagation()}>
-        <FullImage src={imageUrl} alt="확대 이미지" />
+        <FullImage src={imageUrl} alt={t("common.enlargedImageAlt")} />
       </ImageContainer>
     </Overlay>
   );

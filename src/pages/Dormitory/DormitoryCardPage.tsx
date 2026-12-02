@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import i18n from "@/i18n";
 import styled, { keyframes } from "styled-components";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { mixpanelTrack } from "@/utils/mixpanel";
@@ -101,30 +102,45 @@ function toImageSrc(base64?: string): string | null {
   return `data:image/bmp;base64,${clean}`;
 }
 
-function mapDormitoryType(code?: string): string {
+function mapDormitoryType(
+  code?: string,
+  translate: (key: string) => string = (k) => i18n.t(k) as string,
+): string {
   if (!code) return "";
   const trimmed = code.trim();
   switch (trimmed) {
     case "01":
-      return "제1기숙사";
+      return translate("dormitory:card.dormNames.1");
     case "02":
-      return "제2기숙사";
+      return translate("dormitory:card.dormNames.2");
     case "03":
-      return "제2기숙사(BTL)";
+      return translate("dormitory:card.dormNames.2_btl");
     case "04":
-      return "제3기숙사";
+      return translate("dormitory:card.dormNames.3");
     case "05":
-      return "제3기숙사(BTL)";
+      return translate("dormitory:card.dormNames.3_btl");
     default:
       return trimmed;
   }
 }
 
-function mapGrade(val?: string): string {
+function mapGrade(
+  val?: string,
+  translate: (key: string, options?: Record<string, unknown>) => string = (
+    k,
+    o,
+  ) => (o ? i18n.t(k, o) : i18n.t(k)) as string,
+): string {
   if (!val) return "";
   const trimmed = val.trim();
-  if (trimmed.endsWith("학년")) return trimmed;
-  if (/^\d+$/.test(trimmed)) return `${trimmed}학년`;
+  if (trimmed.endsWith("학년")) {
+    return translate("dormitory:card.gradeUnit", {
+      grade: trimmed.replace(/학년$/, ""),
+    });
+  }
+  if (/^\d+$/.test(trimmed)) {
+    return translate("dormitory:card.gradeUnit", { grade: trimmed });
+  }
   return trimmed;
 }
 
@@ -143,14 +159,22 @@ function mapInOutStatus(code?: string): string {
   }
 }
 
-function formatSemesterTerm(term?: string): string {
+function formatSemesterTerm(
+  term?: string,
+  translate: (key: string, options?: Record<string, unknown>) => string = (
+    k,
+    o,
+  ) => (o ? i18n.t(k, o) : i18n.t(k)) as string,
+): string {
   if (!term) return "";
   const trimmed = term.trim();
-  if (trimmed === "10" || trimmed === "1") return "1학기";
-  if (trimmed === "20" || trimmed === "2") return "2학기";
-  if (trimmed === "30" || trimmed === "3") return "여름학기";
-  if (trimmed === "40" || trimmed === "4") return "겨울학기";
-  return trimmed.endsWith("학기") ? trimmed : `${trimmed}학기`;
+  if (trimmed === "10" || trimmed === "1") return translate("dormitory:card.semesters.10");
+  if (trimmed === "20" || trimmed === "2") return translate("dormitory:card.semesters.20");
+  if (trimmed === "30" || trimmed === "3") return translate("dormitory:card.semesters.30");
+  if (trimmed === "40" || trimmed === "4") return translate("dormitory:card.semesters.40");
+  return trimmed.endsWith("학기")
+    ? translate("dormitory:card.semesters.suffix", { term: trimmed.replace(/학기$/, "") })
+    : translate("dormitory:card.semesters.suffix", { term: trimmed });
 }
 
 export function normalizeSemesterTerm(term?: string): string {
@@ -317,35 +341,48 @@ export interface NonResidentReasonDetail {
 }
 
 export function resolveNonResidentReasonDetail(
-  evaluation: ResidentEvaluationResult
+  evaluation: ResidentEvaluationResult,
+  translate: (key: string, options?: Record<string, unknown>) => string = (
+    k,
+    o,
+  ) => (o ? i18n.t(k, o) : i18n.t(k)) as string,
 ): NonResidentReasonDetail {
   const { isPastRecord, isExplicitlyTerminated, hasValidDormAssignment, lastHistory } = evaluation;
 
   // 1) 과거 학기 기록만 남아 있는 경우 (상위는 '배정 내역 없음', 세부 사유로 이전 거주 안내)
   if (isPastRecord) {
     const formattedTerm = lastHistory
-      ? `${lastHistory.year ? `${lastHistory.year}학년도 ` : ""}${formatSemesterTerm(lastHistory.term)}`
-      : "이전 학기";
+      ? `${lastHistory.year ? `${translate("dormitory:card.yearSuffix", { year: lastHistory.year })} ` : ""}${formatSemesterTerm(lastHistory.term, translate)}`
+      : translate("dormitory:card.nonResident.prevTerm");
     return {
       type: "PAST_RECORD",
-      badgeLabel: "이전 학기 거주",
+      badgeLabel: translate("dormitory:card.nonResident.pastBadge"),
       badgeStatus: "02",
-      title: "이번 학기 기숙사 배정 내역이 없어요",
-      description: `학교 포털에 ${formattedTerm} 거주 기록만 남아 있어 이번 학기 사생증을 발급할 수 없어요.`,
-      statusSummary: `${formattedTerm} 거주 후 퇴사`,
+      title: translate("dormitory:card.nonResident.pastTitle"),
+      description: translate("dormitory:card.nonResident.pastDesc", {
+        term: formattedTerm,
+      }),
+      statusSummary: translate("dormitory:card.nonResident.pastSummary", {
+        term: formattedTerm,
+      }),
     };
   }
 
   // 2) 이번 학기 퇴사 처리된 경우
   if (isExplicitlyTerminated) {
-    const termType = evaluation.rawStatus === "03" ? "중도퇴사" : "정규퇴사";
+    const termType =
+      evaluation.rawStatus === "03"
+        ? translate("dormitory:card.nonResident.midtermCheckOut")
+        : translate("dormitory:card.nonResident.regularCheckOut");
     return {
       type: "TERMINATED",
       badgeLabel: termType,
       badgeStatus: "02",
-      title: "기숙사 퇴사 처리가 완료되었어요",
-      description: "이번 학기 퇴사 기록이 확인되어 모바일 사생증 이용 권한이 종료되었어요.",
-      statusSummary: `${termType} 완료`,
+      title: translate("dormitory:card.nonResident.terminatedTitle"),
+      description: translate("dormitory:card.nonResident.terminatedDesc"),
+      statusSummary: translate("dormitory:card.nonResident.terminatedSummary", {
+        type: termType,
+      }),
     };
   }
 
@@ -353,21 +390,21 @@ export function resolveNonResidentReasonDetail(
   if (!hasValidDormAssignment) {
     return {
       type: "UNASSIGNED",
-      badgeLabel: "배정 정보 없음",
+      badgeLabel: translate("dormitory:card.nonResident.unassignedBadge"),
       badgeStatus: "default",
-      title: "이번 학기 기숙사 배정 내역이 없어요",
-      description: "학교 포털에 호실 배정이나 사생 번호가 등록되지 않은 상태예요.",
-      statusSummary: "배정 정보 없음",
+      title: translate("dormitory:card.nonResident.unassignedTitle"),
+      description: translate("dormitory:card.nonResident.unassignedDesc"),
+      statusSummary: translate("dormitory:card.nonResident.unassignedBadge"),
     };
   }
 
   return {
     type: "UNKNOWN",
-    badgeLabel: "비사생",
+    badgeLabel: translate("dormitory:card.nonResident.unknownBadge"),
     badgeStatus: "default",
-    title: "현재 입사 중인 사생이 아니에요",
-    description: "이번 학기 기숙사에 정규 입사한 사생만 모바일 사생증을 이용할 수 있어요.",
-    statusSummary: "사생 정보 미확인",
+    title: translate("dormitory:card.nonResident.unknownTitle"),
+    description: translate("dormitory:card.nonResident.unknownDesc"),
+    statusSummary: translate("dormitory:card.nonResident.unknownSummary"),
   };
 }
 
@@ -936,39 +973,40 @@ export default function MobileDormitoryCardPage() {
 
   // 학기가 만료된 경우 만료 안내 화면 표출
   if (!isInitialLoading && hasValidData && isSemesterExpired) {
+    const translateDorm = (k: string, o?: Record<string, unknown>) =>
+      (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string;
     return (
       <PageContainer as="main" $isScrollable>
         <NonResidentWrapper>
           <NonResidentCard as="section">
-            <NonResidentTitle>사생증 이용 기간이 만료되었어요</NonResidentTitle>
-            <NonResidentDesc>
-              새로운 학기가 시작되었어요. 최신 사생 정보로 갱신해 주세요.
-            </NonResidentDesc>
+            <NonResidentTitle>{t("card.expiredTitle")}</NonResidentTitle>
+            <NonResidentDesc>{t("card.expiredDesc")}</NonResidentDesc>
 
             <HistorySummaryBox>
               <HistorySummaryHeader>
-                <HistorySummaryTitle>만료된 사생증 정보</HistorySummaryTitle>
-                <HistoryStatusBadge $status="02">만료됨</HistoryStatusBadge>
+                <HistorySummaryTitle>{t("card.expiredBoxTitle")}</HistorySummaryTitle>
+                <HistoryStatusBadge $status="02">{t("card.expiredBadge")}</HistoryStatusBadge>
               </HistorySummaryHeader>
               <HistorySummaryDetail>
                 <HistoryItem>
-                  <span className="label">발급 학기</span>
+                  <span className="label">{t("card.issuedTermLabel")}</span>
                   <span className="value">
-                    {year ? `${year}학년도 ` : ""}
-                    {formatSemesterTerm(term) || "-"}
+                    {year ? `${t("card.yearSuffix", { year })} ` : ""}
+                    {formatSemesterTerm(term, translateDorm) || "-"}
                   </span>
                 </HistoryItem>
                 {resolvedDormType && resolvedDormType !== "-" && (
                   <HistoryItem>
-                    <span className="label">기숙사</span>
+                    <span className="label">{t("card.dormitory")}</span>
                     <span className="value">{resolvedDormType}</span>
                   </HistoryItem>
                 )}
                 {roomNumber && (
                   <HistoryItem>
-                    <span className="label">호실</span>
+                    <span className="label">{t("card.roomLabel")}</span>
                     <span className="value">
-                      {roomNumber}호 {bedNumber ? `(${bedNumber})` : ""}
+                      {t("card.roomUnit", { room: roomNumber.replace(/호$/, "") })}{" "}
+                      {bedNumber ? `(${bedNumber})` : ""}
                     </span>
                   </HistoryItem>
                 )}
@@ -984,7 +1022,7 @@ export default function MobileDormitoryCardPage() {
                   setIsForceOnboarding(true);
                 }}
               >
-                최신 사생증으로 갱신하기
+                {t("card.renewBtn")}
               </CapsuleButton>
 
               <CapsuleButton
@@ -996,7 +1034,7 @@ export default function MobileDormitoryCardPage() {
                 <RefreshIconWrapper $isSpinning={isRefreshing}>
                   <RotateCw size={16} />
                 </RefreshIconWrapper>
-                <span>{isRefreshing ? "기숙사 정보 동기화 중..." : "새로고침"}</span>
+                <span>{isRefreshing ? t("card.syncingBtn") : t("card.refreshButton")}</span>
               </CapsuleButton>
 
               <CapsuleButton
@@ -1007,14 +1045,12 @@ export default function MobileDormitoryCardPage() {
                   navigate(PATHS.HOME);
                 }}
               >
-                홈으로 돌아가기
+                {t("card.homeBtn")}
               </CapsuleButton>
             </ButtonGroupColumn>
           </NonResidentCard>
 
-          <FootnoteNotice>
-            새 학기 입사 처리가 완료된 경우 [최신 사생증으로 갱신하기]를 누르면 새 학기 사생증이 발급돼요.
-          </FootnoteNotice>
+          <FootnoteNotice>{t("card.expiredFootnote")}</FootnoteNotice>
         </NonResidentWrapper>
       </PageContainer>
     );
@@ -1022,7 +1058,9 @@ export default function MobileDormitoryCardPage() {
 
   // 현재 기숙사생이 아니거나 과거 퇴사자 데이터인 경우 안내 화면 표출
   if (!isInitialLoading && !isCurrentlyResident) {
-    const reasonDetail = resolveNonResidentReasonDetail(residentEvaluation);
+    const translateDorm = (k: string, o?: Record<string, unknown>) =>
+      (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string;
+    const reasonDetail = resolveNonResidentReasonDetail(residentEvaluation, translateDorm);
 
     return (
       <PageContainer as="main" $isScrollable>
@@ -1033,27 +1071,28 @@ export default function MobileDormitoryCardPage() {
 
             <HistorySummaryBox>
               <HistorySummaryHeader>
-                <HistorySummaryTitle>포털 확인 정보</HistorySummaryTitle>
+                <HistorySummaryTitle>{t("card.portalCheckedTitle")}</HistorySummaryTitle>
                 <HistoryStatusBadge $status={reasonDetail.badgeStatus}>
                   {reasonDetail.badgeLabel}
                 </HistoryStatusBadge>
               </HistorySummaryHeader>
               <HistorySummaryDetail>
                 <HistoryItem>
-                  <span className="label">판정 사유</span>
+                  <span className="label">{t("card.reasonLabel")}</span>
                   <span className="value">{reasonDetail.statusSummary}</span>
                 </HistoryItem>
                 {lastHistory?.year && (
                   <HistoryItem>
-                    <span className="label">최근 거주 학기</span>
+                    <span className="label">{t("card.recentTermLabel")}</span>
                     <span className="value">
-                      {lastHistory.year}학년도 {formatSemesterTerm(lastHistory.term)}
+                      {t("card.yearSuffix", { year: lastHistory.year })}{" "}
+                      {formatSemesterTerm(lastHistory.term, translateDorm)}
                     </span>
                   </HistoryItem>
                 )}
                 {lastHistory?.dormitoryType && (
                   <HistoryItem>
-                    <span className="label">기숙사</span>
+                    <span className="label">{t("card.dormitory")}</span>
                     <DormitoryBadge
                       dormType={mapDormitoryType(lastHistory.dormitoryType)}
                       variant="subtle"
@@ -1063,7 +1102,7 @@ export default function MobileDormitoryCardPage() {
                 )}
                 {lastHistory?.checkOutDate && (
                   <HistoryItem>
-                    <span className="label">퇴사 일자</span>
+                    <span className="label">{t("card.checkOutDateLabel")}</span>
                     <span className="value">{lastHistory.checkOutDate}</span>
                   </HistoryItem>
                 )}
@@ -1073,20 +1112,20 @@ export default function MobileDormitoryCardPage() {
             <ActionGuideBox>
               <GuideStep>
                 <StepBadge>1</StepBadge>
-                <StepText>학교 포털(ERP) 사생정보조회에서 이번 학기 호실 배정과 입사 상태가 정상인지 먼저 확인해 주세요.</StepText>
+                <StepText>{t("card.guideStep1")}</StepText>
               </GuideStep>
               <GuideStep>
                 <StepBadge>2</StepBadge>
                 <StepText>
-                  포털에서는 정상 입사로 나오는데 사생증이 발급되지 않는다면,{" "}
+                  {t("card.guideStep2Prefix")}
                   <InquiryLink
                     href="https://forms.gle/PGkiDutmmT8gzddF7"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    마이페이지 1:1 문의
+                    {t("card.guideStep2Link")}
                   </InquiryLink>
-                  를 통해 유니돔 팀으로 문의해 주세요.
+                  {t("card.guideStep2Suffix")}
                 </StepText>
               </GuideStep>
             </ActionGuideBox>
@@ -1100,7 +1139,7 @@ export default function MobileDormitoryCardPage() {
                   setIsForceOnboarding(true);
                 }}
               >
-                사생증 다시 발급하기
+                {t("card.reissueBtn")}
               </CapsuleButton>
 
               <CapsuleButton
@@ -1112,7 +1151,7 @@ export default function MobileDormitoryCardPage() {
                 <RefreshIconWrapper $isSpinning={isRefreshing}>
                   <RotateCw size={16} />
                 </RefreshIconWrapper>
-                <span>{isRefreshing ? "기숙사 정보 동기화 중..." : "새로고침"}</span>
+                <span>{isRefreshing ? t("card.syncingBtn") : t("card.refreshButton")}</span>
               </CapsuleButton>
 
               <CapsuleButton
@@ -1123,14 +1162,12 @@ export default function MobileDormitoryCardPage() {
                   navigate(PATHS.HOME);
                 }}
               >
-                홈으로 돌아가기
+                {t("card.homeBtn")}
               </CapsuleButton>
             </ButtonGroupColumn>
           </NonResidentCard>
 
-          <FootnoteNotice>
-            방금 입사 처리가 되었거나 호실 배정이 변경되었다면 [사생증 다시 발급하기] 또는 [새로고침]을 눌러 최신 정보를 확인해 주세요.
-          </FootnoteNotice>
+          <FootnoteNotice>{t("card.nonResidentFootnote")}</FootnoteNotice>
         </NonResidentWrapper>
       </PageContainer>
     );
@@ -1140,7 +1177,7 @@ export default function MobileDormitoryCardPage() {
     <PageContainer as="main">
       <CardWrapper as="section" data-mp-mask="true">
         {isPreviewMode && (
-          <PreviewBadge>PC 브라우저 개발 미리보기 모드 (?preview=true)</PreviewBadge>
+          <PreviewBadge>{t("card.previewBadge")}</PreviewBadge>
         )}
         <MobileDormitoryCard
           fullscreen
@@ -1148,7 +1185,7 @@ export default function MobileDormitoryCardPage() {
           englishName={englishName}
           studentId={studentId}
           department={department}
-          grade={grade}
+          grade={mapGrade(grade, (k, o) => (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string)}
           photoSrc={photoSrc}
           dormitoryType={resolvedDormType}
           dormitoryBuilding={resolvedDormBuilding}
@@ -1162,16 +1199,20 @@ export default function MobileDormitoryCardPage() {
         <SyncInfoBar>
           <SyncTimeWrapper>
             <Clock size={12} color="var(--content-tertiary, #8B95A1)" />
-            <span>최근 동기화 {lastSyncTimeText || "확인 중..."}</span>
+            <span>
+              {t("card.lastSyncPrefix", {
+                time: lastSyncTimeText || t("card.checkingSync"),
+              })}
+            </span>
           </SyncTimeWrapper>
           <SyncInlineButton
             type="button"
             disabled={isRefreshing}
             onClick={handleRefresh}
-            aria-label="사생증 정보 새로고침"
+            aria-label={t("card.refreshAriaLabel")}
           >
             <RotateCw size={12} className={isRefreshing ? "spin-icon" : ""} />
-            <span>{isRefreshing ? "동기화 중..." : "새로고침"}</span>
+            <span>{isRefreshing ? t("card.syncingShort") : t("card.refreshButton")}</span>
           </SyncInlineButton>
         </SyncInfoBar>
       </CardWrapper>
@@ -1182,12 +1223,12 @@ export default function MobileDormitoryCardPage() {
         dormInfo?.pledge &&
         !isPledgeConsented(dormInfo.pledge.consentStatus) && (
           <PledgeNoticeBar>
-            <PledgeNoticeText>입사서약서를 아직 제출하지 않았어요</PledgeNoticeText>
+            <PledgeNoticeText>{t("card.pledgeNotice")}</PledgeNoticeText>
             <PledgeActionButton
               type="button"
               onClick={() => navigate(`${PATHS.DORMITORY_INFO}?tab=pledge`)}
             >
-              제출하기
+              {t("card.pledgeSubmitShort")}
             </PledgeActionButton>
           </PledgeNoticeBar>
         )}
@@ -1200,7 +1241,7 @@ export default function MobileDormitoryCardPage() {
             navigate(PATHS.DORMITORY_INFO);
           }}
         >
-          <span>사생정보조회(학생)</span>
+          <span>{t("card.viewStudentInfoBtn")}</span>
           <ChevronRight size={18} color="var(--interactive-primary, #3182F6)" />
         </DormitoryInfoButton>
       </BottomButtonWrapper>

@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import arrowright from "../../assets/arrow-right.svg";
 import FormContent from "./FormContent.tsx";
 import { useNavigate } from "react-router-dom";
@@ -17,8 +18,9 @@ interface FormCardProps {
 const FormCard = ({
   SurveySummary,
   miniView = true,
-  buttonText = "상세 보기",
+  buttonText,
 }: FormCardProps) => {
+  const { t } = useTranslation("board");
   const navigate = useNavigate();
   const { tokenInfo } = useUserStore();
   const isLoggedIn = Boolean(tokenInfo.accessToken);
@@ -28,23 +30,16 @@ const FormCard = ({
   const ButtonText = () => {
     if (currentStatus === "진행 중") {
       if (SurveySummary.hasSubmitted) {
-        return "제출 완료";
+        return t("form.card.submitted");
       }
-      return "상세 보기";
+      return t("form.card.viewDetail");
     }
-    // else if (currentStatus === "마감") {
-    //   return "마감";
-    // } else if (currentStatus === "진행 전") {
-    //   return "진행 전";
-    // }
-    else {
-      return buttonText;
-    }
+    return buttonText ?? t("form.card.viewDetail");
   };
 
   const handleCardClick = () => {
     if (!isLoggedIn) {
-      alert("로그인 후 사용할 수 있습니다.");
+      alert(t("form.card.loginRequired"));
       navigate("/login");
       return;
     }
