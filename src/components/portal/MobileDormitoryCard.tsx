@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import { useTranslation } from "react-i18next";
 import { User } from "lucide-react";
+import i18n from "@/i18n";
 import DormitoryBadge from "@/components/common/DormitoryBadge";
 
 export interface MobileDormitoryCardProps {
@@ -32,7 +33,13 @@ interface DormitoryTheme {
  * 사생번호 뒤 4자리(3자리 호수, 1자리 침대번호) 파싱
  * 예: 24013041 -> room: 304호, bed: 1번 침대
  */
-export function parseDormRoomAndBed(studentDormNo?: string): { room: string; bed: string } | null {
+export function parseDormRoomAndBed(
+  studentDormNo?: string,
+  translate: (key: string, options?: Record<string, unknown>) => string = (
+    key,
+    options,
+  ) => i18n.t(key, options) as string,
+): { room: string; bed: string } | null {
   if (!studentDormNo) return null;
   const clean = studentDormNo.trim();
   if (clean.length < 4 || clean === "-") return null;
@@ -44,15 +51,19 @@ export function parseDormRoomAndBed(studentDormNo?: string): { room: string; bed
   if (!roomPart || !bedPart) return null;
 
   return {
-    room: `${roomPart}호`,
-    bed: `${bedPart}번 침대`,
+    room: translate("dormitory:card.roomUnit", { room: roomPart }),
+    bed: translate("dormitory:card.bedUnit", { bed: bedPart }),
   };
 }
 
 /**
  * 1, 2, 3 기숙사별 고유 색상 테마 계산
  */
-function resolveDormitoryTheme(dormType?: string, dormBuilding?: string): DormitoryTheme {
+function resolveDormitoryTheme(
+  dormType?: string,
+  dormBuilding?: string,
+  translate: (key: string) => string = (key) => i18n.t(key) as string,
+): DormitoryTheme {
   const combined = `${dormType || ""} ${dormBuilding || ""}`.trim();
 
   // 미배정 또는 데이터 없음
@@ -74,7 +85,7 @@ function resolveDormitoryTheme(dormType?: string, dormBuilding?: string): Dormit
     combined.includes("B동")
   ) {
     return {
-      name: "제2기숙사",
+      name: translate("dormitory:card.dormNames.2"),
       boxBg: "var(--bg-subtle)",
       boxBorder: "var(--border-default)",
     };
@@ -83,7 +94,7 @@ function resolveDormitoryTheme(dormType?: string, dormBuilding?: string): Dormit
   // 제3기숙사 (BTL)
   if (combined.includes("04") || combined.includes("05") || combined.includes("3기숙사") || combined.includes("제3")) {
     return {
-      name: "제3기숙사(BTL)",
+      name: translate("dormitory:card.dormNames.3_btl"),
       boxBg: "var(--bg-subtle)",
       boxBorder: "var(--border-default)",
     };
@@ -91,7 +102,7 @@ function resolveDormitoryTheme(dormType?: string, dormBuilding?: string): Dormit
 
   // 제1기숙사
   return {
-    name: "제1기숙사",
+    name: translate("dormitory:card.dormNames.1"),
     boxBg: "var(--bg-subtle)",
     boxBorder: "var(--border-default)",
   };
@@ -100,14 +111,22 @@ function resolveDormitoryTheme(dormType?: string, dormBuilding?: string): Dormit
 /**
  * 학기 코드 변환 (10 -> 1학기, 20 -> 2학기)
  */
-function formatSemesterTerm(term?: string): string {
+function formatSemesterTerm(
+  term?: string,
+  translate: (key: string, options?: Record<string, unknown>) => string = (
+    key,
+    options,
+  ) => i18n.t(key, options) as string,
+): string {
   if (!term) return "";
   const trimmed = term.trim();
-  if (trimmed === "10" || trimmed === "1") return "1학기";
-  if (trimmed === "20" || trimmed === "2") return "2학기";
-  if (trimmed === "30") return "여름학기";
-  if (trimmed === "40") return "겨울학기";
-  return trimmed.endsWith("학기") ? trimmed : `${trimmed}학기`;
+  if (trimmed === "10" || trimmed === "1") return translate("dormitory:card.semesters.10");
+  if (trimmed === "20" || trimmed === "2") return translate("dormitory:card.semesters.20");
+  if (trimmed === "30") return translate("dormitory:card.semesters.30");
+  if (trimmed === "40") return translate("dormitory:card.semesters.40");
+  return trimmed.endsWith("학기")
+    ? translate("dormitory:card.semesters.suffix", { term: trimmed.replace(/학기$/, "") })
+    : translate("dormitory:card.semesters.suffix", { term: trimmed });
 }
 
 export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
@@ -149,8 +168,8 @@ export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
   }, []);
 
   const theme = useMemo(
-    () => resolveDormitoryTheme(dormitoryType, dormitoryBuilding),
-    [dormitoryType, dormitoryBuilding]
+    () => resolveDormitoryTheme(dormitoryType, dormitoryBuilding, (k) => t(k.replace(/^dormitory:/, ""))),
+    [dormitoryType, dormitoryBuilding, t]
   );
 
   const dormitoryDisplayName = useMemo(() => {
@@ -165,28 +184,40 @@ export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
     // 2) 건물명만 있는 경우 ("A동" -> "제2기숙사 A동")
     if (rawBuilding) {
       if (rawBuilding.includes("A동") || rawBuilding.includes("B동")) {
-        return `제2기숙사 ${rawBuilding}`;
+        return `${t("card.dormNames.2")} ${rawBuilding}`;
       }
       return rawBuilding;
     }
     // 3) 기숙사명만 있는 경우
     if (rawType) return rawType;
     return theme.name !== "-" ? theme.name : "-";
-  }, [dormitoryType, dormitoryBuilding, theme.name]);
+  }, [dormitoryType, dormitoryBuilding, theme.name, t]);
 
   const roomBedInfo = useMemo(() => {
-    const parsed = parseDormRoomAndBed(studentDormNo);
+    const parsed = parseDormRoomAndBed(studentDormNo, (k, o) =>
+      t(k.replace(/^dormitory:/, ""), o)
+    );
     if (parsed) return parsed;
     if (roomNumber && bedNumber) {
-      const roomFormatted = roomNumber.endsWith("호") ? roomNumber : `${roomNumber}호`;
-      const bedFormatted = bedNumber.endsWith("번 침대") ? bedNumber : `${bedNumber}번 침대`;
-      return { room: roomFormatted, bed: bedFormatted };
+      const cleanRoom = roomNumber.replace(/호$/, "");
+      const cleanBed = bedNumber.replace(/번 침대$/, "");
+      return {
+        room: t("card.roomUnit", { room: cleanRoom }),
+        bed: t("card.bedUnit", { bed: cleanBed }),
+      };
     }
     return null;
-  }, [studentDormNo, roomNumber, bedNumber]);
+  }, [studentDormNo, roomNumber, bedNumber, t]);
 
-    const formattedTerm = formatSemesterTerm(term);
-  const termDisplay = year && formattedTerm ? `${year}학년도 ${formattedTerm}` : (year ? `${year}학년도` : "");
+  const formattedTerm = formatSemesterTerm(term, (k, o) =>
+    t(k.replace(/^dormitory:/, ""), o)
+  );
+  const termDisplay =
+    year && formattedTerm
+      ? `${t("card.yearSuffix", { year })} ${formattedTerm}`
+      : year
+        ? t("card.yearSuffix", { year })
+        : "";
 
   // Apple Wallet 감성의 3D 틸트 & 홀로그램 인터랙션
   const [tilt, setTilt] = useState({ x: 0, y: 0, isTouching: false });
@@ -225,16 +256,16 @@ export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
       {/* 위조 방지: 한글 워터마크 레이어 (회색 농도 강화) */}
       <WatermarkLayer aria-hidden="true">
         <WatermarkRow>
-          인천대학교 생활원 • 모바일 사생증 • 인천대학교 생활원 • 모바일 사생증 • 인천대학교 생활원 • 모바일 사생증 •{" "}
+          {Array.from({ length: 3 }).map(() => t("card.watermark")).join(" ")}{" "}
         </WatermarkRow>
         <WatermarkRow $reverse>
-          인천대학교 생활원 • 모바일 사생증 • 인천대학교 생활원 • 모바일 사생증 • 인천대학교 생활원 • 모바일 사생증 •{" "}
+          {Array.from({ length: 3 }).map(() => t("card.watermark")).join(" ")}{" "}
         </WatermarkRow>
         <WatermarkRow>
-          인천대학교 생활원 • 모바일 사생증 • 인천대학교 생활원 • 모바일 사생증 • 인천대학교 생활원 • 모바일 사생증 •{" "}
+          {Array.from({ length: 3 }).map(() => t("card.watermark")).join(" ")}{" "}
         </WatermarkRow>
         <WatermarkRow $reverse>
-          인천대학교 생활원 • 모바일 사생증 • 인천대학교 생활원 • 모바일 사생증 • 인천대학교 생활원 • 모바일 사생증 •{" "}
+          {Array.from({ length: 3 }).map(() => t("card.watermark")).join(" ")}{" "}
         </WatermarkRow>
       </WatermarkLayer>
 

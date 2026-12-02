@@ -206,15 +206,13 @@ export default function DormitoryGuidePage() {
     const title =
       selectedFilter === "all"
         ? t("guide.pageTitle")
-        : i18n.language.startsWith("ko")
-          ? `${selectedDormLabel} 생활 안내`
-          : `${selectedDormLabel} · ${t("guide.pageTitle")}`;
+        : t("guide.pageTitleWithDorm", { dorm: selectedDormLabel });
 
     return {
       title,
       menuItems: [
         {
-          label: `기숙사 변경 (${selectedDormLabel})`,
+          label: t("guide.changeDormMenu", { dorm: selectedDormLabel }),
           onClick: () => setIsDormSheetOpen(true),
         },
       ],

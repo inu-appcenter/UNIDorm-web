@@ -83,7 +83,7 @@ export default function PortalSyncOnboarding({
 
     setIsLoading(true);
     setErrorMessage("");
-    setLoadingMessage("기기에서 안전하게 기숙사 정보를 가져오고 있어요...");
+    setLoadingMessage(t("portalSync.fetchingDorm"));
 
     try {
       // 1. 사생정보 조회
@@ -93,8 +93,7 @@ export default function PortalSyncOnboarding({
 
       if (!dormRes.success || !dormRes.data) {
         const msg =
-          dormRes.errorMessage ||
-          "포털에서 기숙사 정보를 가져오지 못했어요. 잠시 후 다시 시도해주세요.";
+          dormRes.errorMessage || t("portalSync.fetchDormFailed");
         mixpanelTrack.dormitoryCardSyncFailed({
           stage: "DORM_FETCH",
           errorCode: dormRes.errorCode || "DORM_FETCH_FAILED",
@@ -108,7 +107,7 @@ export default function PortalSyncOnboarding({
       let hasAttachedPhoto = false;
 
       // 2. 사진이나 추가 학적이 필요한 경우 학적 정보도 동기화
-      setLoadingMessage("학적 및 증명사진을 확인하고 있어요...");
+      setLoadingMessage(t("portalSync.checkingAcademic"));
       try {
         const academicRes = await fetchAcademicInfoFromApp(false);
         if (academicRes.success && academicRes.data) {
@@ -138,7 +137,8 @@ export default function PortalSyncOnboarding({
           mixpanelTrack.dormitoryCardSyncFailed({
             stage: "ACADEMIC_FETCH",
             errorCode: academicRes.errorCode || "ACADEMIC_FETCH_WARNING",
-            errorMessage: academicRes.errorMessage || "학적 동기화 건너뜀",
+            errorMessage:
+              academicRes.errorMessage || t("portalSync.academicSkipped"),
             durationMs: Date.now() - startTime,
           });
         }
@@ -164,14 +164,14 @@ export default function PortalSyncOnboarding({
         const storageMsg =
           storageErr instanceof Error
             ? storageErr.message
-            : "로컬 스토리지 저장 실패";
+            : t("portalSync.storageSaveFailed");
         mixpanelTrack.dormitoryCardSyncFailed({
           stage: "STORAGE_SAVE",
           errorCode: "STORAGE_ERROR",
           errorMessage: storageMsg,
           durationMs: Date.now() - startTime,
         });
-        throw new Error("정보를 기기에 안전하게 저장하지 못했어요.");
+        throw new Error(t("portalSync.saveDeviceFailed"));
       }
 
       // 동기화 성공 믹스패널 기록
@@ -185,9 +185,7 @@ export default function PortalSyncOnboarding({
       onSuccess();
     } catch (err: unknown) {
       const msg =
-        err instanceof Error
-          ? err.message
-          : "정보를 가져오는 중 오류가 발생했어요.";
+        err instanceof Error ? err.message : t("portalSync.genericError");
       setErrorMessage(msg);
     } finally {
       setIsLoading(false);
@@ -209,17 +207,17 @@ export default function PortalSyncOnboarding({
   const handleSubmitNewAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!studentIdInput.trim() || !passwordInput.trim()) {
-      setErrorMessage("학번과 비밀번호를 모두 입력해 주세요.");
+      setErrorMessage(t("portalSync.missingCredentials"));
       return;
     }
 
     if (!isPortalAgentAvailable()) {
-      setErrorMessage("포털 연동은 유니돔 모바일 앱 환경에서만 지원돼요.");
+      setErrorMessage(t("portalSync.appOnly"));
       return;
     }
 
     setIsLoading(true);
-    setLoadingMessage("기기 보안 영역에 저장 중...");
+    setLoadingMessage(t("portalSync.saving"));
     setErrorMessage("");
 
     try {
@@ -229,7 +227,7 @@ export default function PortalSyncOnboarding({
       );
 
       if (!saveRes.success) {
-        const errorMsg = saveRes.errorMessage || "계정 등록에 실패했어요.";
+        const errorMsg = saveRes.errorMessage || t("portalSync.linkFailed");
         mixpanelTrack.dormitoryCardSyncFailed({
           stage: "SAVE_ACCOUNT",
           errorCode: saveRes.errorCode || "SAVE_FAILED",
@@ -247,9 +245,7 @@ export default function PortalSyncOnboarding({
       await executeSync(studentIdInput.trim(), "manual_input");
     } catch (err: unknown) {
       const msg =
-        err instanceof Error
-          ? err.message
-          : "계정 저장 중 오류가 발생했어요.";
+        err instanceof Error ? err.message : t("portalSync.genericError");
       setErrorMessage(msg);
       setIsLoading(false);
       setLoadingMessage("");
@@ -261,7 +257,7 @@ export default function PortalSyncOnboarding({
       <Container>
         <LoadingCenterBox>
           <Loader2 size={32} className="spin" color="#3182F6" />
-          <LoadingText>연동 상태를 확인하고 있어요...</LoadingText>
+          <LoadingText>{t("portalSync.checkingLinked")}</LoadingText>
         </LoadingCenterBox>
       </Container>
     );
@@ -273,23 +269,19 @@ export default function PortalSyncOnboarding({
       <Container>
         <ContentArea>
           <HeaderSection>
-            <Title>유니돔 앱에서{"\n"}이용할 수 있어요</Title>
-            <Subtitle>
-              모바일 사생증 및 포털 연동은 스마트폰 보안 영역을 이용하므로 유니돔 앱 환경에서만 안전하게 지원돼요.
-            </Subtitle>
+            <Title style={{ whiteSpace: "pre-line" }}>{t("portalSync.appOnlyTitle")}</Title>
+            <Subtitle>{t("portalSync.appOnlyDesc")}</Subtitle>
           </HeaderSection>
 
           <SecurityCard>
-            <SecurityTitle>기기에서만 안전하게 처리돼요</SecurityTitle>
-            <SecurityDesc>
-              가져오는 작업은 이 기기에서만 수행되며 외부 서버로 전송되지 않아요.
-            </SecurityDesc>
+            <SecurityTitle>{t("portalSync.deviceOnlyTitle")}</SecurityTitle>
+            <SecurityDesc>{t("portalSync.deviceOnlyDesc")}</SecurityDesc>
           </SecurityCard>
         </ContentArea>
 
         <BottomActionArea>
           <CapsuleButton variant="primary" fullWidth type="button" onClick={() => openUnidormAppOrStore()}>
-            유니돔 앱으로 열기
+            {t("portalSync.openAppBtn")}
           </CapsuleButton>
         </BottomActionArea>
       </Container>

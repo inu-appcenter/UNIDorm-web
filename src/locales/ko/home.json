@@ -40,7 +40,15 @@
     "title": "생활원 일정",
     "pageTitle": "생활원 일정",
     "pageDescription": "인천대학교 생활원 각종 행사 일정이에요. 일부 일정은 횃불이 AI를 통해 공지사항을 기반으로 생성되었어요. 중요한 일정은 직접 확인해 주세요.",
-    "weekdays": ["일", "월", "화", "수", "목", "금", "토"],
+    "weekdays": [
+      "일",
+      "월",
+      "화",
+      "수",
+      "목",
+      "금",
+      "토"
+    ],
     "emptyForDate": "해당 날짜에 일정이 없어요.",
     "aiGenerated": "횃불이 AI로 생성된 콘텐츠예요."
   },
@@ -80,5 +88,19 @@
     "title": "서비스 장애 안내",
     "message": "학교 인터넷에 문제가 발생했거나 서버 점검 중이에요. 이용에 불편을 드려 죄송해요."
   },
-  "migrationConfirm": "지금 바로 신입생 임시 계정을 학교 포털 계정으로 통합하세요.\n곧 통합하지 않은 임시 계정은 삭제될 예정이에요."
+  "migrationConfirm": "지금 바로 신입생 임시 계정을 학교 포털 계정으로 통합하세요.\n곧 통합하지 않은 임시 계정은 삭제될 예정이에요.",
+  "dormCardButton": {
+    "subtitleDefault": "스마트폰으로 기숙사 출입하기",
+    "titleDefault": "모바일 사생증",
+    "actionOpen": "열기",
+    "subtitleExpired": "이용 기간 만료",
+    "titleRenew": "새 학기 사생증 갱신하기",
+    "actionRenew": "갱신하기",
+    "subtitleResident": "생활원 거주 중",
+    "titleResidentNamed": "{{name}} 사생님 출입하기",
+    "titleResidentDefault": "모바일 사생증 출입하기",
+    "actionEnter": "출입하기",
+    "titleIssue": "모바일 사생증 발급받기",
+    "actionIssue": "발급하기"
+  }
 }

@@ -1,5 +1,7 @@
 import styled from "styled-components";
 import { ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 import { colors } from "@/styles/tokens";
 
 export interface HomeDormitoryCardButtonProps {
@@ -21,51 +23,65 @@ export interface DormitoryCardDisplayInfo {
 /**
  * 사용자 상태에 따른 카드 텍스트 정보 도출 헬퍼 함수
  */
-export function resolveHomeDormitoryCardDisplay({
-  isLoggedIn = false,
-  buildingName,
-  roomNumber,
-  studentName,
-  isExpired = false,
-  isIssued = false,
-}: Omit<HomeDormitoryCardButtonProps, "onClick">): DormitoryCardDisplayInfo {
+export function resolveHomeDormitoryCardDisplay(
+  {
+    isLoggedIn = false,
+    buildingName,
+    roomNumber,
+    studentName,
+    isExpired = false,
+    isIssued = false,
+  }: Omit<HomeDormitoryCardButtonProps, "onClick">,
+  translate: (key: string, options?: Record<string, unknown>) => string = (
+    key,
+    options,
+  ) => i18n.t(key, options) as string,
+): DormitoryCardDisplayInfo {
   if (!isLoggedIn) {
     return {
-      subtitle: "스마트폰으로 기숙사 출입하기",
-      title: "모바일 사생증",
-      actionText: "열기",
+      subtitle: translate("home:dormCardButton.subtitleDefault"),
+      title: translate("home:dormCardButton.titleDefault"),
+      actionText: translate("home:dormCardButton.actionOpen"),
     };
   }
 
   if (isExpired) {
     return {
-      subtitle: "이용 기간 만료",
-      title: "새 학기 사생증 갱신하기",
-      actionText: "갱신하기",
+      subtitle: translate("home:dormCardButton.subtitleExpired"),
+      title: translate("home:dormCardButton.titleRenew"),
+      actionText: translate("home:dormCardButton.actionRenew"),
     };
   }
 
   if (isIssued) {
     const locationParts = [buildingName, roomNumber].filter(Boolean);
-    const subtitle = locationParts.length > 0 ? locationParts.join(" ") : "생활원 거주 중";
-    const title = studentName ? `${studentName} 사생님 출입하기` : "모바일 사생증 출입하기";
+    const subtitle =
+      locationParts.length > 0
+        ? locationParts.join(" ")
+        : translate("home:dormCardButton.subtitleResident");
+    const title = studentName
+      ? translate("home:dormCardButton.titleResidentNamed", {
+          name: studentName,
+        })
+      : translate("home:dormCardButton.titleResidentDefault");
     return {
       subtitle,
       title,
-      actionText: "출입하기",
+      actionText: translate("home:dormCardButton.actionEnter"),
     };
   }
 
   return {
-    subtitle: "스마트폰으로 기숙사 출입하기",
-    title: "모바일 사생증 발급받기",
-    actionText: "발급하기",
+    subtitle: translate("home:dormCardButton.subtitleDefault"),
+    title: translate("home:dormCardButton.titleIssue"),
+    actionText: translate("home:dormCardButton.actionIssue"),
   };
 }
 
 export default function HomeDormitoryCardButton(props: HomeDormitoryCardButtonProps) {
   const { onClick } = props;
-  const { subtitle, title, actionText } = resolveHomeDormitoryCardDisplay(props);
+  const { t } = useTranslation("home");
+  const { subtitle, title, actionText } = resolveHomeDormitoryCardDisplay(props, t);
 
   return (
     <CardContainer

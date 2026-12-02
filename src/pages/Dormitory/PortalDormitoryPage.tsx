@@ -954,21 +954,19 @@ export default function PortalDormitoryPage() {
   return (
     <Container as="main">
       <TitleContentArea
-        title="사생정보조회"
-        description="생활원 사생정보 및 상벌점, 입퇴사, 공공요금 등 세부 내역을 조회합니다."
+        title={t("portalInfo.pageTitle")}
+        description={t("portalInfo.pageDescription")}
       >
         {!isPortalAgentAvailable() && (
           <WebFallbackCard>
             <Smartphone size={28} color="var(--interactive-primary)" />
-            <div className="title">모바일 앱 전용 기능</div>
-            <div className="desc">
-              학교 포털 ERP 연동은 유니돔 앱 내부의 보안 세션을 통해 안전하게 조회됩니다.
-            </div>
+            <div className="title">{t("portalSync.appOnlyTitle").replace("\n", " ")}</div>
+            <div className="desc">{t("portalSync.appOnlyDesc")}</div>
             <CapsuleButton
               variant="brand"
               onClick={() => guardPortalAgent({ navigate })}
             >
-              앱 열기 / 설치
+              {t("portalSync.openAppBtn")}
             </CapsuleButton>
           </WebFallbackCard>
         )}
@@ -982,7 +980,7 @@ export default function PortalDormitoryPage() {
               style={{ flex: 1 }}
             >
               <RefreshCw size={14} className={isLoading ? "spin" : ""} style={{ marginRight: 6 }} />
-              {isLoading ? (loadingMessage || "조회 중...") : "정보 새로고침"}
+              {isLoading ? (loadingMessage || t("portalInfo.loadingUtility")) : t("portalInfo.refresh")}
             </CapsuleButton>
             <CapsuleButton
               variant="primary"
@@ -994,13 +992,13 @@ export default function PortalDormitoryPage() {
               style={{ flex: 1 }}
             >
               <CreditCard size={14} style={{ marginRight: 6 }} />
-              모바일 사생증
+              {t("portalInfo.dormCardBtn")}
             </CapsuleButton>
           </ButtonGroupRow>
           {lastUpdated && (
             <UpdatedTimeText>
               <Clock size={12} />
-              {formatKoreanDateTime(lastUpdated)} 기준
+              {formatKoreanDateTime(lastUpdated)}
             </UpdatedTimeText>
           )}
         </ActionBar>
@@ -1008,9 +1006,11 @@ export default function PortalDormitoryPage() {
         {/* 1. 상단 사생정보 카드 */}
         <SectionBlock as="section" data-mp-mask="true">
           <SectionHeader>
-            <span className="title">기본 사생정보</span>
+            <span className="title">{t("portalInfo.basicSectionTitle")}</span>
             {year && term ? (
-              <span className="term-badge">{year}년 {mapSemester(term)}학기</span>
+              <span className="term-badge">
+                {t("card.yearSuffix", { year })} {t(`card.semesters.${term}`, { defaultValue: mapSemester(term) })}
+              </span>
             ) : null}
           </SectionHeader>
 
@@ -1019,21 +1019,21 @@ export default function PortalDormitoryPage() {
             <ProfileTopArea>
               <AvatarWrapper>
                 {profilePhotoSrc ? (
-                  <img src={profilePhotoSrc} alt="사생 증명사진" className="avatar-img" />
+                  <img src={profilePhotoSrc} alt={t("card.photoAlt", { name: studentName || "" })} className="avatar-img" />
                 ) : (
                   <div className="avatar-placeholder">
                     <User size={30} strokeWidth={1.5} />
-                    <span>미등록</span>
+                    <span>-</span>
                   </div>
                 )}
               </AvatarWrapper>
 
               <IdentityWrapper>
                 <div className="name-row">
-                  <span className="name">{studentName || "(이름 없음)"}</span>
+                  <span className="name">{studentName || "-"}</span>
                   {englishName ? <span className="eng-name">{englishName}</span> : null}
                 </div>
-                {studentId ? <div className="student-id">학번: {studentId}</div> : null}
+                {studentId ? <div className="student-id">{t("card.studentId")}: {studentId}</div> : null}
                 <div className="tags-row">
                   {department ? <span className="tag">{department}</span> : null}
                   {grade ? <span className="tag">{grade}</span> : null}
@@ -1045,15 +1045,15 @@ export default function PortalDormitoryPage() {
             {/* 상세 항목 그리드 */}
             <InfoGrid>
               <InfoCell>
-                <span className="label">기숙사 구분</span>
+                <span className="label">{t("portalInfo.dormTypeLabel")}</span>
                 <span className="value">{dormitoryType || "-"}</span>
               </InfoCell>
               <InfoCell>
-                <span className="label">건물 구분</span>
+                <span className="label">{t("card.dormitory")}</span>
                 <span className="value">{dormitoryBuilding || "-"}</span>
               </InfoCell>
               <InfoCell>
-                <span className="label">사생번호</span>
+                <span className="label">{t("portalInfo.dormNoLabel")}</span>
                 <span className="value font-mono">
                   {studentDormNo || "-"}
                   {parseDormRoomAndBed(studentDormNo)
@@ -1062,21 +1062,21 @@ export default function PortalDormitoryPage() {
                 </span>
               </InfoCell>
               <InfoCell>
-                <span className="label">성별 / 국적</span>
+                <span className="label">{t("portalInfo.nationalityGenderLabel")}</span>
                 <span className="value">
                   {gender || "-"}{nationality ? ` / ${nationality}` : ""}
                 </span>
               </InfoCell>
               <InfoCell>
-                <span className="label">휴대전화번호</span>
+                <span className="label">{t("common:phone", { defaultValue: "Phone" })}</span>
                 <span className="value">{phoneNumber || "-"}</span>
               </InfoCell>
               <InfoCell>
-                <span className="label">이메일</span>
+                <span className="label">Email</span>
                 <span className="value">{email || "-"}</span>
               </InfoCell>
               <InfoCell fullWidth>
-                <span className="label">거주지 주소</span>
+                <span className="label">{t("portalInfo.tabs.address", { defaultValue: "Address" })}</span>
                 <span className="value">
                   {zipCode ? `[${zipCode}] ` : ""}
                   {address || ""} {detailedAddress || ""}
@@ -1088,15 +1088,15 @@ export default function PortalDormitoryPage() {
             {/* 상벌점 요약 바 */}
             <PointBar>
               <PointChip>
-                <span className="title">상점</span>
+                <span className="title">{t("portalInfo.merit")}</span>
                 <span className="score merit">{meritPrefix}{animatedMeritPoints}</span>
               </PointChip>
               <PointChip>
-                <span className="title">일반벌점</span>
+                <span className="title">{t("portalInfo.generalDemerit")}</span>
                 <span className="score demerit">{animatedDemeritPoints}</span>
               </PointChip>
               <PointChip>
-                <span className="title">상쇄불가벌점</span>
+                <span className="title">{t("portalInfo.nonOffsetDemerit")}</span>
                 <span className="score fixed">{animatedNonOffsetPoints}</span>
               </PointChip>
             </PointBar>
@@ -1106,7 +1106,7 @@ export default function PortalDormitoryPage() {
         {/* 2. 하단 탭 네비게이션 */}
         <SectionBlock as="section">
           <TabsWrapper>
-            <TabsScrollContainer role="tablist" aria-label="기숙사 정보 탭 목록">
+            <TabsScrollContainer role="tablist" aria-label={t("portalInfo.pageTitle")}>
               <TabChip
                 role="tab"
                 aria-selected={activeTab === "address"}
@@ -1114,7 +1114,7 @@ export default function PortalDormitoryPage() {
                 onClick={() => setActiveTab("address")}
               >
                 <MapPin size={13} />
-                주소사항 ({addressList.length})
+                {t("portalInfo.tabs.address", { defaultValue: "Address" })} ({addressList.length})
               </TabChip>
               <TabChip
                 role="tab"
@@ -1123,7 +1123,7 @@ export default function PortalDormitoryPage() {
                 onClick={() => setActiveTab("reward")}
               >
                 <Award size={13} />
-                상벌점이력 ({rewardList.length})
+                {t("portalInfo.pointsCount", { count: rewardList.length })}
               </TabChip>
               <TabChip
                 role="tab"
@@ -1132,7 +1132,7 @@ export default function PortalDormitoryPage() {
                 onClick={() => setActiveTab("inout")}
               >
                 <LogIn size={13} />
-                입퇴사이력 ({inOutList.length})
+                {t("portalInfo.tabs.stay")} ({inOutList.length})
               </TabChip>
               <TabChip
                 role="tab"
@@ -1141,7 +1141,7 @@ export default function PortalDormitoryPage() {
                 onClick={() => setActiveTab("apply")}
               >
                 <ClipboardList size={13} />
-                신청이력 ({applyList.length})
+                {t("portalInfo.tabs.apply")} ({applyList.length})
               </TabChip>
               <TabChip
                 role="tab"
@@ -1150,7 +1150,7 @@ export default function PortalDormitoryPage() {
                 onClick={() => setActiveTab("payment")}
               >
                 <CreditCard size={13} />
-                등록/환불 ({paymentList.length})
+                {t("portalInfo.tabs.payment")} ({paymentList.length})
               </TabChip>
               <TabChip
                 role="tab"
@@ -1159,7 +1159,7 @@ export default function PortalDormitoryPage() {
                 onClick={() => setActiveTab("utility")}
               >
                 <Zap size={13} />
-                공공요금 ({utilityList.length})
+                {t("portalInfo.tabs.fee")} ({utilityList.length})
               </TabChip>
               <TabChip
                 role="tab"
@@ -1168,7 +1168,7 @@ export default function PortalDormitoryPage() {
                 onClick={() => setActiveTab("pledge")}
               >
                 <FileCheck size={13} />
-                서약서 {pledge ? "(1)" : "(0)"}
+                {t("portalInfo.tabs.pledge")} {pledge ? "(1)" : "(0)"}
               </TabChip>
               <TabChip
                 role="tab"
@@ -1177,7 +1177,7 @@ export default function PortalDormitoryPage() {
                 onClick={() => setActiveTab("academic")}
               >
                 <GraduationCap size={13} />
-                학적/학생정보
+                {t("portalInfo.tabs.academic")}
               </TabChip>
             </TabsScrollContainer>
           </TabsWrapper>
@@ -1192,26 +1192,26 @@ export default function PortalDormitoryPage() {
                     {addressList.map((item: DormitoryAddressItem, idx: number) => (
                       <DetailCard key={idx}>
                         <DetailRow>
-                          <span className="k">우편번호</span>
+                          <span className="k">ZIP</span>
                           <span className="v font-mono">{item.zipCode || "-"}</span>
                         </DetailRow>
                         <DetailRow>
-                          <span className="k">기본주소</span>
+                          <span className="k">{t("portalInfo.tabs.address", { defaultValue: "Address" })}</span>
                           <span className="v">{item.address || "-"}</span>
                         </DetailRow>
                         <DetailRow>
-                          <span className="k">상세주소</span>
+                          <span className="k">{t("portalInfo.tabs.detailAddress", { defaultValue: "Detail" })}</span>
                           <span className="v">{item.detailedAddress || "-"}</span>
                         </DetailRow>
                         <DetailRow>
-                          <span className="k">보호자 연락처</span>
+                          <span className="k">{t("portalInfo.tabs.guardianPhone", { defaultValue: "Guardian" })}</span>
                           <span className="v font-mono">{item.guardianPhone || "-"}</span>
                         </DetailRow>
                       </DetailCard>
                     ))}
                   </CardsList>
                 ) : (
-                  <EmptyState padding="28px 0">조회된 주소 내역이 없습니다.</EmptyState>
+                  <EmptyState padding="28px 0">{t("portalInfo.empty")}</EmptyState>
                 )}
               </div>
             )}
@@ -1224,20 +1224,21 @@ export default function PortalDormitoryPage() {
                     {rewardList.map((rw: DormitoryRewardItem, idx: number) => {
                       const typeName = mapRewardType(rw.type, rw.score);
                       const isDemerit = typeName === "벌점" || rw.type === "02" || parseInt(rw.score, 10) < 0;
+                      const displayType = isDemerit ? t("portalInfo.demerit") : t("portalInfo.merit");
                       return (
                         <DetailCard key={idx}>
                           <DetailCardHeader>
                             <span className={`status-pill ${isDemerit ? "demerit" : "merit"}`}>
-                              {typeName} {Math.abs(Number(rw.score) || 0)}점
+                              {displayType} {t("portalInfo.scoreUnit", { score: Math.abs(Number(rw.score) || 0) })}
                             </span>
                             <span className="sub-text">{formatPortalTimestamp(rw.imposedDate)}</span>
                           </DetailCardHeader>
                           <DetailRow>
-                            <span className="k">상벌점명</span>
+                            <span className="k">{t("portalInfo.pointName")}</span>
                             <span className="v font-bold">{rw.name || "-"}</span>
                           </DetailRow>
                           <DetailRow>
-                            <span className="k">사유</span>
+                            <span className="k">{t("portalInfo.pointReason")}</span>
                             <span className="v">{rw.reason || "-"}</span>
                           </DetailRow>
                         </DetailCard>
@@ -1245,7 +1246,7 @@ export default function PortalDormitoryPage() {
                     })}
                   </CardsList>
                 ) : (
-                  <EmptyState padding="28px 0">부여된 상벌점 내역이 없습니다.</EmptyState>
+                  <EmptyState padding="28px 0">{t("portalInfo.emptyPoints")}</EmptyState>
                 )}
               </div>
             )}
@@ -1259,12 +1260,14 @@ export default function PortalDormitoryPage() {
                       <DetailCard key={idx}>
                         <DetailCardHeader>
                           <span className="status-pill neutral">
-                            {io.year ? `${io.year}년 ` : ""}{io.term ? `${mapSemester(io.term)}학기 ` : ""}({mapDormitoryType(io.dormitoryType) || "기숙사"})
+                            {io.year ? `${t("card.yearSuffix", { year: io.year })} ` : ""}
+                            {io.term ? `${t(`card.semesters.${io.term}`, { defaultValue: mapSemester(io.term) })} ` : ""}
+                            ({mapDormitoryType(io.dormitoryType) || t("card.dormitory")})
                           </span>
                           <span className="sub-text font-bold">{mapInOutStatus(io.status)}</span>
                         </DetailCardHeader>
                         <DetailRow>
-                          <span className="k">사생번호</span>
+                          <span className="k">{t("portalInfo.dormNoLabel")}</span>
                           <span className="v font-mono">
                             {io.studentDormNo || "-"}
                             {parseDormRoomAndBed(io.studentDormNo)
@@ -1273,18 +1276,18 @@ export default function PortalDormitoryPage() {
                           </span>
                         </DetailRow>
                         <DetailRow>
-                          <span className="k">입사일자</span>
+                          <span className="k">{t("portalInfo.checkInDate")}</span>
                           <span className="v">{formatPortalDate(io.checkInDate)}</span>
                         </DetailRow>
                         <DetailRow>
-                          <span className="k">퇴사일자</span>
+                          <span className="k">{t("portalInfo.checkOutDate")}</span>
                           <span className="v">{formatPortalDate(io.checkOutDate)}</span>
                         </DetailRow>
                       </DetailCard>
                     ))}
                   </CardsList>
                 ) : (
-                  <EmptyState padding="28px 0">입퇴사 이력이 없습니다.</EmptyState>
+                  <EmptyState padding="28px 0">{t("portalInfo.emptyStay")}</EmptyState>
                 )}
               </div>
             )}
@@ -1298,22 +1301,23 @@ export default function PortalDormitoryPage() {
                       <DetailCard key={idx}>
                         <DetailCardHeader>
                           <span className="status-pill neutral">
-                            {ap.year ? `${ap.year}년 ` : ""}{ap.term ? `${mapSemester(ap.term)}학기` : ""}
+                            {ap.year ? `${t("card.yearSuffix", { year: ap.year })} ` : ""}
+                            {ap.term ? t(`card.semesters.${ap.term}`, { defaultValue: mapSemester(ap.term) }) : ""}
                           </span>
                           <span className="sub-text font-bold">
-                            {mapPassStatus(ap.passStatus) || mapApplyType(ap.applyType) || "신청"}
+                            {mapPassStatus(ap.passStatus) || mapApplyType(ap.applyType) || t("portalInfo.applyFallback")}
                           </span>
                         </DetailCardHeader>
                         <DetailRow>
-                          <span className="k">신청구분</span>
+                          <span className="k">{t("portalInfo.applyType")}</span>
                           <span className="v">{mapApplyType(ap.applyType)}</span>
                         </DetailRow>
                         <DetailRow>
-                          <span className="k">신청일자</span>
+                          <span className="k">{t("portalInfo.applyDate")}</span>
                           <span className="v">{formatPortalDate(ap.applyDate)}</span>
                         </DetailRow>
                         <DetailRow>
-                          <span className="k">거주기간</span>
+                          <span className="k">{t("portalInfo.stayPeriod")}</span>
                           <span className="v">
                             {formatPortalDate(ap.periodStart)} ~ {formatPortalDate(ap.periodEnd)}
                           </span>
@@ -1322,7 +1326,7 @@ export default function PortalDormitoryPage() {
                     ))}
                   </CardsList>
                 ) : (
-                  <EmptyState padding="28px 0">기숙사 신청 내역이 없습니다.</EmptyState>
+                  <EmptyState padding="28px 0">{t("portalInfo.emptyApply")}</EmptyState>
                 )}
               </div>
             )}
@@ -1341,42 +1345,44 @@ export default function PortalDormitoryPage() {
                           <span className="sub-text">{formatPortalDate(pm.date)}</span>
                         </DetailCardHeader>
                         <DetailRow>
-                          <span className="k">학기</span>
-                          <span className="v">{pm.year}년 {mapSemester(pm.term)}학기</span>
+                          <span className="k">{t("portalInfo.semesterLabel")}</span>
+                          <span className="v">
+                            {t("card.yearSuffix", { year: pm.year })} {t(`card.semesters.${pm.term}`, { defaultValue: mapSemester(pm.term) })}
+                          </span>
                         </DetailRow>
                         {pm.dormitoryType ? (
                           <DetailRow>
-                            <span className="k">기숙사 구분</span>
+                            <span className="k">{t("portalInfo.dormTypeLabel")}</span>
                             <span className="v">{mapDormitoryType(pm.dormitoryType)}</span>
                           </DetailRow>
                         ) : null}
                         <DetailRow>
-                          <span className="k">금액</span>
+                          <span className="k">{t("portalInfo.amountLabel")}</span>
                           <span className="v font-bold">
-                            {pm.amount ? `${Number(pm.amount).toLocaleString()}원` : "0원"}
+                            {t("portalInfo.currencyUnit", { amount: pm.amount ? Number(pm.amount).toLocaleString() : "0" })}
                           </span>
                         </DetailRow>
                         {pm.dormFee ? (
                           <DetailRow>
-                            <span className="k">기숙사비(관리비)</span>
-                            <span className="v">{Number(pm.dormFee).toLocaleString()}원</span>
+                            <span className="k">{t("portalInfo.dormFeeLabel")}</span>
+                            <span className="v">{t("portalInfo.currencyUnit", { amount: Number(pm.dormFee).toLocaleString() })}</span>
                           </DetailRow>
                         ) : null}
                         {pm.mealFee ? (
                           <DetailRow>
-                            <span className="k">식비</span>
-                            <span className="v">{Number(pm.mealFee).toLocaleString()}원</span>
+                            <span className="k">{t("portalInfo.mealFeeLabel")}</span>
+                            <span className="v">{t("portalInfo.currencyUnit", { amount: Number(pm.mealFee).toLocaleString() })}</span>
                           </DetailRow>
                         ) : null}
                         {pm.depositFee ? (
                           <DetailRow>
-                            <span className="k">보증금</span>
-                            <span className="v">{Number(pm.depositFee).toLocaleString()}원</span>
+                            <span className="k">{t("portalInfo.depositFeeLabel")}</span>
+                            <span className="v">{t("portalInfo.currencyUnit", { amount: Number(pm.depositFee).toLocaleString() })}</span>
                           </DetailRow>
                         ) : null}
                         {pm.bankName || pm.accountNumber ? (
                           <DetailRow>
-                            <span className="k">환불/입금계좌</span>
+                            <span className="k">{t("portalInfo.refundAccountLabel")}</span>
                             <span className="v">{pm.bankName || ""} {pm.accountNumber || ""}</span>
                           </DetailRow>
                         ) : null}
@@ -1384,7 +1390,7 @@ export default function PortalDormitoryPage() {
                     ))}
                   </CardsList>
                 ) : (
-                  <EmptyState padding="28px 0">등록금 납부 및 환불 내역이 없습니다.</EmptyState>
+                  <EmptyState padding="28px 0">{t("portalInfo.emptyPayment")}</EmptyState>
                 )}
               </div>
             )}
@@ -1397,50 +1403,57 @@ export default function PortalDormitoryPage() {
                     {utilityList.map((ut: DormitoryUtilityItem, idx: number) => (
                       <DetailCard key={idx}>
                         <DetailCardHeader>
-                          <span className="status-pill neutral">사용월: {formatPortalMonth(ut.useMonth)}</span>
+                          <span className="status-pill neutral">
+                            {t("portalInfo.useMonth", { month: formatPortalMonth(ut.useMonth) })}
+                          </span>
                           <span className="sub-text font-bold">
-                            총 {ut.totalFee ? `${Number(ut.totalFee).toLocaleString()}원` : "0원"}
+                            {t("portalInfo.totalAmount", { amount: ut.totalFee ? Number(ut.totalFee).toLocaleString() : "0" })}
                           </span>
                         </DetailCardHeader>
                         <DetailRow>
-                          <span className="k">전기 (사용량 / 요금)</span>
-                          <span className="v">{ut.electricUsage || "0"} / {Number(ut.electricFee || "0").toLocaleString()}원</span>
+                          <span className="k">{t("portalInfo.electricUsageLabel")}</span>
+                          <span className="v">
+                            {ut.electricUsage || "0"} / {t("portalInfo.currencyUnit", { amount: Number(ut.electricFee || "0").toLocaleString() })}
+                          </span>
                         </DetailRow>
                         {ut.prevElectricIndex || ut.currElectricIndex ? (
                           <DetailRow>
-                            <span className="k">전기 지침 (전월 / 당월)</span>
+                            <span className="k">{t("portalInfo.electricMeterLabel")}</span>
                             <span className="v">{ut.prevElectricIndex || "-"} / {ut.currElectricIndex || "-"}</span>
                           </DetailRow>
                         ) : null}
                         <DetailRow>
-                          <span className="k">수도 (사용량 / 요금)</span>
-                          <span className="v">{ut.waterUsage || "0"} / {Number(ut.waterFee || "0").toLocaleString()}원</span>
+                          <span className="k">{t("portalInfo.waterUsageLabel")}</span>
+                          <span className="v">
+                            {ut.waterUsage || "0"} / {t("portalInfo.currencyUnit", { amount: Number(ut.waterFee || "0").toLocaleString() })}
+                          </span>
                         </DetailRow>
                         {ut.prevWaterIndex || ut.currWaterIndex ? (
                           <DetailRow>
-                            <span className="k">수도 지침 (전월 / 당월)</span>
+                            <span className="k">{t("portalInfo.waterMeterLabel")}</span>
                             <span className="v">{ut.prevWaterIndex || "-"} / {ut.currWaterIndex || "-"}</span>
                           </DetailRow>
                         ) : null}
                         <DetailRow>
-                          <span className="k">온수 / 난방 사용량</span>
+                          <span className="k">{t("portalInfo.hotWaterHeatingLabel")}</span>
                           <span className="v">{ut.hotWaterUsage || "0"} / {ut.heatingUsage || "0"}</span>
                         </DetailRow>
                         <DetailRow>
-                          <span className="k">소계 / 시설분담금</span>
+                          <span className="k">{t("portalInfo.subtotalFacilityLabel")}</span>
                           <span className="v">
-                            {Number(ut.subtotalFee || "0").toLocaleString()}원 / {Number(ut.facilityFee || "0").toLocaleString()}원
+                            {t("portalInfo.currencyUnit", { amount: Number(ut.subtotalFee || "0").toLocaleString() })} /{" "}
+                            {t("portalInfo.currencyUnit", { amount: Number(ut.facilityFee || "0").toLocaleString() })}
                           </span>
                         </DetailRow>
                         {ut.paymentDueDate || ut.paymentStatus ? (
                           <DetailRow>
-                            <span className="k">납부상태 / 납부기한</span>
+                            <span className="k">{t("portalInfo.paymentStatusDeadline")}</span>
                             <span className="v font-bold">{mapPaymentStatus(ut.paymentStatus)} {ut.paymentDueDate ? `(~${formatPortalDate(ut.paymentDueDate)})` : ""}</span>
                           </DetailRow>
                         ) : null}
                         {ut.virtualAccount ? (
                           <DetailRow>
-                            <span className="k">납부 가상계좌</span>
+                            <span className="k">{t("portalInfo.virtualAccount")}</span>
                             <span className="v font-mono">{ut.virtualAccount}</span>
                           </DetailRow>
                         ) : null}
@@ -1450,15 +1463,15 @@ export default function PortalDormitoryPage() {
                 ) : (
                   <EmptyActionCard>
                     <Inbox size={24} color="var(--text-tertiary)" />
-                    <span className="empty-title">공공요금 부과 내역이 없습니다</span>
-                    <span className="empty-desc">포털 시스템에서 공공요금 상세 내역을 가져올 수 있습니다.</span>
+                    <span className="empty-title">{t("portalInfo.emptyUtilityTitle")}</span>
+                    <span className="empty-desc">{t("portalInfo.emptyUtilityDesc")}</span>
                     <CapsuleButton
                       variant="brand"
                       disabled={tabLoading === "utility"}
                       onClick={() => handleFetchTabSpecific("utility")}
                     >
                       <RefreshCw size={13} className={tabLoading === "utility" ? "spin" : ""} style={{ marginRight: 6 }} />
-                      {tabLoading === "utility" ? "조회 중..." : "상세 내역 불러오기"}
+                      {tabLoading === "utility" ? t("portalInfo.loadingUtility") : t("portalInfo.loadUtilityBtn")}
                     </CapsuleButton>
                   </EmptyActionCard>
                 )}
@@ -1485,50 +1498,52 @@ export default function PortalDormitoryPage() {
                 <DetailCard>
                   <DetailCardHeader>
                     <span className="status-pill merit">
-                      {academicStatus || "학적정보"}
+                      {academicStatus || t("portalInfo.academicStatusFallback")}
                     </span>
                     <span className="sub-text font-bold font-mono">
                       {studentId || "-"}
                     </span>
                   </DetailCardHeader>
                   <DetailRow>
-                    <span className="k">성명 / 영문</span>
+                    <span className="k">{t("portalInfo.nameEnLabel")}</span>
                     <span className="v font-bold">{studentName || "-"} {englishName ? `(${englishName})` : ""}</span>
                   </DetailRow>
                   <DetailRow>
-                    <span className="k">학과 / 학년</span>
+                    <span className="k">{t("portalInfo.deptGradeLabel")}</span>
                     <span className="v">{department || "-"} {grade ? `(${grade})` : ""}</span>
                   </DetailRow>
                   <DetailRow>
-                    <span className="k">지도교수</span>
+                    <span className="k">{t("portalInfo.advisorLabel")}</span>
                     <span className="v font-bold">{professorName || "-"}</span>
                   </DetailRow>
                   <DetailRow>
-                    <span className="k">누적 평점평균</span>
+                    <span className="k">{t("portalInfo.gpaLabel")}</span>
                     <span className="v font-bold font-mono">{averageScore || "-"}</span>
                   </DetailRow>
                   <DetailRow>
-                    <span className="k">총 이수학점 / 학기</span>
+                    <span className="k">{t("portalInfo.creditsSemesterLabel")}</span>
                     <span className="v">{completedCredits || "-"}</span>
                   </DetailRow>
                   <DetailRow>
-                    <span className="k">입학일자</span>
+                    <span className="k">{t("portalInfo.admissionDateLabel")}</span>
                     <span className="v">{formatPortalDate(entranceDate)}</span>
                   </DetailRow>
                   {expectedGraduation ? (
                     <DetailRow>
-                      <span className="k">졸업예정여부</span>
-                      <span className="v">{expectedGraduation === "1" ? "졸업예정" : "해당없음"}</span>
+                      <span className="k">{t("portalInfo.graduationExpectedLabel")}</span>
+                      <span className="v">
+                        {expectedGraduation === "1" ? t("portalInfo.graduationExpected") : t("portalInfo.notApplicable")}
+                      </span>
                     </DetailRow>
                   ) : null}
                   {maskedRrn ? (
                     <DetailRow>
-                      <span className="k">주민등록번호</span>
+                      <span className="k">{t("portalInfo.rrnLabel")}</span>
                       <span className="v font-mono">{maskedRrn}</span>
                     </DetailRow>
                   ) : null}
                   <DetailRow>
-                    <span className="k">국적 / 성별</span>
+                    <span className="k">{t("portalInfo.nationalityGenderLabel")}</span>
                     <span className="v">{nationality || "-"}{gender ? ` / ${gender}` : ""}</span>
                   </DetailRow>
                 </DetailCard>
@@ -1704,7 +1719,7 @@ export default function PortalDormitoryPage() {
 
       <PortalSyncProgressModal
         isOpen={isLoading}
-        title="사생 정보를 불러오고 있어요"
+        title={t("portalInfo.fetchingModalTitle")}
         currentMessage={loadingMessage}
       />
     </Container>

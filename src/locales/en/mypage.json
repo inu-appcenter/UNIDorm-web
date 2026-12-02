@@ -155,12 +155,30 @@
     "enableMainFirst": "Please turn on UNIDorm App Notifications first.",
     "disableMainConfirm": "Turning off UNIDorm App Notifications will disable all alerts. Continue?",
     "menus": {
-      "unidorm": { "label": "UNIDorm App Notifications", "description": "UNIDorm announcements" },
-      "dormitory": { "label": "Dormitory Notices", "description": "Dormitory office announcements" },
-      "supporters": { "label": "Supporters Notices", "description": "Supporters announcements" },
-      "roommate": { "label": "Roommate Alerts", "description": "Quick messages" },
-      "groupPurchase": { "label": "Group Purchase Alerts", "description": "Keyword & category alerts / Closing soon alerts" },
-      "adminComplaint": { "label": "New Report Alerts", "description": "Toggle alerts for newly submitted reports." }
+      "unidorm": {
+        "label": "UNIDorm App Notifications",
+        "description": "UNIDorm announcements"
+      },
+      "dormitory": {
+        "label": "Dormitory Notices",
+        "description": "Dormitory office announcements"
+      },
+      "supporters": {
+        "label": "Supporters Notices",
+        "description": "Supporters announcements"
+      },
+      "roommate": {
+        "label": "Roommate Alerts",
+        "description": "Quick messages"
+      },
+      "groupPurchase": {
+        "label": "Group Purchase Alerts",
+        "description": "Keyword & category alerts / Closing soon alerts"
+      },
+      "adminComplaint": {
+        "label": "New Report Alerts",
+        "description": "Toggle alerts for newly submitted reports."
+      }
     }
   },
   "myInfoEdit": {
@@ -247,7 +265,7 @@
     "relink": "Re-link",
     "unlink": "Unlink",
     "autoSyncTitle": "Auto-Synced Services",
-    "dormInfoTitle": "Resident Info",
+    "dormInfoTitle": "View student info",
     "dormInfoDesc": "Room assignment, points, utility bills & overnight stays",
     "dormCardTitle": "Mobile Dorm ID",
     "dormCardDesc": "Mobile Dorm ID & barcode access card",
