@@ -30,6 +30,11 @@ import { PATHS } from "@/constants/paths";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import { secureStorage } from "@/utils/secureStorage";
 import {
+  translateComplainType,
+  translateDormBlock,
+  translateDormitory,
+} from "@/utils/i18nMappings";
+import {
   extractDormitoryFormAutoFill,
   AutoFillStatus,
   getAutoFillNoticeMessage,
@@ -384,7 +389,11 @@ export default function ComplainWritePage() {
       <Content>
         <FormField label={t("complainWriteExtra.labelType")} required>
           <SelectableChipGroup
-            Groups={DISPLAY_COMPLAIN_TYPES}
+            Groups={DISPLAY_COMPLAIN_TYPES.map((type) =>
+              type === "시설(고장 등)"
+                ? t("complainWriteExtra.typeFacility")
+                : translateComplainType(type),
+            )}
             selectedIndex={selectedComplainTypeIndex}
             onSelect={handleSelectComplainType}
           />
@@ -395,7 +404,9 @@ export default function ComplainWritePage() {
             <Content>
               <FormField label={t("complainWriteExtra.labelDorm")} required>
                 <SelectableChipGroup
-                  Groups={complainDormitory}
+                  Groups={complainDormitory.map((dorm) =>
+                    translateDormitory(dorm),
+                  )}
                   selectedIndex={selectedDormitoryIndex}
                   onSelect={setSelectedDormitoryIndex}
                 />
@@ -403,7 +414,9 @@ export default function ComplainWritePage() {
 
               <FormField label={t("complainWriteExtra.labelBlock")} required>
                 <SelectableChipGroup
-                  Groups={dormitoryBlocks}
+                  Groups={dormitoryBlocks.map((block) =>
+                    translateDormBlock(block),
+                  )}
                   selectedIndex={selectedDormitoryBlockIndex}
                   onSelect={setSelectedDormitoryBlockIndex}
                 />
@@ -423,7 +436,9 @@ export default function ComplainWritePage() {
                     </option>
                     {floorOptions.map((floor) => (
                       <option key={floor} value={floor}>
-                        {floor}
+                        {t("complainWriteExtra.floorOption", {
+                          value: floor.replace(/층$/, ""),
+                        })}
                       </option>
                     ))}
                   </Dropdown>
@@ -440,7 +455,9 @@ export default function ComplainWritePage() {
                     </option>
                     {roomOptions.map((room) => (
                       <option key={room} value={room}>
-                        {room}
+                        {t("complainWriteExtra.roomOption", {
+                          value: room.replace(/호$/, ""),
+                        })}
                       </option>
                     ))}
                   </Dropdown>
@@ -457,7 +474,9 @@ export default function ComplainWritePage() {
                     </option>
                     {bedOptions.map((bed) => (
                       <option key={bed} value={bed}>
-                        {bed}
+                        {t("complainWriteExtra.bedOption", {
+                          value: bed.replace(/번$/, ""),
+                        })}
                       </option>
                     ))}
                   </Dropdown>

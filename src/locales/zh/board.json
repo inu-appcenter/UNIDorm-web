@@ -459,7 +459,12 @@
     "descImage": "如有有助于说明情况的图片，请一并上传。",
     "privacyAgree": "同意收集和使用个人信息。（必填）",
     "submitEdit": "修改",
-    "submitCreate": "提交"
+    "submitCreate": "提交",
+    "autoFillSuccess": "已自动填入住宿生证上的房间信息，如有不同可直接修改。",
+    "autoFillNotFound": "未找到住宿生证信息，请手动选择。",
+    "floorOption": "{{value}}层",
+    "roomOption": "{{value}}号",
+    "bedOption": "{{value}}号床"
   },
   "formDetailExtra": {
     "closeConfirm": "确定截止吗？\n截止后将不再接收回复，且此操作不可撤销。",

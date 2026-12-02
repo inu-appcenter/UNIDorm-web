@@ -459,7 +459,12 @@
     "descImage": "상황 설명에 도움이 되는 이미지가 있으면 첨부해 주세요.",
     "privacyAgree": "개인정보 수집 및 이용에 동의합니다. (필수)",
     "submitEdit": "수정하기",
-    "submitCreate": "등록하기"
+    "submitCreate": "등록하기",
+    "autoFillSuccess": "사생증에 등록된 방 정보예요. 정보가 다르다면 직접 변경할 수 있어요.",
+    "autoFillNotFound": "사생증 정보를 찾을 수 없어 직접 선택해주세요.",
+    "floorOption": "{{value}}층",
+    "roomOption": "{{value}}호",
+    "bedOption": "{{value}}번"
   },
   "formDetailExtra": {
     "closeConfirm": "정말 마감할까요?\n더 이상 응답을 받지 않으며, 이 작업은 되돌릴 수 없습니다.",
