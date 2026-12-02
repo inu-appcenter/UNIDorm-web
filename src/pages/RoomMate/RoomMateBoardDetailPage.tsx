@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import styled from "styled-components";
@@ -45,6 +46,7 @@ const getDisplayValue = (value?: string | null) => {
 };
 
 export default function RoomMateBoardDetailPage() {
+  const { t } = useTranslation("roommate");
   const { boardId } = useParams<{ boardId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -88,7 +90,7 @@ export default function RoomMateBoardDetailPage() {
       !targetBoardId ||
       Number.isNaN(targetBoardId) ||
       boardId === "opponent" ||
-      !window.confirm("정말로 이 게시글을 삭제하시겠습니까?")
+      !window.confirm(t("detailExtra.deleteConfirm"))
     ) {
       return;
     }
@@ -114,14 +116,14 @@ export default function RoomMateBoardDetailPage() {
       } catch (memberError) {
         console.error("체크리스트 삭제 후 사용자 정보 갱신 실패:", memberError);
       }
-      alert("게시글이 삭제되었습니다.");
+      alert(t("detailExtra.deletedAlert"));
       navigate(
         `${PATHS.ROOMMATE.ROOT}?tab=${encodeURIComponent(CATEGORY_LIST[0])}`,
         { replace: true },
       );
     } catch (error) {
       console.error("삭제 실패:", error);
-      alert("삭제 중 오류가 발생했습니다.");
+      alert(t("detailExtra.deleteErrorAlert"));
     }
   };
 
@@ -140,8 +142,8 @@ export default function RoomMateBoardDetailPage() {
     title: "",
     menuItems: isMyPost
       ? [
-          { label: "수정하기", onClick: handleEdit },
-          { label: "삭제하기", onClick: handleDelete },
+          { label: t("detailExtra.editMenu"), onClick: handleEdit },
+          { label: t("detailExtra.deleteMenu"), onClick: handleDelete },
         ]
       : null,
   });
@@ -167,96 +169,96 @@ export default function RoomMateBoardDetailPage() {
 
     return [
       {
-        title: "기본 정보",
+        title: t("detailExtra.basicSection"),
         color: colors.main.main1,
         rows: [
           ...(boardData.year && boardData.semester
             ? [
                 {
-                  label: "모집 학기",
-                  value: `${boardData.year}년 ${formatSemesterName(boardData.semester)}`,
+                  label: t("detailExtra.semesterLabel"),
+                  value: `${boardData.year} ${formatSemesterName(boardData.semester)}`,
                 },
               ]
             : []),
           {
-            label: "기숙사",
+            label: t("detailExtra.dormLabel"),
             value: getDisplayValue(boardData.dormType),
             fieldKey: "dormType",
           },
           {
-            label: "상주 기간",
-            value: boardData.dormPeriod?.join(", ") || "정보 없음",
+            label: t("detailExtra.periodLabel"),
+            value: boardData.dormPeriod?.join(", ") || t("detailExtra.noInfo"),
             fieldKey: "dormPeriodDays",
           },
           {
-            label: "단과대",
+            label: t("detailExtra.collegeLabel"),
             value: getDisplayValue(boardData.college),
             fieldKey: "colleges",
           },
           {
-            label: "MBTI",
+            label: t("detailExtra.mbtiLabel"),
             value: getDisplayValue(boardData.mbti),
             fieldKey: "mbti",
           },
         ],
       },
       {
-        title: "생활패턴",
+        title: t("detailExtra.patternSection"),
         color: colors.main.main4,
         rows: [
           {
-            label: "취침",
+            label: t("detailExtra.bedTimeLabel"),
             value: getDisplayValue(boardData.bedTime),
             fieldKey: "bedTime",
           },
           {
-            label: "샤워",
+            label: t("detailExtra.showerLabel"),
             value:
               [boardData.showerHour, boardData.showerTime]
                 .filter(Boolean)
-                .join(" · ") || "정보 없음",
+                .join(" · ") || t("detailExtra.noInfo"),
             fieldKey: ["showerHour", "showerTime"],
           },
           {
-            label: "잠귀",
+            label: t("detailExtra.sleeperLabel"),
             value: getDisplayValue(boardData.sleeper),
             fieldKey: "sleeper",
           },
         ],
       },
       {
-        title: "민감 포인트",
+        title: t("detailExtra.sensitiveSection"),
         color: "#f5222d",
         rows: [
           {
-            label: "흡연",
+            label: t("detailExtra.smokingLabel"),
             value: getDisplayValue(boardData.smoking),
             fieldKey: "smoking",
           },
           {
-            label: "코골이",
+            label: t("detailExtra.snoringLabel"),
             value: getDisplayValue(boardData.snoring),
             fieldKey: "snoring",
           },
           {
-            label: "이갈이",
+            label: t("detailExtra.toothGrindLabel"),
             value: getDisplayValue(boardData.toothGrind),
             fieldKey: "toothGrind",
           },
           {
-            label: "정리정돈",
+            label: t("detailExtra.arrangementLabel"),
             value: getDisplayValue(boardData.arrangement),
             fieldKey: "arrangement",
           },
           {
-            label: "종교",
+            label: t("detailExtra.religionLabel"),
             value: getDisplayValue(boardData.religion),
             fieldKey: "religions",
           },
         ],
       },
     ];
-  }, [boardData]);
+  }, [boardData, t]);
 
   // Apple & Toss 스타일 일치 항목 수 0.5초 카운트업
   const animatedMatchedCount = useCountUp(
@@ -265,18 +267,18 @@ export default function RoomMateBoardDetailPage() {
   );
 
   if (isLoading) {
-    return <LoadingSpinner message="게시글을 불러오는 중..." />;
+    return <LoadingSpinner message={t("detailExtra.loading")} />;
   }
 
   if (isError || !boardData) {
-    return <ErrorMessage>게시글을 불러오지 못했습니다.</ErrorMessage>;
+    return <ErrorMessage>{t("detailExtra.loadError")}</ErrorMessage>;
   }
 
   const shouldShowBottomBar = !roomId && !isMyPost;
 
 
   const displayUserName =
-    boardData.userName || (roomId && partnerName ? partnerName : "익명");
+    boardData.userName || (roomId && partnerName ? partnerName : t("detailExtra.anonymous"));
 
   return (
     <RoomMateDetailPageWrapper>
@@ -289,7 +291,7 @@ export default function RoomMateBoardDetailPage() {
           />
           {typeof boardData.matchedFilterCount === "number" && (
             <MatchedFilterBadge>
-              {animatedMatchedCount}개 항목 일치
+              {t("detailExtra.matchedCount", { count: animatedMatchedCount })}
             </MatchedFilterBadge>
           )}
         </UserSummaryRow>

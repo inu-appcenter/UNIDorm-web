@@ -1,16 +1,20 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 const ModalContent = () => {
+  const { t } = useTranslation("board");
   return (
     <ModalContentWrapper>
-      알림을{" "}
+      {t("groupPurchase.keyword.modalPrefix")}
       <span className={"strong"}>
-        <span className={"blue"}>키워드</span>로
-      </span>{" "}
-      설정해보세요
+        <span className={"blue"}>{t("groupPurchase.keyword.modalHighlight")}</span>
+      </span>
+      {t("groupPurchase.keyword.modalSuffix")}
       <br />
       <span className={"secondLine"}>
-        해당 단어가 들어간 게시글이 올라오면 알려드려요!
+        {t("groupPurchase.keyword.modalSubtitle", {
+          defaultValue: "해당 단어가 들어간 게시글이 올라오면 알려드려요!",
+        })}
       </span>
     </ModalContentWrapper>
   );

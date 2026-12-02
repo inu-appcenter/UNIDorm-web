@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import TitleContentArea from "../../components/common/TitleContentArea.tsx";
 import RoomMateCard from "../../components/roommate/RoomMateCard.tsx";
 import RoommateEmptyState from "@/components/roommate/RoommateEmptyState";
@@ -14,6 +15,7 @@ import { useRoommateMatchingStatus } from "@/hooks/useRoommateMatchingStatus";
 import { formatSemesterName } from "@/utils/semester";
 
 function FilterTags({ filters }: { filters: Record<string, any> }) {
+  const { t } = useTranslation("roommate");
   const filteredTags = Object.values(filters).filter((value) => {
     if (value == null) return false;
     if (Array.isArray(value)) return value.length > 0;
@@ -25,7 +27,7 @@ function FilterTags({ filters }: { filters: Record<string, any> }) {
 
   return (
     <TagsWrapper>
-      <div className="filtertitle">적용된 필터</div>
+      <div className="filtertitle">{t("listExtra.appliedFilters")}</div>
       {filteredTags.map((value, idx) => {
         const displayValue = Array.isArray(value) ? value.join(", ") : value;
         return <Tag key={idx}>#{displayValue}</Tag>;
@@ -139,17 +141,21 @@ export default function RoomMateListPage() {
     });
   }, [data, filters]);
 
+  const { t } = useTranslation("roommate");
   const pageTitle = matchingStatus
-    ? `${matchingStatus.year}년 ${formatSemesterName(matchingStatus.semester)} 룸메이트`
-    : "룸메이트";
+    ? t("listExtra.titleWithSemester", {
+        year: matchingStatus.year,
+        semester: formatSemesterName(matchingStatus.semester),
+      })
+    : t("listExtra.title");
 
   useSetHeader({ title: pageTitle });
 
   return (
     <RoomMateListPageWrapper>
       <TitleContentArea
-        title={"최신순"}
-        description={"룸메이트를 구하고 있는 다양한 UNI들을 찾아보세요!"}
+        title={t("listExtra.latest")}
+        description={t("listExtra.description")}
         location="룸메이트_리스트"
       >
         <>
@@ -164,8 +170,8 @@ export default function RoomMateListPage() {
             <FilterTags filters={filters} />
           </FilterArea>
 
-          {isLoading && <LoadingSpinner message="목록 로딩 중..." />}
-          {isError && <EmptyMessage>데이터 로딩 오류 발생</EmptyMessage>}
+          {isLoading && <LoadingSpinner message={t("listExtra.loading")} />}
+          {isError && <EmptyMessage>{t("listExtra.loadError")}</EmptyMessage>}
 
           {!isLoading && allRoommates.length > 0
             ? // 2. map 콜백 매개변수에 RoommatePost 타입 명시
@@ -188,7 +194,7 @@ export default function RoomMateListPage() {
               ))
             : !isLoading && (
               Object.keys(filters).length > 0 ? (
-                <EmptyMessage>필터 조건에 맞는 게시글이 없습니다.</EmptyMessage>
+                <EmptyMessage>{t("listExtra.emptyFiltered")}</EmptyMessage>
               ) : (
                 <RoommateEmptyState />
               )
@@ -196,7 +202,7 @@ export default function RoomMateListPage() {
 
           <div ref={ref} style={{ height: "20px" }}>
             {isFetchingNextPage && (
-              <LoadingSpinner message="추가 데이터 로딩 중..." />
+              <LoadingSpinner message={t("listExtra.loadingMore")} />
             )}
           </div>
         </>

@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { complaintKeys, useComplaintDetail } from "@/queries/complaints";
@@ -43,6 +44,7 @@ const generateOptions = (min: number, max: number, suffix: string) => {
 };
 
 export default function ComplainWritePage() {
+  const { t } = useTranslation("board");
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -275,42 +277,42 @@ export default function ComplainWritePage() {
       selectedDormitoryIndex === null ||
       selectedDormitoryBlockIndex === null
     ) {
-      alert("유형, 기숙사, 동을 모두 선택해주세요.");
+      alert(t("complain.write.missingGroup1"));
       return;
     }
 
     if (!selectedFloor || !selectedRoom || !selectedBed) {
-      alert("층, 호수, 침대를 모두 선택해주세요.");
+      alert(t("complain.write.missingGroup2"));
       return;
     }
 
     if (!specificLocation.trim()) {
-      alert("세부 위치를 입력해주세요.");
+      alert(t("complain.write.missingDetailLoc"));
       return;
     }
 
     if (!incidentDate) {
-      alert("발생 날짜를 선택해주세요.");
+      alert(t("complain.write.missingDate"));
       return;
     }
 
     if (!incidentTime) {
-      alert("발생 시간을 선택해주세요.");
+      alert(t("complain.write.missingTime"));
       return;
     }
 
     if (!title.trim()) {
-      alert("제목을 입력해주세요.");
+      alert(t("complain.write.missingTitle"));
       return;
     }
 
     if (!content.trim()) {
-      alert("내용을 입력해주세요.");
+      alert(t("complain.write.missingContent"));
       return;
     }
 
     if (!privacyAgreed) {
-      alert("개인정보 수집 및 이용에 동의해주세요.");
+      alert(t("complain.write.missingPrivacy"));
       return;
     }
 

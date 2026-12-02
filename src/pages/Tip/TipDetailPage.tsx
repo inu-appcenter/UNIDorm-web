@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import RichTextViewer from "@/components/common/Viewer/RichTextViewer";
 import { FaRegHeart } from "react-icons/fa";
@@ -24,6 +25,7 @@ import { useUserRole } from "src/hooks/useUserRole";
 import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function TipDetailPage() {
+  const { t } = useTranslation("board");
   const { boardId } = useParams<{ boardId: string }>();
   const navigate = useNavigate();
 
@@ -64,20 +66,20 @@ export default function TipDetailPage() {
 
   const handleDelete = async () => {
     if (!boardId) return;
-    if (!window.confirm("정말 삭제하시겠습니까?")) return;
+    if (!window.confirm(t("tip.deleteConfirm"))) return;
     try {
       await deleteTip(Number(boardId));
-      alert("삭제되었습니다.");
+      alert(t("tip.deletedAlert"));
       navigate(-1);
     } catch {
-      alert("삭제에 실패했습니다.");
+      alert(t("tip.deleteFailed"));
     }
   };
 
   const handleLike = async () => {
     if (!boardId) return;
     if (!isLoggedIn) {
-      alert("로그인 후 사용할 수 있습니다.");
+      alert(t("tip.loginRequired"));
       return;
     }
     try {
@@ -90,14 +92,14 @@ export default function TipDetailPage() {
       setLiked((prev) => !prev);
       setLikeCount((prev) => prev + (liked ? -1 : 1));
     } catch {
-      alert("좋아요 실패!");
+      alert(t("tip.likeFailed"));
     }
   };
 
   const handleCommentSubmit = async () => {
     if (!commentInput.trim()) return;
     if (!isLoggedIn) {
-      alert("로그인 후 사용해주세요.");
+      alert(t("tip.commentLoginRequired"));
       return;
     }
     try {
@@ -109,7 +111,7 @@ export default function TipDetailPage() {
       mixpanelTrack.commentCreated("꿀팁", "꿀팁상세");
       setCommentInput("");
     } catch {
-      alert("댓글 등록 실패");
+      alert(t("tip.commentFailed"));
     }
   };
 
@@ -131,7 +133,7 @@ export default function TipDetailPage() {
       setReplyInputs((prev) => ({ ...prev, [parentCommentId]: "" }));
       setReplyInputOpen((prev) => ({ ...prev, [parentCommentId]: false }));
     } catch {
-      alert("대댓글 등록 실패");
+      alert(t("tip.replyFailed"));
     }
   };
 
@@ -145,19 +147,19 @@ export default function TipDetailPage() {
 
   // 관리자 권한이 있는 경우에만 헤더 메뉴 노출
   useSetHeader({
-    title: "게시글 상세",
+    title: t("tip.detailTitle"),
     menuItems:
       isLoggedIn && isAdmin
         ? [
             {
-              label: "수정하기",
+              label: t("tip.editMenu"),
               onClick: () =>
                 navigate(`/tips/write?id=${boardId}`, {
                   state: { tip: tip, tipImages: images },
                 }),
             },
             {
-              label: "삭제하기",
+              label: t("tip.deleteMenu"),
               onClick: handleDelete,
             },
           ]
@@ -168,7 +170,7 @@ export default function TipDetailPage() {
     <Wrapper>
       <Content>
         {isLoading ? (
-          <LoadingSpinner message="꿀팁을 불러오는 중..." />
+          <LoadingSpinner message={t("tip.loadingDetail")} />
         ) : tip ? (
           <>
             <UserInfo
@@ -187,7 +189,7 @@ export default function TipDetailPage() {
                 >
                   <img
                     src={images[currentImage].imageUrl}
-                    alt={`팁 이미지 ${currentImage + 1}`}
+                    alt={t("tip.imageAlt", { index: currentImage + 1 })}
                     style={{
                       width: "100%",
                       height: "100%",
@@ -216,7 +218,7 @@ export default function TipDetailPage() {
                 style={{ color: liked ? "#e25555" : "#bbb" }}
                 size={18}
               />
-              좋아요 {likeCount}
+              {t("tip.likeCount", { count: likeCount })}
             </LikeBox>
             <Divider />
             <CommentSection
@@ -226,7 +228,7 @@ export default function TipDetailPage() {
             />
           </>
         ) : (
-          <EmptyMessage message="꿀팁 정보를 불러올 수 없습니다." />
+          <EmptyMessage message={t("tip.emptyDetail")} />
         )}
       </Content>
       <CommentInputBox
@@ -244,7 +246,7 @@ export default function TipDetailPage() {
           <img
             src={previewUrl || undefined}
             style={{ maxWidth: "100%" }}
-            alt="미리보기"
+            alt={t("tip.previewAlt")}
           />
         </div>
       </CommonBottomSheet>

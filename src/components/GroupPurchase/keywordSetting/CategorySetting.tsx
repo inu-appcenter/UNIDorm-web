@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import SelectableChipGroup from "../../roommate/checklist/SelectableChipGroup.tsx";
 import useUserStore from "../../../stores/useUserStore.ts";
 
@@ -12,13 +13,16 @@ const CategorySetting = ({
   selectedIndices,
   setSelectedIndices,
 }: Props) => {
+  const { t } = useTranslation("board");
   const { userInfo } = useUserStore();
 
   return (
     <Wrapper>
       <Title>
-        {userInfo.name}님이 <span className="colored">카테고리</span> 알림을
-        설정할 수 있어요!
+        {userInfo.name}
+        {t("groupPurchase.keyword.categoryHeaderPrefix")}
+        <span className="colored">{t("groupPurchase.keyword.categoryHeaderHighlight")}</span>
+        {t("groupPurchase.keyword.categoryHeaderSuffix")}
       </Title>
       <SelectableChipGroup
         Groups={Groups}

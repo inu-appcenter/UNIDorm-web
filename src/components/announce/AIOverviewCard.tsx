@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { AnnouncementPost } from "@/types/announcements";
 import { colors, typography } from "@/styles/tokens";
@@ -75,22 +76,23 @@ export default function AIOverviewCard({
   useEffect(() => {
     setIsSourcesOpen(false);
   }, [query]);
+  const { t } = useTranslation("board");
 
   return (
     <Section aria-labelledby="ai-overview-title">
       <SectionTitle id="ai-overview-title">
         <Sparkles size={18} aria-hidden />
-        AI 개요
+        {t("announcement.aiOverview")}
       </SectionTitle>
 
       <Card>
-        <FeaturedTitle>“{query}”에 대한 챗불이 답변</FeaturedTitle>
+        <FeaturedTitle>{t("announcement.aiOverviewTitle", { query })}</FeaturedTitle>
         <Summary aria-live="polite">
           {error ||
             parsedAnswer.content ||
-            (isLoading ? "챗불이가 답변을 찾고 있어요..." : "")}
+            (isLoading ? t("announcement.aiSearching") : "")}
         </Summary>
-        {isLoading && <LoadingText>답변을 작성하고 있어요...</LoadingText>}
+        {isLoading && <LoadingText>{t("announcement.aiWriting")}</LoadingText>}
 
         {!error && parsedAnswer.sources.length > 0 && (
           <SourceDisclosure>
@@ -100,7 +102,9 @@ export default function AIOverviewCard({
               aria-controls="ai-answer-sources"
               onClick={() => setIsSourcesOpen((isOpen) => !isOpen)}
             >
-              출처 자세히 보기 {isSourcesOpen ? "접기" : "···"}
+              {isSourcesOpen
+                ? t("announcement.aiSourcesCollapse")
+                : t("announcement.aiSourcesExpand")}
             </SourceToggle>
             <SourcePanel id="ai-answer-sources" $isOpen={isSourcesOpen}>
               <SourceList>
@@ -123,7 +127,7 @@ export default function AIOverviewCard({
                           rel="noreferrer"
                           tabIndex={isSourcesOpen ? 0 : -1}
                         >
-                          원문 보기
+                          {t("announcement.viewOriginal")}
                         </a>
                       )}
                     </li>
@@ -135,7 +139,7 @@ export default function AIOverviewCard({
         )}
 
         {relatedNotices.length > 0 && (
-          <RelatedNoticeList aria-label={`${query} 관련 공지`}>
+          <RelatedNoticeList aria-label={t("announcement.relatedNoticeAria", { query })}>
             {relatedNotices.map((notice) => (
               <RelatedNoticeButton
                 key={notice.id}
@@ -153,7 +157,7 @@ export default function AIOverviewCard({
 
         <ChatButton type="button" onClick={onOpenChat}>
           <img src={챗불이로고} />
-          챗불이에게 물어보기
+          {t("announcement.askChatbuli")}
         </ChatButton>
       </Card>
     </Section>

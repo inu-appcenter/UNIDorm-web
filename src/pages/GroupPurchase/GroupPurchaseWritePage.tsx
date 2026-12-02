@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { groupPurchaseKeys, useGroupPurchaseDetail } from "@/queries/groupPurchases";
@@ -20,6 +21,7 @@ import { CheckBeforeDeal2 } from "@/constants/CheckBeforeDeal2";
 import { useSetHeader } from "@/hooks/useSetHeader";
 
 export default function GroupPurchaseWritePage() {
+  const { t } = useTranslation("board");
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -116,11 +118,11 @@ export default function GroupPurchaseWritePage() {
       if (isEditMode && post?.id) {
         await updateGroupPurchase(post.id, requestDto, files);
         await queryClient.invalidateQueries({ queryKey: groupPurchaseKeys.all });
-        alert("게시글이 수정되었습니다.");
+        alert(t("groupPurchase.write.updatedAlert"));
       } else {
         await createGroupPurchase(requestDto, files);
         await queryClient.invalidateQueries({ queryKey: groupPurchaseKeys.all });
-        alert("게시글이 등록되었습니다.");
+        alert(t("groupPurchase.write.createdAlert"));
       }
       navigate(-1);
     } catch (error) {
@@ -128,7 +130,7 @@ export default function GroupPurchaseWritePage() {
 
       console.error("게시글 등록/수정 실패:", err.response.data.errors);
       alert(
-        "게시글 등록/수정 중 오류가 발생했습니다.\n" +
+        t("groupPurchase.write.errorPrefix") +
           err.response.data.errors.join("\n"),
       );
     } finally {
@@ -137,7 +139,7 @@ export default function GroupPurchaseWritePage() {
   };
 
   useSetHeader({
-    title: `공동구매 ${isEditMode ? "수정" : "작성"}`, // 문자열 템플릿 리터럴 사용
+    title: isEditMode ? t("groupPurchase.write.headerEdit") : t("groupPurchase.write.headerCreate"),
   });
 
   return (
@@ -146,7 +148,7 @@ export default function GroupPurchaseWritePage() {
         <LoadingSpinner
           overlay
           message={
-            isDetailLoading ? "공동구매 불러오는 중..." : "글 쓰는 중..."
+            isDetailLoading ? t("groupPurchase.write.loading") : t("groupPurchase.write.submitting")
           }
         />
       )}
@@ -159,37 +161,37 @@ export default function GroupPurchaseWritePage() {
       {/*/>*/}
       <CommonBottomSheet
         id={"howToCreateOpenChat"}
-        title={"오픈채팅 생성 매뉴얼"}
+        title={t("groupPurchase.write.openChatManual")}
         isOpen={isHowtoModalOpen}
         setIsOpen={setIsHowToModalOpen}
         children={<HowToCreateOpenChat />}
       />
       <SectionTitle>
-        제목 <span className="required"> *</span>
+        {t("groupPurchase.write.titleLabel")} <span className="required"> *</span>
       </SectionTitle>
       <InputField
-        placeholder="공동구매하려는 물품명을 작성해주세요"
+        placeholder={t("groupPurchase.write.titlePlaceholder")}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
       <SectionTitle>
-        카테고리 <span className="required"> *</span>
+        {t("groupPurchase.write.categoryLabel")} <span className="required"> *</span>
       </SectionTitle>
       <CategorySelector
         selectedCategory={category}
         onSelectCategory={setCategory}
       />
       <SectionTitle>
-        가격 <span className="required"> *</span>
+        {t("groupPurchase.write.priceLabel")} <span className="required"> *</span>
       </SectionTitle>
       <InputField
         type="number"
-        placeholder="가격을 입력해주세요"
+        placeholder={t("groupPurchase.write.pricePlaceholder")}
         value={price}
         onChange={(e) => setPrice(e.target.value)}
       />
       <SectionTitle>
-        내용 <span className="required"> *</span>
+        {t("groupPurchase.write.contentLabel")} <span className="required"> *</span>
       </SectionTitle>
       <TextArea
         placeholder="내용을 입력해주세요"

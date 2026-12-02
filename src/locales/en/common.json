@@ -211,5 +211,31 @@
     "도시과학대": "Urban Sciences",
     "정보기술대": "Information Tech",
     "인문대": "Humanities"
+  },
+  "errorBoundary": {
+    "copiedAlert": "Error message copied.",
+    "copyFailedAlert": "Failed to copy.",
+    "title": "An error occurred in the app.",
+    "desc": "Please share the message below with the developer.",
+    "copyBtn": "Copy Error",
+    "homeBtn": "Go Home"
+  },
+  "logout": {
+    "alert": "You have been logged out.",
+    "processing": "Logging out..."
+  },
+  "hooks": {
+    "firstLoginAlert": "Welcome! Please enter your profile info first.",
+    "maxFilesAlert": "You can attach up to {{count}} files.",
+    "imageOnlyAlert": "Only image files can be uploaded.",
+    "maxSizeAlert": "Files must be {{size}}MB or smaller.",
+    "migrationConfirm": "You will be redirected to the freshman temporary account login page.\n\nSign in with your temporary account, then link your portal account from the home banner.\n\nIf you haven't used a temporary account, sign in directly with your portal ID.",
+    "migrationDisabledAlert": "Account migration is currently disabled."
+  },
+  "notiItem": {
+    "noticeIconAlt": "Notice icon",
+    "roommateType": "Roommate",
+    "roommateRequestTitle": "New roommate request!",
+    "roommateRequestDesc": "{{name}} sent you a roommate request."
   }
 }

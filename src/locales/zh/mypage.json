@@ -130,7 +130,9 @@
     "submit": "同意",
     "submitting": "处理中...",
     "requiredAlert": "请同意所有必选条款。",
-    "errorAlert": "处理同意时出错，请重试。"
+    "errorAlert": "处理同意时出错，请重试。",
+    "termsLabel": "(必选) UNIDorm 服务使用条款",
+    "privacyLabel": "(必选) 个人信息收集及使用同意"
   },
   "migration": {
     "title": "学号账号绑定",
@@ -155,12 +157,30 @@
     "enableMainFirst": "请先开启 UNIDorm 应用通知。",
     "disableMainConfirm": "关闭 UNIDorm 应用通知后将无法接收任何通知，是否继续？",
     "menus": {
-      "unidorm": { "label": "UNIDorm 应用通知", "description": "UNIDorm 公告" },
-      "dormitory": { "label": "宿舍管理处公告通知", "description": "宿舍管理处公告" },
-      "supporters": { "label": "支持团公告通知", "description": "支持团公告" },
-      "roommate": { "label": "室友通知", "description": "快捷消息" },
-      "groupPurchase": { "label": "拼单通知", "description": "关键词及分类新帖提醒 / 点赞帖子即将截止提醒" },
-      "adminComplaint": { "label": "新报修通知", "description": "可开启或关闭新报修登记提醒。" }
+      "unidorm": {
+        "label": "UNIDorm 应用通知",
+        "description": "UNIDorm 公告"
+      },
+      "dormitory": {
+        "label": "宿舍管理处公告通知",
+        "description": "宿舍管理处公告"
+      },
+      "supporters": {
+        "label": "支持团公告通知",
+        "description": "支持团公告"
+      },
+      "roommate": {
+        "label": "室友通知",
+        "description": "快捷消息"
+      },
+      "groupPurchase": {
+        "label": "拼单通知",
+        "description": "关键词及分类新帖提醒 / 点赞帖子即将截止提醒"
+      },
+      "adminComplaint": {
+        "label": "新报修通知",
+        "description": "可开启或关闭新报修登记提醒。"
+      }
     }
   },
   "myInfoEdit": {
@@ -266,5 +286,21 @@
     "cancelRelink": "取消并返回",
     "unlinkModalTitle": "确定解除门户账号绑定吗？",
     "unlinkModalDesc": "解除后将删除本设备保存的登录信息和学籍数据，并停止入住信息与电子宿舍证的自动同步。"
+  },
+  "menuGroup": {
+    "mypage": "我的页面",
+    "mypageWithTitle": "我的页面 - {{title}}"
+  },
+  "postImageAlt": "帖子图片",
+  "debugLog": {
+    "title": "查看日志",
+    "clearConfirm": "确定删除所有已保存的日志吗？",
+    "summaryTitle": "Token 刷新调试日志",
+    "summaryDesc": "在本地记录 `tokenInstance` 与 `refresh()` 的主要操作。",
+    "summaryMeta": "按最新排序，最多保存 500 条",
+    "refresh": "刷新",
+    "clear": "删除日志",
+    "emptyTitle": "暂无保存的日志。",
+    "emptyDesc": "发生刷新操作后可在此页面查看。"
   }
 }

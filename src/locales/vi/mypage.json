@@ -130,7 +130,9 @@
     "submit": "Đồng ý",
     "submitting": "Đang xử lý...",
     "requiredAlert": "Vui lòng đồng ý tất cả điều khoản bắt buộc.",
-    "errorAlert": "Đã xảy ra lỗi khi xử lý. Vui lòng thử lại."
+    "errorAlert": "Đã xảy ra lỗi khi xử lý. Vui lòng thử lại.",
+    "termsLabel": "(Bắt buộc) Điều khoản dịch vụ UNIDorm",
+    "privacyLabel": "(Bắt buộc) Chính sách thu thập và sử dụng thông tin"
   },
   "migration": {
     "title": "Liên kết mã sinh viên",
@@ -155,12 +157,30 @@
     "enableMainFirst": "Vui lòng bật Thông báo ứng dụng UNIDorm trước.",
     "disableMainConfirm": "Tắt Thông báo ứng dụng UNIDorm sẽ tắt toàn bộ thông báo. Tiếp tục?",
     "menus": {
-      "unidorm": { "label": "Thông báo ứng dụng UNIDorm", "description": "Thông báo của UNIDorm" },
-      "dormitory": { "label": "Thông báo KTX", "description": "Thông báo Ban Quản lý KTX" },
-      "supporters": { "label": "Thông báo Supporters", "description": "Thông báo từ Supporters" },
-      "roommate": { "label": "Thông báo bạn phòng", "description": "Tin nhắn nhanh" },
-      "groupPurchase": { "label": "Thông báo mua chung", "description": "Thông báo từ khóa & danh mục mới / Sắp hết hạn" },
-      "adminComplaint": { "label": "Thông báo phản ánh mới", "description": "Bật/tắt thông báo khi có phản ánh mới." }
+      "unidorm": {
+        "label": "Thông báo ứng dụng UNIDorm",
+        "description": "Thông báo của UNIDorm"
+      },
+      "dormitory": {
+        "label": "Thông báo KTX",
+        "description": "Thông báo Ban Quản lý KTX"
+      },
+      "supporters": {
+        "label": "Thông báo Supporters",
+        "description": "Thông báo từ Supporters"
+      },
+      "roommate": {
+        "label": "Thông báo bạn phòng",
+        "description": "Tin nhắn nhanh"
+      },
+      "groupPurchase": {
+        "label": "Thông báo mua chung",
+        "description": "Thông báo từ khóa & danh mục mới / Sắp hết hạn"
+      },
+      "adminComplaint": {
+        "label": "Thông báo phản ánh mới",
+        "description": "Bật/tắt thông báo khi có phản ánh mới."
+      }
     }
   },
   "myInfoEdit": {
@@ -266,5 +286,21 @@
     "cancelRelink": "Hủy và quay lại",
     "unlinkModalTitle": "Hủy liên kết tài khoản Portal?",
     "unlinkModalDesc": "Khi hủy, thông tin đăng nhập và dữ liệu học vụ lưu trên thiết bị sẽ bị xóa và ngừng tự động đồng bộ."
+  },
+  "menuGroup": {
+    "mypage": "Trang cá nhân",
+    "mypageWithTitle": "Trang cá nhân - {{title}}"
+  },
+  "postImageAlt": "Ảnh bài viết",
+  "debugLog": {
+    "title": "Xem nhật ký",
+    "clearConfirm": "Xóa toàn bộ nhật ký đã lưu?",
+    "summaryTitle": "Nhật ký gỡ lỗi làm mới Token",
+    "summaryDesc": "Ghi lại các hoạt động chính của `tokenInstance` và `refresh()` cục bộ.",
+    "summaryMeta": "Mới nhất trước, tối đa 500 mục",
+    "refresh": "Làm mới",
+    "clear": "Xóa nhật ký",
+    "emptyTitle": "Chưa có nhật ký nào.",
+    "emptyDesc": "Nhật ký sẽ hiển thị tại đây khi làm mới token."
   }
 }

@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import FormContent from "../../components/form/FormContent.tsx";
 import FormField from "../../components/complain/FormField.tsx";
 import SelectableChipGroup from "../../components/roommate/checklist/SelectableChipGroup.tsx";
@@ -23,6 +24,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { mixpanelTrack } from "@/utils/mixpanel";
 
 const FormDetailPage = () => {
+  const { t } = useTranslation("board");
   const navigate = useNavigate();
 
   const location = useLocation();
@@ -107,7 +109,7 @@ const FormDetailPage = () => {
   const handleSubmit = async () => {
     if (!form || !form.questions) return;
     if (isBlockSubmit()) {
-      alert("진행 기간이 아니거나, 이미 제출한 폼입니다.");
+      alert(t("form.detail.notAvailable"));
       return;
     }
 
@@ -119,14 +121,12 @@ const FormDetailPage = () => {
       );
     });
     if (hasMissingRequired) {
-      alert("필수 질문에 답변을 모두 입력해주세요.");
+      alert(t("form.detail.requiredMissing"));
       return;
     }
 
     if (
-      !window.confirm(
-        "정말 제출할까요?\n올바르게 입력했는지 다시 한번 확인해주세요.",
-      )
+      !window.confirm(t("form.detail.submitConfirm"))
     ) {
       return;
     }
@@ -186,7 +186,7 @@ const FormDetailPage = () => {
       const res = await submitSurveyResponse(responseData);
       console.log("폼 제출 성공:", res.data); // res.data는 number (응답 ID)
       mixpanelTrack.formSubmitted(form.id);
-      alert("제출이 완료되었습니다!");
+      alert(t("form.detail.submitSuccess"));
       navigate(-1);
     } catch (e) {
       console.error("폼 제출 실패", e);
@@ -195,7 +195,7 @@ const FormDetailPage = () => {
         alert((e as any).response.data.message);
         return;
       }
-      alert("제출 중 오류가 발생했습니다. 다시 시도해주세요.");
+      alert(t("form.detail.submitFailed"));
     } finally {
       setIsSubmitLoading(false);
     }
@@ -292,11 +292,11 @@ const FormDetailPage = () => {
   return (
     <PageWrapper>
       {isSubmitLoading && (
-        <LoadingSpinner overlay={true} message={"폼 제출 중 ..."} />
+        <LoadingSpinner overlay={true} message={t("form.detail.submitting")} />
       )}
       <FormBoxGray>
         {isLoading ? (
-          <LoadingSpinner message={"폼을 불러오는 중 ..."} />
+          <LoadingSpinner message={t("form.detail.loading")} />
         ) : form ? (
           <>
             <FormContent

@@ -211,5 +211,31 @@
     "도시과학대": "Khoa học Đô thị",
     "정보기술대": "Công nghệ Thông tin",
     "인문대": "Nhân văn"
+  },
+  "errorBoundary": {
+    "copiedAlert": "Đã sao chép thông báo lỗi.",
+    "copyFailedAlert": "Sao chép thất bại.",
+    "title": "Đã xảy ra lỗi trong ứng dụng.",
+    "desc": "Vui lòng gửi thông báo bên dưới cho nhà phát triển.",
+    "copyBtn": "Sao chép lỗi",
+    "homeBtn": "Về trang chủ"
+  },
+  "logout": {
+    "alert": "Đã đăng xuất.",
+    "processing": "Đang đăng xuất..."
+  },
+  "hooks": {
+    "firstLoginAlert": "Chào mừng! Vui lòng nhập thông tin thành viên trước.",
+    "maxFilesAlert": "Có thể đính kèm tối đa {{count}} tệp.",
+    "imageOnlyAlert": "Chỉ có thể tải lên tệp hình ảnh.",
+    "maxSizeAlert": "Tệp phải nhỏ hơn hoặc bằng {{size}}MB.",
+    "migrationConfirm": "Bạn sẽ được chuyển đến trang đăng nhập tài khoản tạm thời.\n\nHãy đăng nhập bằng tài khoản tạm thời rồi gộp tài khoản cổng thông tin tại banner trang chủ.\n\nNếu chưa từng dùng tài khoản tạm thời, hãy đăng nhập trực tiếp bằng ID cổng thông tin.",
+    "migrationDisabledAlert": "Tính năng gộp tài khoản hiện đang tắt."
+  },
+  "notiItem": {
+    "noticeIconAlt": "Biểu tượng thông báo",
+    "roommateType": "Bạn cùng phòng",
+    "roommateRequestTitle": "Bạn nhận được lời mời ở ghép!",
+    "roommateRequestDesc": "{{name}} đã gửi lời mời bạn cùng phòng."
   }
 }

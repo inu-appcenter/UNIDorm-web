@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import i18n from "@/i18n";
 import useUserStore from "../stores/useUserStore";
 import { getMemberInfo } from "@/apis/members";
 import tokenInstance from "../apis/tokenInstance";
@@ -46,7 +47,7 @@ export const useAppInit = () => {
 
         // 첫 방문 유도
         if (tokenInfo.accessToken && memberResponse.data.name === "") {
-          alert("처음 로그인하셨네요! 먼저 회원 정보를 입력해주세요.");
+          alert(i18n.t("common:hooks.firstLoginAlert"));
           navigate(`${PATHS.MYINFO_EDIT}?firstvisit=true`, { replace: true });
           return;
         }

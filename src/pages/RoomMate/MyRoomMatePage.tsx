@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import IconTextButton from "../../components/button/IconTextButton.tsx";
 import StyledTextArea from "../../components/roommate/StyledTextArea.tsx";
 import RoomMateInfoArea from "../../components/roommate/RoomMateInfoArea.tsx";
@@ -28,6 +29,7 @@ import {
 import { useInitFromQuery } from "@/hooks/useInitFromQuery";
 
 export default function MyRoomMatePage() {
+  const { t } = useTranslation("roommate");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: roommateInfo = null, isSuccess: isRoommateSuccess } =
@@ -38,11 +40,9 @@ export default function MyRoomMatePage() {
   useEffect(() => {
     if (notFound && !hasAlerted404.current) {
       hasAlerted404.current = true;
-      alert(
-        "등록된 내 룸메이트가 없어요!\n룸메이트 탭에서 룸메이트를 찾아보거나, 이미 같이 하기로 한 친구가 있다면 등록해주세요.",
-      );
+      alert(t("myExtra.notFoundAlert"));
     }
-  }, [notFound]);
+  }, [notFound, t]);
 
   const { data: rulesData, isLoading: isRulesLoading } = useMyRoommateRules();
   const [text, setText] = useState("");
@@ -71,16 +71,16 @@ export default function MyRoomMatePage() {
 
   const menuItems = [
     {
-      label: "룸메이트 끊기",
+      label: t("myExtra.disconnectMenu"),
       onClick: () => {
         if (
           window.confirm(
-            `정말 ${roommateInfo?.name}님과의 룸메이트 관계를 끊으시겠어요?`,
+            t("myExtra.disconnectConfirm", { name: roommateInfo?.name }),
           )
         ) {
           const matchingId = roommateInfo?.matchingId;
           if (!matchingId) {
-            alert("룸메이트 관계 끊기를 실패했습니다.");
+            alert(t("myExtra.disconnectFailed"));
 
             return;
           }
@@ -88,12 +88,12 @@ export default function MyRoomMatePage() {
             .then(() => {
               queryClient.invalidateQueries({ queryKey: roommateKeys.myInfo() });
               alert(
-                `${roommateInfo?.name}님과의 룸메이트 관계가 해제되었습니다.`,
+                t("myExtra.disconnectSuccess", { name: roommateInfo?.name }),
               );
               navigate("/home");
             })
             .catch((error) => {
-              alert("룸메이트 관계 끊기를 실패했습니다.");
+              alert(t("myExtra.disconnectFailed"));
               console.error(error);
             });
         }
@@ -105,22 +105,22 @@ export default function MyRoomMatePage() {
     ? []
     : [
         {
-          label: "규칙 추가/편집",
+          label: t("myExtra.editRulesMenu"),
           onClick: () => {
             setIsEditing(true);
           },
         },
         {
-          label: "규칙 삭제",
+          label: t("myExtra.deleteRulesMenu"),
           onClick: () => {
-            if (window.confirm("정말 방 규칙을 삭제하시겠습니까?")) {
+            if (window.confirm(t("myExtra.deleteRulesConfirm"))) {
               deleteMyRoommateRules()
                 .then(() => {
-                  alert("방 규칙이 삭제되었습니다.");
+                  alert(t("myExtra.deleteRulesSuccess"));
                   setIsEditing(false);
                 })
                 .catch((error) => {
-                  alert("규칙 삭제에 실패했습니다.");
+                  alert(t("myExtra.deleteRulesFailed"));
                   console.error(error);
                 });
             }
@@ -130,7 +130,7 @@ export default function MyRoomMatePage() {
 
   const timetableMenuItems = [
     {
-      label: "내 시간표 등록",
+      label: t("myExtra.addMyTimetableMenu"),
       onClick: () => {
         if (isDisabled) return;
         document.getElementById("timetable-upload")?.click();
@@ -178,7 +178,7 @@ export default function MyRoomMatePage() {
       console.log("이미지 업로드 완료");
 
       if (response.status === 200) {
-        alert("시간표 이미지가 업로드되었습니다.");
+        alert(t("myExtra.timetableUploadedAlert"));
         setShowImgConfirmModal(false);
 
         if (sliderRef.current) {
@@ -188,10 +188,10 @@ export default function MyRoomMatePage() {
           });
         }
       } else {
-        alert("이미지 업로드 실패");
+        alert(t("myExtra.timetableUploadFailed"));
       }
     } catch (error) {
-      alert("이미지 업로드 오류 발생");
+      alert(t("myExtra.timetableUploadError"));
       console.error(error);
     }
   };
@@ -223,22 +223,22 @@ export default function MyRoomMatePage() {
     };
   }, []);
 
-  useSetHeader({ title: "내 룸메이트", menuItems });
+  useSetHeader({ title: t("myExtra.pageTitle"), menuItems });
 
   return (
     <MyRoomMatePageWrapper>
       {showImgConfirmModal && previewUrl && (
         <ModalBackGround>
           <Modal>
-            이 이미지로 시간표를 업로드할까요?
+            {t("myExtra.uploadTimetableConfirm")}
             <img src={previewUrl} />
             <ButtonGroupWrapper>
               <RoundSquareWhiteButton
-                btnName={"취소"}
+                btnName={t("myExtra.cancel")}
                 onClick={() => setShowImgConfirmModal(false)}
               />
               <RoundSquareButton
-                btnName={"업로드"}
+                btnName={t("myExtra.upload")}
                 onClick={handleUploadImage}
               />
             </ButtonGroupWrapper>
@@ -267,16 +267,16 @@ export default function MyRoomMatePage() {
                 console.log("선택된 메시지:", message);
                 if (
                   !window.confirm(
-                    roommateInfo?.name + "님에게 메시지를 보낼까요?",
+                    t("myExtra.quickMessageConfirm", { name: roommateInfo?.name }),
                   )
                 )
                   return;
 
                 await sendQuickMessage(message);
-                alert("전송되었습니다.");
+                alert(t("myExtra.sentAlert"));
               } catch (error) {
                 console.log(error);
-                alert("전송에 실패했습니다.");
+                alert(t("myExtra.sendFailedAlert"));
               }
 
               setShowQuickModal(false);
@@ -307,11 +307,11 @@ export default function MyRoomMatePage() {
                 slideRefs.current[0] = el;
               }}
             >
-              <div className="timetableTitle">룸메이트 시간표</div>
+              <div className="timetableTitle">{t("myExtra.partnerTimetableTitle")}</div>
               {roommateTimetableImageUrl ? (
                 <img
                   src={roommateTimetableImageUrl}
-                  alt="룸메이트 시간표"
+                  alt={t("myExtra.partnerTimetableTitle")}
                   onLoad={updateSliderHeight}
                   onClick={() => {
                     setSelectedImageUrl(roommateTimetableImageUrl);
@@ -325,10 +325,8 @@ export default function MyRoomMatePage() {
                   }}
                 />
               ) : (
-                <Placeholder>
-                  룸메이트가 시간표를 등록하지 않았어요.
-                  <br />
-                  룸메이트에게 시간표 등록을 요청해보세요!
+                <Placeholder style={{ whiteSpace: "pre-line" }}>
+                  {t("myExtra.partnerTimetableEmpty")}
                 </Placeholder>
               )}
             </FullWidthSlide>
@@ -339,11 +337,11 @@ export default function MyRoomMatePage() {
                 slideRefs.current[1] = el;
               }}
             >
-              <div className="timetableTitle">내 시간표</div>
+              <div className="timetableTitle">{t("myExtra.myTimetableTitle")}</div>
               {myTimetableImageUrl ? (
                 <img
                   src={myTimetableImageUrl}
-                  alt={`내 시간표`}
+                  alt={t("myExtra.myTimetableTitle")}
                   onLoad={updateSliderHeight}
                   onClick={() => {
                     setSelectedImageUrl(myTimetableImageUrl);
@@ -357,10 +355,8 @@ export default function MyRoomMatePage() {
                   }}
                 />
               ) : (
-                <Placeholder>
-                  아직 내 시간표가 등록되지 않았어요.
-                  <br />
-                  지금 바로 내 시간표를 등록해 보세요!
+                <Placeholder style={{ whiteSpace: "pre-line" }}>
+                  {t("myExtra.myTimetableEmpty")}
                 </Placeholder>
               )}
             </FullWidthSlide>
@@ -390,14 +386,14 @@ export default function MyRoomMatePage() {
           readOnly={!isEditing || isDisabled}
           placeholder={
             loading
-              ? "로딩 중..."
-              : "현재 우리방의 규칙이 없어요.\n우측 메뉴에서 규칙 추가를 눌러 작성해보세요!"
+              ? t("myExtra.loadingRules")
+              : t("myExtra.emptyRulesPlaceholder")
           }
         />
         {isEditing && !isDisabled && (
           <div>
             <RoundSquareButton
-              btnName={"저장"}
+              btnName={t("myExtra.saveBtn")}
               onClick={async () => {
                 try {
                   const newRules = text
@@ -406,10 +402,10 @@ export default function MyRoomMatePage() {
                     .filter((line) => line !== "");
 
                   await updateMyRoommateRules({ rules: newRules });
-                  alert("규칙이 저장되었습니다.");
+                  alert(t("myExtra.rulesSavedAlert"));
                   setIsEditing(false);
                 } catch (error) {
-                  alert("규칙 저장에 실패했습니다." + error);
+                  alert(t("myExtra.rulesSaveFailedAlert") + error);
                 }
               }}
             />

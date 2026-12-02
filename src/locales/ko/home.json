@@ -102,5 +102,21 @@
     "actionEnter": "출입하기",
     "titleIssue": "모바일 사생증 발급받기",
     "actionIssue": "발급하기"
+  },
+  "aiChatButton": {
+    "openAria": "AI 챗봇 열기",
+    "tooltip": "베타 오픈!\n기숙사에 대해\n무엇이든 물어보세요!",
+    "alt": "AI 챗봇"
+  },
+  "banner": {
+    "alt3": "생활원 안내 3",
+    "alt1": "생활원 안내 1",
+    "viewAria": "{{index}}번째 배너 보기"
+  },
+  "formCard": {
+    "submitted": "제출 완료",
+    "apply": "신청하러 가기",
+    "closed": "마감",
+    "loginRequiredAlert": "로그인 후 사용할 수 있습니다."
   }
 }

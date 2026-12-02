@@ -102,5 +102,21 @@
     "actionEnter": "Mở thẻ",
     "titleIssue": "Cấp thẻ nội trú di động",
     "actionIssue": "Cấp thẻ"
+  },
+  "aiChatButton": {
+    "openAria": "Mở Chatbot AI",
+    "tooltip": "Mở Beta!\nHỏi bất cứ điều gì\nvề ký túc xá!",
+    "alt": "Chatbot AI"
+  },
+  "banner": {
+    "alt3": "Hướng dẫn KTX 3",
+    "alt1": "Hướng dẫn KTX 1",
+    "viewAria": "Xem banner thứ {{index}}"
+  },
+  "formCard": {
+    "submitted": "Đã nộp",
+    "apply": "Đăng ký ngay",
+    "closed": "Đã đóng",
+    "loginRequiredAlert": "Vui lòng đăng nhập trước."
   }
 }

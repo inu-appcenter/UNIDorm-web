@@ -130,7 +130,9 @@
     "submit": "Agree",
     "submitting": "Processing...",
     "requiredAlert": "Please agree to all required terms.",
-    "errorAlert": "Failed to process agreement. Please try again."
+    "errorAlert": "Failed to process agreement. Please try again.",
+    "termsLabel": "(Required) UNIDorm Terms of Service",
+    "privacyLabel": "(Required) Privacy Policy & Data Collection"
   },
   "migration": {
     "title": "Link Student ID",
@@ -284,5 +286,21 @@
     "cancelRelink": "Cancel and go back",
     "unlinkModalTitle": "Unlink portal account?",
     "unlinkModalDesc": "Unlinking deletes saved credentials and academic data on this device and stops auto-sync."
+  },
+  "menuGroup": {
+    "mypage": "My Page",
+    "mypageWithTitle": "My Page - {{title}}"
+  },
+  "postImageAlt": "Post image",
+  "debugLog": {
+    "title": "Debug Logs",
+    "clearConfirm": "Delete all saved logs?",
+    "summaryTitle": "Token Refresh Debug Logs",
+    "summaryDesc": "Records key `tokenInstance` and `refresh()` events locally.",
+    "summaryMeta": "Newest first, up to 500 entries",
+    "refresh": "Refresh",
+    "clear": "Clear Logs",
+    "emptyTitle": "No saved logs yet.",
+    "emptyDesc": "Logs will appear here when token refresh runs."
   }
 }

@@ -102,5 +102,21 @@
     "actionEnter": "Open",
     "titleIssue": "Get Mobile Dorm ID",
     "actionIssue": "Issue"
+  },
+  "aiChatButton": {
+    "openAria": "Open AI Chatbot",
+    "tooltip": "Beta Open!\nAsk anything about\ndormitory life!",
+    "alt": "AI Chatbot"
+  },
+  "banner": {
+    "alt3": "Dormitory Guide 3",
+    "alt1": "Dormitory Guide 1",
+    "viewAria": "View banner {{index}}"
+  },
+  "formCard": {
+    "submitted": "Submitted",
+    "apply": "Apply Now",
+    "closed": "Closed",
+    "loginRequiredAlert": "Please sign in first."
   }
 }

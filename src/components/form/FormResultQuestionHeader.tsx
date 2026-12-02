@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { DividerBar, People } from "@/styles/groupPurchase";
 import 사람 from "../../assets/chat/human.svg";
 
@@ -15,7 +16,8 @@ const FormResultQuestionHeader = ({
   answerCount,
   unanswerCount,
 }: Props) => {
-  const typeText = () => {
+  const { t } = useTranslation("board");
+  const statusKey = () => {
     switch (type) {
       case "SHORT_ANSWER":
         return "주관식";
@@ -25,22 +27,32 @@ const FormResultQuestionHeader = ({
         return "알 수 없음";
     }
   };
+  const typeLabel = () => {
+    switch (type) {
+      case "SHORT_ANSWER":
+        return t("form.result.shortAnswer");
+      case "MULTIPLE_CHOICE":
+        return t("form.result.multipleChoice");
+      default:
+        return t("form.result.unknownType");
+    }
+  };
 
   return (
     <FormContentWrapper>
       <FirstLine>
-        <Badge status={typeText()}>{typeText()}</Badge>
+        <Badge status={statusKey()}>{typeLabel()}</Badge>
       </FirstLine>
       <Title>{question}</Title>
       <LastLine>
         <People>
-          <img src={사람} alt="답변" />
-          답변 {answerCount}
+          <img src={사람} alt={t("form.result.answerAlt")} />
+          {t("form.result.answerCount", { count: answerCount })}
         </People>
         <DividerBar>|</DividerBar>
         <People>
-          <img src={사람} alt="미답변" />
-          미답변 {unanswerCount}
+          <img src={사람} alt={t("form.result.unansweredAlt")} />
+          {t("form.result.unansweredCount", { count: unanswerCount })}
         </People>
       </LastLine>
     </FormContentWrapper>
