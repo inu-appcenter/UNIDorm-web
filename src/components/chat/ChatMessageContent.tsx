@@ -1,5 +1,7 @@
 import React from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 
 interface Props {
   content: string;
@@ -12,6 +14,7 @@ export default function ChatMessageContent({
   content,
   replaceUrlWithShortcut = false,
 }: Props) {
+  useTranslation("chat");
   const text = String(content ?? "");
   if (!text) return null;
 
@@ -119,7 +122,9 @@ function parseInlineMarkdown(
         linkLabel.startsWith("https://") ||
         linkLabel.startsWith("www.");
       const displayLabel =
-        replaceUrlWithShortcut && isRawUrlLabel ? "바로가기" : linkLabel;
+        replaceUrlWithShortcut && isRawUrlLabel
+          ? i18n.t("chat:common.shortcut")
+          : linkLabel;
 
       nodes.push(
         <StyledLink
@@ -151,7 +156,7 @@ function parseInlineMarkdown(
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
         >
-          {replaceUrlWithShortcut ? "바로가기" : cleanUrl}
+          {replaceUrlWithShortcut ? i18n.t("chat:common.shortcut") : cleanUrl}
         </StyledLink>,
       );
       if (trailingPunc) {

@@ -129,7 +129,7 @@ function mapGrade(
   translate: (key: string, options?: Record<string, unknown>) => string = (
     k,
     o,
-  ) => i18n.t(k, o) as string,
+  ) => (o ? i18n.t(k, o) : i18n.t(k)) as string,
 ): string {
   if (!val) return "";
   const trimmed = val.trim();
@@ -164,7 +164,7 @@ function formatSemesterTerm(
   translate: (key: string, options?: Record<string, unknown>) => string = (
     k,
     o,
-  ) => i18n.t(k, o) as string,
+  ) => (o ? i18n.t(k, o) : i18n.t(k)) as string,
 ): string {
   if (!term) return "";
   const trimmed = term.trim();
@@ -345,7 +345,7 @@ export function resolveNonResidentReasonDetail(
   translate: (key: string, options?: Record<string, unknown>) => string = (
     k,
     o,
-  ) => i18n.t(k, o) as string,
+  ) => (o ? i18n.t(k, o) : i18n.t(k)) as string,
 ): NonResidentReasonDetail {
   const { isPastRecord, isExplicitlyTerminated, hasValidDormAssignment, lastHistory } = evaluation;
 
@@ -974,7 +974,7 @@ export default function MobileDormitoryCardPage() {
   // 학기가 만료된 경우 만료 안내 화면 표출
   if (!isInitialLoading && hasValidData && isSemesterExpired) {
     const translateDorm = (k: string, o?: Record<string, unknown>) =>
-      t(k.replace(/^dormitory:/, ""), o);
+      (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string;
     return (
       <PageContainer as="main" $isScrollable>
         <NonResidentWrapper>
@@ -1059,7 +1059,7 @@ export default function MobileDormitoryCardPage() {
   // 현재 기숙사생이 아니거나 과거 퇴사자 데이터인 경우 안내 화면 표출
   if (!isInitialLoading && !isCurrentlyResident) {
     const translateDorm = (k: string, o?: Record<string, unknown>) =>
-      t(k.replace(/^dormitory:/, ""), o);
+      (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string;
     const reasonDetail = resolveNonResidentReasonDetail(residentEvaluation, translateDorm);
 
     return (
@@ -1185,7 +1185,7 @@ export default function MobileDormitoryCardPage() {
           englishName={englishName}
           studentId={studentId}
           department={department}
-          grade={mapGrade(grade, (k, o) => t(k.replace(/^dormitory:/, ""), o))}
+          grade={mapGrade(grade, (k, o) => (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string)}
           photoSrc={photoSrc}
           dormitoryType={resolvedDormType}
           dormitoryBuilding={resolvedDormBuilding}

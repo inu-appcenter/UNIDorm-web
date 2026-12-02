@@ -2,6 +2,7 @@ import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Image as ImageIcon, X } from "lucide-react";
 import { Drawer } from "vaul";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   open: boolean;
@@ -16,6 +17,7 @@ export default function PhotoAttachmentBottomSheet({
   onOpenChange,
   onSend,
 }: Props) {
+  const { t } = useTranslation("chat");
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const albumInputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -64,7 +66,7 @@ export default function PhotoAttachmentBottomSheet({
     setFiles((current) => {
       const next = [...current, ...selected];
       if (next.length > 5)
-        alert("사진은 한 번에 최대 5장까지 전송할 수 있어요.");
+        alert(t("room.maxPhotosAlert"));
       return next.slice(0, 5);
     });
     event.target.value = "";
@@ -94,16 +96,16 @@ export default function PhotoAttachmentBottomSheet({
           <Handle />
           <Header>
             <div>
-              <Drawer.Title>사진 첨부</Drawer.Title>
+              <Drawer.Title>{t("photoSheet.title")}</Drawer.Title>
               <Drawer.Description>
-                카메라 / 앨범에서 사진 선택
+                {t("photoSheet.subtitle")}
               </Drawer.Description>
             </div>
             <SendButton
               disabled={!files.length || isSending}
               onClick={handleSend}
             >
-              {isSending ? "전송 중" : "전송"}
+              {isSending ? t("common.sending") : t("common.sendBtn")}
             </SendButton>
           </Header>
 
@@ -118,10 +120,10 @@ export default function PhotoAttachmentBottomSheet({
               <Preview
                 key={`${files[index].name}-${files[index].lastModified}`}
               >
-                <img src={preview} alt={`선택한 사진 ${index + 1}`} />
+                <img src={preview} alt={t("photoSheet.selectedPhotoAlt", { index: index + 1 })} />
                 <RemoveButton
                   type="button"
-                  aria-label={`${index + 1}번째 사진 삭제`}
+                  aria-label={t("photoSheet.removePhotoAria", { index: index + 1 })}
                   onClick={() =>
                     setFiles((current) => current.filter((_, i) => i !== index))
                   }
@@ -142,13 +144,13 @@ export default function PhotoAttachmentBottomSheet({
               type="button"
               onClick={triggerCamera}
             >
-              <Camera size={18} /> 카메라
+              <Camera size={18} /> {t("photoSheet.camera")}
             </SourceButton>
             <SourceButton
               type="button"
               onClick={triggerAlbum}
             >
-              <ImageIcon size={18} /> 앨범
+              <ImageIcon size={18} /> {t("photoSheet.album")}
             </SourceButton>
           </SourceMenu>
 

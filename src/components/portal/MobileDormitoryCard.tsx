@@ -38,7 +38,7 @@ export function parseDormRoomAndBed(
   translate: (key: string, options?: Record<string, unknown>) => string = (
     key,
     options,
-  ) => i18n.t(key, options) as string,
+  ) => (options ? i18n.t(key, options) : i18n.t(key)) as string,
 ): { room: string; bed: string } | null {
   if (!studentDormNo) return null;
   const clean = studentDormNo.trim();
@@ -116,7 +116,7 @@ function formatSemesterTerm(
   translate: (key: string, options?: Record<string, unknown>) => string = (
     key,
     options,
-  ) => i18n.t(key, options) as string,
+  ) => (options ? i18n.t(key, options) : i18n.t(key)) as string,
 ): string {
   if (!term) return "";
   const trimmed = term.trim();
@@ -195,7 +195,7 @@ export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
 
   const roomBedInfo = useMemo(() => {
     const parsed = parseDormRoomAndBed(studentDormNo, (k, o) =>
-      t(k.replace(/^dormitory:/, ""), o)
+      (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string
     );
     if (parsed) return parsed;
     if (roomNumber && bedNumber) {
@@ -210,7 +210,7 @@ export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
   }, [studentDormNo, roomNumber, bedNumber, t]);
 
   const formattedTerm = formatSemesterTerm(term, (k, o) =>
-    t(k.replace(/^dormitory:/, ""), o)
+    (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string
   );
   const termDisplay =
     year && formattedTerm

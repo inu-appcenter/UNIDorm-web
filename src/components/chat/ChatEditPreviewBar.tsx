@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { X, Pencil } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export interface EditTargetInfo {
   id: number;
@@ -15,6 +16,7 @@ export default function ChatEditPreviewBar({
   message,
   onCancel,
 }: ChatEditPreviewBarProps) {
+  const { t } = useTranslation("chat");
   if (!message) return null;
 
   return (
@@ -22,7 +24,7 @@ export default function ChatEditPreviewBar({
       <ContentArea>
         <TitleRow>
           <Pencil size={13} color="#1677ff" />
-          <TitleText>메시지 수정</TitleText>
+          <TitleText>{t("message.editTitle")}</TitleText>
         </TitleRow>
         <PreviewRow>
           <PreviewText>{message.content}</PreviewText>
@@ -30,7 +32,7 @@ export default function ChatEditPreviewBar({
       </ContentArea>
       <CloseButton
         type="button"
-        aria-label="수정 취소"
+        aria-label={t("message.cancelEditAria")}
         onClick={onCancel}
       >
         <X size={18} color="#98a2b3" />

@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import profile from "@/assets/profileimg.png";
 
 interface ChatAvatarProps {
@@ -12,6 +13,7 @@ export default function ChatAvatar({
   imageUrl,
   images = [],
 }: ChatAvatarProps) {
+  const { t } = useTranslation("chat");
   const effectiveCount = Math.max(1, count);
   const avatarImages = images.length > 0 ? images : [imageUrl];
 
@@ -25,7 +27,7 @@ export default function ChatAvatar({
       <SingleAvatar>
         <img
           src={getImgSrc(0)}
-          alt="프로필"
+          alt={t("common.profileAlt")}
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = profile;
@@ -41,7 +43,7 @@ export default function ChatAvatar({
         <AvatarImg
           className="img1"
           src={getImgSrc(0)}
-          alt="프로필1"
+          alt={t("common.profileAltN", { index: 1 })}
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = profile;
@@ -50,7 +52,7 @@ export default function ChatAvatar({
         <AvatarImg
           className="img2"
           src={getImgSrc(1)}
-          alt="프로필2"
+          alt={t("common.profileAltN", { index: 2 })}
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = profile;
@@ -66,7 +68,7 @@ export default function ChatAvatar({
         <AvatarImg
           className="top"
           src={getImgSrc(0)}
-          alt="프로필1"
+          alt={t("common.profileAltN", { index: 1 })}
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = profile;
@@ -75,7 +77,7 @@ export default function ChatAvatar({
         <AvatarImg
           className="left"
           src={getImgSrc(1)}
-          alt="프로필2"
+          alt={t("common.profileAltN", { index: 2 })}
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = profile;
@@ -84,7 +86,7 @@ export default function ChatAvatar({
         <AvatarImg
           className="right"
           src={getImgSrc(2)}
-          alt="프로필3"
+          alt={t("common.profileAltN", { index: 3 })}
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = profile;
@@ -101,7 +103,7 @@ export default function ChatAvatar({
         <AvatarImg
           key={idx}
           src={getImgSrc(idx)}
-          alt={`프로필${idx + 1}`}
+          alt={t("common.profileAltN", { index: idx + 1 })}
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = profile;

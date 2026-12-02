@@ -1,4 +1,5 @@
 import styled, { keyframes } from "styled-components";
+import { useTranslation } from "react-i18next";
 
 interface MessageDeleteConfirmModalProps {
   open: boolean;
@@ -13,27 +14,28 @@ export default function MessageDeleteConfirmModal({
   onConfirm,
   isDeleting = false,
 }: MessageDeleteConfirmModalProps) {
+  const { t } = useTranslation("chat");
   if (!open) return null;
 
   return (
     <Overlay onClick={onClose}>
       <ModalContainer onClick={(e) => e.stopPropagation()}>
-        <Title>메시지를 모두에게 삭제할까요?</Title>
+        <Title>{t("message.deleteConfirmTitle")}</Title>
         <Description>
-          메시지 내용이 모든 참여자의 채팅방에서 삭제됩니다.
+          {t("message.deleteConfirmDesc1")}
           <br />
-          이미 전송된 알림 내용은 삭제되지 않을 수 있습니다.
+          {t("message.deleteConfirmDesc2")}
         </Description>
         <ButtonGroup>
           <CancelButton type="button" onClick={onClose} disabled={isDeleting}>
-            취소
+            {t("common.cancel")}
           </CancelButton>
           <DeleteButton
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
           >
-            {isDeleting ? "삭제 중..." : "삭제"}
+            {isDeleting ? t("common.deleting") : t("common.delete")}
           </DeleteButton>
         </ButtonGroup>
       </ModalContainer>

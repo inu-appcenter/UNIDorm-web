@@ -35,7 +35,7 @@ export function resolveHomeDormitoryCardDisplay(
   translate: (key: string, options?: Record<string, unknown>) => string = (
     key,
     options,
-  ) => i18n.t(key, options) as string,
+  ) => (options ? i18n.t(key, options) : i18n.t(key)) as string,
 ): DormitoryCardDisplayInfo {
   if (!isLoggedIn) {
     return {
@@ -81,7 +81,10 @@ export function resolveHomeDormitoryCardDisplay(
 export default function HomeDormitoryCardButton(props: HomeDormitoryCardButtonProps) {
   const { onClick } = props;
   const { t } = useTranslation("home");
-  const { subtitle, title, actionText } = resolveHomeDormitoryCardDisplay(props, t);
+  const { subtitle, title, actionText } = resolveHomeDormitoryCardDisplay(
+    props,
+    (key, options) => (options ? t(key, options) : t(key)) as string,
+  );
 
   return (
     <CardContainer
