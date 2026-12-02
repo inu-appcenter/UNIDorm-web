@@ -183,6 +183,8 @@ const LanguageOptionList = styled.div`
   flex-direction: column;
   gap: 10px;
   width: 100%;
+  padding: 12px 16px 4px;
+  box-sizing: border-box;
 `;
 
 const LanguageOptionButton = styled.button<{ $selected: boolean }>`
