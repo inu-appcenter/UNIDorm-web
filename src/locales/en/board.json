@@ -459,7 +459,12 @@
     "descImage": "Attach images that help explain the situation.",
     "privacyAgree": "I agree to the collection and use of personal information. (Required)",
     "submitEdit": "Update",
-    "submitCreate": "Submit"
+    "submitCreate": "Submit",
+    "autoFillSuccess": "Room info loaded from your Dorm ID. You can change it if needed.",
+    "autoFillNotFound": "Dorm ID info not found. Please select manually.",
+    "floorOption": "Floor {{value}}",
+    "roomOption": "Room {{value}}",
+    "bedOption": "Bed {{value}}"
   },
   "formDetailExtra": {
     "closeConfirm": "Close this form?\nNo more responses will be accepted and this cannot be undone.",

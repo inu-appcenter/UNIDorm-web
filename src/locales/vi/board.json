@@ -459,7 +459,12 @@
     "descImage": "Đính kèm ảnh giúp giải thích tình huống nếu có.",
     "privacyAgree": "Tôi đồng ý thu thập và sử dụng thông tin cá nhân. (Bắt buộc)",
     "submitEdit": "Cập nhật",
-    "submitCreate": "Gửi"
+    "submitCreate": "Gửi",
+    "autoFillSuccess": "Đã điền thông tin phòng từ thẻ nội trú. Bạn có thể chỉnh sửa nếu khác.",
+    "autoFillNotFound": "Không tìm thấy thông tin thẻ nội trú. Vui lòng chọn thủ công.",
+    "floorOption": "Tầng {{value}}",
+    "roomOption": "Phòng {{value}}",
+    "bedOption": "Giường {{value}}"
   },
   "formDetailExtra": {
     "closeConfirm": "Đóng biểu mẫu này?\nSẽ không nhận thêm phản hồi và không thể hoàn tác.",
