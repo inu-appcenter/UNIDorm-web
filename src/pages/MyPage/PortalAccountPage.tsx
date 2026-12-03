@@ -332,9 +332,7 @@ export default function MobilePortalAccountPage() {
           <ServiceListCard as="section">
             <ServiceItem onClick={() => navigate(PATHS.DORMITORY_INFO)} role="button" tabIndex={0}>
               <ServiceLeft>
-                <ServiceIcon $color="var(--interactive-primary)" $bg="var(--blue-50)">
-                  <FileText size={18} color="var(--interactive-primary)" />
-                </ServiceIcon>
+                <FileText size={18} color="var(--interactive-primary)" />
                 <ServiceText>
                   <strong>{t("mypage:portalAccount.dormInfoTitle")}</strong>
                   <span>{t("mypage:portalAccount.dormInfoDesc")}</span>
@@ -354,9 +352,7 @@ export default function MobilePortalAccountPage() {
               tabIndex={0}
             >
               <ServiceLeft>
-                <ServiceIcon $color="var(--green-500)" $bg="var(--bg-subtle)">
-                  <GraduationCap size={18} color="var(--green-500)" />
-                </ServiceIcon>
+                <GraduationCap size={18} color="var(--interactive-primary)" />
                 <ServiceText>
                   <strong>{t("mypage:portalAccount.dormCardTitle")}</strong>
                   <span>{t("mypage:portalAccount.dormCardDesc")}</span>
@@ -389,11 +385,8 @@ export default function MobilePortalAccountPage() {
             </UsageGuideBox>
           </HeroCard>
 
-          {/* 토스 스타일 안심 안내 배너 */}
+          {/* 기기 보안 저장소 안내 배너 */}
           <SecurityNoticeCard>
-            <SecurityNoticeIcon>
-              <ShieldCheck size={20} color="var(--interactive-primary)" />
-            </SecurityNoticeIcon>
             <SecurityNoticeContent>
               <strong>{t("mypage:portalAccount.noServerTitle")}</strong>
               <p>
@@ -623,7 +616,9 @@ const ConnectionBox = styled.div<{ $status: "idle" | "testing" | "success" | "er
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: all 0.2s ease-in-out;
+  transition:
+    background-color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out;
 `;
 
 const ConnectionHeader = styled.div`
@@ -692,7 +687,7 @@ const SubActionBtn = styled.button`
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 
   &:active {
     background: var(--border-default);
@@ -713,7 +708,7 @@ const DangerActionBtn = styled.button`
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 
   &:active {
     opacity: 0.8;
@@ -757,16 +752,10 @@ const ServiceLeft = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
-`;
 
-const ServiceIcon = styled.div<{ $color: string; $bg: string }>`
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: ${({ $bg }) => $bg};
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  svg {
+    flex-shrink: 0;
+  }
 `;
 
 const ServiceText = styled.div`
@@ -968,24 +957,11 @@ const CancelTextBtn = styled.button`
 
 const SecurityNoticeCard = styled.div`
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
   background: var(--blue-50);
   border-radius: 16px;
   padding: 16px 18px;
   margin-bottom: 14px;
-`;
-
-const SecurityNoticeIcon = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: rgba(49, 130, 246, 0.12);
-  flex-shrink: 0;
-  margin-top: 1px;
 `;
 
 const SecurityNoticeContent = styled.div`

@@ -16,7 +16,6 @@ export default function HeaderDormitoryCardButton({
       type="button"
       onClick={onClick}
       aria-label={t("header.openDormitoryCard")}
-      role="button"
     >
       {/* 좌측 스캐너 브래킷 [ */}
       <CornerSvg
@@ -63,8 +62,9 @@ const FrameButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 28px;
-  padding: 0 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
   background: transparent;
   border: none;
   color: ${colors.text.text1 || "#191f28"};

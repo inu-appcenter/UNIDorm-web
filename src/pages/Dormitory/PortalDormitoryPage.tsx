@@ -1,11 +1,11 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styled from "styled-components";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { useCountUp } from "@/hooks/useCountUp";
-import TitleContentArea from "@/components/common/TitleContentArea";
 import EmptyState from "@/components/common/EmptyState";
+import DormitoryBadge from "@/components/common/DormitoryBadge";
 import CapsuleButton from "@/components/common/CapsuleButton";
 import { PATHS } from "@/constants/paths";
 import { mixpanelTrack } from "@/utils/mixpanel";
@@ -16,8 +16,6 @@ import {
   fetchDormitoryTabSpecificFromApp,
   submitDormitoryPledgeFromApp,
   resolveCurrentStudentId,
-  isMobileAppEnvironment,
-  isExtensionAgentEnvironment,
   isPortalAgentAvailable,
 } from "@/apis/mobileAgentBridge";
 import { guardPortalAgent } from "@/utils/guard";
@@ -42,22 +40,10 @@ import { MOBILE_PAGE_GUTTER, DESKTOP_MEDIA } from "@/styles/unidormResponsive";
 import {
   Clock,
   Smartphone,
-  MapPin,
-  Award,
-  LogIn,
-  ClipboardList,
   CreditCard,
-  Zap,
-  FileCheck,
   User,
-  Database,
   RefreshCw,
   Inbox,
-  GraduationCap,
-  Terminal,
-  Copy,
-  Check,
-  AlertTriangle,
 } from "lucide-react";
 
 const STORAGE_KEY_DORMITORY_DATA = "portal_dormitory_student_info";
@@ -346,9 +332,6 @@ interface FallbackAcademicData extends Partial<DormitoryStudentInfo> {
   studentName?: string;
 }
 
-// 디버그 패널(진단 로그 및 원시 데이터) 임시 렌더링 제어
-const SHOW_DEBUG_PANEL = false;
-
 export default function PortalDormitoryPage() {
   const { t } = useTranslation("dormitory");
   const navigate = useNavigate();
@@ -360,105 +343,28 @@ export default function PortalDormitoryPage() {
 
   const initialTabParam = searchParams.get("tab") as ActiveTab | null;
   const validTabs: ActiveTab[] = [
-    "address",
     "reward",
     "inout",
+    "pledge",
+    "utility",
     "apply",
     "payment",
-    "utility",
-    "pledge",
     "academic",
+    "address",
   ];
   const resolvedInitialTab: ActiveTab =
-    initialTabParam && validTabs.includes(initialTabParam) ? initialTabParam : "address";
+    initialTabParam && validTabs.includes(initialTabParam) ? initialTabParam : "reward";
 
   const [dormInfo, setDormInfo] = useState<DormitoryStudentInfo | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("");
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [isPortalAccountModalOpen, setIsPortalAccountModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>(resolvedInitialTab);
-  const [showRawFields, setShowRawFields] = useState(false);
   const [isSubmittingPledge, setIsSubmittingPledge] = useState(false);
   const [pledgeSubmitError, setPledgeSubmitError] = useState<string | null>(null);
   const [pledgeSubmitSuccess, setPledgeSubmitSuccess] = useState<string | null>(null);
-
-  // 진행 진단 로그 상태
-  const [logs, setLogs] = useState<Array<{
-    id: string;
-    timestamp: string;
-    stage: string;
-    level: "info" | "success" | "warn" | "error";
-    message: string;
-    detail?: string;
-    elapsedMs?: number;
-  }>>([]);
-  const [showLogs, setShowLogs] = useState(false);
-  const [isCopiedLogs, setIsCopiedLogs] = useState(false);
-  const startTimeRef = useRef<number>(0);
-
-  const addLog = useCallback(
-    (
-      stage: string,
-      message: string,
-      level: "info" | "success" | "warn" | "error" = "info",
-      detail?: string
-    ) => {
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(
-        now.getMinutes()
-      ).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}.${String(
-        now.getMilliseconds()
-      ).padStart(3, "0")}`;
-      const elapsedMs = startTimeRef.current ? Date.now() - startTimeRef.current : 0;
-      setLogs((prev) => [
-        ...prev,
-        {
-          id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          timestamp: timeStr,
-          stage,
-          level,
-          message,
-          detail,
-          elapsedMs,
-        },
-      ]);
-    },
-    []
-  );
-
-  const handleCopyLogs = useCallback(() => {
-    if (logs.length === 0) return;
-    const header =
-      `[포털 기숙사 조회 진단 로그]\n` +
-      `- 생성시각: ${new Date().toLocaleString()}\n` +
-      `- 접속환경: ${isMobileAppEnvironment() ? "모바일 앱 (ReactNativeWebView)" : isExtensionAgentEnvironment() ? "PC Chrome 확장 (UNIDorm Extension)" : "일반 웹 브라우저"}\n` +
-      `- 기록수: ${logs.length}건\n` +
-      `--------------------------------------------------\n`;
-    const body = logs
-      .map((l) => {
-        let line = `[${l.timestamp}] [${l.stage}] [${l.level.toUpperCase()}] ${l.message} (+${l.elapsedMs}ms)`;
-        if (l.detail) line += `\n  - 상세: ${l.detail}`;
-        return line;
-      })
-      .join("\n");
-    const footer = `\n--------------------------------------------------`;
-    const fullText = header + body + footer;
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard
-        .writeText(fullText)
-        .then(() => {
-          setIsCopiedLogs(true);
-          setTimeout(() => setIsCopiedLogs(false), 2000);
-        })
-        .catch(() => {
-          prompt("아래 진단 로그를 복사하세요:", fullText);
-        });
-    } else {
-      prompt("아래 진단 로그를 복사하세요:", fullText);
-    }
-  }, [logs]);
 
   const [fallbackAcademic, setFallbackAcademic] = useState<FallbackAcademicData | null>(null);
 
@@ -516,67 +422,43 @@ export default function PortalDormitoryPage() {
   }, []);
 
   const loadDormitoryInfo = useCallback(async () => {
-    startTimeRef.current = Date.now();
-    setLogs([]);
-    addLog("INIT", "사생정보 조회 프로세스 시작", "info");
-
     if (!guardPortalAgent({ navigate })) {
-      addLog("ENV_CHECK", "최신 모바일 앱 환경이 아닙니다. (웹 또는 구버전 앱 감지)", "warn");
       return;
     }
-    addLog("ENV_CHECK", "모바일 앱 브릿지 환경 확인 완료 (ReactNativeWebView)", "info");
 
     try {
       setIsLoading(true);
+      setFeedbackError(null);
       setLoadingMessage("사생 정보와 탭 데이터를 조회하고 있습니다...");
 
-      addLog("AUTH_CHECK", "기기 보안 저장소 내 포털 계정 등록 여부 확인 중...", "info");
       const accountStatus = await checkPortalAccountLinked();
       if (!accountStatus.linked) {
-        addLog("AUTH_CHECK", "포털 계정이 등록되지 않았습니다. 계정 입력창 호출", "warn");
         setIsPortalAccountModalOpen(true);
         setIsLoading(false);
         return;
       }
-      addLog("AUTH_CHECK", "포털 계정 연동 확인 완료", "success");
 
       let myStudentId = accountStatus.studentId || resolveCurrentStudentId();
       if (!myStudentId) {
-        addLog("ID_RESOLVE", "로컬에 학번 정보가 없어 학적 조회를 통해 본인 학번을 먼저 확인합니다...", "info");
         try {
           const academicRes = await fetchAcademicInfoFromApp(false);
           if (academicRes.success && academicRes.data?.studentId) {
             myStudentId = academicRes.data.studentId.trim();
-            addLog("ID_RESOLVE", `본인 학번 확인 완료 (${myStudentId})`, "success");
           }
         } catch {
-          addLog("ID_RESOLVE", "학적 사전 확인 실패, 세션 기반으로 진행합니다.", "warn");
+          // 세션 기반으로 계속 진행
         }
-      } else {
-        addLog("ID_RESOLVE", `확인된 본인 학번: ${myStudentId}`, "info");
       }
 
-      addLog("DISPATCH", `사생정보 조회 요청 전송 (학번: ${myStudentId || "세션"})`, "info");
       const res = await fetchDormitoryStudentInfoFromApp({ stuno: myStudentId });
 
       if (res.success && res.data) {
         const returnedId = res.data.profile?.studentId || res.data.studentId || "";
 
         if (myStudentId && returnedId && returnedId !== myStudentId) {
-          const warnMsg = `조회된 사생 학번(${returnedId})이 본인 학번(${myStudentId})과 일치하지 않습니다.`;
-          addLog("SECURITY_ALERT", warnMsg, "error", "타인 정보 노출 방지를 위해 데이터를 거부했습니다.");
-          setShowLogs(true);
-          alert(t("portalDormitoryExtra.idMismatchAlert"));
+          setFeedbackError(t("portalDormitoryExtra.idMismatchAlert"));
           return;
         }
-
-        const studentNm = res.data.profile?.name || res.data.studentName || "(이름 없음)";
-        const rawCount = Object.keys(res.data.rawFields || {}).length;
-        addLog(
-          "PARSE_SUCCESS",
-          `사생정보 전체 탭 수신 및 파싱 완료 (사생: ${studentNm}, 학번: ${returnedId || "-"}, 원시 필드: ${rawCount}개)`,
-          "success"
-        );
 
         let finalDormData = res.data;
         try {
@@ -610,15 +492,12 @@ export default function PortalDormitoryPage() {
           };
           await secureStorage.setCacheWithTtl(STORAGE_KEY_DORMITORY_DATA, sanitizedDormData);
           localStorage.setItem(STORAGE_KEY_DORMITORY_UPDATED, nowIso);
-          addLog("CACHE_SAVED", "보안 스토리지에 최신 사생정보 암호화 캐싱 완료 (TTL 24h)", "info");
         } catch (storageErr) {
           console.warn("Dormitory cache save error:", storageErr);
-          addLog("CACHE_WARN", "보안 스토리지 캐시 저장 실패", "warn", String(storageErr));
         }
 
         const existingAcademic = await secureStorage.getItem("portal_student_info").catch(() => null);
         if (!existingAcademic || (!finalDormData.photoBase64 && !finalDormData.profile?.photoBase64)) {
-          addLog("ACADEMIC_SYNC", "학적 및 추가 사생 프로필 정보를 동기화하는 중...", "info");
           fetchAcademicInfoFromApp(false)
             .then((acRes) => {
               if (acRes.success && acRes.data) {
@@ -638,7 +517,6 @@ export default function PortalDormitoryPage() {
                     void secureStorage.setCacheWithTtl(STORAGE_KEY_DORMITORY_DATA, updated);
                     return updated;
                   });
-                  addLog("ACADEMIC_SYNC", "학적 증명사진 동기화 완료", "success");
                 }
               }
             })
@@ -647,42 +525,29 @@ export default function PortalDormitoryPage() {
             });
         }
       } else {
-        const errMsg = res.errorMessage || "사생 정보 조회 중 오류가 발생했습니다.";
-        addLog("FAILED", `조회 실패: ${errMsg}`, "error");
-        setShowLogs(true);
-        alert(errMsg);
+        setFeedbackError(res.errorMessage || t("portalDormitoryExtra.fetchError"));
       }
     } catch (e: unknown) {
-      const errMsg = e instanceof Error ? e.message : "사생 정보 조회 실패";
-      addLog("EXCEPTION", `예외 발생: ${errMsg}`, "error", String(e));
-      setShowLogs(true);
-      alert(errMsg);
+      setFeedbackError(e instanceof Error ? e.message : t("portalDormitoryExtra.fetchFailed"));
     } finally {
       setIsLoading(false);
       setLoadingMessage("");
-      addLog("FINISH", `프로세스 종료 (소요시간: ${Date.now() - startTimeRef.current}ms)`, "info");
     }
-  }, [addLog, navigate]);
+  }, [navigate, t]);
 
   const [tabLoading, setTabLoading] = useState<string | null>(null);
   const handleFetchTabSpecific = useCallback(
     async (tabType: "utility" | "pledge") => {
-      const tabName = tabType === "utility" ? "공공요금" : "입사서약서";
-      startTimeRef.current = Date.now();
-      addLog("TAB_INIT", `[${tabName}] 단독 상세 탭 조회 시작`, "info");
-
       if (!guardPortalAgent({ navigate })) {
-        addLog("ENV_CHECK", "최신 모바일 앱 환경이 아닙니다. (웹 또는 구버전 앱 감지)", "warn");
         return;
       }
 
       setTabLoading(tabType);
+      setFeedbackError(null);
       try {
         const myStudentId = resolveCurrentStudentId();
-        addLog("TAB_DISPATCH", `[${tabName}] 상세 요청 전송`, "info");
         const res = await fetchDormitoryTabSpecificFromApp(tabType, { stuno: myStudentId });
         if (res.success && res.data) {
-          addLog("TAB_SUCCESS", `[${tabName}] 데이터 수신 완료`, "success");
           setDormInfo((prev) => {
             if (!prev) return res.data as DormitoryStudentInfo;
             const updated: DormitoryStudentInfo = {
@@ -697,26 +562,18 @@ export default function PortalDormitoryPage() {
                 : {}),
             };
             void secureStorage.setCacheWithTtl(STORAGE_KEY_DORMITORY_DATA, updated);
-            addLog("TAB_CACHE", `[${tabName}] 캐시 병합 완료`, "info");
             return updated;
           });
         } else {
-          const errMsg = res.errorMessage || "상세 내역을 불러오는 중 오류가 발생했습니다.";
-          addLog("TAB_FAILED", `[${tabName}] 실패: ${errMsg}`, "error");
-          setShowLogs(true);
-          alert(errMsg);
+          setFeedbackError(res.errorMessage || t("portalDormitoryExtra.tabFetchError"));
         }
       } catch (e: unknown) {
-        const errMsg = e instanceof Error ? e.message : "상세 내역 조회 실패";
-        addLog("TAB_EXCEPTION", `[${tabName}] 예외: ${errMsg}`, "error", String(e));
-        setShowLogs(true);
-        alert(errMsg);
+        setFeedbackError(e instanceof Error ? e.message : t("portalDormitoryExtra.tabFetchFailed"));
       } finally {
         setTabLoading(null);
-        addLog("TAB_FINISH", `[${tabName}] 종료 (소요시간: ${Date.now() - startTimeRef.current}ms)`, "info");
       }
     },
-    [addLog, navigate]
+    [navigate, t]
   );
 
   const handleSubmitPledge = useCallback(async () => {
@@ -724,11 +581,9 @@ export default function PortalDormitoryPage() {
       return;
     }
 
-    startTimeRef.current = Date.now();
     setIsSubmittingPledge(true);
     setPledgeSubmitError(null);
     setPledgeSubmitSuccess(null);
-    addLog("PLEDGE_SUBMIT_INIT", "입사서약서 제출 요청 시작", "info");
 
     try {
       const myStudentId = resolveCurrentStudentId();
@@ -739,7 +594,6 @@ export default function PortalDormitoryPage() {
       });
 
       if (res.success && res.data) {
-        addLog("PLEDGE_SUBMIT_SUCCESS", "입사서약서 제출 및 포털 반영 검증 완료", "success");
         setDormInfo((prev) => {
           if (!prev) return prev;
           const updated: DormitoryStudentInfo = {
@@ -757,18 +611,16 @@ export default function PortalDormitoryPage() {
         });
         setPledgeSubmitSuccess(t("portalDormitoryExtra.pledgeSubmitSuccess"));
       } else {
-        const errMsg = res.errorMessage || t("portalDormitoryExtra.pledgeSubmitError");
-        addLog("PLEDGE_SUBMIT_ERROR", `입사서약서 제출 실패: ${errMsg}`, "error");
-        setPledgeSubmitError(errMsg);
+        setPledgeSubmitError(res.errorMessage || t("portalDormitoryExtra.pledgeSubmitError"));
       }
     } catch (e: unknown) {
-      const errMsg = e instanceof Error ? e.message : t("portalDormitoryExtra.pledgeSubmitException");
-      addLog("PLEDGE_SUBMIT_ERROR", `입사서약서 제출 예외: ${errMsg}`, "error", String(e));
-      setPledgeSubmitError(errMsg);
+      setPledgeSubmitError(
+        e instanceof Error ? e.message : t("portalDormitoryExtra.pledgeSubmitException"),
+      );
     } finally {
       setIsSubmittingPledge(false);
     }
-  }, [addLog, dormInfo?.profile?.term, dormInfo?.profile?.year, navigate]);
+  }, [dormInfo?.profile?.term, dormInfo?.profile?.year, navigate, t]);
 
   const profile = dormInfo?.profile;
 
@@ -861,11 +713,17 @@ export default function PortalDormitoryPage() {
   const demeritPoints = profile?.demeritPoints ?? dormInfo?.demeritPoints ?? dormInfo?.rawFields?.ardScr2 ?? "0";
   const nonOffsetDemeritPoints = profile?.nonOffsetDemeritPoints ?? dormInfo?.rawFields?.ardScr3 ?? "0";
 
-  // Apple & Toss 스타일 상벌점 0.6초 카운트업
+  // 상벌점 카운트업
   const meritPrefix = String(meritPoints).trim().startsWith("+") ? "+" : "";
   const animatedMeritPoints = useCountUp(meritPoints, { duration: 600 });
   const animatedDemeritPoints = useCountUp(demeritPoints, { duration: 600 });
   const animatedNonOffsetPoints = useCountUp(nonOffsetDemeritPoints, { duration: 600 });
+  const dormitoryDisplay =
+    dormitoryType && dormitoryType !== "-" && dormitoryBuilding && !dormitoryType.includes(dormitoryBuilding)
+      ? `${dormitoryType} ${dormitoryBuilding}`
+      : dormitoryType && dormitoryType !== "-"
+        ? dormitoryType
+        : dormitoryBuilding || "-";
   const year = profile?.year || dormInfo?.appliedYear || dormInfo?.rawFields?.yy || "";
   const term = profile?.term || dormInfo?.appliedSemester || dormInfo?.rawFields?.tmGbn || "";
 
@@ -932,17 +790,6 @@ export default function PortalDormitoryPage() {
     return null;
   }, [profile, dormInfo, fallbackAcademic]);
 
-  const rawEntries = useMemo(() => {
-    let rf = profile?.rawFields || dormInfo?.rawFields;
-    if (!rf || Object.keys(rf).length === 0) {
-      if (fallbackAcademic?.rawFields && Object.keys(fallbackAcademic.rawFields).length > 0) {
-        rf = fallbackAcademic.rawFields;
-      }
-    }
-    rf = rf || {};
-    return Object.entries(rf).sort(([a], [b]) => a.localeCompare(b));
-  }, [profile, dormInfo, fallbackAcademic]);
-
   const addressList = dormInfo?.addressList || [];
   const rewardList = dormInfo?.rewardList || [];
   const inOutList = dormInfo?.inOutList || [];
@@ -953,268 +800,262 @@ export default function PortalDormitoryPage() {
 
   return (
     <Container as="main">
-      <TitleContentArea
-        title={t("portalInfo.pageTitle")}
-        description={t("portalInfo.pageDescription")}
-      >
-        {!isPortalAgentAvailable() && (
-          <WebFallbackCard>
-            <Smartphone size={28} color="var(--interactive-primary)" />
-            <div className="title">{t("portalSync.appOnlyTitle").replace("\n", " ")}</div>
-            <div className="desc">{t("portalSync.appOnlyDesc")}</div>
-            <CapsuleButton
-              variant="brand"
-              onClick={() => guardPortalAgent({ navigate })}
-            >
-              {t("portalSync.openAppBtn")}
-            </CapsuleButton>
-          </WebFallbackCard>
+      {!isPortalAgentAvailable() && (
+        <WebFallbackCard>
+          <Smartphone size={28} color="var(--interactive-primary)" />
+          <div className="title">{t("portalSync.appOnlyTitle").replace("\n", " ")}</div>
+          <div className="desc">{t("portalSync.appOnlyDesc")}</div>
+          <CapsuleButton
+            variant="brand"
+            onClick={() => guardPortalAgent({ navigate })}
+          >
+            {t("portalSync.openAppBtn")}
+          </CapsuleButton>
+        </WebFallbackCard>
+      )}
+
+      {feedbackError && (
+        <FeedbackBanner role="alert">{feedbackError}</FeedbackBanner>
+      )}
+
+      <ActionBar>
+        <ButtonGroupRow>
+          <CapsuleButton
+            variant="secondary"
+            disabled={isLoading}
+            onClick={loadDormitoryInfo}
+            style={{ flex: 1 }}
+          >
+            <RefreshCw size={14} className={isLoading ? "spin" : ""} style={{ marginRight: 6 }} />
+            {isLoading ? (loadingMessage || t("portalInfo.loadingUtility")) : t("portalInfo.refresh")}
+          </CapsuleButton>
+          <CapsuleButton
+            variant="primary"
+            onClick={() => {
+              mixpanelTrack.dormitoryCardEntryClicked("사생정보조회");
+              if (!guardPortalAgent({ navigate })) return;
+              navigate(PATHS.DORMITORY_CARD);
+            }}
+            style={{ flex: 1 }}
+          >
+            <CreditCard size={14} style={{ marginRight: 6 }} />
+            {t("portalInfo.dormCardBtn")}
+          </CapsuleButton>
+        </ButtonGroupRow>
+        {lastUpdated && (
+          <UpdatedTimeText>
+            <Clock size={12} />
+            {formatKoreanDateTime(lastUpdated)}
+          </UpdatedTimeText>
         )}
+      </ActionBar>
 
-        <ActionBar>
-          <ButtonGroupRow>
-            <CapsuleButton
-              variant="secondary"
-              disabled={isLoading}
-              onClick={loadDormitoryInfo}
-              style={{ flex: 1 }}
-            >
-              <RefreshCw size={14} className={isLoading ? "spin" : ""} style={{ marginRight: 6 }} />
-              {isLoading ? (loadingMessage || t("portalInfo.loadingUtility")) : t("portalInfo.refresh")}
-            </CapsuleButton>
-            <CapsuleButton
-              variant="primary"
-              onClick={() => {
-                mixpanelTrack.dormitoryCardEntryClicked("사생정보조회");
-                if (!guardPortalAgent({ navigate })) return;
-                navigate(PATHS.DORMITORY_CARD);
-              }}
-              style={{ flex: 1 }}
-            >
-              <CreditCard size={14} style={{ marginRight: 6 }} />
-              {t("portalInfo.dormCardBtn")}
-            </CapsuleButton>
-          </ButtonGroupRow>
-          {lastUpdated && (
-            <UpdatedTimeText>
-              <Clock size={12} />
-              {formatKoreanDateTime(lastUpdated)}
-            </UpdatedTimeText>
-          )}
-        </ActionBar>
+      {/* 1. 상단 사생정보 카드 */}
+      <SectionBlock as="section" data-mp-mask="true">
+        <SectionHeader>
+          <span className="title">{t("portalInfo.basicSectionTitle")}</span>
+          {year && term ? (
+            <span className="term-badge">
+              {t("card.yearSuffix", { year })} {t(`card.semesters.${term}`, { defaultValue: mapSemester(term) })}
+            </span>
+          ) : null}
+        </SectionHeader>
 
-        {/* 1. 상단 사생정보 카드 */}
-        <SectionBlock as="section" data-mp-mask="true">
-          <SectionHeader>
-            <span className="title">{t("portalInfo.basicSectionTitle")}</span>
-            {year && term ? (
-              <span className="term-badge">
-                {t("card.yearSuffix", { year })} {t(`card.semesters.${term}`, { defaultValue: mapSemester(term) })}
-              </span>
-            ) : null}
-          </SectionHeader>
-
-          <CardContainer>
-            {/* 상단 프로필 헤더 */}
-            <ProfileTopArea>
-              <AvatarWrapper>
-                {profilePhotoSrc ? (
-                  <img src={profilePhotoSrc} alt={t("card.photoAlt", { name: studentName || "" })} className="avatar-img" />
-                ) : (
-                  <div className="avatar-placeholder">
-                    <User size={30} strokeWidth={1.5} />
-                    <span>-</span>
-                  </div>
-                )}
-              </AvatarWrapper>
-
-              <IdentityWrapper>
-                <div className="name-row">
-                  <span className="name">{studentName || "-"}</span>
-                  {englishName ? <span className="eng-name">{englishName}</span> : null}
+        <CardContainer>
+          {/* 상단 프로필 헤더 */}
+          <ProfileTopArea>
+            <AvatarWrapper>
+              {profilePhotoSrc ? (
+                <img src={profilePhotoSrc} alt={t("card.photoAlt", { name: studentName || "" })} className="avatar-img" />
+              ) : (
+                <div className="avatar-placeholder">
+                  <User size={30} strokeWidth={1.5} />
+                  <span>-</span>
                 </div>
-                {studentId ? <div className="student-id">{t("card.studentId")}: {studentId}</div> : null}
-                <div className="tags-row">
-                  {department ? <span className="tag">{department}</span> : null}
-                  {grade ? <span className="tag">{grade}</span> : null}
-                  {dormitoryBuilding ? <span className="tag highlight">{dormitoryBuilding}</span> : null}
-                </div>
-              </IdentityWrapper>
-            </ProfileTopArea>
+              )}
+            </AvatarWrapper>
 
-            {/* 상세 항목 그리드 */}
-            <InfoGrid>
-              <InfoCell>
-                <span className="label">{t("portalInfo.dormTypeLabel")}</span>
-                <span className="value">{dormitoryType || "-"}</span>
-              </InfoCell>
-              <InfoCell>
-                <span className="label">{t("card.dormitory")}</span>
-                <span className="value">{dormitoryBuilding || "-"}</span>
-              </InfoCell>
-              <InfoCell>
-                <span className="label">{t("portalInfo.dormNoLabel")}</span>
-                <span className="value font-mono">
-                  {studentDormNo || "-"}
-                  {parseDormRoomAndBed(studentDormNo)
-                    ? ` (${parseDormRoomAndBed(studentDormNo)?.room} · ${parseDormRoomAndBed(studentDormNo)?.bed})`
-                    : ""}
-                </span>
-              </InfoCell>
-              <InfoCell>
-                <span className="label">{t("portalInfo.nationalityGenderLabel")}</span>
-                <span className="value">
-                  {gender || "-"}{nationality ? ` / ${nationality}` : ""}
-                </span>
-              </InfoCell>
-              <InfoCell>
-                <span className="label">{t("common:phone", { defaultValue: "Phone" })}</span>
-                <span className="value">{phoneNumber || "-"}</span>
-              </InfoCell>
-              <InfoCell>
-                <span className="label">Email</span>
-                <span className="value">{email || "-"}</span>
-              </InfoCell>
-              <InfoCell fullWidth>
-                <span className="label">{t("portalInfo.tabs.address", { defaultValue: "Address" })}</span>
-                <span className="value">
-                  {zipCode ? `[${zipCode}] ` : ""}
-                  {address || ""} {detailedAddress || ""}
-                  {!zipCode && !address && !detailedAddress ? "-" : ""}
-                </span>
-              </InfoCell>
-            </InfoGrid>
-
-            {/* 상벌점 요약 바 */}
-            <PointBar>
-              <PointChip>
-                <span className="title">{t("portalInfo.merit")}</span>
-                <span className="score merit">{meritPrefix}{animatedMeritPoints}</span>
-              </PointChip>
-              <PointChip>
-                <span className="title">{t("portalInfo.generalDemerit")}</span>
-                <span className="score demerit">{animatedDemeritPoints}</span>
-              </PointChip>
-              <PointChip>
-                <span className="title">{t("portalInfo.nonOffsetDemerit")}</span>
-                <span className="score fixed">{animatedNonOffsetPoints}</span>
-              </PointChip>
-            </PointBar>
-          </CardContainer>
-        </SectionBlock>
-
-        {/* 2. 하단 탭 네비게이션 */}
-        <SectionBlock as="section">
-          <TabsWrapper>
-            <TabsScrollContainer role="tablist" aria-label={t("portalInfo.pageTitle")}>
-              <TabChip
-                role="tab"
-                aria-selected={activeTab === "address"}
-                $active={activeTab === "address"}
-                onClick={() => setActiveTab("address")}
-              >
-                <MapPin size={13} />
-                {t("portalInfo.tabs.address", { defaultValue: "Address" })} ({addressList.length})
-              </TabChip>
-              <TabChip
-                role="tab"
-                aria-selected={activeTab === "reward"}
-                $active={activeTab === "reward"}
-                onClick={() => setActiveTab("reward")}
-              >
-                <Award size={13} />
-                {t("portalInfo.pointsCount", { count: rewardList.length })}
-              </TabChip>
-              <TabChip
-                role="tab"
-                aria-selected={activeTab === "inout"}
-                $active={activeTab === "inout"}
-                onClick={() => setActiveTab("inout")}
-              >
-                <LogIn size={13} />
-                {t("portalInfo.tabs.stay")} ({inOutList.length})
-              </TabChip>
-              <TabChip
-                role="tab"
-                aria-selected={activeTab === "apply"}
-                $active={activeTab === "apply"}
-                onClick={() => setActiveTab("apply")}
-              >
-                <ClipboardList size={13} />
-                {t("portalInfo.tabs.apply")} ({applyList.length})
-              </TabChip>
-              <TabChip
-                role="tab"
-                aria-selected={activeTab === "payment"}
-                $active={activeTab === "payment"}
-                onClick={() => setActiveTab("payment")}
-              >
-                <CreditCard size={13} />
-                {t("portalInfo.tabs.payment")} ({paymentList.length})
-              </TabChip>
-              <TabChip
-                role="tab"
-                aria-selected={activeTab === "utility"}
-                $active={activeTab === "utility"}
-                onClick={() => setActiveTab("utility")}
-              >
-                <Zap size={13} />
-                {t("portalInfo.tabs.fee")} ({utilityList.length})
-              </TabChip>
-              <TabChip
-                role="tab"
-                aria-selected={activeTab === "pledge"}
-                $active={activeTab === "pledge"}
-                onClick={() => setActiveTab("pledge")}
-              >
-                <FileCheck size={13} />
-                {t("portalInfo.tabs.pledge")} {pledge ? "(1)" : "(0)"}
-              </TabChip>
-              <TabChip
-                role="tab"
-                aria-selected={activeTab === "academic"}
-                $active={activeTab === "academic"}
-                onClick={() => setActiveTab("academic")}
-              >
-                <GraduationCap size={13} />
-                {t("portalInfo.tabs.academic")}
-              </TabChip>
-            </TabsScrollContainer>
-          </TabsWrapper>
-
-          {/* 3. 탭별 상세 카드 목록 */}
-          <TabBody>
-            {/* 탭 1: 주소사항 */}
-            {activeTab === "address" && (
-              <div>
-                {addressList.length > 0 ? (
-                  <CardsList>
-                    {addressList.map((item: DormitoryAddressItem, idx: number) => (
-                      <DetailCard key={idx}>
-                        <DetailRow>
-                          <span className="k">ZIP</span>
-                          <span className="v font-mono">{item.zipCode || "-"}</span>
-                        </DetailRow>
-                        <DetailRow>
-                          <span className="k">{t("portalInfo.tabs.address", { defaultValue: "Address" })}</span>
-                          <span className="v">{item.address || "-"}</span>
-                        </DetailRow>
-                        <DetailRow>
-                          <span className="k">{t("portalInfo.tabs.detailAddress", { defaultValue: "Detail" })}</span>
-                          <span className="v">{item.detailedAddress || "-"}</span>
-                        </DetailRow>
-                        <DetailRow>
-                          <span className="k">{t("portalInfo.tabs.guardianPhone", { defaultValue: "Guardian" })}</span>
-                          <span className="v font-mono">{item.guardianPhone || "-"}</span>
-                        </DetailRow>
-                      </DetailCard>
-                    ))}
-                  </CardsList>
-                ) : (
-                  <EmptyState padding="28px 0">{t("portalInfo.empty")}</EmptyState>
-                )}
+            <IdentityWrapper>
+              <div className="name-row">
+                <span className="name">{studentName || "-"}</span>
+                {englishName ? <span className="eng-name">{englishName}</span> : null}
               </div>
-            )}
+              {studentId ? <div className="student-id">{t("card.studentId")}: {studentId}</div> : null}
+              <div className="tags-row">
+                {department ? <span className="tag">{department}</span> : null}
+                {grade ? <span className="tag">{grade}</span> : null}
+                {dormitoryType && dormitoryType !== "-" ? (
+                  <DormitoryBadge
+                    dormType={dormitoryDisplay}
+                    variant="subtle"
+                    size="sm"
+                  />
+                ) : null}
+              </div>
+            </IdentityWrapper>
+          </ProfileTopArea>
+
+          {/* 상세 항목 그리드 */}
+          <InfoGrid>
+            <InfoCell>
+              <span className="label">{t("portalInfo.dormTypeLabel")}</span>
+              <span className="value">{dormitoryDisplay}</span>
+            </InfoCell>
+            <InfoCell>
+              <span className="label">{t("portalInfo.dormNoLabel")}</span>
+              <span className="value font-mono">
+                {studentDormNo || "-"}
+                {parseDormRoomAndBed(studentDormNo)
+                  ? ` (${parseDormRoomAndBed(studentDormNo)?.room} · ${parseDormRoomAndBed(studentDormNo)?.bed})`
+                  : ""}
+              </span>
+            </InfoCell>
+            <InfoCell>
+              <span className="label">{t("portalInfo.nationalityGenderLabel")}</span>
+              <span className="value">
+                {gender || "-"}{nationality ? ` / ${nationality}` : ""}
+              </span>
+            </InfoCell>
+            <InfoCell>
+              <span className="label">{t("portalInfo.phoneLabel")}</span>
+              <span className="value">{phoneNumber || "-"}</span>
+            </InfoCell>
+            <InfoCell fullWidth>
+              <span className="label">{t("portalInfo.emailLabel")}</span>
+              <span className="value">{email || "-"}</span>
+            </InfoCell>
+            <InfoCell fullWidth>
+              <span className="label">{t("portalInfo.tabs.address")}</span>
+              <span className="value">
+                {zipCode ? `[${zipCode}] ` : ""}
+                {address || ""} {detailedAddress || ""}
+                {!zipCode && !address && !detailedAddress ? "-" : ""}
+              </span>
+            </InfoCell>
+          </InfoGrid>
+
+          {/* 상벌점 요약 바 */}
+          <PointBar>
+            <PointChip>
+              <span className="title">{t("portalInfo.merit")}</span>
+              <span className="score merit">{meritPrefix}{animatedMeritPoints}</span>
+            </PointChip>
+            <PointChip>
+              <span className="title">{t("portalInfo.generalDemerit")}</span>
+              <span className="score demerit">{animatedDemeritPoints}</span>
+            </PointChip>
+            <PointChip>
+              <span className="title">{t("portalInfo.nonOffsetDemerit")}</span>
+              <span className="score fixed">{animatedNonOffsetPoints}</span>
+            </PointChip>
+          </PointBar>
+        </CardContainer>
+      </SectionBlock>
+
+      {/* 2. 하단 탭 네비게이션 */}
+      <SectionBlock as="section">
+        <TabsWrapper>
+          <TabsScrollContainer role="tablist" aria-label={t("portalInfo.pageTitle")}>
+            <TabChip
+              role="tab"
+              aria-selected={activeTab === "reward"}
+              $active={activeTab === "reward"}
+              onClick={() => setActiveTab("reward")}
+            >
+              {t("portalInfo.pointsCount", { count: rewardList.length })}
+            </TabChip>
+            <TabChip
+              role="tab"
+              aria-selected={activeTab === "inout"}
+              $active={activeTab === "inout"}
+              onClick={() => setActiveTab("inout")}
+            >
+              {t("portalInfo.tabs.stay")} ({inOutList.length})
+            </TabChip>
+            <TabChip
+              role="tab"
+              aria-selected={activeTab === "pledge"}
+              $active={activeTab === "pledge"}
+              onClick={() => setActiveTab("pledge")}
+            >
+              {t("portalInfo.tabs.pledge")} {pledge ? "(1)" : "(0)"}
+            </TabChip>
+            <TabChip
+              role="tab"
+              aria-selected={activeTab === "utility"}
+              $active={activeTab === "utility"}
+              onClick={() => setActiveTab("utility")}
+            >
+              {t("portalInfo.tabs.fee")} ({utilityList.length})
+            </TabChip>
+            <TabChip
+              role="tab"
+              aria-selected={activeTab === "apply"}
+              $active={activeTab === "apply"}
+              onClick={() => setActiveTab("apply")}
+            >
+              {t("portalInfo.tabs.apply")} ({applyList.length})
+            </TabChip>
+            <TabChip
+              role="tab"
+              aria-selected={activeTab === "payment"}
+              $active={activeTab === "payment"}
+              onClick={() => setActiveTab("payment")}
+            >
+              {t("portalInfo.tabs.payment")} ({paymentList.length})
+            </TabChip>
+            <TabChip
+              role="tab"
+              aria-selected={activeTab === "academic"}
+              $active={activeTab === "academic"}
+              onClick={() => setActiveTab("academic")}
+            >
+              {t("portalInfo.tabs.academic")}
+            </TabChip>
+            <TabChip
+              role="tab"
+              aria-selected={activeTab === "address"}
+              $active={activeTab === "address"}
+              onClick={() => setActiveTab("address")}
+            >
+              {t("portalInfo.tabs.address")} ({addressList.length})
+            </TabChip>
+          </TabsScrollContainer>
+        </TabsWrapper>
+
+        {/* 3. 탭별 상세 카드 목록 */}
+        <TabBody>
+          {/* 탭 1: 주소사항 */}
+          {activeTab === "address" && (
+            <div>
+              {addressList.length > 0 ? (
+                <CardsList>
+                  {addressList.map((item: DormitoryAddressItem, idx: number) => (
+                    <DetailCard key={idx}>
+                      <DetailRow>
+                        <span className="k">{t("portalInfo.zipCodeLabel")}</span>
+                        <span className="v font-mono">{item.zipCode || "-"}</span>
+                      </DetailRow>
+                      <DetailRow>
+                        <span className="k">{t("portalInfo.tabs.address")}</span>
+                        <span className="v">{item.address || "-"}</span>
+                      </DetailRow>
+                      <DetailRow>
+                        <span className="k">{t("portalInfo.tabs.detailAddress")}</span>
+                        <span className="v">{item.detailedAddress || "-"}</span>
+                      </DetailRow>
+                      <DetailRow>
+                        <span className="k">{t("portalInfo.tabs.guardianPhone")}</span>
+                        <span className="v font-mono">{item.guardianPhone || "-"}</span>
+                      </DetailRow>
+                    </DetailCard>
+                  ))}
+                </CardsList>
+              ) : (
+                <EmptyState padding="28px 0">{t("portalInfo.empty")}</EmptyState>
+              )}
+            </div>
+          )}
 
             {/* 탭 2: 상벌점이력 */}
             {activeTab === "reward" && (
@@ -1552,171 +1393,6 @@ export default function PortalDormitoryPage() {
           </TabBody>
         </SectionBlock>
 
-        {/* 4. 진행 진단 로그 및 5. 원시 파싱 데이터 토글 (임시 렌더링 비활성화) */}
-        {SHOW_DEBUG_PANEL && (
-          <>
-            {/* 4. 진행 진단 로그 콘솔 */}
-            <DebugSection as="section">
-          <DebugHeader
-            role="button"
-            tabIndex={0}
-            onClick={() => setShowLogs(!showLogs)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setShowLogs(!showLogs);
-              }
-            }}
-          >
-            <div className="title">
-              <Terminal size={13} />
-              <span>{t("portalDormitoryExtra.logHeader", { count: logs.length })}</span>
-              {logs.some((l) => l.level === "error") && (
-                <span className="log-badge error">
-                  <AlertTriangle size={10} /> {t("portalDormitoryExtra.errorDetected")}
-                </span>
-              )}
-              {isLoading && (
-                <span className="log-badge running">
-                  <RefreshCw size={10} className="spin" /> {t("portalDormitoryExtra.inProgress")}
-                </span>
-              )}
-            </div>
-            <span className="toggle-hint">
-              {showLogs ? t("portalDormitoryExtra.fold") : t("portalDormitoryExtra.expand")}
-            </span>
-          </DebugHeader>
-
-          {showLogs && (
-            <LogConsoleBody>
-              <LogToolbar>
-                <span className="log-meta">
-                  {t("portalDormitoryExtra.logSummary", { count: logs.length })}
-                </span>
-                <div className="log-actions">
-                  <LogActionButton
-                    onClick={handleCopyLogs}
-                    disabled={logs.length === 0}
-                  >
-                    {isCopiedLogs ? (
-                      <>
-                        <Check size={12} color="var(--border-success)" />
-                        <span style={{ color: "var(--border-success)" }}>
-                          {t("portalDormitoryExtra.copySuccess")}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={12} />
-                        <span>{t("portalDormitoryExtra.copyLogs")}</span>
-                      </>
-                    )}
-                  </LogActionButton>
-                  {logs.length > 0 && (
-                    <LogActionButton onClick={() => setLogs([])}>
-                      {t("portalDormitoryExtra.clearLogs")}
-                    </LogActionButton>
-                  )}
-                </div>
-              </LogToolbar>
-
-              {logs.length === 0 ? (
-                <LogEmptyNotice>
-                  {t("portalDormitoryExtra.emptyLogs")}
-                </LogEmptyNotice>
-              ) : (
-                <LogStream>
-                  {logs.map((log) => (
-                    <LogLine key={log.id} $level={log.level}>
-                      <span className="time">{log.timestamp}</span>
-                      <span className="stage">[{log.stage}]</span>
-                      <span className="level">[{log.level.toUpperCase()}]</span>
-                      <span className="msg">{log.message}</span>
-                      {log.elapsedMs !== undefined && (
-                        <span className="elapsed">+{log.elapsedMs}ms</span>
-                      )}
-                      {log.detail && <div className="detail">↳ {log.detail}</div>}
-                    </LogLine>
-                  ))}
-                </LogStream>
-              )}
-            </LogConsoleBody>
-          )}
-        </DebugSection>
-
-        {/* 5. 원시 파싱 데이터 토글 */}
-        <DebugSection as="section">
-          <DebugHeader
-            role="button"
-            tabIndex={0}
-            onClick={() => setShowRawFields(!showRawFields)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setShowRawFields(!showRawFields);
-              }
-            }}
-          >
-            <div className="title">
-              <Database size={13} />
-              <span>{t("portalDormitoryExtra.rawFieldsHeader", { count: rawEntries.length })}</span>
-            </div>
-            <span className="toggle-hint">
-              {showRawFields ? t("portalDormitoryExtra.fold") : t("portalDormitoryExtra.expand")}
-            </span>
-          </DebugHeader>
-
-          {showRawFields && (
-            <DebugBody>
-              <MiniTable>
-                <thead>
-                  <tr>
-                    <th>Key</th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rawEntries.map(([k, v]) => {
-                    const isPhoto =
-                      k === "phtFile2" ||
-                      k === "phtFile" ||
-                      k.toLowerCase().includes("photo") ||
-                      (typeof v === "string" &&
-                        v.length > 80 &&
-                        (v.startsWith("data:image") ||
-                          v.startsWith("/9j/") ||
-                          v.startsWith("iVBOR") ||
-                          v.startsWith("Qk")));
-
-                    return (
-                      <tr key={k}>
-                        <td className="key">{k}</td>
-                        <td className="val">
-                          {v === "" ? (
-                            <span className="empty-val">{t("portalDormitoryExtra.emptyValue")}</span>
-                          ) : isPhoto ? (
-                            <span
-                              className="photo-val"
-                              title={t("portalDormitoryExtra.photoTitle", { count: v.length })}
-                            >
-                              {String(v).slice(0, 45)}...
-                            </span>
-                          ) : (
-                            String(v)
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </MiniTable>
-            </DebugBody>
-          )}
-        </DebugSection>
-          </>
-        )}
-      </TitleContentArea>
-
       <PortalAccountModal
         isOpen={isPortalAccountModalOpen}
         onClose={() => setIsPortalAccountModalOpen(false)}
@@ -1736,21 +1412,34 @@ export default function PortalDormitoryPage() {
 }
 
 const Container = styled.div`
-  padding: 16px ${MOBILE_PAGE_GUTTER} calc(28px + var(--safe-area-bottom, 0px));
+  padding: 12px ${MOBILE_PAGE_GUTTER} calc(28px + var(--safe-area-bottom, 0px));
   max-width: 600px;
   width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   box-sizing: border-box;
   min-width: 0;
   overflow-x: hidden;
 
   @media ${DESKTOP_MEDIA} {
-    max-width: 1200px;
-    padding: 24px 0 calc(32px + var(--safe-area-bottom, 0px));
+    max-width: 760px;
+    padding: 20px 0 calc(32px + var(--safe-area-bottom, 0px));
   }
+`;
+
+const FeedbackBanner = styled.div`
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-error);
+  border: 1px solid var(--border-error-subtle);
+  color: var(--text-error);
+  ${typography.body2}
+  font-weight: 500;
+  word-break: keep-all;
+  box-sizing: border-box;
 `;
 
 const WebFallbackCard = styled.div`
@@ -1983,10 +1672,12 @@ const InfoCell = styled.div<{ fullWidth?: boolean }>`
     ${typography.body2}
     color: var(--text-primary);
     font-weight: 500;
-    word-break: break-all;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
 
     &.font-mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
     }
   }
 `;
@@ -1996,8 +1687,7 @@ const PointBar = styled.div`
   grid-template-columns: repeat(3, 1fr);
   width: 100%;
   box-sizing: border-box;
-  gap: 8px;
-  padding: 12px 16px 14px;
+  padding: 12px 0;
   background-color: var(--bg-subtle);
   border-top: 1px solid var(--border-default);
 `;
@@ -2006,20 +1696,25 @@ const PointChip = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  background-color: var(--bg-base);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
-  padding: 6px 4px;
+  gap: 2px;
+  padding: 2px 6px;
   min-width: 0;
+
+  & + & {
+    border-left: 1px solid var(--border-default);
+  }
 
   .title {
     ${typography.caption1}
     color: var(--text-tertiary);
+    word-break: keep-all;
+    text-align: center;
   }
 
   .score {
     ${typography.heading2}
-    font-weight: 800;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 
     &.merit { color: var(--text-brand); }
     &.demerit { color: var(--text-error); }
@@ -2028,10 +1723,22 @@ const PointChip = styled.div`
 `;
 
 const TabsWrapper = styled.div`
+  position: relative;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    background: linear-gradient(to right, transparent, var(--page-bg, var(--layout-bg, #f9fafb)));
+  }
 `;
 
 const TabsScrollContainer = styled.div`
@@ -2043,7 +1750,7 @@ const TabsScrollContainer = styled.div`
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  padding: 4px 0 6px;
+  padding: 4px 24px 6px 0;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
@@ -2051,10 +1758,10 @@ const TabsScrollContainer = styled.div`
 
 const TabChip = styled.button<{ $active?: boolean }>`
   flex-shrink: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 7px 12px;
+  min-height: 36px;
+  padding: 7px 14px;
   ${typography.label3}
   font-weight: ${({ $active }) => ($active ? "700" : "500")};
   color: ${({ $active }) => ($active ? "var(--text-inverse)" : "var(--text-secondary)")};
@@ -2063,7 +1770,10 @@ const TabChip = styled.button<{ $active?: boolean }>`
   border-radius: var(--radius-full);
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 
   &:focus-visible {
     outline: 2px solid var(--border-brand);
@@ -2160,7 +1870,8 @@ const DetailRow = styled.div`
   .v {
     color: var(--text-primary);
     text-align: right;
-    word-break: break-all;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
 
     &.font-bold {
       font-weight: 600;
@@ -2168,6 +1879,7 @@ const DetailRow = styled.div`
 
     &.font-mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
     }
   }
 `;
@@ -2194,236 +1906,5 @@ const EmptyActionCard = styled.div`
     ${typography.caption1}
     color: var(--text-tertiary);
     margin-bottom: 4px;
-  }
-`;
-
-const DebugSection = styled.div`
-  margin-top: 8px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-base);
-  overflow: hidden;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-`;
-
-const DebugHeader = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 14px;
-  background-color: var(--bg-subtle);
-  cursor: pointer;
-  user-select: none;
-  width: 100%;
-  box-sizing: border-box;
-
-  &:focus-visible {
-    outline: 2px solid var(--border-brand);
-  }
-
-  .title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    ${typography.label3}
-    color: var(--text-secondary);
-  }
-
-  .log-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-size: 10px;
-    padding: 1px 6px;
-    border-radius: var(--radius-sm);
-    font-weight: 600;
-
-    &.error {
-      background-color: var(--bg-error);
-      color: var(--text-error);
-    }
-
-    &.running {
-      background-color: var(--bg-brand);
-      color: var(--text-brand);
-    }
-  }
-
-  .toggle-hint {
-    ${typography.caption1}
-    color: var(--text-tertiary);
-  }
-`;
-
-const LogConsoleBody = styled.div`
-  background-color: var(--gray-1000);
-  padding: 12px;
-  width: 100%;
-  box-sizing: border-box;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-`;
-
-const LogToolbar = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 8px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--gray-800);
-  font-size: 11px;
-
-  .log-meta {
-    color: var(--gray-400);
-    font-size: 10px;
-  }
-
-  .log-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-`;
-
-const LogActionButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background-color: var(--gray-900);
-  border: 1px solid var(--gray-700);
-  color: var(--gray-200);
-  font-size: 11px;
-  border-radius: var(--radius-sm);
-  padding: 3px 8px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-
-  &:hover:not(:disabled) {
-    background-color: var(--gray-800);
-    color: var(--text-inverse);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-`;
-
-const LogEmptyNotice = styled.div`
-  padding: 16px;
-  text-align: center;
-  color: var(--gray-500);
-  font-size: 11px;
-`;
-
-const LogStream = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 240px;
-  overflow-y: auto;
-  padding-right: 4px;
-  scrollbar-width: thin;
-`;
-
-const LogLine = styled.div<{ $level: string }>`
-  font-size: 11px;
-  line-height: 1.4;
-  word-break: break-all;
-
-  .time {
-    color: var(--gray-500);
-    margin-right: 6px;
-    font-size: 10px;
-  }
-
-  .stage {
-    color: var(--blue-300);
-    margin-right: 4px;
-    font-weight: 600;
-  }
-
-  .level {
-    margin-right: 6px;
-    font-weight: 700;
-    color: ${({ $level }) =>
-      $level === "error"
-        ? "var(--red-500)"
-        : $level === "warn"
-        ? "var(--orange-500)"
-        : $level === "success"
-        ? "var(--green-500)"
-        : "var(--gray-400)"};
-  }
-
-  .msg {
-    color: var(--text-inverse);
-  }
-
-  .elapsed {
-    color: var(--gray-500);
-    margin-left: 6px;
-    font-size: 10px;
-  }
-
-  .detail {
-    margin-top: 2px;
-    margin-left: 12px;
-    color: var(--gray-400);
-    background-color: rgba(255, 255, 255, 0.08);
-    padding: 3px 6px;
-    border-radius: 4px;
-    font-size: 10px;
-  }
-`;
-
-const DebugBody = styled.div`
-  padding: 10px;
-  overflow-x: auto;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-`;
-
-const MiniTable = styled.table`
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-  font-size: 11px;
-
-  th {
-    background-color: var(--bg-muted);
-    color: var(--text-secondary);
-    padding: 6px 8px;
-    text-align: left;
-    border-bottom: 1px solid var(--border-strong);
-  }
-
-  td {
-    padding: 6px 8px;
-    border-bottom: 1px solid var(--border-default);
-    font-family: monospace;
-  }
-
-  .key {
-    color: var(--text-brand);
-    width: 35%;
-    word-break: break-all;
-  }
-
-  .val {
-    color: var(--text-primary);
-    width: 65%;
-    word-break: break-all;
-  }
-
-  .empty-val {
-    color: var(--text-disabled);
-  }
-
-  .photo-val {
-    color: var(--border-success);
   }
 `;

@@ -1,7 +1,7 @@
 import styled, { keyframes } from "styled-components";
 import { useTranslation } from "react-i18next";
 import * as Dialog from "@radix-ui/react-dialog";
-import { GraduationCap, X } from "lucide-react";
+import { X } from "lucide-react";
 import CapsuleButton from "@/components/common/CapsuleButton";
 
 export interface HomeDormitoryPromptModalProps {
@@ -26,12 +26,8 @@ export default function HomeDormitoryPromptModal({
         <Overlay />
         <Container onPointerDownOutside={onClose}>
           <CloseButton onClick={onClose} aria-label={t("common:actions.close")}>
-            <X size={20} color="#8B95A1" />
+            <X size={20} color="var(--text-tertiary)" />
           </CloseButton>
-
-          <IconCircle>
-            <GraduationCap size={28} color="#3182F6" strokeWidth={2.2} />
-          </IconCircle>
 
           <Dialog.Title asChild>
             <Title>
@@ -104,9 +100,9 @@ const Container = styled(Dialog.Content)`
   left: 50%;
   transform: translate(-50%, -50%);
   width: min(calc(100% - 40px), 360px);
-  background: #ffffff;
+  background: var(--bg-base, #ffffff);
   border-radius: 24px;
-  padding: 32px 24px 24px;
+  padding: 28px 24px 24px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
   z-index: 11001;
   display: flex;
@@ -123,10 +119,10 @@ const Container = styled(Dialog.Content)`
 
 const CloseButton = styled.button`
   position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 32px;
-  height: 32px;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -137,40 +133,30 @@ const CloseButton = styled.button`
   transition: background-color 0.15s ease;
 
   &:hover {
-    background-color: #f2f4f6;
+    background-color: var(--bg-muted, #f1f3f5);
   }
 
   &:active {
-    background-color: #e5e8eb;
+    background-color: var(--border-default, #e5e8eb);
   }
-`;
-
-const IconCircle = styled.div`
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
-  background-color: #e8f3ff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
 `;
 
 const Title = styled.h2`
   font-size: 20px;
   font-weight: 700;
   line-height: 1.35;
-  color: #191f28;
-  margin: 0 0 10px;
+  color: var(--text-primary, #191f28);
+  margin: 8px 0 10px;
   letter-spacing: -0.02em;
+  word-break: keep-all;
 `;
 
 const Description = styled.p`
   font-size: 15px;
   font-weight: 400;
   line-height: 1.5;
-  color: #4e5968;
-  margin: 0 0 28px;
+  color: var(--text-secondary, #333d4b);
+  margin: 0 0 24px;
   word-break: keep-all;
 `;
 
