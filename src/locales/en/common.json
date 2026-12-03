@@ -37,7 +37,7 @@
     "home": "Home",
     "roommate": "Roommate",
     "chat": "Chat",
-    "complain": "Report",
+    "complain": "Complaint",
     "mypage": "My Page",
     "roommateMatchingTooltip": "Matching open!",
     "roommateMatchingTooltipWithSemester": "{{semester}} '{{year}}\nMatching open!"
