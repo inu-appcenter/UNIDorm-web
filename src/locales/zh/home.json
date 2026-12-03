@@ -90,18 +90,20 @@
   },
   "migrationConfirm": "请立即将新生临时账号绑定至学校门户账号。\n未绑定的临时账号将在不久后被删除。",
   "dormCardButton": {
-    "subtitleDefault": "用手机刷卡进入宿舍",
-    "titleDefault": "手机住宿证",
+    "subtitleDefault": "活动·零食发放住宿身份确认",
+    "titleDefault": "电子宿舍证",
     "actionOpen": "打开",
     "subtitleExpired": "使用期限已过",
-    "titleRenew": "更新新学期住宿证",
+    "titleRenew": "更新新学期宿舍证",
     "actionRenew": "更新",
     "subtitleResident": "宿舍居住中",
-    "titleResidentNamed": "{{name}} 住宿证通行",
-    "titleResidentDefault": "手机住宿证通行",
-    "actionEnter": "通行",
-    "titleIssue": "签发手机住宿证",
-    "actionIssue": "签发"
+    "titleResidentNamed": "{{name}} 的电子宿舍证",
+    "titleResidentDefault": "查看电子宿舍证",
+    "actionEnter": "打开",
+    "titleIssue": "申领电子宿舍证",
+    "actionIssue": "申领",
+    "quickCard": "电子宿舍证",
+    "quickInfo": "住宿信息查询"
   },
   "aiChatButton": {
     "openAria": "打开 AI 聊天机器人",

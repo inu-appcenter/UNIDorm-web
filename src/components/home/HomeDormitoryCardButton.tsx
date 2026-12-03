@@ -1,11 +1,12 @@
 import styled from "styled-components";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, CreditCard, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { colors } from "@/styles/tokens";
 
 export interface HomeDormitoryCardButtonProps {
   onClick: () => void;
+  onInfoClick?: () => void;
   isLoggedIn?: boolean;
   buildingName?: string | null;
   roomNumber?: string | null;
@@ -31,7 +32,7 @@ export function resolveHomeDormitoryCardDisplay(
     studentName,
     isExpired = false,
     isIssued = false,
-  }: Omit<HomeDormitoryCardButtonProps, "onClick">,
+  }: Omit<HomeDormitoryCardButtonProps, "onClick" | "onInfoClick">,
   translate: (key: string, options?: Record<string, unknown>) => string = (
     key,
     options,
@@ -79,7 +80,7 @@ export function resolveHomeDormitoryCardDisplay(
 }
 
 export default function HomeDormitoryCardButton(props: HomeDormitoryCardButtonProps) {
-  const { onClick } = props;
+  const { onClick, onInfoClick, isExpired = false } = props;
   const { t } = useTranslation("home");
   const { subtitle, title, actionText } = resolveHomeDormitoryCardDisplay(
     props,
@@ -87,56 +88,72 @@ export default function HomeDormitoryCardButton(props: HomeDormitoryCardButtonPr
   );
 
   return (
-    <CardContainer
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onClick();
-        }
-      }}
-    >
-      <TextGroup>
-        <Subtitle>{subtitle}</Subtitle>
-        <Title>{title}</Title>
-      </TextGroup>
-      <ActionPill>
-        <span>{actionText}</span>
-        <ChevronRight size={14} strokeWidth={2.5} />
-      </ActionPill>
+    <CardContainer>
+      <TopActionButton type="button" onClick={onClick}>
+        <TextGroup>
+          <Subtitle>{subtitle}</Subtitle>
+          <Title>{title}</Title>
+        </TextGroup>
+        <ActionPill $isExpired={isExpired}>
+          <span>{actionText}</span>
+          <ChevronRight size={14} strokeWidth={2.5} />
+        </ActionPill>
+      </TopActionButton>
+
+      {onInfoClick && (
+        <QuickActionRow>
+          <QuickActionButton type="button" onClick={onClick}>
+            <CreditCard size={15} strokeWidth={2} />
+            <span>{t("dormCardButton.quickCard")}</span>
+          </QuickActionButton>
+          <QuickActionDivider aria-hidden="true" />
+          <QuickActionButton type="button" onClick={onInfoClick}>
+            <FileText size={15} strokeWidth={2} />
+            <span>{t("dormCardButton.quickInfo")}</span>
+          </QuickActionButton>
+        </QuickActionRow>
+      )}
     </CardContainer>
   );
 }
 
 const CardContainer = styled.div`
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: ${colors.bg.bg1};
+  border-radius: 16px;
+  border: 1px solid ${colors.gray.gray100};
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  box-sizing: border-box;
+  overflow: hidden;
+`;
+
+const TopActionButton = styled.button`
+  width: 100%;
   min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
-  background: ${colors.bg.bg1};
-  border-radius: 16px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  padding: 16px 18px;
+  background: transparent;
+  border: none;
+  text-align: left;
   box-sizing: border-box;
   cursor: pointer;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
   transition:
     transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+    background-color 0.15s ease;
 
   &:hover {
-    background: #fafbfd;
-    border-color: rgba(49, 130, 246, 0.18);
+    background: ${colors.bg.bg2};
   }
 
   &:active {
     transform: scale(0.985);
-    background: #f2f4f6;
+    background: ${colors.bg.bg3};
   }
 `;
 
@@ -145,6 +162,7 @@ const TextGroup = styled.div`
   flex-direction: column;
   gap: 3px;
   min-width: 0;
+  flex: 1;
   margin-right: 12px;
 `;
 
@@ -156,6 +174,7 @@ const Subtitle = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  word-break: keep-all;
 `;
 
 const Title = styled.span`
@@ -166,23 +185,76 @@ const Title = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  word-break: keep-all;
 `;
 
-const ActionPill = styled.div`
+const ActionPill = styled.span<{ $isExpired: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: 2px;
   padding: 6px 12px;
   border-radius: 9999px;
-  background: #e8f3ff;
-  color: #3182F6;
+  background: ${({ $isExpired }) =>
+    $isExpired ? "rgba(255, 146, 0, 0.12)" : colors.blue.blue100};
+  color: ${({ $isExpired }) =>
+    $isExpired ? colors.status.cautionary : colors.main.main1};
   font-size: 13px;
   font-weight: 700;
   line-height: 1;
   flex-shrink: 0;
-  transition: background-color 0.15s ease;
+  white-space: nowrap;
+  transition: filter 0.15s ease;
 
-  ${CardContainer}:hover & {
-    background: #dbeafe;
+  ${TopActionButton}:hover & {
+    filter: brightness(0.96);
+  }
+`;
+
+const QuickActionRow = styled.div`
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  border-top: 1px solid ${colors.gray.gray100};
+`;
+
+const QuickActionDivider = styled.div`
+  width: 1px;
+  height: 20px;
+  background: ${colors.gray.gray100};
+`;
+
+const QuickActionButton = styled.button`
+  min-height: 46px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: ${colors.text.text1};
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  word-break: keep-all;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+
+  svg {
+    color: ${colors.main.main1};
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: ${colors.bg.bg2};
+  }
+
+  &:active {
+    background: ${colors.bg.bg3};
+    transform: scale(0.98);
   }
 `;
