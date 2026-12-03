@@ -178,8 +178,8 @@
         "description": "Keyword & category alerts / Closing soon alerts"
       },
       "adminComplaint": {
-        "label": "New Report Alerts",
-        "description": "Toggle alerts for newly submitted reports."
+        "label": "New Complaint Alerts",
+        "description": "Toggle alerts for newly submitted complaints."
       }
     }
   },
