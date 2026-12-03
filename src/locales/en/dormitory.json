@@ -288,8 +288,8 @@
     "dormNames": {
       "1": "Dorm 1",
       "2": "Dorm 2",
-      "2_btl": "Dorm 2 (BTL)",
       "3": "Dorm 3",
+      "2_btl": "Dorm 2 (BTL)",
       "3_btl": "Dorm 3 (BTL)"
     },
     "semesters": {
@@ -316,7 +316,7 @@
     "checkOutDateLabel": "Move-out Date",
     "guideStep1": "Check your room assignment and move-in status in the INU Portal (ERP) first.",
     "guideStep2Prefix": "If the portal shows you as moved in but your Dorm ID is not issued, please contact the UNIDorm team via ",
-    "guideStep2Link": "My Page 1:1 Inquiry",
+    "guideStep2Link": "1:1 Inquiry",
     "guideStep2Suffix": ".",
     "reissueBtn": "Reissue Dorm ID",
     "nonResidentFootnote": "If you just moved in or changed rooms, tap [Reissue Dorm ID] or [Refresh] to check the latest info.",
@@ -487,7 +487,18 @@
     "rawDataTitle": "Raw Data ({{count}} fields)",
     "emptyVal": "(empty)",
     "charCountTitle": "Total data: {{count}} chars",
-    "fetchingModalTitle": "Fetching resident info"
+    "fetchingModalTitle": "Fetching resident info",
+    "syncFresh": "Up to date",
+    "syncStale": "Refresh recommended",
+    "syncEmpty": "No resident info loaded yet",
+    "fetchNow": "Fetch from Portal",
+    "refreshRecommendedBtn": "Refresh latest info",
+    "emptyStateTitle": "No resident info yet",
+    "emptyStateDesc": "Tap the button below to fetch your resident info and points from the INU Portal.",
+    "showDetailInfo": "More details",
+    "hideDetailInfo": "Hide details",
+    "copyAccount": "Copy",
+    "copiedAccount": "Copied"
   },
   "pledge": {
     "emptyTitle": "No dormitory pledge found",
