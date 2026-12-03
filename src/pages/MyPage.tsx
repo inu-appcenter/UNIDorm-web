@@ -1,26 +1,38 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import styled from "styled-components";
+import i18n from "@/i18n";
 import { useMyRoommateInfo } from "@/queries/roommates";
 import TitleContentArea from "../components/common/TitleContentArea.tsx";
-import BottomBar from "../components/common/BottomBar/BottomBar.tsx";
 import MenuGroup from "../components/mypage/MenuGroup.tsx";
 import MyInfoArea from "../components/mypage/MyInfoArea.tsx";
 import RoomMateInfoArea from "../components/roommate/RoomMateInfoArea.tsx";
+import HomeDormitoryCardButton from "@/components/home/HomeDormitoryCardButton";
 import { PATHS } from "@/constants/paths";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import useUserStore from "../stores/useUserStore.ts";
 import { createMyPageMenuGroups } from "@/stores/menuGroupsFactory";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { secureStorage } from "@/utils/secureStorage";
+import { parseDormitoryStudentInfo } from "@/utils/ssvParser";
+import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/DormitoryCardPage";
+import { isDormitorySemesterExpired } from "@/utils/semesterGuard";
+import { parseDormRoomAndBed } from "@/components/portal/MobileDormitoryCard";
 
-
+interface DormitoryCardSummary {
+  isIssued: boolean;
+  isExpired: boolean;
+  buildingName: string | null;
+  roomNumber: string | null;
+  studentName: string | null;
+}
 
 const MyPage = () => {
   const { t } = useTranslation(["mypage", "common"]);
   const overlayText = t("mypage:loginRequiredOverlay");
-  const { tokenInfo } = useUserStore();
+  const { tokenInfo, userInfo } = useUserStore();
   const isLoggedIn = Boolean(tokenInfo?.accessToken ?? "");
   const navigate = useNavigate();
   const { data: roommateInfo = null, isSuccess } = useMyRoommateInfo({
@@ -28,6 +40,13 @@ const MyPage = () => {
   });
   const notFound = Boolean(isLoggedIn && isSuccess && !roommateInfo);
   const hasTrackedRoommate = useRef(false);
+  const [dormSummary, setDormSummary] = useState<DormitoryCardSummary>({
+    isIssued: false,
+    isExpired: false,
+    buildingName: null,
+    roomNumber: null,
+    studentName: null,
+  });
 
   const menuGroups = createMyPageMenuGroups(isLoggedIn, navigate, t);
 
@@ -35,6 +54,65 @@ const MyPage = () => {
   useEffect(() => {
     // 페이지 조회는 공통 라우터(ScrollToTop)에서 1회 기록하므로 중복 호출하지 않음
   }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setDormSummary({
+        isIssued: false,
+        isExpired: false,
+        buildingName: null,
+        roomNumber: null,
+        studentName: null,
+      });
+      return;
+    }
+
+    let isMounted = true;
+    void (async () => {
+      try {
+        const cached = await secureStorage.getCacheWithTtl<unknown>(
+          "portal_dormitory_student_info",
+        );
+        if (!isMounted || !cached?.data) return;
+
+        const parsed = parseDormitoryStudentInfo(cached.data);
+        const evalResult = evaluateDormitoryResidentStatus(parsed);
+        const isExpired = isDormitorySemesterExpired({
+          dormYear: evalResult.year,
+          dormTerm: evalResult.term,
+        });
+        const buildingName =
+          evalResult.resolvedDormBuilding ||
+          (evalResult.resolvedDormType !== "-"
+            ? evalResult.resolvedDormType
+            : null);
+        const parsedRoom = parseDormRoomAndBed(evalResult.studentDormNo);
+        const roomNumber =
+          parsedRoom?.room ||
+          (evalResult.roomNumber
+            ? (i18n.t("dormitory:card.roomUnit", {
+                room: evalResult.roomNumber.replace(/호$/, ""),
+              }) as string)
+            : null);
+        const studentName =
+          parsed.studentName || parsed.profile?.name || userInfo.name || null;
+
+        setDormSummary({
+          isIssued: evalResult.isCurrentlyResident,
+          isExpired,
+          buildingName,
+          roomNumber,
+          studentName,
+        });
+      } catch {
+        // 캐시 조회 실패 시 기본 미발급 상태 유지
+      }
+    })();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isLoggedIn, userInfo.name]);
 
   useEffect(() => {
     if (!isLoggedIn || hasTrackedRoommate.current) return;
@@ -64,13 +142,33 @@ const MyPage = () => {
     navigate(PATHS.LOGIN); //원래 있던 이동 여기로
   }; //로그인 버튼 클릭
 
+  const handleDormitoryCardClick = () => {
+    mixpanelTrack.dormitoryCardEntryClicked("마이페이지");
+    navigate(PATHS.DORMITORY_CARD);
+  };
 
+  const handleDormitoryInfoClick = () => {
+    mixpanelTrack.featureClicked("사생정보조회", "마이페이지");
+    navigate(PATHS.DORMITORY_INFO);
+  };
 
   return (
     <MyPageWrapper>
       <InfoAreaWrapper>
         {isLoggedIn ? (
-          <MyInfoArea />
+          <>
+            <MyInfoArea />
+            <HomeDormitoryCardButton
+              isLoggedIn={isLoggedIn}
+              isIssued={dormSummary.isIssued}
+              isExpired={dormSummary.isExpired}
+              buildingName={dormSummary.buildingName}
+              roomNumber={dormSummary.roomNumber}
+              studentName={dormSummary.studentName}
+              onClick={handleDormitoryCardClick}
+              onInfoClick={handleDormitoryInfoClick}
+            />
+          </>
         ) : (
           <LoginButton
             onClick={handleLoginClick}
@@ -149,7 +247,6 @@ const MyPage = () => {
           />
         )}
       </MenuGroupsWrapper>
-      <BottomBar />
     </MyPageWrapper>
   );
 };
@@ -205,6 +302,9 @@ const LoginButton = styled.button`
 `;
 
 const InfoAreaWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   margin-bottom: 24px;
 `;
 
