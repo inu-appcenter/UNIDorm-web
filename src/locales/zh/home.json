@@ -39,7 +39,7 @@
   "calendarSection": {
     "title": "宿舍日程",
     "pageTitle": "宿舍日程",
-    "pageDescription": "仁川大学宿舍管理处各项活动日程。部分日程由火炬 AI 基于公告生成，重要日程请直接核对原公告。",
+    "pageDescription": "仁川大学宿舍管理处各项活动日程。部分日程由Chatbuli 基于公告生成，重要日程请直接核对原公告。",
     "weekdays": [
       "日",
       "一",
@@ -50,7 +50,7 @@
       "六"
     ],
     "emptyForDate": "该日期暂无日程。",
-    "aiGenerated": "本内容由火炬 AI 生成。"
+    "aiGenerated": "本内容由Chatbuli 生成。"
   },
   "groupPurchaseSection": {
     "title": "即将截止的拼单",
