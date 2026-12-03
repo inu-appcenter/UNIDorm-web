@@ -29,6 +29,14 @@ interface DormitoryCardSummary {
   studentName: string | null;
 }
 
+const EMPTY_DORM_SUMMARY: DormitoryCardSummary = {
+  isIssued: false,
+  isExpired: false,
+  buildingName: null,
+  roomNumber: null,
+  studentName: null,
+};
+
 const MyPage = () => {
   const { t } = useTranslation(["mypage", "common"]);
   const overlayText = t("mypage:loginRequiredOverlay");
@@ -40,13 +48,9 @@ const MyPage = () => {
   });
   const notFound = Boolean(isLoggedIn && isSuccess && !roommateInfo);
   const hasTrackedRoommate = useRef(false);
-  const [dormSummary, setDormSummary] = useState<DormitoryCardSummary>({
-    isIssued: false,
-    isExpired: false,
-    buildingName: null,
-    roomNumber: null,
-    studentName: null,
-  });
+  const [dormSummary, setDormSummary] = useState<DormitoryCardSummary>(
+    EMPTY_DORM_SUMMARY,
+  );
 
   const menuGroups = createMyPageMenuGroups(isLoggedIn, navigate, t);
 
@@ -57,23 +61,21 @@ const MyPage = () => {
 
   useEffect(() => {
     if (!isLoggedIn) {
-      setDormSummary({
-        isIssued: false,
-        isExpired: false,
-        buildingName: null,
-        roomNumber: null,
-        studentName: null,
-      });
+      setDormSummary(EMPTY_DORM_SUMMARY);
       return;
     }
 
     let isMounted = true;
-    void (async () => {
+    const loadDormSummary = async () => {
       try {
         const cached = await secureStorage.getCacheWithTtl<unknown>(
           "portal_dormitory_student_info",
         );
-        if (!isMounted || !cached?.data) return;
+        if (!isMounted) return;
+        if (!cached?.data) {
+          setDormSummary(EMPTY_DORM_SUMMARY);
+          return;
+        }
 
         const parsed = parseDormitoryStudentInfo(cached.data);
         const evalResult = evaluateDormitoryResidentStatus(parsed);
@@ -107,10 +109,31 @@ const MyPage = () => {
       } catch {
         // 캐시 조회 실패 시 기본 미발급 상태 유지
       }
-    })();
+    };
+
+    void loadDormSummary();
+
+    const handleFocus = () => {
+      void loadDormSummary();
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void loadDormSummary();
+      }
+    };
+    const handleStorage = () => {
+      void loadDormSummary();
+    };
+
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("storage", handleStorage);
 
     return () => {
       isMounted = false;
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("storage", handleStorage);
     };
   }, [isLoggedIn, userInfo.name]);
 
