@@ -288,8 +288,8 @@
     "dormNames": {
       "1": "제1기숙사",
       "2": "제2기숙사",
-      "2_btl": "제2기숙사(BTL)",
       "3": "제3기숙사",
+      "2_btl": "제2기숙사(BTL)",
       "3_btl": "제3기숙사(BTL)"
     },
     "semesters": {
@@ -316,7 +316,7 @@
     "checkOutDateLabel": "퇴사 일자",
     "guideStep1": "학교 포털(ERP) 사생정보조회에서 이번 학기 호실 배정과 입사 상태가 정상인지 먼저 확인해 주세요.",
     "guideStep2Prefix": "포털에서는 정상 입사로 나오는데 사생증이 발급되지 않는다면, ",
-    "guideStep2Link": "마이페이지 1:1 문의",
+    "guideStep2Link": "1:1 문의",
     "guideStep2Suffix": "에서 유니돔 팀으로 문의해 주세요.",
     "reissueBtn": "사생증 다시 발급하기",
     "nonResidentFootnote": "방금 입사 처리가 되었거나 호실 배정이 변경되었다면 [사생증 다시 발급하기] 또는 [새로고침]을 눌러 최신 정보를 확인해 주세요.",
@@ -487,7 +487,18 @@
     "rawDataTitle": "원시 데이터 확인 ({{count}}개 필드)",
     "emptyVal": "(빈값)",
     "charCountTitle": "전체 데이터: {{count}}자",
-    "fetchingModalTitle": "사생 정보를 불러오고 있어요"
+    "fetchingModalTitle": "사생 정보를 불러오고 있어요",
+    "syncFresh": "최신 정보",
+    "syncStale": "새로고침 권장",
+    "syncEmpty": "불러온 사생 정보가 없어요",
+    "fetchNow": "포털에서 불러오기",
+    "refreshRecommendedBtn": "최신 정보 새로고침",
+    "emptyStateTitle": "아직 불러온 사생 정보가 없어요",
+    "emptyStateDesc": "아래 버튼을 눌러 학교 포털에서 이번 학기 사생정보와 상벌점을 불러와 주세요.",
+    "showDetailInfo": "연락처·주소 더보기",
+    "hideDetailInfo": "연락처·주소 접기",
+    "copyAccount": "복사",
+    "copiedAccount": "복사됨"
   },
   "pledge": {
     "emptyTitle": "입사서약서 내역이 없어요",

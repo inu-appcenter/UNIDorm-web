@@ -288,8 +288,8 @@
     "dormNames": {
       "1": "KTX 1",
       "2": "KTX 2",
-      "2_btl": "KTX 2 (BTL)",
       "3": "KTX 3",
+      "2_btl": "KTX 2 (BTL)",
       "3_btl": "KTX 3 (BTL)"
     },
     "semesters": {
@@ -316,7 +316,7 @@
     "checkOutDateLabel": "Ngày trả phòng",
     "guideStep1": "Vui lòng kiểm tra phân phòng và trạng thái nhập KTX trên Cổng thông tin (ERP) trước.",
     "guideStep2Prefix": "Nếu Cổng hiển thị đã nhập KTX nhưng chưa cấp thẻ, hãy liên hệ nhóm UNIDorm qua ",
-    "guideStep2Link": "Hỏi đáp 1:1 Trang cá nhân",
+    "guideStep2Link": "Hỏi đáp 1:1",
     "guideStep2Suffix": ".",
     "reissueBtn": "Cấp lại thẻ nội trú",
     "nonResidentFootnote": "Nếu vừa hoàn tất nhận phòng hoặc đổi phòng, nhấn [Cấp lại thẻ nội trú] hoặc [Làm mới].",
@@ -487,7 +487,18 @@
     "rawDataTitle": "Dữ liệu thô ({{count}} trường)",
     "emptyVal": "(trống)",
     "charCountTitle": "Tổng dữ liệu: {{count}} ký tự",
-    "fetchingModalTitle": "Đang tải thông tin nội trú"
+    "fetchingModalTitle": "Đang tải thông tin nội trú",
+    "syncFresh": "Mới nhất",
+    "syncStale": "Nên làm mới",
+    "syncEmpty": "Chưa tải thông tin nội trú",
+    "fetchNow": "Tải từ Portal",
+    "refreshRecommendedBtn": "Làm mới thông tin",
+    "emptyStateTitle": "Chưa có thông tin nội trú",
+    "emptyStateDesc": "Nhấn nút bên dưới để tải thông tin nội trú và điểm từ INU Portal.",
+    "showDetailInfo": "Xem thêm chi tiết",
+    "hideDetailInfo": "Thu gọn chi tiết",
+    "copyAccount": "Sao chép",
+    "copiedAccount": "Đã chép"
   },
   "pledge": {
     "emptyTitle": "Chưa có bản cam kết nội trú",
