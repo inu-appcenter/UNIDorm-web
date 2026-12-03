@@ -21,9 +21,7 @@ export default function RoomMateAddPage() {
     }
 
     if (
-      !window.confirm(
-        "UNI Dorm에서의 룸메이트 매칭 요청은 실제 기숙사 룸메이트 지정과 무관하며, 룸메이트와의 편리한 생활을 위한 서비스를 제공하기 위함입니다.\n반드시 룸메이트 사전 지정 기간에 인천대학교 포털에서 신청해주세요!!!!\n이 점 꼭 인지하시고 확인 버튼을 눌러주세요.",
-      )
+      !window.confirm(t("addExtra.portalNotice"))
     ) {
       return;
     }
@@ -58,8 +56,8 @@ export default function RoomMateAddPage() {
           <img src={friends} />
           <div className="ment">
             {isRegistering
-              ? "등록하실 룸메이트의\n학번을 입력해주세요!\n\nUNI Dorm에 한 번이라도 로그인한 이력이 있는 유저만 검색이 가능해요."
-              : `현재 매칭된 룸메이트가 있으신가요?\n룸메이트를 등록해서 다양한 서비스를 이용해 보세요!`}
+              ? t("addExtra.searchPrompt")
+              : t("addExtra.introPrompt")}
           </div>
           {isRegistering && (
             <input
@@ -77,9 +75,9 @@ export default function RoomMateAddPage() {
             btnName={
               isRegistering
                 ? isLoading
-                  ? "등록 중..."
-                  : "룸메이트 요청 보내기"
-                : "룸메이트 등록하기"
+                  ? t("addExtra.submitting")
+                  : t("addExtra.sendRequestBtn")
+                : t("addExtra.registerBtn")
             }
             onClick={
               isRegistering ? handleSubmit : () => setIsRegistering(true)
@@ -91,7 +89,7 @@ export default function RoomMateAddPage() {
               navigate("/roommate");
             }}
           >
-            룸메를 찾고 싶다면? 룸메 찾으러 가기
+            {t("addExtra.findRoommateLink")}
           </a>
         </BottomArea>
       </Wrapper>

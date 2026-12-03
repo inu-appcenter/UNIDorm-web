@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { complaintKeys, useComplaintDetail } from "@/queries/complaints";
@@ -29,6 +30,11 @@ import { PATHS } from "@/constants/paths";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import { secureStorage } from "@/utils/secureStorage";
 import {
+  translateComplainType,
+  translateDormBlock,
+  translateDormitory,
+} from "@/utils/i18nMappings";
+import {
   extractDormitoryFormAutoFill,
   AutoFillStatus,
   getAutoFillNoticeMessage,
@@ -43,6 +49,7 @@ const generateOptions = (min: number, max: number, suffix: string) => {
 };
 
 export default function ComplainWritePage() {
+  const { t } = useTranslation("board");
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -275,42 +282,42 @@ export default function ComplainWritePage() {
       selectedDormitoryIndex === null ||
       selectedDormitoryBlockIndex === null
     ) {
-      alert("유형, 기숙사, 동을 모두 선택해주세요.");
+      alert(t("complain.write.missingGroup1"));
       return;
     }
 
     if (!selectedFloor || !selectedRoom || !selectedBed) {
-      alert("층, 호수, 침대를 모두 선택해주세요.");
+      alert(t("complain.write.missingGroup2"));
       return;
     }
 
     if (!specificLocation.trim()) {
-      alert("세부 위치를 입력해주세요.");
+      alert(t("complain.write.missingDetailLoc"));
       return;
     }
 
     if (!incidentDate) {
-      alert("발생 날짜를 선택해주세요.");
+      alert(t("complain.write.missingDate"));
       return;
     }
 
     if (!incidentTime) {
-      alert("발생 시간을 선택해주세요.");
+      alert(t("complain.write.missingTime"));
       return;
     }
 
     if (!title.trim()) {
-      alert("제목을 입력해주세요.");
+      alert(t("complain.write.missingTitle"));
       return;
     }
 
     if (!content.trim()) {
-      alert("내용을 입력해주세요.");
+      alert(t("complain.write.missingContent"));
       return;
     }
 
     if (!privacyAgreed) {
-      alert("개인정보 수집 및 이용에 동의해주세요.");
+      alert(t("complain.write.missingPrivacy"));
       return;
     }
 
@@ -341,13 +348,13 @@ export default function ComplainWritePage() {
       if (isEditMode && complain?.id) {
         res = await updateComplaint(complain.id, dto, files);
         await queryClient.invalidateQueries({ queryKey: complaintKeys.all });
-        alert("민원이 성공적으로 수정되었습니다!");
+        alert(t("complainWriteExtra.updateSuccess"));
         navigate(-1);
       } else {
         res = await createComplaint(dto, files);
         await queryClient.invalidateQueries({ queryKey: complaintKeys.all });
         mixpanelTrack.complainSubmitted(dto.type, files.length > 0);
-        alert("민원이 성공적으로 등록되었습니다!");
+        alert(t("complainWriteExtra.createSuccess"));
         navigate(PATHS.COMPLAIN.ROOT, { replace: true });
       }
 
@@ -355,14 +362,14 @@ export default function ComplainWritePage() {
     } catch (err: any) {
       console.error("API 요청 실패:", err);
       const errorMessage =
-        err.response?.data?.message || "처리 중 오류가 발생했습니다.";
+        err.response?.data?.message || t("complainWriteExtra.submitError");
       alert(errorMessage);
     } finally {
       setIsLoading(false);
     }
   };
 
-  useSetHeader({ title: `생활원 민원 ${isEditMode ? "수정" : "작성"}` });
+  useSetHeader({ title: isEditMode ? t("complainWriteExtra.headerEdit") : t("complainWriteExtra.headerCreate") });
 
   return (
     <Wrapper data-mp-mask="true">
@@ -371,44 +378,52 @@ export default function ComplainWritePage() {
           overlay
           message={
             isDetailLoading
-              ? "민원을 불러오는 중입니다..."
+              ? t("complainWriteExtra.loadingFetch")
               : isEditMode
-              ? "민원을 수정 중입니다..."
-              : "민원을 등록 중입니다..."
+              ? t("complainWriteExtra.loadingEdit")
+              : t("complainWriteExtra.loadingCreate")
           }
         />
       )}
 
       <Content>
-        <FormField label="유형" required>
+        <FormField label={t("complainWriteExtra.labelType")} required>
           <SelectableChipGroup
-            Groups={DISPLAY_COMPLAIN_TYPES}
+            Groups={DISPLAY_COMPLAIN_TYPES.map((type) =>
+              type === "시설(고장 등)"
+                ? t("complainWriteExtra.typeFacility")
+                : translateComplainType(type),
+            )}
             selectedIndex={selectedComplainTypeIndex}
             onSelect={handleSelectComplainType}
           />
         </FormField>
 
-        <TitleContentArea title={"민원인 정보"} description={autoFillNotice}>
+        <TitleContentArea title={t("complainWriteExtra.sectionUserInfo")} description={autoFillNotice}>
           <Box>
             <Content>
-              <FormField label="기숙사" required>
+              <FormField label={t("complainWriteExtra.labelDorm")} required>
                 <SelectableChipGroup
-                  Groups={complainDormitory}
+                  Groups={complainDormitory.map((dorm) =>
+                    translateDormitory(dorm),
+                  )}
                   selectedIndex={selectedDormitoryIndex}
                   onSelect={setSelectedDormitoryIndex}
                 />
               </FormField>
 
-              <FormField label="동" required>
+              <FormField label={t("complainWriteExtra.labelBlock")} required>
                 <SelectableChipGroup
-                  Groups={dormitoryBlocks}
+                  Groups={dormitoryBlocks.map((block) =>
+                    translateDormBlock(block),
+                  )}
                   selectedIndex={selectedDormitoryBlockIndex}
                   onSelect={setSelectedDormitoryBlockIndex}
                 />
               </FormField>
 
               {/* ---  동적 옵션(floorOptions) 사용 --- */}
-              <FormField label="층/호수/침대" required>
+              <FormField label={t("complainWriteExtra.labelRoomInfo")} required>
                 <DropdownContainer>
                   <Dropdown
                     value={selectedFloor}
@@ -417,11 +432,13 @@ export default function ComplainWritePage() {
                     disabled={floorOptions.length === 0} // 옵션 없으면 비활성화
                   >
                     <option value="" disabled>
-                      층
+                      {t("complainWriteExtra.placeholderFloor")}
                     </option>
                     {floorOptions.map((floor) => (
                       <option key={floor} value={floor}>
-                        {floor}
+                        {t("complainWriteExtra.floorOption", {
+                          value: floor.replace(/층$/, ""),
+                        })}
                       </option>
                     ))}
                   </Dropdown>
@@ -434,11 +451,13 @@ export default function ComplainWritePage() {
                     disabled={roomOptions.length === 0} // 옵션 없으면 비활성화
                   >
                     <option value="" disabled>
-                      호수
+                      {t("complainWriteExtra.placeholderRoom")}
                     </option>
                     {roomOptions.map((room) => (
                       <option key={room} value={room}>
-                        {room}
+                        {t("complainWriteExtra.roomOption", {
+                          value: room.replace(/호$/, ""),
+                        })}
                       </option>
                     ))}
                   </Dropdown>
@@ -451,11 +470,13 @@ export default function ComplainWritePage() {
                     disabled={bedOptions.length === 0} // 옵션 없으면 비활성화
                   >
                     <option value="" disabled>
-                      침대
+                      {t("complainWriteExtra.placeholderBed")}
                     </option>
                     {bedOptions.map((bed) => (
                       <option key={bed} value={bed}>
-                        {bed}
+                        {t("complainWriteExtra.bedOption", {
+                          value: bed.replace(/번$/, ""),
+                        })}
                       </option>
                     ))}
                   </Dropdown>
@@ -465,18 +486,18 @@ export default function ComplainWritePage() {
           </Box>
         </TitleContentArea>
 
-        <TitleContentArea title={"민원 세부 정보"}>
+        <TitleContentArea title={t("complainWriteExtra.sectionDetail")}>
           <Box>
             <Content>
-              <FormField label="세부 위치" required>
+              <FormField label={t("complainWriteExtra.labelLocation")} required>
                 <Input
-                  placeholder="정확한 위치를 입력해주세요 (예: 화장실 앞, 복도 끝 등)"
+                  placeholder={t("complainWriteExtra.placeholderLocation")}
                   value={specificLocation}
                   onChange={(e) => setSpecificLocation(e.target.value)}
                 />
               </FormField>
 
-              <FormField label="발생 날짜" required>
+              <FormField label={t("complainWriteExtra.labelDate")} required>
                 <Input
                   type="date"
                   value={incidentDate}
@@ -484,7 +505,7 @@ export default function ComplainWritePage() {
                 />
               </FormField>
 
-              <FormField label="발생 시간" required>
+              <FormField label={t("complainWriteExtra.labelTime")} required>
                 <Input
                   type="time"
                   value={incidentTime}
@@ -495,26 +516,26 @@ export default function ComplainWritePage() {
           </Box>
         </TitleContentArea>
 
-        <FormField label="제목" required>
+        <FormField label={t("complainWriteExtra.labelTitle")} required>
           <Input
-            placeholder="글 제목"
+            placeholder={t("complainWriteExtra.placeholderTitle")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
         </FormField>
 
-        <FormField label="내용" required>
+        <FormField label={t("complainWriteExtra.labelContent")} required>
           <RichTextEditor
             content={content}
             onChange={(html) => setContent(html)}
-            placeholder="내용을 입력해주세요"
+            placeholder={t("complainWriteExtra.placeholderContent")}
             minHeight="220px"
           />
         </FormField>
 
         <FormField
-          label="이미지(선택)"
-          description="상황 설명에 도움이 되는 이미지가 있으면 첨부해 주세요."
+          label={t("complainWriteExtra.labelImage")}
+          description={t("complainWriteExtra.descImage")}
         >
           <FileUploader
             images={files}
@@ -531,14 +552,14 @@ export default function ComplainWritePage() {
               checked={privacyAgreed}
               onChange={(e) => setPrivacyAgreed(e.target.checked)}
             />
-            <span>개인정보 수집 및 이용에 동의합니다. (필수)</span>
+            <span>{t("complainWriteExtra.privacyAgree")}</span>
           </CheckboxLabel>
         </PrivacyAgreementContainer>
       </Content>
 
       <ButtonWrapper>
         <SquareButton
-          text={isEditMode ? "수정하기" : "등록하기"}
+          text={isEditMode ? t("complainWriteExtra.submitEdit") : t("complainWriteExtra.submitCreate")}
           onClick={handleSubmit}
         />
       </ButtonWrapper>

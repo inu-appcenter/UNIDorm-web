@@ -128,7 +128,7 @@ export const PortalAccountModal: React.FC<Props> = ({
             disabled={loading}
             style={{ marginTop: 6 }}
           >
-            {loading ? (loadingMessage || "기기에 안전하게 저장 중...") : "계정 연동 완료"}
+            {loading ? (loadingMessage || t("portalSync.saving")) : t("portalSync.accountCompleteBtn")}
           </CapsuleButton>
         </Form>
       </ModalContainer>

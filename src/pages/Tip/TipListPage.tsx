@@ -22,7 +22,7 @@ export default function TipListPage() {
   return (
     <TipPageWrapper>
       <TitleContentArea
-        description={"다양한 기숙사 꿀팁을 알아보세요!"}
+        description={t("board:tip.pageDesc")}
         margin={"16px"}
       >
         {isLoading ? (
@@ -72,7 +72,7 @@ export default function TipListPage() {
             })}
           </CardList>
         ) : (
-          <EmptyMessage message="등록된 꿀팁이 없습니다." />
+          <EmptyMessage message={t("board:tip.emptyList")} />
         )}
       </TitleContentArea>
 
@@ -84,7 +84,7 @@ export default function TipListPage() {
 
           }}
         >
-          ✏️ 글쓰기
+          {t("board:tip.writeFab")}
         </WriteButton>
       )}
     </TipPageWrapper>

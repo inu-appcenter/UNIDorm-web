@@ -109,7 +109,7 @@ export default function MyPostLikeCard({ post, isLike }: MyPostLikeCardProps) {
 
       {post.filePath && (
         <RightContent>
-          <Image src={post.filePath} alt="게시글 이미지" />
+          <Image src={post.filePath} alt={t("mypage:postImageAlt")} />
         </RightContent>
       )}
     </CardWrapper>

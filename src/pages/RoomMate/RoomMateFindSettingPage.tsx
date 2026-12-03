@@ -78,9 +78,7 @@ export default function RoomMateFilterPage() {
 
     if (!hasAnySetting) {
       setTimeout(() => {
-        alert(
-          "필터에 해당하는 새 글이 올라오면 푸시 알림으로 알려드려요.\n너무 많은 필터 선택은 룸메이트를 구하기 어려울 수 있으니, 꼭 필요한 필터만 선택해주세요!",
-        );
+        alert(t("roommate:findSettingExtra.guide"));
       }, 100);
     }
 
@@ -139,17 +137,17 @@ export default function RoomMateFilterPage() {
       setCurrentStep(1);
 
       if (!silent) {
-        alert("필터가 초기화되었습니다.");
+        alert(t("roommate:findSettingExtra.resetSuccess"));
       }
     } catch (err) {
-      if (!silent) alert("처리 실패");
+      if (!silent) alert(t("roommate:findSettingExtra.actionFailed"));
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleReset = () => {
-    if (window.confirm("설정한 모든 필터가 삭제됩니다. 정말 초기화할까요?")) {
+    if (window.confirm(t("roommate:findSettingExtra.resetConfirm"))) {
       processReset();
     }
   };
@@ -157,7 +155,7 @@ export default function RoomMateFilterPage() {
   const handleToggle = async (checked: boolean) => {
     if (!checked) {
       if (
-        window.confirm("필터를 비활성화하면 설정이 초기화됩니다. 진행할까요?")
+        window.confirm(t("roommate:findSettingExtra.disableConfirm"))
       ) {
         await processReset(true);
         setIsFilterActive(false);
@@ -194,15 +192,13 @@ export default function RoomMateFilterPage() {
       setIsLoading(true);
       await updateNotificationFilter(filterBody as any);
 
-      alert(
-        "맞춤 필터 설정이 완료되었습니다!\n조건이 일치하는 새 글이 올라오면 알려드릴게요😊",
-      );
+      alert(t("roommate:findSettingExtra.saveSuccess"));
       navigate({
         pathname: PATHS.ROOMMATE.ROOT,
         search: `?tab=${encodeURIComponent(CATEGORY_LIST[0])}`,
       });
     } catch (err) {
-      alert("저장 실패");
+      alert(t("roommate:findSettingExtra.saveFailed"));
     } finally {
       setIsLoading(false);
     }

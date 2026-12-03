@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { FiX } from "react-icons/fi";
 import CommonBottomSheet from "src/components/modal/CommonBottomSheet.tsx";
@@ -33,6 +34,7 @@ const DISPLAY_CATEGORY_LIST = ["전체", ...API_CATEGORY_LIST];
 // --------------------
 
 const KeywordAlertSettingPage = () => {
+  const { t } = useTranslation("board");
   const [keyword, setKeyword] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
@@ -174,7 +176,7 @@ const KeywordAlertSettingPage = () => {
       console.log("모든 카테고리 변경사항이 성공적으로 반영되었습니다.");
     } else {
       // 에러 발생 시, UI를 다시 서버 상태(savedCategoryIndices)로 되돌림
-      alert("카테고리 변경 중 오류가 발생했습니다. 다시 시도해주세요.");
+      alert(t("groupPurchase.keyword.categoryError"));
       setCategoryIndices(savedCategoryIndices); // UI를 이전 상태로 롤백
     }
   };
@@ -198,9 +200,9 @@ const KeywordAlertSettingPage = () => {
       const err = error as any;
 
       if (err.response && err.response.status === 406) {
-        alert("이미 등록된 키워드입니다.");
+        alert(t("groupPurchase.keyword.duplicateAlert"));
       } else {
-        alert("키워드 등록 중 오류가 발생했습니다.");
+        alert(t("groupPurchase.keyword.registerError"));
         console.error(error);
       }
     }
@@ -215,14 +217,14 @@ const KeywordAlertSettingPage = () => {
 
   const handleDeleteKeyword = async (keywordToDelete: string | null) => {
     if (!keywordToDelete) {
-      alert("키워드 삭제 중 오류가 발생했습니다.");
+      alert(t("groupPurchase.keyword.deleteError"));
       return;
     }
-    if (!window.confirm("키워드를 삭제할까요?")) return;
+    if (!window.confirm(t("groupPurchase.keyword.deleteConfirm"))) return;
 
     try {
       await deleteGroupOrderKeywordNotification(keywordToDelete);
-      alert("삭제되었습니다.");
+      alert(t("groupPurchase.keyword.deletedAlert"));
     } catch (error) {
       console.error("키워드 삭제 실패:", error);
     }
@@ -232,7 +234,7 @@ const KeywordAlertSettingPage = () => {
     <Wrapper>
       <InputWrapper>
         <StyledInput
-          placeholder="알림 받을 키워드를 입력해주세요."
+          placeholder={t("groupPurchase.keyword.placeholder")}
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           onKeyDown={(e) => {

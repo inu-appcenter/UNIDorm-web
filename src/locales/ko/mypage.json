@@ -130,7 +130,9 @@
     "submit": "동의",
     "submitting": "처리 중...",
     "requiredAlert": "필수 약관에 모두 동의해 주셔야 해요.",
-    "errorAlert": "동의 처리 중 오류가 발생했어요. 다시 시도해 주세요."
+    "errorAlert": "동의 처리 중 오류가 발생했어요. 다시 시도해 주세요.",
+    "termsLabel": "(필수) 유니돔 서비스 이용약관",
+    "privacyLabel": "(필수) 유니돔 서비스 개인정보 수집 및 이용 동의"
   },
   "migration": {
     "title": "학번 계정 통합",
@@ -155,12 +157,30 @@
     "enableMainFirst": "유니돔 앱 알림을 먼저 켜주세요.",
     "disableMainConfirm": "유니돔 앱 알림을 끄면 모든 알림을 받을 수 없어요. 계속할까요?",
     "menus": {
-      "unidorm": { "label": "유니돔 앱 알림", "description": "유니돔 공지사항" },
-      "dormitory": { "label": "생활원 공지사항 알림", "description": "생활원 공지사항" },
-      "supporters": { "label": "서포터즈 공지사항 알림", "description": "서포터즈 공지사항" },
-      "roommate": { "label": "룸메이트 알림", "description": "퀵 메시지" },
-      "groupPurchase": { "label": "공동구매 알림", "description": "키워드 및 카테고리 새 글 알림 / 좋아요한 글 마감 임박 알림" },
-      "adminComplaint": { "label": "새 민원 알림", "description": "새 민원 등록 알림을 켜고 끌 수 있어요." }
+      "unidorm": {
+        "label": "유니돔 앱 알림",
+        "description": "유니돔 공지사항"
+      },
+      "dormitory": {
+        "label": "생활원 공지사항 알림",
+        "description": "생활원 공지사항"
+      },
+      "supporters": {
+        "label": "서포터즈 공지사항 알림",
+        "description": "서포터즈 공지사항"
+      },
+      "roommate": {
+        "label": "룸메이트 알림",
+        "description": "퀵 메시지"
+      },
+      "groupPurchase": {
+        "label": "공동구매 알림",
+        "description": "키워드 및 카테고리 새 글 알림 / 좋아요한 글 마감 임박 알림"
+      },
+      "adminComplaint": {
+        "label": "새 민원 알림",
+        "description": "새 민원 등록 알림을 켜고 끌 수 있어요."
+      }
     }
   },
   "myInfoEdit": {
@@ -266,5 +286,27 @@
     "cancelRelink": "취소하고 돌아가기",
     "unlinkModalTitle": "포털 계정 연동을 해제할까요?",
     "unlinkModalDesc": "연동을 해제하면 이 기기에 저장된 로그인 정보와 학적 데이터가 삭제되고, 사생정보 및 모바일 사생증 자동 연동이 중단돼요."
+  },
+  "menuGroup": {
+    "mypage": "마이페이지",
+    "mypageWithTitle": "마이페이지 - {{title}}"
+  },
+  "postImageAlt": "게시글 이미지",
+  "debugLog": {
+    "title": "로그 확인",
+    "clearConfirm": "저장된 로그를 모두 삭제할까요?",
+    "summaryTitle": "토큰 리프레시 디버그 로그",
+    "summaryDesc": "`tokenInstance`와 `refresh()`의 주요 동작을 로컬에 기록합니다.",
+    "summaryMeta": "최신순 표시, 최대 500개까지 보관",
+    "refresh": "새로고침",
+    "clear": "로그 삭제",
+    "emptyTitle": "아직 저장된 로그가 없습니다.",
+    "emptyDesc": "리프레시가 발생하면 이 페이지에서 바로 확인할 수 있어요."
+  },
+  "menuGroupTitle": "마이페이지",
+  "menuGroupTitleWithSection": "마이페이지 - {{title}}",
+  "agreementExtra": {
+    "termsRequired": "(필수) 유니돔 서비스 이용약관",
+    "privacyRequired": "(필수) 유니돔 서비스 개인정보 수집 및 이용 동의"
   }
 }

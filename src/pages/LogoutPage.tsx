@@ -1,6 +1,7 @@
 // src/pages/LogoutPage.tsx
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import useUserStore from "../stores/useUserStore.ts";
 import { TokenInfo } from "@/types/members";
 import { mixpanelTrack, resetMixpanel } from "@/utils/mixpanel";
@@ -10,6 +11,7 @@ import { secureStorage } from "@/utils/secureStorage";
 import { safeLocalStorage } from "@/utils/safeStorage";
 
 const LogoutPage = () => {
+  const { t } = useTranslation("common");
   const navigate = useNavigate();
   const { setTokenInfo, setUserInfo } = useUserStore();
   const executedRef = useRef(false);
@@ -113,7 +115,7 @@ const LogoutPage = () => {
         } catch {
           // 세션스토리지 접근 제한 예외 방어
         }
-        alert("로그아웃되었습니다.");
+        alert(t("logout.alert"));
       }
 
       // 6. 홈으로 이동
@@ -121,11 +123,11 @@ const LogoutPage = () => {
     };
 
     void performLogout();
-  }, [navigate, setTokenInfo, setUserInfo]);
+  }, [navigate, setTokenInfo, setUserInfo, t]);
 
   return (
     <div className="flex justify-center items-center h-screen">
-      <p>로그아웃 처리 중입니다...</p>
+      <p>{t("logout.processing")}</p>
     </div>
   );
 };

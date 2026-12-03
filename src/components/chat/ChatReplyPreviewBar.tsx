@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { X, Image as ImageIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export interface ReplyTargetInfo {
   messageId: number;
@@ -20,6 +21,7 @@ export default function ChatReplyPreviewBar({
   replyTarget,
   onCancel,
 }: ChatReplyPreviewBarProps) {
+  const { t } = useTranslation("chat");
   if (!replyTarget) return null;
 
   const isRoomLink =
@@ -28,13 +30,18 @@ export default function ChatReplyPreviewBar({
     replyTarget.type === "IMAGE" || Boolean(replyTarget.thumbnailUrl);
 
   const titleText = isRoomLink
-    ? `[파생 톡방] ${replyTarget.roomName || replyTarget.content || "단체 톡방"}`
-    : `${replyTarget.senderName}에게 답장`;
+    ? t("message.derivedRoomPrefix", {
+        name:
+          replyTarget.roomName ||
+          replyTarget.content ||
+          t("message.derivedRoomFallback"),
+      })
+    : t("message.replyTo", { name: replyTarget.senderName });
 
   const previewText = isRoomLink
-    ? replyTarget.roomDescription || "새로운 단체 톡방입니다."
+    ? replyTarget.roomDescription || t("message.newDerivedRoomDesc")
     : isImage
-      ? "사진"
+      ? t("common.photo")
       : replyTarget.content;
 
   return (
@@ -49,7 +56,7 @@ export default function ChatReplyPreviewBar({
               {replyTarget.thumbnailUrl ? (
                 <ThumbnailImg
                   src={replyTarget.thumbnailUrl}
-                  alt="답장 이미지 미리보기"
+                  alt={t("message.replyImagePreviewAlt")}
                 />
               ) : (
                 <ImageIcon size={14} color="#667085" />
@@ -61,7 +68,7 @@ export default function ChatReplyPreviewBar({
       </ContentArea>
       <CloseButton
         type="button"
-        aria-label="답장 취소"
+        aria-label={t("message.cancelReplyAria")}
         onClick={onCancel}
       >
         <X size={18} color="#98a2b3" />

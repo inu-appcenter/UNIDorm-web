@@ -1,5 +1,6 @@
 import human from "../../assets/chat/human.svg";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 interface GroupPurchaseInfoProps {
   currentPeople?: number;
@@ -12,6 +13,7 @@ const GroupPurchaseInfo = ({
   maxPeople,
   deadline,
 }: GroupPurchaseInfoProps) => {
+  const { t } = useTranslation("chat");
   const getDDay = (deadline?: string) => {
     if (!deadline) return "D-?";
     const today = new Date();
@@ -19,7 +21,7 @@ const GroupPurchaseInfo = ({
     const diff = Math.ceil(
       (end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
     );
-    return diff >= 0 ? `D-${diff}` : "마감";
+    return diff >= 0 ? `D-${diff}` : t("groupPurchaseInfo.closed");
   };
 
   return (
@@ -27,7 +29,7 @@ const GroupPurchaseInfo = ({
       <div className="dDay">{getDDay(deadline)}</div>
       <div className="people">
         |
-        <img src={human} alt="인원 아이콘" />
+        <img src={human} alt={t("groupPurchaseInfo.peopleIconAlt")} />
         {currentPeople ?? 0}/{maxPeople ?? 0}
       </div>
     </GroupPurchaseInfoWrapper>

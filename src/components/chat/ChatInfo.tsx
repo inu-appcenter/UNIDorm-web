@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import GroupPurchaseInfo from "./GroupPurchaseInfo.tsx";
 import RoundSquareButton from "../button/RoundSquareButton.tsx";
 import { requestRoommateMatchingByChatRoom } from "@/apis/roommate";
@@ -36,6 +37,7 @@ const ChatInfo = ({
   isMyRoommate = false,
   isBlocked = false,
 }: ChatInfoProps) => {
+  const { t } = useTranslation("chat");
   const navigate = useNavigate();
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [isRequestMode, setIsRequestMode] = useState(false);
@@ -89,12 +91,12 @@ const ChatInfo = ({
   };
 
   const handleMatchingRequest = async () => {
-    if (!window.confirm(`${partnerName}님에게 룸메이트 요청을 보낼까요?`)) {
+    if (!window.confirm(t("info.requestRoommateConfirm", { name: partnerName }))) {
       return;
     }
 
     if (!roomId) {
-      alert("요청을 보내는 중 오류가 발생했습니다.");
+      alert(t("info.requestError"));
       return;
     }
     try {
@@ -102,19 +104,17 @@ const ChatInfo = ({
         chatRoomId: roomId,
       });
       console.log("매칭 요청 성공:", response.data);
-      alert(
-        "상대방에게 룸메이트 매칭 요청을 보냈습니다!\n상대방에게 매칭 수락을 요청해보세요.\n서로 요청을 보내는 경우에도 자동으로 매칭 처리됩니다.",
-      );
+      alert(t("infoExtra.matchSuccessAlert"));
     } catch (error: unknown) {
       const err = error as { response?: { status?: number } };
       if (err.response?.status === 404) {
-        alert("채팅방 또는 사용자를 찾을 수 없습니다.");
+        alert(t("info.roomOrUserNotFound"));
         console.error("채팅방 또는 사용자를 찾을 수 없습니다.");
       } else if (err.response?.status === 409) {
-        alert("이미 매칭 요청을 보낸 상태입니다.");
+        alert(t("info.alreadyRequested"));
         console.error("이미 매칭 요청을 보낸 상태입니다.");
       } else {
-        alert("알 수 없는 오류 발생:" + String(error));
+        alert(t("infoExtra.unknownErrorPrefix", { error: String(error) }));
         console.error("알 수 없는 오류 발생:", error);
       }
     }
@@ -146,22 +146,20 @@ const ChatInfo = ({
           <RelativeWrapper>
             {isMyRoommate ? (
               <RoundSquareButton
-                btnName={"내 룸메이트"}
+                btnName={t("infoExtra.myRoommateBtn")}
                 onClick={() => navigate("/roommate/my")}
               />
             ) : (
               <RoundSquareButton
-                btnName={"룸메 신청"}
+                btnName={t("infoExtra.applyRoommateBtn")}
                 disabled={isBlocked}
                 onClick={() => {
                   if (isBlocked) {
-                    alert("차단한 사람에게는 룸메이트를 신청할 수 없습니다.");
+                    alert(t("info.blockedUserError"));
                     return;
                   }
                   if (!isChatted) {
-                    alert(
-                      "대화를 나누지 않고 룸메이트를 신청할 수 없어요.\n상대방과 룸메이트를 하기로 약속한 뒤 눌러주세요.",
-                    );
+                    alert(t("infoExtra.needChatFirst"));
                     return;
                   }
                   setIsRequestMode(true);
@@ -171,9 +169,7 @@ const ChatInfo = ({
             )}
             {!isMyRoommate && !isBlocked && showTooltip && (
               <TooltipMessage
-                message={
-                  "서로 룸메이트를 하기로 마음먹었다면,\n룸메이트를 신청하세요!"
-                }
+                message={t("infoExtra.applyPrompt")}
                 onClose={handleCloseTooltip} // 닫기 버튼 클릭 시 저장 로직 실행
                 position="bottom"
                 align="right"
@@ -198,41 +194,34 @@ const ChatInfo = ({
               <ModalContentWrapper>
                 <ModalHeader>
                   <img src={궁금해하는횃불이} className="wonder-character" />
-                  <h2>꼭 확인해주세요!</h2>
-                  <span>
-                    반드시 아래 내용을 숙지하시고 신청하기 버튼을 눌러주세요.
-                  </span>
+                  <h2>{t("infoExtra.modalTitle")}</h2>
+                  <span>{t("infoExtra.modalSubtitle")}</span>
                 </ModalHeader>
                 <ModalScrollArea>
-                  <h3>룸메이트 신청이 뭔가요?</h3>
+                  <h3>{t("infoExtra.q1Title")}</h3>
                   <p>
-                    UNI Dorm에서의 룸메이트 매칭은{" "}
-                    <strong>실제 기숙사 룸메이트 지정과 무관</strong>
-                    하며, 룸메이트를 구하는데 도움을 드리는 서비스입니다.
+                    {t("infoExtra.q1Body1")}
+                    <strong>{t("infoExtra.q1BodyStrong")}</strong>
+                    {t("infoExtra.q1Body2")}
                   </p>
 
                   <p>
-                    상대방이 수락하여 매칭이 되면, 룸메이트 탭은 "내 룸메이트"
-                    화면으로 전환되며, 룸메이트와 시간표 공유, 퀵 메시지 등
-                    다양한 편의 기능을 제공합니다.
+                    {t("infoExtra.q1Body3")}
                     <br />
-                    또한,{" "}
                     <strong>
-                      더이상 다른 UNI에게 룸메이트를 구하는 메시지를 받지
-                      않습니다.
+                      {t("infoExtra.q1Body4")}
                       <br />
                       <span style={{ color: "red" }}>
-                        채팅으로 서로의 학번을 알아두고, 아래 방법에 따라 실제
-                        룸메이트를 신청하세요!
+                        {t("infoExtra.q1Body5")}
                       </span>
                     </strong>
                   </p>
-                  <h3>실제 기숙사 룸메이트 신청은 어떻게 하나요?</h3>
+                  <h3>{t("infoExtra.q2Title")}</h3>
                   <p>
                     <strong style={{ color: "red" }}>
-                      반드시 룸메이트 사전 지정 기간에 인천대학교 포털에서
-                      신청해주세요!!!!
-                      <br />❍ 신청기간은 공지사항을 확인해주세요.
+                      {t("infoExtra.q2Body1")}
+                      <br />
+                      {t("infoExtra.q2Period")}
                     </strong>
                     <br />
                     <NoticeButtonRow>
@@ -243,13 +232,14 @@ const ChatInfo = ({
                           navigate("/announcements");
                         }}
                       >
-                        공지사항 바로가기
+                        {t("infoExtra.goToNotices")}
                         <ChevronRight size={14} />
                       </NoticeShortcutButton>
                     </NoticeButtonRow>
                     <br />
-                    ❍ 신청방법
-                    <br />- 포털(
+                    {t("infoExtra.q2MethodTitle")}
+                    <br />
+                    {t("infoExtra.q2MethodPath")}
                     <a
                       href="https://portal.inu.ac.kr"
                       target="_blank"
@@ -257,39 +247,37 @@ const ChatInfo = ({
                     >
                       https://portal.inu.ac.kr
                     </a>
-                    ) → 통합정보 → 부속행정(생활원) → 합격조회
+                    {t("infoExtra.q2MethodPathSuffix")}
                     <br />
-                    ❍ 주의사항
+                    {t("infoExtra.q2CautionTitle")}
                     <br />
-                    - 입사기간 및 호실형태가 동일한 학생끼리 서로 신청해야
-                    룸메이트 매칭 가능
+                    {t("infoExtra.q2Caution1")}
                     <br />
-                    ▷ 별도선발 신청자의 룸메이트 신청을 원하는 경우, 별도선발
-                    부서 신청 기간 내 신청바랍니다.
+                    {t("infoExtra.q2Caution2")}
                     <br />
-                    - 룸메이트 신청은 2명이 서로 신청한 경우에만 신청이 인정됨
+                    {t("infoExtra.q2Caution3")}
                     <br />
                     <br />
-                    기타 자세한 사항은{" "}
+                    {t("infoExtra.q2MorePrefix")}
                     <a
                       href="https://dorm.inu.ac.kr/dorm/6521/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGZG9ybSUyRjIwMDMlMkY0MTc4MDglMkZhcnRjbFZpZXcuZG8lM0ZwYWdlJTNEMSUyNnNyY2hDb2x1bW4lM0QlMjZzcmNoV3JkJTNEJTI2YmJzQ2xTZXElM0QlMjZiYnNPcGVuV3JkU2VxJTNEJTI2cmdzQmduZGVTdHIlM0QlMjZyZ3NFbmRkZVN0ciUzRCUyNmlzVmlld01pbmUlM0RmYWxzZSUyNnBhc3N3b3JkJTNEJTI2"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      여기
+                      {t("infoExtra.q2MoreLink")}
                     </a>
-                    를 클릭하여 확인
+                    {t("infoExtra.q2MoreSuffix")}
                   </p>
                 </ModalScrollArea>
               </ModalContentWrapper>
               {isRequestMode && (
                 <div style={{ padding: "10px 0", textAlign: "center" }}>
-                  {partnerName}님에게 룸메이트 요청을 보낼까요?
+                  {t("info.requestRoommateConfirm", { name: partnerName })}
                 </div>
               )}
               <ButtonGroupWrapper>
                 <RoundSquareWhiteButton
-                  btnName={"닫기"}
+                  btnName={t("common.close")}
                   onClick={() => {
                     setShowInfoModal(false);
                     setIsRequestMode(false);
@@ -297,7 +285,7 @@ const ChatInfo = ({
                 />
                 {isRequestMode && (
                   <RoundSquareButton
-                    btnName={"보내기"}
+                    btnName={t("common.send")}
                     onClick={handleMatchingRequest}
                   />
                 )}

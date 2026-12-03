@@ -11,25 +11,25 @@ import { useOpenChatNotificationMode } from "@/queries/chat";
 import { useInitFromQuery } from "@/hooks/useInitFromQuery";
 
 interface NotificationOption {
-  title: string;
-  desc: string;
+  titleKey: string;
+  descKey: string;
   mode: NotificationMode;
 }
 
 const NOTIFICATION_OPTIONS: NotificationOption[] = [
   {
-    title: "메시지 올 때마다 받기",
-    desc: "새 메시지가 올 때 바로 알림을 받아요.",
+    titleKey: "notiSettings.everyMessageTitle",
+    descKey: "notiSettings.everyMessageDesc",
     mode: "EVERY",
   },
   {
-    title: "1시간마다 모아 받기",
-    desc: "새 메시지가 올 때마다 알림을 받지 않고, 1시간마다 모아서 채팅 알림을 받아요.",
+    titleKey: "notiSettings.hourlyTitle",
+    descKey: "notiSettings.hourlyDesc",
     mode: "BUNDLED",
   },
   {
-    title: "알림 끄기",
-    desc: "새 메시지가 와도 알림을 받지 않아요.",
+    titleKey: "notiSettings.offTitle",
+    descKey: "notiSettings.offDesc",
     mode: "OFF",
   },
 ];
@@ -63,7 +63,7 @@ export default function ChatNotificationSettingsPage() {
       setSelectedMode(option.mode);
     } catch (error) {
       console.error("알림 설정 변경 실패:", error);
-      alert("알림 설정 변경에 실패했습니다. 다시 시도해 주세요.");
+      alert(t("notiSettings.updateFailed"));
     } finally {
       setIsSubmitting(false);
     }
@@ -72,9 +72,9 @@ export default function ChatNotificationSettingsPage() {
   return (
     <PageContainer>
       <ContentContainer>
-        <Heading>설정값은 이 채팅방에만 적용돼요.</Heading>
+        <Heading>{t("notiSettings.roomScopeNotice")}</Heading>
         {isLoading ? (
-          <LoadingText>설정을 불러오는 중입니다...</LoadingText>
+          <LoadingText>{t("notiSettings.loading")}</LoadingText>
         ) : (
           <OptionList>
             {NOTIFICATION_OPTIONS.map((opt) => {
@@ -89,8 +89,8 @@ export default function ChatNotificationSettingsPage() {
                     {isActive && <RadioDot />}
                   </RadioCircle>
                   <TextGroup>
-                    <OptionTitle>{opt.title}</OptionTitle>
-                    <OptionDesc>{opt.desc}</OptionDesc>
+                    <OptionTitle>{t(opt.titleKey)}</OptionTitle>
+                    <OptionDesc>{t(opt.descKey)}</OptionDesc>
                   </TextGroup>
                 </OptionCard>
               );

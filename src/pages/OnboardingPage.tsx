@@ -202,7 +202,7 @@ const OnboardingPage: React.FC = () => {
       }}
     >
       <Header>
-        <HeaderLogo src={unidormLogo} alt="UNI Dorm 로고" draggable={false} />
+        <HeaderLogo src={unidormLogo} alt={t("common:onboardingLogoAlt")} draggable={false} />
 
         {step > 0 && (
           <SkipButton type="button" onClick={handleSkip}>

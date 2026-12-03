@@ -47,17 +47,17 @@ export default function BlockListPage() {
       animate={{ opacity: 1 }}
     >
       {isLoading ? (
-        <LoadingSpinner message="차단 목록을 불러오는 중입니다..." />
+        <LoadingSpinner message={t("blockList.loading")} />
       ) : blockedUsers.length > 0 ? (
         <CardList>
           {blockedUsers.map((user) => (
             <UserCard key={user.blockedUserId}>
-              <UserName>{user.blockedUserName || `익명`}</UserName>
+              <UserName>{user.blockedUserName || t("common.anonymous")}</UserName>
               <UnblockButton
                 type="button"
                 onClick={() => handleUnblock(user.blockedUserId)}
               >
-                차단 해제
+                {t("blockList.unblockBtn")}
               </UnblockButton>
             </UserCard>
           ))}

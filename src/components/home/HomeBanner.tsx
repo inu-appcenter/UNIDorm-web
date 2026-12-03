@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import styled from "styled-components";
@@ -15,14 +16,15 @@ type BannerItem = {
 };
 
 export default function HomeBanner() {
+  const { t } = useTranslation("home");
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const banners: BannerItem[] = useMemo(
     () => [
-      { id: "poster-3", src: 배너3, alt: "생활원 안내 3" },
-      { id: "poster-1", src: 배너1, alt: "생활원 안내 1" },
+      { id: "poster-3", src: 배너3, alt: t("banner.alt3") },
+      { id: "poster-1", src: 배너1, alt: t("banner.alt1") },
     ],
-    [],
+    [t],
   );
 
   const autoplay = useMemo(
@@ -112,7 +114,7 @@ export default function HomeBanner() {
               emblaApi?.scrollTo(index);
               autoplay.reset();
             }}
-            aria-label={`${index + 1}번째 배너 보기`}
+            aria-label={t("banner.viewAria", { index: index + 1 })}
           />
         ))}
       </PaginationDots>

@@ -7,34 +7,41 @@
       "all": "All",
       "1기숙사": "Dorm 1",
       "2기숙사": "Dorm 2",
-      "3기숙사": "Dorm 3"
+      "3기숙사": "Dorm 3",
+      "allDesc": "View guides for Dorm 1, 2, and 3 together",
+      "dorm1Desc": "MetaClub Laundry · INU Portal Facility Repair",
+      "dorm2Desc": "MetaClub Laundry · Edumac Facility Repair",
+      "dorm3Desc": "On-site Payment Laundry · Edumac Facility Repair"
     },
     "categories": {
       "생활·시설": "Living & Facilities",
       "식단·캠퍼스": "Dining & Campus",
       "입·퇴사·행정": "Move-in/out & Admin",
-      "생활 정보": "Dorm Info",
-      "질문·문의": "Q&A & Contact"
+      "생활 정보": "Living Info",
+      "질문·문의": "Questions & Contact"
     },
     "searchPlaceholder": "Search laundry, repairs, dining, curfew...",
     "searchAriaLabel": "Search dormitory guide",
     "searchResultTitle": "{{count}} results",
     "emptyTitle": "No matching results.",
-    "emptyDescription": "If you couldn't find it here, try asking Torch AI directly.",
-    "askChatbuli": "Ask Torch AI",
+    "emptyDescription": "If you couldn't find it here, try asking Chatbuli directly.",
+    "askChatbuli": "Ask Chatbuli",
     "showAllDorms": "Show all dorms",
     "clearSearch": "Clear search",
     "infoConfirm": "Got it",
     "installApp": "Get {{label}}",
     "items": {
       "laundry-metaclub": {
-        "title": "Washer & Dryer (MetaClub)",
+        "title": "Washers & Dryers",
         "description": "Check washer/dryer availability and pay for Dorm 1 & 2.",
-        "actionLabel": "Open App"
+        "actionLabel": "Open App",
+        "shortLabel1": "Laundry",
+        "shortLabel2": "Check Status",
+        "chip": "Opens in MetaClub app"
       },
       "laundry-dorm3": {
         "title": "Dorm 3 Laundry Room",
-        "description": "No app required—pay by cash or prepaid card. Tap for details.",
+        "description": "Pay by cash or reloadable card without an app. Tap for details.",
         "infoModal": {
           "title": "Dorm 3 Laundry Guide",
           "subtitle": "No app supported · On-site payment",
@@ -43,88 +50,210 @@
             "You can pay with cash or a rechargeable card at the kiosk in the laundry room.",
             "For malfunctions or issues, submit a repair request via Edumac or contact Dorm 3 Office (032-858-7222)."
           ]
-        }
+        },
+        "shortLabel1": "Laundry",
+        "shortLabel2": "Usage Guide",
+        "chip": "On-site Payment · No App",
+        "actionLabel": "View Guide",
+        "modalTitle": "Dorm 3 Laundry Room Guide",
+        "modalSubtitle": "No dedicated app · On-site payment only",
+        "modalPoints": [
+          "Dorm 3 laundry rooms do not support MetaClub or other dedicated apps.",
+          "Use cash or a reloadable card at the payment terminal inside the laundry room.",
+          "For machine issues, submit an Edumac repair request or contact the Dorm 3 office (032-858-7222)."
+        ]
       },
       "facility-dorm1": {
         "title": "Facility Repair Request",
-        "description": "Report Dorm 1 facility issues on the INU Portal system.",
-        "actionLabel": "Open Portal"
+        "description": "Submit Dorm 1 facility issues on the INU Portal.",
+        "actionLabel": "Open Portal",
+        "shortLabel1": "Facility",
+        "shortLabel2": "Repair",
+        "chip": "Go to INU Portal"
       },
       "facility-dorm23": {
         "title": "Facility Repair Request",
-        "description": "Report Dorm 2 & 3 (BTL) repairs on the Edumac facility system.",
-        "actionLabel": "Open Edumac"
+        "description": "Submit Dorm 2 & 3 (BTL) repair requests on Edumac.",
+        "actionLabel": "Open Edumac",
+        "shortLabel1": "Facility",
+        "shortLabel2": "Repair",
+        "chip": "Go to Edumac Web"
       },
       "unidorm-complain": {
-        "title": "Other Dorm Reports",
-        "description": "Submit non-facility complaints and track progress on UNIDorm.",
-        "actionLabel": "Go to Reports"
+        "title": "Other Dorm Complaints",
+        "description": "Submit non-repair living complaints on UNIDorm and track progress.",
+        "actionLabel": "Go to Complaints",
+        "shortLabel1": "Living",
+        "shortLabel2": "Complaints",
+        "chip": "Submit on UNIDorm"
       },
       "intip-menu": {
-        "title": "Dorm & Campus Dining",
-        "description": "Check Dorm 1 cafeteria and campus meal menus on INTIP.",
+        "title": "Dorm & Campus Dining Menu",
+        "description": "Check Dorm 1 cafeteria and campus dining menus on INTIP.",
         "actionLabel": "View Menu",
-        "secondaryAppLabel": "INTIP App"
+        "secondaryAppLabel": "INTIP App",
+        "shortLabel1": "Today Menu",
+        "shortLabel2": "View Dining",
+        "chip": "View on INTIP"
       },
       "portal-apply": {
-        "title": "Current Student Application",
-        "description": "Apply for dorm residence, regular or mid-term move-out via INU Portal.",
-        "actionLabel": "Open Portal"
+        "title": "Current Student Move-in/out",
+        "description": "Apply for dorm admission or regular/early move-out on INU Portal.",
+        "actionLabel": "Open Portal",
+        "shortLabel1": "Students",
+        "shortLabel2": "Move-in/out",
+        "chip": "Go to INU Portal"
       },
       "erp-freshman-apply": {
         "title": "Freshman / Transfer Application",
-        "description": "Dorm application page for new/transfer students without a portal ID.",
-        "actionLabel": "Go to Apply"
+        "description": "Application page for new/transfer students without an INU Portal ID.",
+        "actionLabel": "Apply",
+        "shortLabel1": "Freshman",
+        "shortLabel2": "Apply",
+        "chip": "Go to ERP System"
       },
       "dorm-lecture": {
-        "title": "Dormitory Liberal Arts Lectures",
-        "description": "View schedules and apply for free resident lectures.",
-        "actionLabel": "View Guide"
+        "title": "Dormitory Cultural Lectures",
+        "description": "Check schedules and apply for free resident cultural lectures.",
+        "actionLabel": "View Info",
+        "shortLabel1": "Lectures",
+        "shortLabel2": "Apply",
+        "chip": "View in UNIDorm"
       },
       "dorm-rules": {
         "title": "Dormitory Rules",
-        "description": "Curfew hours (05:00–02:00), overnight stay, parcel & shared facility rules.",
-        "actionLabel": "View"
+        "description": "Curfew (05:00-02:00), overnight stay, parcel room, and shared facility rules.",
+        "actionLabel": "View",
+        "shortLabel1": "Living",
+        "shortLabel2": "Rules",
+        "chip": "View in UNIDorm"
       },
       "dorm-facilities": {
-        "title": "Amenities by Dormitory",
-        "description": "Check floor locations of convenience stores, parcel rooms, gym & kitchenettes.",
-        "actionLabel": "View"
+        "title": "Dormitory Facilities Map",
+        "description": "Find convenience stores, parcel rooms, gyms, and kitchenettes by floor.",
+        "actionLabel": "View",
+        "shortLabel1": "Facilities",
+        "shortLabel2": "Locations",
+        "chip": "View in UNIDorm"
       },
       "dorm-archive": {
-        "title": "Points Table & Archive",
-        "description": "Latest reward/penalty point criteria and resident guide documents.",
-        "actionLabel": "View"
+        "title": "Point Criteria & Archive",
+        "description": "Latest reward/penalty point criteria and resident notices archive.",
+        "actionLabel": "View",
+        "shortLabel1": "Points",
+        "shortLabel2": "Archive",
+        "chip": "View in UNIDorm"
       },
       "dorm-home": {
-        "title": "INU Dormitory Website",
-        "description": "Go to the official INU Dormitory website.",
-        "actionLabel": "Open"
+        "title": "INU Dormitory Official Website",
+        "description": "Visit the official INU Dormitory website.",
+        "actionLabel": "Open",
+        "shortLabel1": "Dormitory",
+        "shortLabel2": "Website",
+        "chip": "Go to Dorm Website"
       },
       "chatbuli": {
-        "title": "Ask Torch AI",
-        "description": "Ask our AI chatbot about curfew, points, move-in/out, and more.",
-        "actionLabel": "Ask Now"
+        "title": "Ask Chatbuli",
+        "description": "Ask AI chatbot about curfew, points, move-in/out, and dorm life.",
+        "actionLabel": "Ask",
+        "shortLabel1": "Chatbuli",
+        "shortLabel2": "Ask AI",
+        "chip": "UNIDorm AI Chat"
       },
       "dorm-qna": {
-        "title": "Dormitory Q&A Board",
-        "description": "Official 1:1 inquiry board for the Dormitory Office.",
-        "actionLabel": "Open"
+        "title": "Dormitory Q&A",
+        "description": "Official 1:1 inquiry board for the Dormitory Admin Office.",
+        "actionLabel": "Open",
+        "shortLabel1": "Dorm Q&A",
+        "shortLabel2": "1:1 Inquiry",
+        "chip": "Go to Dorm Q&A"
       },
       "tel-admin": {
-        "title": "Main Dormitory Office",
-        "description": "Move-in/out & general inquiries (032-835-9810)",
-        "actionLabel": "Call"
+        "title": "Integrated Admin Office",
+        "description": "Move-in/out and general inquiries (032-835-9810)",
+        "actionLabel": "Call",
+        "shortLabel1": "Admin Office",
+        "shortLabel2": "Call",
+        "chip": "Direct Call"
       },
       "tel-dorm2": {
         "title": "Dorm 2 Management Office",
         "description": "Dorm 2 facility & living inquiries (032-858-7233)",
-        "actionLabel": "Call"
+        "actionLabel": "Call",
+        "shortLabel1": "Dorm 2",
+        "shortLabel2": "Office Call",
+        "chip": "Direct Call"
       },
       "tel-dorm3": {
         "title": "Dorm 3 Management Office",
         "description": "Dorm 3 facility & living inquiries (032-858-7222)",
-        "actionLabel": "Call"
+        "actionLabel": "Call",
+        "shortLabel1": "Dorm 3",
+        "shortLabel2": "Office Call",
+        "chip": "Direct Call"
+      }
+    },
+    "changeDormMenu": "Change Dorm ({{dorm}})",
+    "pageTitleWithDorm": "{{dorm}} Guide",
+    "categoryTabs": {
+      "생활·시설": "Living",
+      "식단·캠퍼스": "Dining",
+      "입·퇴사·행정": "Admin",
+      "생활 정보": "Info",
+      "질문·문의": "Contact"
+    },
+    "ui": {
+      "frequentAll": "Frequently used by residents",
+      "frequentDorm": "Popular for {{dorm}} residents",
+      "itemCount": "{{count}} items for {{filter}}",
+      "aiPill": "AI Assistant",
+      "aiTitle": "Ask Chatbuli",
+      "aiSubtitle": "Curfew, reward/penalty points, move-in/out — ask anything",
+      "askBtn": "Ask",
+      "editBtn": "Edit",
+      "tabBarAria": "Living guide categories",
+      "emptyTitle": "No items match the selected dormitory.",
+      "emptyDesc": "Switch to All Dorms or check another tab.",
+      "helpTitle": "Need Help?",
+      "selectDormTitle": "Select Dormitory",
+      "selectDormSubtitle": "Guides are tailored to your selected dormitory",
+      "closeBtn": "Close",
+      "editShortcutTitle": "Edit Shortcuts",
+      "editShortcutSubtitle": "Select up to {{max}} shortcuts",
+      "saveBtn": "Save",
+      "selectedCount": "{{count}}/{{max}} selected",
+      "resetBtn": "Reset to default",
+      "facilityModalTitle": "Facility Repair Request Guide",
+      "facilityModalSubtitle": "The repair portal depends on your dormitory",
+      "facilityDorm1Btn": "Dorm 1 · Open INU Portal",
+      "facilityDorm23Btn": "Dorm 2 & 3 · Open Edumac",
+      "facilityDorm1UrlTitle": "Dorm 1 Facility Repair Request",
+      "facilityDorm23UrlTitle": "Dorm 2 & 3 Facility Repair Request"
+    },
+    "helpCards": {
+      "help-admin": {
+        "title": "Admin Office",
+        "subtitle": "835-9810"
+      },
+      "help-qna": {
+        "title": "Dorm Q&A",
+        "subtitle": "1:1 Inquiry"
+      },
+      "help-dorm2": {
+        "title": "Dorm 2 Office",
+        "subtitle": "858-7233"
+      },
+      "help-dorm3": {
+        "title": "Dorm 3 Office",
+        "subtitle": "858-7222"
+      },
+      "help-facility-dorm1": {
+        "title": "Facility Repair",
+        "subtitle": "INU Portal"
+      },
+      "help-facility-all": {
+        "title": "Facility Repair",
+        "subtitle": "Portal · Edumac"
       }
     }
   },
@@ -152,7 +281,72 @@
     "yearSuffix": "{{year}}",
     "refreshButton": "Refresh",
     "detailButton": "My Resident Details",
-    "refreshing": "Refreshing Dorm ID info..."
+    "refreshing": "Refreshing Dorm ID info...",
+    "roomUnit": "Rm {{room}}",
+    "bedUnit": "Bed {{bed}}",
+    "gradeUnit": "Year {{grade}}",
+    "dormNames": {
+      "1": "Dorm 1",
+      "2": "Dorm 2",
+      "2_btl": "Dorm 2 (BTL)",
+      "3": "Dorm 3",
+      "3_btl": "Dorm 3 (BTL)"
+    },
+    "semesters": {
+      "10": "Spring",
+      "20": "Fall",
+      "30": "Summer",
+      "40": "Winter",
+      "suffix": "Term {{term}}"
+    },
+    "watermark": "INU Dormitory • Mobile Dorm ID •",
+    "expiredTitle": "Your Dorm ID has expired",
+    "expiredDesc": "A new semester has started. Please renew with your latest resident info.",
+    "expiredBoxTitle": "Expired Dorm ID Info",
+    "expiredBadge": "Expired",
+    "issuedTermLabel": "Issued Term",
+    "roomLabel": "Room",
+    "renewBtn": "Renew Dorm ID",
+    "syncingBtn": "Syncing dorm info...",
+    "homeBtn": "Back to Home",
+    "expiredFootnote": "If your move-in for the new term is complete, tap [Renew Dorm ID] to issue your new card.",
+    "portalCheckedTitle": "Portal Info",
+    "reasonLabel": "Reason",
+    "recentTermLabel": "Last Term",
+    "checkOutDateLabel": "Move-out Date",
+    "guideStep1": "Check your room assignment and move-in status in the INU Portal (ERP) first.",
+    "guideStep2Prefix": "If the portal shows you as moved in but your Dorm ID is not issued, please contact the UNIDorm team via ",
+    "guideStep2Link": "My Page 1:1 Inquiry",
+    "guideStep2Suffix": ".",
+    "reissueBtn": "Reissue Dorm ID",
+    "nonResidentFootnote": "If you just moved in or changed rooms, tap [Reissue Dorm ID] or [Refresh] to check the latest info.",
+    "previewBadge": "PC Browser Preview Mode (?preview=true)",
+    "lastSyncPrefix": "Last synced {{time}}",
+    "checkingSync": "Checking...",
+    "refreshAriaLabel": "Refresh Dorm ID info",
+    "syncingShort": "Syncing...",
+    "pledgeNotice": "You haven't submitted your dormitory pledge yet",
+    "pledgeSubmitShort": "Submit",
+    "viewStudentInfoBtn": "View student info",
+    "nonResident": {
+      "prevTerm": "Previous Term",
+      "pastBadge": "Past Resident",
+      "pastTitle": "No dorm assignment for this term",
+      "pastDesc": "Only a {{term}} record was found in the portal, so a Dorm ID cannot be issued for this term.",
+      "pastSummary": "Moved out after {{term}}",
+      "midtermCheckOut": "Mid-term Move-out",
+      "regularCheckOut": "Regular Move-out",
+      "terminatedTitle": "Dorm move-out is complete",
+      "terminatedDesc": "Your move-out record for this term was confirmed, so Mobile Dorm ID access has ended.",
+      "terminatedSummary": "{{type}} completed",
+      "unassignedBadge": "Unassigned",
+      "unassignedTitle": "No dorm assignment for this term",
+      "unassignedDesc": "No room assignment or resident number is registered in the portal.",
+      "unknownBadge": "Non-resident",
+      "unknownTitle": "Not currently residing in the dorm",
+      "unknownDesc": "Only active residents for this term can use the Mobile Dorm ID.",
+      "unknownSummary": "Resident info unverified"
+    }
   },
   "portalSync": {
     "progressTitle": "Fetching your resident info",
@@ -185,18 +379,169 @@
     "fetchDormCardBtn": "Fetch Dorm ID Info",
     "useOtherAccount": "Sign in with another portal account",
     "fetchInfoBtn": "Fetch Info",
-    "useSavedAccount": "Use saved account"
+    "useSavedAccount": "Use saved account",
+    "accountCompleteBtn": "Link Account",
+    "fetchingDorm": "Fetching dormitory info on your device...",
+    "fetchDormFailed": "Couldn't fetch dorm info from the portal. Please try again later.",
+    "checkingAcademic": "Checking academic info and photo...",
+    "academicSkipped": "Academic sync skipped",
+    "storageSaveFailed": "Local storage save failed",
+    "saveDeviceFailed": "Couldn't save info to your device.",
+    "checkingLinked": "Checking link status...",
+    "appOnlyTitle": "Available in the\nUNIDorm App",
+    "appOnlyDesc": "Mobile Dorm ID and portal linking use device secure storage and are only supported in the UNIDorm mobile app.",
+    "deviceOnlyTitle": "Processed on this device only",
+    "deviceOnlyDesc": "Data fetching runs only on your device and is never sent to external servers.",
+    "openAppBtn": "Open in UNIDorm App"
   },
   "portalInfo": {
-    "pageTitle": "Resident Info (Student)",
+    "pageTitle": "View student info",
     "tabs": {
       "basic": "Basic",
       "stay": "Move-in/out",
-      "points": "Points",
+      "points": "Reward/Penalty Record",
       "overnight": "Overnight",
-      "fee": "Utilities"
+      "fee": "Utilities",
+      "pledge": "Dorm Pledge",
+      "apply": "Applications",
+      "payment": "Payments",
+      "academic": "Academic"
     },
     "refresh": "Refresh",
-    "empty": "No records to display."
+    "empty": "No records to display.",
+    "pageDescription": "View resident info, reward/penalty records, move-in/out history, and utility fees.",
+    "dormCardBtn": "Dorm ID",
+    "basicSectionTitle": "Basic Resident Info",
+    "generalDemerit": "General Penalty",
+    "nonOffsetDemerit": "Non-offset Penalty",
+    "merit": "Reward",
+    "demerit": "Penalty",
+    "pointsLabel": "Reward/Penalty",
+    "pointsCount": "Reward/Penalty Record ({{count}})",
+    "scoreUnit": "{{score}} pts",
+    "pointName": "Item",
+    "pointReason": "Reason",
+    "emptyPoints": "No reward/penalty records.",
+    "emptyStay": "No move-in/out history.",
+    "emptyApply": "No dormitory application records.",
+    "emptyPayment": "No payment or refund records.",
+    "dormNoLabel": "Resident No.",
+    "checkInDate": "Move-in Date",
+    "checkOutDate": "Move-out Date",
+    "applyType": "Type",
+    "applyDate": "Applied Date",
+    "stayPeriod": "Stay Period",
+    "applyFallback": "Application",
+    "semesterLabel": "Term",
+    "dormTypeLabel": "Dormitory",
+    "amountLabel": "Amount",
+    "dormFeeLabel": "Dorm Fee",
+    "mealFeeLabel": "Meal Fee",
+    "depositFeeLabel": "Deposit",
+    "refundAccountLabel": "Refund/Deposit Account",
+    "currencyUnit": "{{amount}} KRW",
+    "useMonth": "Month: {{month}}",
+    "totalAmount": "Total {{amount}} KRW",
+    "electricUsageLabel": "Electricity (Usage / Fee)",
+    "electricMeterLabel": "Electric Meter (Prev / Curr)",
+    "waterUsageLabel": "Water (Usage / Fee)",
+    "waterMeterLabel": "Water Meter (Prev / Curr)",
+    "hotWaterHeatingLabel": "Hot Water / Heating Usage",
+    "subtotalFacilityLabel": "Subtotal / Facility Fee",
+    "paymentStatusDeadline": "Status / Due Date",
+    "virtualAccount": "Virtual Account",
+    "emptyUtilityTitle": "No utility fee records",
+    "emptyUtilityDesc": "Fetch detailed utility fee records from the portal.",
+    "loadingUtility": "Loading...",
+    "loadUtilityBtn": "Fetch Details",
+    "academicStatusFallback": "Academic Info",
+    "nameEnLabel": "Name / English",
+    "deptGradeLabel": "Department / Year",
+    "advisorLabel": "Advisor",
+    "gpaLabel": "Cumulative GPA",
+    "creditsSemesterLabel": "Total Credits / Terms",
+    "admissionDateLabel": "Admission Date",
+    "graduationExpectedLabel": "Expected Graduation",
+    "graduationExpected": "Expected",
+    "notApplicable": "N/A",
+    "rrnLabel": "Resident Reg. No.",
+    "nationalityGenderLabel": "Nationality / Gender",
+    "diagLogTitle": "Diagnostic Logs ({{count}})",
+    "errorDetected": "Error",
+    "inProgress": "In Progress",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "diagLogSummary": "{{count}} logs | Step-by-step trace",
+    "copied": "Copied!",
+    "copyLog": "Copy Logs",
+    "clearLog": "Clear",
+    "emptyDiagLogs": "No diagnostic logs recorded. Tap [Refresh] to record step-by-step logs.",
+    "rawDataTitle": "Raw Data ({{count}} fields)",
+    "emptyVal": "(empty)",
+    "charCountTitle": "Total data: {{count}} chars",
+    "fetchingModalTitle": "Fetching resident info"
+  },
+  "pledge": {
+    "emptyTitle": "No dormitory pledge found",
+    "emptyDesc": "Fetch your dormitory pledge from the portal to review and submit it.",
+    "loadingBtn": "Loading...",
+    "loadBtn": "Fetch Pledge",
+    "sectionTitle": "Dormitory Pledge",
+    "consented": "Submitted",
+    "notSubmitted": "Not Submitted",
+    "consentDate": "Signed on {{date}}",
+    "studentInfoLabel": "Student Info",
+    "documentAriaLabel": "Dormitory pledge document",
+    "missingDoc": "Couldn't load the pledge text. Please refresh and try again.",
+    "agreeCheckbox": "I have read and agree to the dormitory pledge above",
+    "submittingBtn": "Submitting...",
+    "submitBtn": "Submit Pledge",
+    "confirmTitle": "Submit dormitory pledge?",
+    "confirmDesc": "You cannot cancel after submitting. Please submit only after reading the full pledge.",
+    "cancel": "Cancel",
+    "submit": "Submit"
+  },
+  "portalDormitoryExtra": {
+    "dorm1": "Dormitory 1",
+    "dorm2": "Dormitory 2",
+    "dorm2Btl": "Dormitory 2 (BTL)",
+    "dorm3": "Dormitory 3",
+    "dorm3Btl": "Dormitory 3 (BTL)",
+    "gradeSuffix": "Year {{grade}}",
+    "idMismatchAlert": "Student ID mismatch detected; lookup stopped. Please recheck your Portal account in My Page.",
+    "unnamedStudent": "(No Name)",
+    "fetchError": "An error occurred while fetching student info.",
+    "fetchFailed": "Failed to fetch student info",
+    "tabFetchError": "An error occurred while loading details.",
+    "tabFetchFailed": "Failed to load details",
+    "pledgeSubmitSuccess": "Dormitory pledge submitted.",
+    "pledgeSubmitError": "Failed to submit dormitory pledge.",
+    "pledgeSubmitException": "An error occurred while submitting the pledge.",
+    "logHeader": "Diagnostic Logs ({{count}})",
+    "errorDetected": "Error Detected",
+    "inProgress": "In Progress",
+    "fold": "Collapse",
+    "expand": "Expand",
+    "logSummary": "{{count}} logs total | Step-by-step trace",
+    "copySuccess": "Copied!",
+    "copyLogs": "Copy Logs",
+    "clearLogs": "Clear",
+    "emptyLogs": "No diagnostic logs yet. Tap [Refresh] to record step-by-step logs.",
+    "rawFieldsHeader": "Raw Fields ({{count}})",
+    "emptyValue": "(empty)",
+    "photoTitle": "Total data: {{count}} chars"
+  },
+  "cardExtra": {
+    "pastTerm": "Past Term",
+    "resigned": "Checked Out",
+    "unassigned": "Unassigned",
+    "other": "Other",
+    "demoName": "Yuni Kim",
+    "demoDept": "Computer Science",
+    "demoDorm": "Dormitory 2 Bldg B",
+    "demoGender": "M",
+    "demoNationality": "South Korea",
+    "demoAddress": "119 Academy-ro, Yeonsu-gu, Incheon",
+    "demoDetailAddress": "Dormitory"
   }
 }

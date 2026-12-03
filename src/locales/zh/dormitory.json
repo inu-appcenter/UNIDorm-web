@@ -5,36 +5,43 @@
     "filterAriaLabel": "宿舍楼筛选",
     "filters": {
       "all": "全部",
-      "1기숙사": "1号宿舍",
-      "2기숙사": "2号宿舍",
-      "3기숙사": "3号宿舍"
+      "1기숙사": "第1宿舍",
+      "2기숙사": "第2宿舍",
+      "3기숙사": "第3宿舍",
+      "allDesc": "同时查看第1·2·3宿舍的所有指南",
+      "dorm1Desc": "MetaClub洗衣 · INU门户设施报修",
+      "dorm2Desc": "MetaClub洗衣 · Edumac设施报修",
+      "dorm3Desc": "现场支付洗衣房 · Edumac设施报修"
     },
     "categories": {
       "생활·시설": "生活·设施",
       "식단·캠퍼스": "餐饮·校园",
-      "입·퇴사·행정": "入住·退宿·行政",
+      "입·퇴사·행정": "入住退宿·行政",
       "생활 정보": "生活信息",
-      "질문·문의": "咨询·联系"
+      "질문·문의": "提问·咨询"
     },
     "searchPlaceholder": "搜索洗衣机、报修、食堂、门禁",
     "searchAriaLabel": "搜索宿舍生活指南",
     "searchResultTitle": "搜索结果 {{count}} 条",
     "emptyTitle": "暂无搜索结果。",
-    "emptyDescription": "如果列表中没有找到，可以直接向火炬 AI 提问。",
-    "askChatbuli": "向火炬 AI 提问",
+    "emptyDescription": "如果列表中没有找到，可以直接向Chatbuli 提问。",
+    "askChatbuli": "向Chatbuli 提问",
     "showAllDorms": "在全部宿舍中查看",
     "clearSearch": "清除搜索词",
     "infoConfirm": "知道了",
     "installApp": "安装 {{label}}",
     "items": {
       "laundry-metaclub": {
-        "title": "洗衣机·烘干机 (MetaClub)",
-        "description": "用于查看1·2号宿舍洗衣机/烘干机状态及支付。",
-        "actionLabel": "打开应用"
+        "title": "洗衣机·烘干机",
+        "description": "用于查看第1·2宿舍洗衣机/烘干机状态并支付。",
+        "actionLabel": "打开应用",
+        "shortLabel1": "洗衣·烘干",
+        "shortLabel2": "查看状态",
+        "chip": "在MetaClub应用中打开"
       },
       "laundry-dorm3": {
-        "title": "3号宿舍洗衣房",
-        "description": "无需专用应用，使用现金或充值卡支付。点击查看说明。",
+        "title": "第3宿舍洗衣房",
+        "description": "无需专用App，使用现金或充值卡支付。点击查看说明。",
         "infoModal": {
           "title": "3号宿舍洗衣房使用指南",
           "subtitle": "不支持专用应用 · 现场支付",
@@ -43,88 +50,210 @@
             "可在洗衣房内的支付终端使用现金或充值卡。",
             "如遇设备故障或使用问题，请通过 Edumac 提交报修或联系第3宿舍管理室 (032-858-7222)。"
           ]
-        }
+        },
+        "shortLabel1": "洗衣房",
+        "shortLabel2": "使用指南",
+        "chip": "现场支付 · 无专用App",
+        "actionLabel": "查看指南",
+        "modalTitle": "第3宿舍洗衣房使用指南",
+        "modalSubtitle": "不支持专用App · 现场支付",
+        "modalPoints": [
+          "第3宿舍洗衣房不支持MetaClub等专用App。",
+          "可在洗衣房内的支付终端使用现金或充值卡。",
+          "如遇设备故障，请通过Edumac提交报修或联系第3宿舍管理室(032-858-7222)。"
+        ]
       },
       "facility-dorm1": {
-        "title": "设施故障·报修申请",
-        "description": "第1宿舍设施问题请通过 INU 门户综合信息系统提交。",
-        "actionLabel": "打开门户"
+        "title": "设施故障·维修申请",
+        "description": "第1宿舍设施问题请在INU门户综合信息系统提交。",
+        "actionLabel": "打开门户",
+        "shortLabel1": "设施报修",
+        "shortLabel2": "申请",
+        "chip": "前往INU门户"
       },
       "facility-dorm23": {
-        "title": "设施故障·报修申请",
-        "description": "第2·3宿舍 (BTL) 故障报修请通过 Edumac 设施管理系统提交。",
-        "actionLabel": "打开 Edumac"
+        "title": "设施故障·维修申请",
+        "description": "第2·3宿舍(BTL)报修请在Edumac设施管理系统提交。",
+        "actionLabel": "打开Edumac",
+        "shortLabel1": "设施报修",
+        "shortLabel2": "申请",
+        "chip": "前往Edumac网页"
       },
       "unidorm-complain": {
-        "title": "其他生活报修/投诉",
-        "description": "除设施故障外的生活不便可在 UNIDorm 报修中提交并查看进度。",
-        "actionLabel": "前往报修"
+        "title": "其他生活投诉",
+        "description": "除设施故障外的生活不便可在UNIDorm投诉并查看进度。",
+        "actionLabel": "前往投诉",
+        "shortLabel1": "生活投诉",
+        "shortLabel2": "提交",
+        "chip": "在UNIDorm提交"
       },
       "intip-menu": {
         "title": "宿舍食堂·校内菜单",
-        "description": "在 INTIP 查看第1宿舍食堂及校内餐厅菜单。",
+        "description": "在INTIP查看第1宿舍食堂及校内餐厅菜单。",
         "actionLabel": "查看菜单",
-        "secondaryAppLabel": "INTIP 应用"
+        "secondaryAppLabel": "INTIP应用",
+        "shortLabel1": "今日菜单",
+        "shortLabel2": "查看餐饮",
+        "chip": "在INTIP查看"
       },
       "portal-apply": {
         "title": "在校生入住·退宿申请",
-        "description": "在 INU 门户申请在校生入住以及定期/中途退宿。",
-        "actionLabel": "打开门户"
+        "description": "在INU门户申请入住及定期·中途退宿。",
+        "actionLabel": "打开门户",
+        "shortLabel1": "在校生",
+        "shortLabel2": "入住退宿",
+        "chip": "前往INU门户"
       },
       "erp-freshman-apply": {
         "title": "新生·插班生入住申请",
-        "description": "适用于尚未获得门户账号的新生及插班生。",
-        "actionLabel": "前往申请"
+        "description": "面向无门户账号的新生·插班生的专用入住申请页面。",
+        "actionLabel": "前往申请",
+        "shortLabel1": "新生",
+        "shortLabel2": "入住申请",
+        "chip": "前往综合信息系统"
       },
       "dorm-lecture": {
-        "title": "宿舍教养讲座申请",
-        "description": "查看宿舍生免费教养讲座日程与报名指南。",
-        "actionLabel": "查看指南"
+        "title": "生活院素质讲座申请",
+        "description": "查看住宿生免费素质讲座日程并申请。",
+        "actionLabel": "查看指南",
+        "shortLabel1": "素质讲座",
+        "shortLabel2": "申请",
+        "chip": "在UNIDorm查看"
       },
       "dorm-rules": {
-        "title": "宿舍生活守则",
-        "description": "门禁时间（05:00~02:00）、外宿、快递室及公共设施使用规定。",
-        "actionLabel": "查看"
+        "title": "生活守则",
+        "description": "门禁时间(05:00~02:00)、外宿、快递室及公共设施规定。",
+        "actionLabel": "查看",
+        "shortLabel1": "生活守则",
+        "shortLabel2": "查看",
+        "chip": "在UNIDorm查看"
       },
       "dorm-facilities": {
-        "title": "各宿舍便利设施位置",
+        "title": "各宿舍便利设施分布",
         "description": "查看便利店、快递室、健身房、简易厨房等楼层位置。",
-        "actionLabel": "查看"
+        "actionLabel": "查看",
+        "shortLabel1": "便利设施",
+        "shortLabel2": "查看位置",
+        "chip": "在UNIDorm查看"
       },
       "dorm-archive": {
-        "title": "奖惩分标准表与资料室",
-        "description": "最新宿舍奖惩分标准及生活指南文件资料室。",
-        "actionLabel": "查看"
+        "title": "奖惩分标准与资料室",
+        "description": "最新宿舍奖惩分标准表及生活指南资料室。",
+        "actionLabel": "查看",
+        "shortLabel1": "奖惩分表",
+        "shortLabel2": "资料室",
+        "chip": "在UNIDorm查看"
       },
       "dorm-home": {
-        "title": "仁川大学宿舍管理处官网",
-        "description": "前往仁川大学宿舍管理处官方网站。",
-        "actionLabel": "打开"
+        "title": "仁川大学生活院官网",
+        "description": "前往仁川大学生活院官方网站。",
+        "actionLabel": "打开",
+        "shortLabel1": "生活院",
+        "shortLabel2": "官网",
+        "chip": "前往生活院官网"
       },
       "chatbuli": {
-        "title": "向火炬 AI 提问",
-        "description": "门禁、奖惩分、入住退宿等宿舍问题都可以询问 AI 助手。",
-        "actionLabel": "立即提问"
+        "title": "向Chatbuli提问",
+        "description": "向AI聊天机器人咨询门禁、奖惩分、入住退宿等问题。",
+        "actionLabel": "提问",
+        "shortLabel1": "Chatbuli",
+        "shortLabel2": "提问",
+        "chip": "UNIDorm AI咨询"
       },
       "dorm-qna": {
-        "title": "宿舍问答 (Q&A)",
-        "description": "宿舍行政室官方 1:1 咨询留言板。",
-        "actionLabel": "打开"
+        "title": "生活院问答 (Q&A)",
+        "description": "生活院行政室官方1:1咨询留言板。",
+        "actionLabel": "打开",
+        "shortLabel1": "生活院Q&A",
+        "shortLabel2": "1:1咨询",
+        "chip": "前往生活院Q&A"
       },
       "tel-admin": {
         "title": "综合行政室",
-        "description": "入住·退宿及一般行政咨询 (032-835-9810)",
-        "actionLabel": "拨打电话"
+        "description": "入住退宿及一般行政咨询 (032-835-9810)",
+        "actionLabel": "拨打电话",
+        "shortLabel1": "综合行政室",
+        "shortLabel2": "拨打电话",
+        "chip": "直接拨号"
       },
       "tel-dorm2": {
-        "title": "第2宿舍管理室",
+        "title": "第2宿舍管理办公室",
         "description": "第2宿舍设施与生活咨询 (032-858-7233)",
-        "actionLabel": "拨打电话"
+        "actionLabel": "拨打电话",
+        "shortLabel1": "2宿舍",
+        "shortLabel2": "管理室电话",
+        "chip": "直接拨号"
       },
       "tel-dorm3": {
-        "title": "第3宿舍管理室",
+        "title": "第3宿舍管理办公室",
         "description": "第3宿舍设施与生活咨询 (032-858-7222)",
-        "actionLabel": "拨打电话"
+        "actionLabel": "拨打电话",
+        "shortLabel1": "3宿舍",
+        "shortLabel2": "管理室电话",
+        "chip": "直接拨号"
+      }
+    },
+    "changeDormMenu": "切换宿舍 ({{dorm}})",
+    "pageTitleWithDorm": "{{dorm}} 生活指南",
+    "categoryTabs": {
+      "생활·시설": "生活·设施",
+      "식단·캠퍼스": "餐饮",
+      "입·퇴사·행정": "行政",
+      "생활 정보": "信息",
+      "질문·문의": "咨询"
+    },
+    "ui": {
+      "frequentAll": "住宿生常用服务",
+      "frequentDorm": "{{dorm}}住宿生常用",
+      "itemCount": "{{filter}} 共{{count}}项",
+      "aiPill": "AI咨询",
+      "aiTitle": "向Chatbuli提问",
+      "aiSubtitle": "门禁、奖惩分、入住退宿，随时提问",
+      "askBtn": "提问",
+      "editBtn": "编辑",
+      "tabBarAria": "生活指南分类",
+      "emptyTitle": "没有符合所选宿舍的项目。",
+      "emptyDesc": "请切换为全部宿舍或查看其他标签页。",
+      "helpTitle": "需要帮助时",
+      "selectDormTitle": "选择宿舍",
+      "selectDormSubtitle": "根据所选宿舍显示相应指南",
+      "closeBtn": "关闭",
+      "editShortcutTitle": "编辑常用快捷方式",
+      "editShortcutSubtitle": "最多可选择{{max}}项",
+      "saveBtn": "保存",
+      "selectedCount": "已选 {{count}}/{{max}}",
+      "resetBtn": "恢复默认推荐",
+      "facilityModalTitle": "设施报修申请指南",
+      "facilityModalSubtitle": "根据所住宿舍，报修网站有所不同",
+      "facilityDorm1Btn": "第1宿舍 · 打开INU门户",
+      "facilityDorm23Btn": "第2·3宿舍 · 打开Edumac",
+      "facilityDorm1UrlTitle": "第1宿舍设施报修申请",
+      "facilityDorm23UrlTitle": "第2·3宿舍设施报修申请"
+    },
+    "helpCards": {
+      "help-admin": {
+        "title": "综合行政室",
+        "subtitle": "835-9810"
+      },
+      "help-qna": {
+        "title": "生活院 Q&A",
+        "subtitle": "1:1咨询"
+      },
+      "help-dorm2": {
+        "title": "2宿舍管理室",
+        "subtitle": "858-7233"
+      },
+      "help-dorm3": {
+        "title": "3宿舍管理室",
+        "subtitle": "858-7222"
+      },
+      "help-facility-dorm1": {
+        "title": "设施报修",
+        "subtitle": "INU门户"
+      },
+      "help-facility-all": {
+        "title": "设施报修",
+        "subtitle": "门户·Edumac"
       }
     }
   },
@@ -152,7 +281,72 @@
     "yearSuffix": "{{year}}学年",
     "refreshButton": "刷新",
     "detailButton": "我的住宿详细信息",
-    "refreshing": "正在刷新宿舍证信息..."
+    "refreshing": "正在刷新宿舍证信息...",
+    "roomUnit": "{{room}}室",
+    "bedUnit": "{{bed}}号床",
+    "gradeUnit": "{{grade}}年级",
+    "dormNames": {
+      "1": "第1宿舍",
+      "2": "第2宿舍",
+      "2_btl": "第2宿舍(BTL)",
+      "3": "第3宿舍",
+      "3_btl": "第3宿舍(BTL)"
+    },
+    "semesters": {
+      "10": "第1学期",
+      "20": "第2学期",
+      "30": "夏季学期",
+      "40": "冬季学期",
+      "suffix": "第{{term}}学期"
+    },
+    "watermark": "仁川大学生活院 • 手机住宿证 •",
+    "expiredTitle": "住宿证使用期限已过",
+    "expiredDesc": "新学期已开始，请更新为最新住宿信息。",
+    "expiredBoxTitle": "已过期住宿证信息",
+    "expiredBadge": "已过期",
+    "issuedTermLabel": "签发学期",
+    "roomLabel": "房间",
+    "renewBtn": "更新最新住宿证",
+    "syncingBtn": "正在同步宿舍信息...",
+    "homeBtn": "返回首页",
+    "expiredFootnote": "如已完成新学期入住手续，点击[更新最新住宿证]即可签发新学期住宿证。",
+    "portalCheckedTitle": "门户确认信息",
+    "reasonLabel": "判定原因",
+    "recentTermLabel": "最近居住学期",
+    "checkOutDateLabel": "退宿日期",
+    "guideStep1": "请先在学校门户(ERP)住宿信息查询中确认本学期房间分配及入住状态是否正常。",
+    "guideStep2Prefix": "如果门户显示正常入住但无法签发住宿证，请通过",
+    "guideStep2Link": "我的页面 1:1 咨询",
+    "guideStep2Suffix": "联系 UNIDorm 团队。",
+    "reissueBtn": "重新签发住宿证",
+    "nonResidentFootnote": "如刚完成入住或更换了房间，请点击[重新签发住宿证]或[刷新]查看最新信息。",
+    "previewBadge": "PC 浏览器开发预览模式 (?preview=true)",
+    "lastSyncPrefix": "最近同步 {{time}}",
+    "checkingSync": "确认中...",
+    "refreshAriaLabel": "刷新住宿证信息",
+    "syncingShort": "同步中...",
+    "pledgeNotice": "尚未提交入住承诺书",
+    "pledgeSubmitShort": "去提交",
+    "viewStudentInfoBtn": "住宿信息查询(学生)",
+    "nonResident": {
+      "prevTerm": "上一学期",
+      "pastBadge": "往期住宿",
+      "pastTitle": "本学期没有宿舍分配记录",
+      "pastDesc": "学校门户中仅保留 {{term}} 居住记录，无法签发本学期住宿证。",
+      "pastSummary": "{{term}} 居住后退宿",
+      "midtermCheckOut": "中途退宿",
+      "regularCheckOut": "正常退宿",
+      "terminatedTitle": "已完成宿舍退宿手续",
+      "terminatedDesc": "已确认本学期退宿记录，手机住宿证使用权限已结束。",
+      "terminatedSummary": "已完成{{type}}",
+      "unassignedBadge": "无分配信息",
+      "unassignedTitle": "本学期没有宿舍分配记录",
+      "unassignedDesc": "学校门户中尚未登记房间分配或住宿号。",
+      "unknownBadge": "非住宿生",
+      "unknownTitle": "当前非在住学生",
+      "unknownDesc": "仅本学期正式入住的住宿生可使用手机住宿证。",
+      "unknownSummary": "住宿信息未确认"
+    }
   },
   "portalSync": {
     "progressTitle": "正在获取住宿信息",
@@ -185,18 +379,169 @@
     "fetchDormCardBtn": "获取宿舍证信息",
     "useOtherAccount": "使用其他门户账号登录",
     "fetchInfoBtn": "获取信息",
-    "useSavedAccount": "使用已登记的账号"
+    "useSavedAccount": "使用已登记的账号",
+    "accountCompleteBtn": "完成账号绑定",
+    "fetchingDorm": "正在设备上获取宿舍信息...",
+    "fetchDormFailed": "无法从门户获取宿舍信息，请稍后再试。",
+    "checkingAcademic": "正在确认学籍及证件照...",
+    "academicSkipped": "跳过学籍同步",
+    "storageSaveFailed": "本地存储保存失败",
+    "saveDeviceFailed": "无法将信息保存至设备。",
+    "checkingLinked": "正在检查绑定状态...",
+    "appOnlyTitle": "请在 UNIDorm 应用中使用",
+    "appOnlyDesc": "手机住宿证及门户绑定需使用手机安全存储区，仅支持在 UNIDorm 客户端中使用。",
+    "deviceOnlyTitle": "仅在本地设备处理",
+    "deviceOnlyDesc": "获取操作仅在当前设备执行，不会发送至外部服务器。",
+    "openAppBtn": "在 UNIDorm 应用中打开"
   },
   "portalInfo": {
-    "pageTitle": "入住信息查询（学生）",
+    "pageTitle": "住宿信息查询 (学生)",
     "tabs": {
       "basic": "基本信息",
       "stay": "入住·退宿",
-      "points": "奖惩分",
+      "points": "奖惩记录",
       "overnight": "外宿申请",
-      "fee": "公共费用"
+      "fee": "公共费用",
+      "pledge": "入住承诺书",
+      "apply": "申请",
+      "payment": "缴费/退款",
+      "academic": "学籍信息"
     },
     "refresh": "刷新",
-    "empty": "暂无记录。"
+    "empty": "暂无记录。",
+    "pageDescription": "查询生活院住宿信息、奖惩分、入退宿及水电费等明细。",
+    "dormCardBtn": "手机住宿证",
+    "basicSectionTitle": "基本住宿信息",
+    "generalDemerit": "一般扣分",
+    "nonOffsetDemerit": "不可抵消扣分",
+    "merit": "加分",
+    "demerit": "扣分",
+    "pointsLabel": "奖惩分",
+    "pointsCount": "奖惩记录 ({{count}})",
+    "scoreUnit": "{{score}}分",
+    "pointName": "项目名称",
+    "pointReason": "事由",
+    "emptyPoints": "暂无奖惩分记录。",
+    "emptyStay": "暂无入退宿记录。",
+    "emptyApply": "暂无宿舍申请记录。",
+    "emptyPayment": "暂无缴费及退款记录。",
+    "dormNoLabel": "住宿号",
+    "checkInDate": "入住日期",
+    "checkOutDate": "退宿日期",
+    "applyType": "申请类型",
+    "applyDate": "申请日期",
+    "stayPeriod": "居住期间",
+    "applyFallback": "申请",
+    "semesterLabel": "学期",
+    "dormTypeLabel": "宿舍区分",
+    "amountLabel": "金额",
+    "dormFeeLabel": "住宿费(管理费)",
+    "mealFeeLabel": "餐费",
+    "depositFeeLabel": "押金",
+    "refundAccountLabel": "退款/入账账户",
+    "currencyUnit": "{{amount}}韩元",
+    "useMonth": "使用月份: {{month}}",
+    "totalAmount": "共 {{amount}}韩元",
+    "electricUsageLabel": "电费 (用量 / 费用)",
+    "electricMeterLabel": "电表读数 (上月 / 本月)",
+    "waterUsageLabel": "水费 (用量 / 费用)",
+    "waterMeterLabel": "水表读数 (上月 / 本月)",
+    "hotWaterHeatingLabel": "热水 / 暖气用量",
+    "subtotalFacilityLabel": "小计 / 设施分摊费",
+    "paymentStatusDeadline": "缴费状态 / 截止日期",
+    "virtualAccount": "缴费虚拟账户",
+    "emptyUtilityTitle": "暂无水电费账单",
+    "emptyUtilityDesc": "可从门户系统获取水电费明细。",
+    "loadingUtility": "查询中...",
+    "loadUtilityBtn": "获取明细",
+    "academicStatusFallback": "学籍信息",
+    "nameEnLabel": "姓名 / 英文名",
+    "deptGradeLabel": "专业 / 年级",
+    "advisorLabel": "指导教授",
+    "gpaLabel": "累计平均绩点",
+    "creditsSemesterLabel": "总学分 / 学期",
+    "admissionDateLabel": "入学日期",
+    "graduationExpectedLabel": "预毕业状态",
+    "graduationExpected": "预毕业",
+    "notApplicable": "无",
+    "rrnLabel": "身份证号",
+    "nationalityGenderLabel": "国籍 / 性别",
+    "diagLogTitle": "诊断日志 ({{count}}条)",
+    "errorDetected": "检测到错误",
+    "inProgress": "进行中",
+    "collapse": "收起",
+    "expand": "展开",
+    "diagLogSummary": "共 {{count}} 条日志 | 分步追踪",
+    "copied": "已复制!",
+    "copyLog": "复制日志",
+    "clearLog": "清空",
+    "emptyDiagLogs": "暂无日志记录，点击[刷新]将记录分步日志。",
+    "rawDataTitle": "原始数据 ({{count}}个字段)",
+    "emptyVal": "(空)",
+    "charCountTitle": "总数据: {{count}}字符",
+    "fetchingModalTitle": "正在获取住宿信息"
+  },
+  "pledge": {
+    "emptyTitle": "暂无入住承诺书记录",
+    "emptyDesc": "可从门户获取入住承诺书，确认内容后提交。",
+    "loadingBtn": "加载中...",
+    "loadBtn": "获取承诺书",
+    "sectionTitle": "入住承诺书",
+    "consented": "已同意",
+    "notSubmitted": "未提交",
+    "consentDate": "同意日期 {{date}}",
+    "studentInfoLabel": "学生信息",
+    "documentAriaLabel": "入住承诺书全文",
+    "missingDoc": "无法加载承诺书正文，请刷新后重试。",
+    "agreeCheckbox": "我已阅读并同意以上入住承诺书全部内容",
+    "submittingBtn": "正在提交...",
+    "submitBtn": "提交入住承诺书",
+    "confirmTitle": "要提交入住承诺书吗？",
+    "confirmDesc": "提交后无法取消，确认已阅读全部内容后请提交。",
+    "cancel": "取消",
+    "submit": "提交"
+  },
+  "portalDormitoryExtra": {
+    "dorm1": "第1宿舍",
+    "dorm2": "第2宿舍",
+    "dorm2Btl": "第2宿舍(BTL)",
+    "dorm3": "第3宿舍",
+    "dorm3Btl": "第3宿舍(BTL)",
+    "gradeSuffix": "{{grade}}年级",
+    "idMismatchAlert": "检测到学籍信息不一致，已中止查询。请在我的页面重新确认门户账号。",
+    "unnamedStudent": "(无姓名)",
+    "fetchError": "查询住宿生信息时发生错误。",
+    "fetchFailed": "住宿生信息查询失败",
+    "tabFetchError": "加载详情时发生错误。",
+    "tabFetchFailed": "详情查询失败",
+    "pledgeSubmitSuccess": "已提交入住誓约书。",
+    "pledgeSubmitError": "提交入住誓约书失败。",
+    "pledgeSubmitException": "提交入住誓约书时发生错误。",
+    "logHeader": "诊断日志 (共{{count}}条)",
+    "errorDetected": "检测到错误",
+    "inProgress": "进行中",
+    "fold": "收起",
+    "expand": "展开",
+    "logSummary": "共{{count}}条日志 | 分步追踪",
+    "copySuccess": "已复制！",
+    "copyLogs": "复制日志",
+    "clearLogs": "清除",
+    "emptyLogs": "暂无诊断日志。点击[刷新]后将记录分步日志。",
+    "rawFieldsHeader": "原始数据字段 ({{count}}个)",
+    "emptyValue": "(空值)",
+    "photoTitle": "总数据: {{count}}字符"
+  },
+  "cardExtra": {
+    "pastTerm": "往期学期",
+    "resigned": "已退宿",
+    "unassigned": "未分配",
+    "other": "其他",
+    "demoName": "金尤尼",
+    "demoDept": "计算机工学系",
+    "demoDorm": "第2宿舍 B栋",
+    "demoGender": "男",
+    "demoNationality": "韩国",
+    "demoAddress": "仁川广域市延寿区学院路119",
+    "demoDetailAddress": "宿舍"
   }
 }

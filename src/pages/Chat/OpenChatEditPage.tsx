@@ -47,7 +47,7 @@ export default function OpenChatEditPage() {
 
   useEffect(() => {
     if (!Number.isInteger(roomId) || roomId <= 0) {
-      alert("잘못된 채팅방입니다.");
+      alert(t("edit.invalidRoom"));
       navigate("/chat", { replace: true });
       return;
     }

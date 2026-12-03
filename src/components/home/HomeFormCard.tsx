@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { colors, typography } from "@/styles/tokens";
 import { useNavigate } from "react-router-dom";
 import { AiOutlineClockCircle } from "react-icons/ai";
@@ -16,6 +17,7 @@ interface HomeFormCardProps {
 }
 
 const HomeFormCard = ({ survey, order = 0 }: HomeFormCardProps) => {
+  const { t } = useTranslation("home");
   const navigate = useNavigate();
   const { isAdmin } = useUserRole();
   const { tokenInfo } = useUserStore();
@@ -27,17 +29,17 @@ const HomeFormCard = ({ survey, order = 0 }: HomeFormCardProps) => {
   const getButtonLabel = () => {
     if (isProgress) {
       if (survey.hasSubmitted) {
-        return "제출 완료";
+        return t("formCard.submitted");
       }
-      return "신청하러 가기";
+      return t("formCard.apply");
     }
-    return "마감";
+    return t("formCard.closed");
   };
 
   const handleClick = () => {
     mixpanelTrack.pumProgramClicked(survey.id, survey.status, order, "카드");
     if (!isLoggedIn) {
-      alert("로그인 후 사용할 수 있습니다.");
+      alert(t("formCard.loginRequiredAlert"));
       navigate("/login");
       return;
     }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Drawer } from "vaul";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { OpenChatReportReason } from "@/apis/report";
 
 type Action = "menu" | "report";
@@ -15,14 +16,15 @@ interface Props {
   onKick: () => Promise<void>;
 }
 
-const reportReasons: Array<[OpenChatReportReason, string]> = [
-  ["SPAM_AD", "도배 · 광고"],
-  ["ABUSE", "욕설 · 비방"],
-  ["FRAUD", "사기 · 사칭"],
-  ["ETC", "기타"],
+const REPORT_REASON_KEYS: OpenChatReportReason[] = [
+  "SPAM_AD",
+  "ABUSE",
+  "FRAUD",
+  "ETC",
 ];
 
 export default function ChatMessageActionSheet(props: Props) {
+  const { t } = useTranslation("chat");
   const [action, setAction] = useState<Action>("menu");
   const [selected, setSelected] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
@@ -68,34 +70,34 @@ export default function ChatMessageActionSheet(props: Props) {
           <Handle />
           {action === "menu" ? (
             <Body>
-              <Drawer.Title>메시지 옵션</Drawer.Title>
+              <Drawer.Title>{t("message.optionsTitle")}</Drawer.Title>
               <MessageInfo>
                 <span>{props.senderName}</span>
-                <p>{props.content || "사진"}</p>
+                <p>{props.content || t("common.photo")}</p>
               </MessageInfo>
-              <Primary onClick={() => setAction("report")}>신고하기</Primary>
+              <Primary onClick={() => setAction("report")}>{t("message.reportBtn")}</Primary>
               {props.canKick && (
                 <Danger disabled={submitting} onClick={kick}>
-                  퇴장시키기
+                  {t("message.kickBtn")}
                 </Danger>
               )}
-              <Cancel onClick={() => props.onOpenChange(false)}>취소</Cancel>
+              <Cancel onClick={() => props.onOpenChange(false)}>{t("common.cancel")}</Cancel>
             </Body>
           ) : (
             <Body>
-              <Drawer.Title>신고 사유 선택</Drawer.Title>
+              <Drawer.Title>{t("message.selectReportReason")}</Drawer.Title>
               <ReasonList>
-                {reportReasons.map(([value, label]) => (
+                {REPORT_REASON_KEYS.map((value) => (
                   <ReasonRow key={value} onClick={() => setSelected(value)}>
-                    {label}
+                    {t(`message.reportReasons.${value}`)}
                     <Radio $checked={selected === value} />
                   </ReasonRow>
                 ))}
               </ReasonList>
               <Primary disabled={!selected || submitting} onClick={submit}>
-                신고하기
+                {t("message.reportBtn")}
               </Primary>
-              <Cancel onClick={() => props.onOpenChange(false)}>취소</Cancel>
+              <Cancel onClick={() => props.onOpenChange(false)}>{t("common.cancel")}</Cancel>
             </Body>
           )}
         </Content>

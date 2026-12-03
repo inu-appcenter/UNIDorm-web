@@ -1,4 +1,5 @@
 import { Component, ReactNode } from "react";
+import i18n from "@/i18n";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -33,8 +34,8 @@ ${this.state.error?.message}
 ${this.state.error?.stack}
     `;
     navigator.clipboard.writeText(errorText).then(
-      () => alert("에러 메시지가 복사되었습니다."),
-      () => alert("복사에 실패했습니다."),
+      () => alert(i18n.t("common:errorBoundary.copiedAlert")),
+      () => alert(i18n.t("common:errorBoundary.copyFailedAlert")),
     );
   };
 
@@ -42,8 +43,8 @@ ${this.state.error?.stack}
     if (this.state.hasError) {
       return (
         <div style={{ padding: "20px", color: "red" }}>
-          <h2>앱에서 오류가 발생했습니다.</h2>
-          <p>개발자에게 아래 메시지를 전달해주세요.</p>
+          <h2>{i18n.t("common:errorBoundary.title")}</h2>
+          <p>{i18n.t("common:errorBoundary.desc")}</p>
           <pre>{this.state.error?.name}</pre>
           <pre>{this.state.error?.message}</pre>
           <pre>{this.state.error?.stack}</pre>
@@ -51,7 +52,7 @@ ${this.state.error?.stack}
             onClick={this.copyErrorToClipboard}
             style={{ marginLeft: "10px" }}
           >
-            오류 복사
+            {i18n.t("common:errorBoundary.copyBtn")}
           </button>
           <br />
           <br />
@@ -61,7 +62,7 @@ ${this.state.error?.stack}
               window.location.href = "https://unidorm.inuappcenter.kr/home";
             }}
           >
-            홈으로 가기
+            {i18n.t("common:errorBoundary.homeBtn")}
           </button>
         </div>
       );

@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { MdAttachFile } from "react-icons/md";
+import { useTranslation } from "react-i18next";
 import { AnnouncementFile } from "@/types/announcements";
 
 interface AnnounceAttachmentProps {
@@ -7,11 +8,12 @@ interface AnnounceAttachmentProps {
 }
 
 const AnnounceAttachment = ({ attachments }: AnnounceAttachmentProps) => {
+  const { t } = useTranslation("board");
   return (
     <AttachmentListWrapper>
       <LeftArea>
         <MdAttachFile size={20} />
-        첨부파일
+        {t("announcement.attachment")}
       </LeftArea>
       <RightArea>
         {attachments.map((file, idx) => (
@@ -22,7 +24,7 @@ const AnnounceAttachment = ({ attachments }: AnnounceAttachmentProps) => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              첨부파일 {file.fileName}
+              {t("announcement.attachmentLabel", { name: file.fileName })}
             </a>
             {file.fileSize > 0 && (
               <FileMeta>({(file.fileSize / 1024).toFixed(1)}KB)</FileMeta>

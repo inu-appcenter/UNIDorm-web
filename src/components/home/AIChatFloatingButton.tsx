@@ -4,12 +4,14 @@ import styled from "styled-components";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { X } from "lucide-react";
 import { useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import ChatBulButtonImg from "@/assets/ai-chat/챗불이버튼.webp";
 import TooltipMessage from "@/components/common/TooltipMessage";
 import useAIChatStore from "@/stores/useAIChatStore";
 import { mixpanelTrack } from "@/utils/mixpanel";
 
 const AIChatFloatingButton = () => {
+  const { t } = useTranslation(["home", "common"]);
   const isOpen = useAIChatStore((state) => state.isOpen);
   const isVisible = useAIChatStore((state) => state.isVisible);
   const shouldAnimate = useAIChatStore((state) => state.shouldAnimate);
@@ -143,7 +145,7 @@ const AIChatFloatingButton = () => {
               : { duration: 0 }
           }
           onClick={handleToggleChat}
-          aria-label="AI 챗봇 열기"
+          aria-label={t("home:aiChatButton.openAria")}
         >
           <AnimatePresence>
             {showTooltip && (
@@ -154,7 +156,7 @@ const AIChatFloatingButton = () => {
                 transition={{ delay: 0.5 }}
               >
                 <TooltipMessage
-                  message="베타 오픈!\n기숙사에 대해\n무엇이든 물어보세요!"
+                  message={t("home:aiChatButton.tooltip")}
                   onClose={handleCloseTooltip}
                   position="top"
                   align="right"
@@ -163,7 +165,7 @@ const AIChatFloatingButton = () => {
               </TooltipWrapper>
             )}
           </AnimatePresence>
-          <img src={ChatBulButtonImg} alt="AI 챗봇" />
+          <img src={ChatBulButtonImg} alt={t("home:aiChatButton.alt")} />
         </FloatingButton>
       )}
     </>

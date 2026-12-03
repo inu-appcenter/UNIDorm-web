@@ -7,12 +7,13 @@ import {
 import { useFeatureFlag } from "@/hooks/useFeatureFlags";
 import useUserStore from "@/stores/useUserStore";
 import { useNavigate } from "react-router-dom";
+import i18n from "@/i18n";
 
 const STUDENT_NUMBER_PATTERN = /^[0-9]{8,10}$/;
-const PORTAL_MIGRATION_GUIDE_MESSAGE =
-  "신입생 임시 계정 로그인 페이지로 이동합니다.\n\n이전에 가입하신 임시 계정으로 로그인하신 뒤, 홈 화면 배너에서 포털 계정 통합을 진행해 주세요.\n\n신입생 임시 계정으로 사용하신 적이 없으시다면 이 배너는 무시해 주세요.";
-const PORTAL_MIGRATION_UNAVAILABLE_MESSAGE =
-  "현재 계정 통합 기능이 비활성화되어 있어 기존 신입생 계정과의 통합을 진행할 수 없습니다.";
+const PORTAL_MIGRATION_GUIDE_MESSAGE = () =>
+  i18n.t("common:hooks.migrationConfirm");
+const PORTAL_MIGRATION_UNAVAILABLE_MESSAGE = () =>
+  i18n.t("common:hooks.migrationDisabledAlert");
 
 export const useFreshmanMigrationBanner = () => {
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ export const useFreshmanMigrationBanner = () => {
 
   const handleMigrationBannerClick = () => {
     if (!isFreshmanMigrationEnabled) {
-      alert(PORTAL_MIGRATION_UNAVAILABLE_MESSAGE);
+      alert(PORTAL_MIGRATION_UNAVAILABLE_MESSAGE());
       return;
     }
 
@@ -54,11 +55,11 @@ export const useFreshmanMigrationBanner = () => {
     }
 
     if (!isFreshmanLoginEnabled) {
-      alert(PORTAL_MIGRATION_UNAVAILABLE_MESSAGE);
+      alert(PORTAL_MIGRATION_UNAVAILABLE_MESSAGE());
       return;
     }
 
-    alert(PORTAL_MIGRATION_GUIDE_MESSAGE);
+    alert(PORTAL_MIGRATION_GUIDE_MESSAGE());
     navigate(PATHS.FRESHMAN_LOGIN);
   };
 

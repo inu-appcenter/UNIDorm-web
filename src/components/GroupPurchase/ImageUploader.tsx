@@ -1,6 +1,7 @@
 // src/pages/GroupPurchaseWritePage/components/ImageUploader.tsx
 
 import React, { useRef } from "react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { MdImage } from "react-icons/md";
 import { MAX_IMAGE_COUNT } from "@/constants/groupPurchase";
@@ -14,6 +15,7 @@ export default function ImageUploader({
   images,
   onImageChange,
 }: ImageUploaderProps) {
+  const { t } = useTranslation("board");
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   return (
@@ -27,7 +29,7 @@ export default function ImageUploader({
           <img
             key={idx}
             src={URL.createObjectURL(file)}
-            alt={`업로드 이미지${idx + 1}`}
+            alt={`${t("groupPurchase.write.imageAlt", { defaultValue: "Uploaded image" })} ${idx + 1}`}
             style={{ width: 36, height: 36, borderRadius: 8, marginLeft: 4 }}
           />
         ))}

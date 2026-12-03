@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { OptionResult } from "@/types/formTypes";
 
@@ -22,11 +23,12 @@ interface ChartProps {
 }
 
 const MultipleChoiceResultChart: React.FC<ChartProps> = ({ data }) => {
+  const { t } = useTranslation("board");
   // 데이터 유무 확인
   const hasData = data.some((item) => item.count > 0);
 
   if (!hasData) {
-    return <EmptyChartMessage>응답 기록이 없습니다.</EmptyChartMessage>;
+    return <EmptyChartMessage>{t("form.result.emptyChart")}</EmptyChartMessage>;
   }
 
   // 데이터 가공 및 색상 주입
@@ -59,7 +61,10 @@ const MultipleChoiceResultChart: React.FC<ChartProps> = ({ data }) => {
               const item = data.find((d) => d.optionText === safeName);
 
               return [
-                `${safeValue}명 (${item?.percentage.toFixed(1)}%)`,
+                t("form.result.chartCount", {
+                  count: safeValue,
+                  pct: item?.percentage.toFixed(1),
+                }),
                 "", // name을 그대로 두려면 두 번째 인자로 전달하거나, 튜플 형태로 반환
               ];
             }}
