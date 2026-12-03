@@ -983,92 +983,61 @@ export default function MobileDormitoryCardPage() {
   if (!isInitialLoading && hasValidData && isSemesterExpired) {
     const translateDorm = (k: string, o?: Record<string, unknown>) =>
       (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string;
+    const hasExpiredMeta = Boolean(year || term || (resolvedDormType && resolvedDormType !== "-") || roomNumber);
+
     return (
       <PageContainer as="main" $isScrollable>
-        <NonResidentWrapper>
-          <NonResidentCard as="section">
-            <NonResidentTitle>{t("card.expiredTitle")}</NonResidentTitle>
-            <NonResidentDesc>{t("card.expiredDesc")}</NonResidentDesc>
+        <StatusScreenContainer>
+          <StatusHeader>
+            <HistoryStatusBadge $status="02">{t("card.expiredBadge")}</HistoryStatusBadge>
+            <StatusTitle>{t("card.expiredTitle")}</StatusTitle>
+            <StatusDesc>{t("card.expiredDesc")}</StatusDesc>
+          </StatusHeader>
 
-            <HistorySummaryBox>
-              <HistorySummaryHeader>
-                <HistorySummaryTitle>{t("card.expiredBoxTitle")}</HistorySummaryTitle>
-                <HistoryStatusBadge $status="02">{t("card.expiredBadge")}</HistoryStatusBadge>
-              </HistorySummaryHeader>
-              <HistorySummaryDetail>
-                <HistoryItem>
-                  <span className="label">{t("card.issuedTermLabel")}</span>
+          {hasExpiredMeta && (
+            <InfoListSection as="section" aria-label={t("card.expiredBoxTitle")}>
+              <InfoRow>
+                <span className="label">{t("card.issuedTermLabel")}</span>
+                <span className="value">
+                  {year ? `${t("card.yearSuffix", { year })} ` : ""}
+                  {formatSemesterTerm(term, translateDorm) || "-"}
+                </span>
+              </InfoRow>
+              {resolvedDormType && resolvedDormType !== "-" && (
+                <InfoRow>
+                  <span className="label">{t("card.dormitory")}</span>
+                  <DormitoryBadge
+                    dormType={resolvedDormType}
+                    variant="subtle"
+                    size="sm"
+                  />
+                </InfoRow>
+              )}
+              {roomNumber && (
+                <InfoRow>
+                  <span className="label">{t("card.roomLabel")}</span>
                   <span className="value">
-                    {year ? `${t("card.yearSuffix", { year })} ` : ""}
-                    {formatSemesterTerm(term, translateDorm) || "-"}
+                    {t("card.roomUnit", { room: roomNumber.replace(/호$/, "") })}{" "}
+                    {bedNumber ? `(${bedNumber})` : ""}
                   </span>
-                </HistoryItem>
-                {resolvedDormType && resolvedDormType !== "-" && (
-                  <HistoryItem>
-                    <span className="label">{t("card.dormitory")}</span>
-                    <DormitoryBadge
-                      dormType={resolvedDormType}
-                      variant="subtle"
-                      size="sm"
-                    />
-                  </HistoryItem>
-                )}
-                {roomNumber && (
-                  <HistoryItem>
-                    <span className="label">{t("card.roomLabel")}</span>
-                    <span className="value">
-                      {t("card.roomUnit", { room: roomNumber.replace(/호$/, "") })}{" "}
-                      {bedNumber ? `(${bedNumber})` : ""}
-                    </span>
-                  </HistoryItem>
-                )}
-              </HistorySummaryDetail>
-            </HistorySummaryBox>
+                </InfoRow>
+              )}
+            </InfoListSection>
+          )}
 
-            {refreshError && (
-              <RefreshErrorBar role="alert">{refreshError}</RefreshErrorBar>
-            )}
-
-            <ButtonGroupColumn>
-              <CapsuleButton
-                variant="primary"
-                fullWidth
-                onClick={() => {
-                  mixpanelTrack.dormitoryCardEntryClicked("만료사생증_갱신하기");
-                  setIsForceOnboarding(true);
-                }}
-              >
-                {t("card.renewBtn")}
-              </CapsuleButton>
-
-              <CapsuleButton
-                variant="secondary"
-                fullWidth
-                disabled={isRefreshing}
-                onClick={handleRefresh}
-              >
-                <RefreshIconWrapper $isSpinning={isRefreshing}>
-                  <RotateCw size={16} />
-                </RefreshIconWrapper>
-                <span>{isRefreshing ? t("card.syncingBtn") : t("card.refreshButton")}</span>
-              </CapsuleButton>
-
-              <CapsuleButton
-                variant="secondary"
-                fullWidth
-                onClick={() => {
-                  mixpanelTrack.dormitoryCardNonResidentHomeClicked();
-                  navigate(PATHS.HOME);
-                }}
-              >
-                {t("card.homeBtn")}
-              </CapsuleButton>
-            </ButtonGroupColumn>
-          </NonResidentCard>
-
-          <FootnoteNotice>{t("card.expiredFootnote")}</FootnoteNotice>
-        </NonResidentWrapper>
-        <PortalSyncProgressModal isOpen={isRefreshing} />
+          <StatusBottomAction>
+            <CapsuleButton
+              variant="primary"
+              fullWidth
+              onClick={() => {
+                mixpanelTrack.dormitoryCardEntryClicked("만료사생증_갱신하기");
+                setIsForceOnboarding(true);
+              }}
+            >
+              {t("card.renewBtn")}
+            </CapsuleButton>
+          </StatusBottomAction>
+        </StatusScreenContainer>
       </PageContainer>
     );
   }
@@ -1078,119 +1047,79 @@ export default function MobileDormitoryCardPage() {
     const translateDorm = (k: string, o?: Record<string, unknown>) =>
       (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string;
     const reasonDetail = resolveNonResidentReasonDetail(residentEvaluation, translateDorm);
+    const hasHistoryMeta = Boolean(
+      lastHistory?.year || lastHistory?.dormitoryType || lastHistory?.checkOutDate,
+    );
 
     return (
       <PageContainer as="main" $isScrollable>
-        <NonResidentWrapper>
-          <NonResidentCard as="section">
-            <NonResidentTitle>{reasonDetail.title}</NonResidentTitle>
-            <NonResidentDesc>{reasonDetail.description}</NonResidentDesc>
+        <StatusScreenContainer>
+          <StatusHeader>
+            <HistoryStatusBadge $status={reasonDetail.badgeStatus}>
+              {reasonDetail.badgeLabel}
+            </HistoryStatusBadge>
+            <StatusTitle>{reasonDetail.title}</StatusTitle>
+            <StatusDesc>{reasonDetail.description}</StatusDesc>
+          </StatusHeader>
 
-            <HistorySummaryBox>
-              <HistorySummaryHeader>
-                <HistorySummaryTitle>{t("card.portalCheckedTitle")}</HistorySummaryTitle>
-                <HistoryStatusBadge $status={reasonDetail.badgeStatus}>
-                  {reasonDetail.badgeLabel}
-                </HistoryStatusBadge>
-              </HistorySummaryHeader>
-              <HistorySummaryDetail>
-                <HistoryItem>
-                  <span className="label">{t("card.reasonLabel")}</span>
-                  <span className="value">{reasonDetail.statusSummary}</span>
-                </HistoryItem>
-                {lastHistory?.year && (
-                  <HistoryItem>
-                    <span className="label">{t("card.recentTermLabel")}</span>
-                    <span className="value">
-                      {t("card.yearSuffix", { year: lastHistory.year })}{" "}
-                      {formatSemesterTerm(lastHistory.term, translateDorm)}
-                    </span>
-                  </HistoryItem>
-                )}
-                {lastHistory?.dormitoryType && (
-                  <HistoryItem>
-                    <span className="label">{t("card.dormitory")}</span>
-                    <DormitoryBadge
-                      dormType={mapDormitoryType(lastHistory.dormitoryType)}
-                      variant="subtle"
-                      size="sm"
-                    />
-                  </HistoryItem>
-                )}
-                {lastHistory?.checkOutDate && (
-                  <HistoryItem>
-                    <span className="label">{t("card.checkOutDateLabel")}</span>
-                    <span className="value">{lastHistory.checkOutDate}</span>
-                  </HistoryItem>
-                )}
-              </HistorySummaryDetail>
-            </HistorySummaryBox>
+          {hasHistoryMeta && (
+            <InfoListSection as="section" aria-label={t("card.portalCheckedTitle")}>
+              {lastHistory?.year && (
+                <InfoRow>
+                  <span className="label">{t("card.recentTermLabel")}</span>
+                  <span className="value">
+                    {t("card.yearSuffix", { year: lastHistory.year })}{" "}
+                    {formatSemesterTerm(lastHistory.term, translateDorm)}
+                  </span>
+                </InfoRow>
+              )}
+              {lastHistory?.dormitoryType && (
+                <InfoRow>
+                  <span className="label">{t("card.dormitory")}</span>
+                  <DormitoryBadge
+                    dormType={mapDormitoryType(lastHistory.dormitoryType)}
+                    variant="subtle"
+                    size="sm"
+                  />
+                </InfoRow>
+              )}
+              {lastHistory?.checkOutDate && (
+                <InfoRow>
+                  <span className="label">{t("card.checkOutDateLabel")}</span>
+                  <span className="value">{lastHistory.checkOutDate}</span>
+                </InfoRow>
+              )}
+            </InfoListSection>
+          )}
 
-            <ActionGuideBox>
-              <GuideStep>
-                <StepBadge>1</StepBadge>
-                <StepText>{t("card.guideStep1")}</StepText>
-              </GuideStep>
-              <GuideStep>
-                <StepBadge>2</StepBadge>
-                <StepText>
-                  {t("card.guideStep2Prefix")}
-                  <InquiryLink
-                    href="https://forms.gle/PGkiDutmmT8gzddF7"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {t("card.guideStep2Link")}
-                  </InquiryLink>
-                  {t("card.guideStep2Suffix")}
-                </StepText>
-              </GuideStep>
-            </ActionGuideBox>
-
-            {refreshError && (
-              <RefreshErrorBar role="alert">{refreshError}</RefreshErrorBar>
-            )}
-
-            <ButtonGroupColumn>
-              <CapsuleButton
-                variant="primary"
-                fullWidth
-                onClick={() => {
-                  mixpanelTrack.dormitoryCardEntryClicked("비사생_다시발급하기");
-                  setIsForceOnboarding(true);
-                }}
+          <GuideList>
+            <GuideText>{t("card.guideStep1")}</GuideText>
+            <GuideText>
+              {t("card.guideStep2Prefix")}
+              <InquiryLink
+                href="https://forms.gle/PGkiDutmmT8gzddF7"
+                target="_blank"
+                rel="noreferrer"
               >
-                {t("card.reissueBtn")}
-              </CapsuleButton>
+                {t("card.guideStep2Link")}
+              </InquiryLink>
+              {t("card.guideStep2Suffix")}
+            </GuideText>
+          </GuideList>
 
-              <CapsuleButton
-                variant="secondary"
-                fullWidth
-                disabled={isRefreshing}
-                onClick={handleRefresh}
-              >
-                <RefreshIconWrapper $isSpinning={isRefreshing}>
-                  <RotateCw size={16} />
-                </RefreshIconWrapper>
-                <span>{isRefreshing ? t("card.syncingBtn") : t("card.refreshButton")}</span>
-              </CapsuleButton>
-
-              <CapsuleButton
-                variant="secondary"
-                fullWidth
-                onClick={() => {
-                  mixpanelTrack.dormitoryCardNonResidentHomeClicked();
-                  navigate(PATHS.HOME);
-                }}
-              >
-                {t("card.homeBtn")}
-              </CapsuleButton>
-            </ButtonGroupColumn>
-          </NonResidentCard>
-
-          <FootnoteNotice>{t("card.nonResidentFootnote")}</FootnoteNotice>
-        </NonResidentWrapper>
-        <PortalSyncProgressModal isOpen={isRefreshing} />
+          <StatusBottomAction>
+            <CapsuleButton
+              variant="primary"
+              fullWidth
+              onClick={() => {
+                mixpanelTrack.dormitoryCardEntryClicked("비사생_다시발급하기");
+                setIsForceOnboarding(true);
+              }}
+            >
+              {t("card.reissueBtn")}
+            </CapsuleButton>
+          </StatusBottomAction>
+        </StatusScreenContainer>
       </PageContainer>
     );
   }
@@ -1473,75 +1402,30 @@ const DormitoryInfoButton = styled.button`
   }
 `;
 
-const NonResidentWrapper = styled.div`
+const StatusScreenContainer = styled.div`
   width: 100%;
   max-width: 400px;
-  margin: auto auto;
+  flex: 1;
+  margin: 0 auto;
+  padding-top: 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 0 24px;
   box-sizing: border-box;
 `;
 
-const NonResidentCard = styled.div`
-  width: 100%;
-  background: var(--bg-base);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
-  padding: 32px 24px 28px;
-  box-sizing: border-box;
-  text-align: center;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-`;
-
-
-
-const NonResidentTitle = styled.h2`
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary, #191f28);
-  margin: 0 0 8px;
-  line-height: 1.4;
-  letter-spacing: -0.3px;
-`;
-
-const NonResidentDesc = styled.p`
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--text-secondary, #4e5968);
-  margin: 0 0 24px;
-  line-height: 1.5;
-  word-break: keep-all;
-`;
-
-const HistorySummaryBox = styled.div`
-  background: var(--bg-muted, #f2f4f6);
-  border-radius: 16px;
-  padding: 16px 18px;
-  margin-bottom: 24px;
-  text-align: left;
-`;
-
-const HistorySummaryHeader = styled.div`
+const StatusHeader = styled.header`
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-`;
-
-const HistorySummaryTitle = styled.span`
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary, #4e5968);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 28px;
 `;
 
 const HistoryStatusBadge = styled.span<{ $status?: string }>`
   font-size: 12px;
   font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
   background-color: ${(props) =>
     props.$status === "01"
       ? "var(--bg-brand)"
@@ -1556,43 +1440,67 @@ const HistoryStatusBadge = styled.span<{ $status?: string }>`
       : "var(--text-secondary)"};
 `;
 
-const ActionGuideBox = styled.div`
+const StatusTitle = styled.h1`
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.35;
+  letter-spacing: -0.3px;
+  word-break: keep-all;
+`;
+
+const StatusDesc = styled.p`
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.55;
+  word-break: keep-all;
+`;
+
+const InfoListSection = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--bg-base);
-  border: 1px solid var(--border-default);
-  border-radius: 16px;
-  padding: 16px 18px;
-  margin-bottom: 24px;
-  text-align: left;
+  padding: 16px 0;
+  border-top: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default);
+  margin-bottom: 20px;
 `;
 
-const GuideStep = styled.div`
+const InfoRow = styled.div`
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-`;
-
-const StepBadge = styled.span`
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--bg-brand);
-  color: var(--text-brand);
-  font-size: 11px;
-  font-weight: 700;
-  flex-shrink: 0;
-  margin-top: 1px;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+
+  .label {
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+  }
+
+  .value {
+    color: var(--text-primary);
+    font-weight: 600;
+    text-align: right;
+    word-break: keep-all;
+  }
 `;
 
-const StepText = styled.p`
+const GuideList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-default);
+`;
+
+const GuideText = styled.p`
   margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 13.5px;
+  line-height: 1.55;
   color: var(--text-secondary);
   word-break: keep-all;
 `;
@@ -1609,61 +1517,9 @@ const InquiryLink = styled.a`
   }
 `;
 
-const HistorySummaryDetail = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const HistoryItem = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-
-  .label {
-    color: var(--text-tertiary, #8b95a1);
-  }
-
-  .value {
-    color: var(--text-primary, #191f28);
-    font-weight: 600;
-  }
-`;
-
-const ButtonGroupColumn = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+const StatusBottomAction = styled.div`
+  margin-top: auto;
+  padding-top: 24px;
   width: 100%;
-`;
-
-const FootnoteNotice = styled.p`
-  font-size: 13px;
-  color: var(--text-tertiary, #8b95a1);
-  margin: 16px 0 0;
-  text-align: center;
-  line-height: 1.5;
-  word-break: keep-all;
-`;
-
-const spinAnimation = keyframes`
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-`;
-
-const RefreshIconWrapper = styled.span<{ $isSpinning?: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 6px;
-
-  svg {
-    animation: ${(props) => (props.$isSpinning ? spinAnimation : "none")} 1s linear infinite;
-  }
 `;
 
