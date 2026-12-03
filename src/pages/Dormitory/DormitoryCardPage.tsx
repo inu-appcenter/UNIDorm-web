@@ -426,6 +426,7 @@ export default function MobileDormitoryCardPage() {
 
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
   const [dormInfo, setDormInfo] = useState<DormitoryStudentInfo | null>(null);
   const [fallbackAcademic, setFallbackAcademic] = useState<any | null>(null);
   const [lastSyncTimeText, setLastSyncTimeText] = useState<string>("");
@@ -618,7 +619,7 @@ export default function MobileDormitoryCardPage() {
     } finally {
       setIsInitialLoading(false);
     }
-  }, [isPreviewMode, updateLastSyncTime]);
+  }, [isPreviewMode, previewSimulatedStatus, updateLastSyncTime]);
 
   useEffect(() => {
     void fetchCached();
@@ -627,10 +628,10 @@ export default function MobileDormitoryCardPage() {
   const handleRefresh = useCallback(async () => {
     if (isRefreshing) return;
     setIsRefreshing(true);
+    setRefreshError(null);
     try {
       if (isPreviewMode) {
-        // 프리뷰 환경 실시간 시뮬레이션: 1.2초간 동기화 수행
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await new Promise((resolve) => setTimeout(resolve, 1200));
         const now = new Date();
         updateLastSyncTime(now.getTime());
         if (previewSimulatedStatus === "expired") {
@@ -638,33 +639,40 @@ export default function MobileDormitoryCardPage() {
         }
         return;
       }
-      if (isPortalAgentAvailable()) {
-        const accountStatus = await checkPortalAccountLinked().catch(() => ({
-          linked: false,
-          studentId: undefined,
-        }));
-        if (accountStatus.linked) {
-          const studentId = accountStatus.studentId || resolveCurrentStudentId();
-          const res = await fetchDormitoryStudentInfoFromApp({ stuno: studentId });
-          if (res.success && res.data) {
-            const nowIso = new Date().toISOString();
-            await secureStorage.setCacheWithTtl(
-              STORAGE_KEY_DORMITORY_DATA,
-              res.data,
-              24 * 60 * 60 * 1000
-            );
-            localStorage.setItem("portal_dormitory_last_updated", nowIso);
-            updateLastSyncTime(nowIso);
-          }
-        }
+      if (!isPortalAgentAvailable()) {
+        setRefreshError(t("card.refreshFailed"));
+        return;
       }
-      await fetchCached();
+      const accountStatus = await checkPortalAccountLinked().catch(() => ({
+        linked: false,
+        studentId: undefined,
+      }));
+      if (!accountStatus.linked) {
+        setRefreshError(t("card.refreshUnlinked"));
+        return;
+      }
+      const studentId = accountStatus.studentId || resolveCurrentStudentId();
+      const res = await fetchDormitoryStudentInfoFromApp({ stuno: studentId });
+      if (res.success && res.data) {
+        const nowIso = new Date().toISOString();
+        await secureStorage.setCacheWithTtl(
+          STORAGE_KEY_DORMITORY_DATA,
+          res.data,
+          24 * 60 * 60 * 1000
+        );
+        localStorage.setItem("portal_dormitory_last_updated", nowIso);
+        updateLastSyncTime(nowIso);
+        await fetchCached();
+      } else {
+        setRefreshError(res.errorMessage || t("card.refreshFailed"));
+      }
     } catch (e) {
       console.error("사생증 정보 새로고침 실패", e);
+      setRefreshError(e instanceof Error ? e.message : t("card.refreshFailed"));
     } finally {
       setIsRefreshing(false);
     }
-  }, [fetchCached, isPreviewMode, isRefreshing, previewSimulatedStatus, updateLastSyncTime]);
+  }, [fetchCached, isPreviewMode, isRefreshing, previewSimulatedStatus, t, updateLastSyncTime]);
 
   useSetHeader({
     title: t("card.pageTitle"),
@@ -998,7 +1006,11 @@ export default function MobileDormitoryCardPage() {
                 {resolvedDormType && resolvedDormType !== "-" && (
                   <HistoryItem>
                     <span className="label">{t("card.dormitory")}</span>
-                    <span className="value">{resolvedDormType}</span>
+                    <DormitoryBadge
+                      dormType={resolvedDormType}
+                      variant="subtle"
+                      size="sm"
+                    />
                   </HistoryItem>
                 )}
                 {roomNumber && (
@@ -1012,6 +1024,10 @@ export default function MobileDormitoryCardPage() {
                 )}
               </HistorySummaryDetail>
             </HistorySummaryBox>
+
+            {refreshError && (
+              <RefreshErrorBar role="alert">{refreshError}</RefreshErrorBar>
+            )}
 
             <ButtonGroupColumn>
               <CapsuleButton
@@ -1052,6 +1068,7 @@ export default function MobileDormitoryCardPage() {
 
           <FootnoteNotice>{t("card.expiredFootnote")}</FootnoteNotice>
         </NonResidentWrapper>
+        <PortalSyncProgressModal isOpen={isRefreshing} />
       </PageContainer>
     );
   }
@@ -1130,6 +1147,10 @@ export default function MobileDormitoryCardPage() {
               </GuideStep>
             </ActionGuideBox>
 
+            {refreshError && (
+              <RefreshErrorBar role="alert">{refreshError}</RefreshErrorBar>
+            )}
+
             <ButtonGroupColumn>
               <CapsuleButton
                 variant="primary"
@@ -1169,6 +1190,7 @@ export default function MobileDormitoryCardPage() {
 
           <FootnoteNotice>{t("card.nonResidentFootnote")}</FootnoteNotice>
         </NonResidentWrapper>
+        <PortalSyncProgressModal isOpen={isRefreshing} />
       </PageContainer>
     );
   }
@@ -1198,7 +1220,7 @@ export default function MobileDormitoryCardPage() {
         />
         <SyncInfoBar>
           <SyncTimeWrapper>
-            <Clock size={12} color="var(--content-tertiary, #8B95A1)" />
+            <Clock size={12} color="var(--text-tertiary)" />
             <span>
               {t("card.lastSyncPrefix", {
                 time: lastSyncTimeText || t("card.checkingSync"),
@@ -1218,6 +1240,10 @@ export default function MobileDormitoryCardPage() {
       </CardWrapper>
 
       <PortalSyncProgressModal isOpen={isRefreshing} />
+
+      {refreshError && (
+        <RefreshErrorBar role="alert">{refreshError}</RefreshErrorBar>
+      )}
 
       {isCurrentlyResident &&
         dormInfo?.pledge &&
@@ -1242,7 +1268,7 @@ export default function MobileDormitoryCardPage() {
           }}
         >
           <span>{t("card.viewStudentInfoBtn")}</span>
-          <ChevronRight size={18} color="var(--interactive-primary, #3182F6)" />
+          <ChevronRight size={18} color="var(--interactive-primary)" />
         </DormitoryInfoButton>
       </BottomButtonWrapper>
     </PageContainer>
@@ -1258,16 +1284,33 @@ const spinKeyframes = keyframes`
   }
 `;
 
+const RefreshErrorBar = styled.div`
+  width: 100%;
+  max-width: 400px;
+  margin: 10px auto 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-error);
+  border: 1px solid var(--border-error-subtle);
+  color: var(--text-error);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  word-break: keep-all;
+  box-sizing: border-box;
+`;
+
 const PledgeNoticeBar = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  max-width: 360px;
-  margin-top: 10px;
+  max-width: 400px;
+  margin: 10px auto 0;
   padding: 10px 14px;
-  background: rgba(255, 146, 0, 0.12);
+  background: var(--bg-warn);
+  border: 1px solid var(--border-warn);
   border-radius: 14px;
   box-sizing: border-box;
 `;
@@ -1275,17 +1318,18 @@ const PledgeNoticeBar = styled.div`
 const PledgeNoticeText = styled.span`
   font-size: 13px;
   font-weight: 600;
-  color: #9e5300;
+  color: var(--yellow-700);
   word-break: keep-all;
 `;
 
 const PledgeActionButton = styled.button`
   flex-shrink: 0;
+  min-height: 34px;
   padding: 6px 12px;
   border: none;
   border-radius: 999px;
-  background: var(--interactive-primary, #3182f6);
-  color: #ffffff;
+  background: var(--interactive-primary);
+  color: var(--text-inverse);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -1296,10 +1340,10 @@ const SyncInfoBar = styled.div`
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 360px;
+  max-width: 400px;
   margin-top: 10px;
-  padding: 6px 12px;
-  background: var(--surface-secondary, #f2f4f6);
+  padding: 6px 10px 6px 14px;
+  background: var(--bg-muted);
   border-radius: 14px;
   box-sizing: border-box;
 `;
@@ -1310,34 +1354,35 @@ const SyncTimeWrapper = styled.div`
   gap: 5px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--content-secondary, #4e5968);
-  letter-spacing: -0.2px;
+  color: var(--text-secondary);
 `;
 
 const SyncInlineButton = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid var(--border-subtle, #e5e8eb);
-  background: var(--surface-primary, #ffffff);
-  color: var(--interactive-primary, #3182f6);
-  font-size: 11px;
+  min-height: 36px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-base);
+  color: var(--text-brand);
+  font-size: 12px;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 6px 12px;
   border-radius: 10px;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: all 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 
   &:hover {
-    background: #ffffff;
-    filter: brightness(0.98);
+    background: var(--bg-subtle);
   }
 
   &:active {
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
 
   &:disabled {
@@ -1351,8 +1396,8 @@ const SyncInlineButton = styled.button`
 `;
 
 const PreviewBadge = styled.div`
-  background: var(--surface-secondary, #F2F4F6);
-  color: var(--content-secondary, #4E5968);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 600;
   padding: 4px 10px;
@@ -1366,22 +1411,16 @@ const PageContainer = styled.div<{ $isScrollable?: boolean }>`
   width: 100%;
   max-width: 440px;
   flex: 1;
-  height: 100%;
-  max-height: ${(props) =>
-    props.$isScrollable
-      ? "none"
-      : "calc(100dvh - 70px - var(--safe-area-top, 0px) - var(--safe-area-bottom, 0px))"};
+  min-height: calc(100dvh - 70px - var(--safe-area-top, 0px));
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding: 8px ${MOBILE_PAGE_GUTTER} calc(12px + var(--safe-area-bottom, 0px));
+  padding: 8px ${MOBILE_PAGE_GUTTER} calc(16px + var(--safe-area-bottom, 0px));
   box-sizing: border-box;
-  overflow-y: ${(props) => (props.$isScrollable ? "auto" : "hidden")};
+  overflow-y: auto;
   overflow-x: hidden;
-  min-height: 0;
 
   @media (min-width: 768px) {
-    max-height: none;
     min-height: 600px;
     padding: 20px 0 calc(20px + var(--safe-area-bottom, 0px));
   }
@@ -1389,18 +1428,20 @@ const PageContainer = styled.div<{ $isScrollable?: boolean }>`
 
 const CardWrapper = styled.section`
   width: 100%;
-  height: 100%;
+  max-width: 400px;
+  margin: 0 auto;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 0;
-  overflow: hidden;
 `;
 
 const BottomButtonWrapper = styled.div`
   width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
   padding-top: 10px;
   flex-shrink: 0;
 `;
@@ -1408,8 +1449,8 @@ const BottomButtonWrapper = styled.div`
 const DormitoryInfoButton = styled.button`
   width: 100%;
   height: 52px;
-  background: #ffffff;
-  border: 1px solid #e5e8eb;
+  background: var(--bg-base);
+  border: 1px solid var(--border-default);
   border-radius: 16px;
   display: flex;
   align-items: center;
@@ -1417,24 +1458,24 @@ const DormitoryInfoButton = styled.button`
   padding: 0 18px;
   font-size: 15px;
   font-weight: 700;
-  color: #191f28;
+  color: var(--text-primary);
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
-    background: #f9fafb;
+    background: var(--bg-subtle);
   }
 
   &:active {
     transform: scale(0.99);
-    background: #f2f4f6;
+    background: var(--bg-muted);
   }
 `;
 
 const NonResidentWrapper = styled.div`
   width: 100%;
-  max-width: 420px;
+  max-width: 400px;
   margin: auto auto;
   display: flex;
   flex-direction: column;
@@ -1446,10 +1487,10 @@ const NonResidentWrapper = styled.div`
 
 const NonResidentCard = styled.div`
   width: 100%;
-  background: var(--bg-base, #ffffff);
-  border: 1px solid var(--border-default, #e5e8eb);
-  border-radius: var(--radius-xl, 24px);
-  padding: 36px 24px 28px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  padding: 32px 24px 28px;
   box-sizing: border-box;
   text-align: center;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
@@ -1503,24 +1544,24 @@ const HistoryStatusBadge = styled.span<{ $status?: string }>`
   border-radius: 6px;
   background-color: ${(props) =>
     props.$status === "01"
-      ? "var(--brand-subtle, #e8f3ff)"
+      ? "var(--bg-brand)"
       : props.$status === "02"
-      ? "#fee8e8"
-      : "#e5e8eb"};
+      ? "var(--bg-error)"
+      : "var(--bg-muted)"};
   color: ${(props) =>
     props.$status === "01"
-      ? "var(--brand-primary, #3182f6)"
+      ? "var(--text-brand)"
       : props.$status === "02"
-      ? "var(--status-error, #f04452)"
-      : "#4e5968"};
+      ? "var(--text-error)"
+      : "var(--text-secondary)"};
 `;
 
 const ActionGuideBox = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-divider, #e5e8eb);
+  background: var(--bg-base);
+  border: 1px solid var(--border-default);
   border-radius: 16px;
   padding: 16px 18px;
   margin-bottom: 24px;
@@ -1540,8 +1581,8 @@ const StepBadge = styled.span`
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--brand-subtle, #e8f3ff);
-  color: var(--brand-primary, #3182f6);
+  background: var(--bg-brand);
+  color: var(--text-brand);
   font-size: 11px;
   font-weight: 700;
   flex-shrink: 0;
@@ -1552,12 +1593,12 @@ const StepText = styled.p`
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--text-secondary, #4e5968);
+  color: var(--text-secondary);
   word-break: keep-all;
 `;
 
 const InquiryLink = styled.a`
-  color: var(--brand-primary, #3182f6);
+  color: var(--text-brand);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;

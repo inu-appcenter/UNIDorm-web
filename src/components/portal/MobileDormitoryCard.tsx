@@ -25,8 +25,6 @@ export interface MobileDormitoryCardProps {
 
 interface DormitoryTheme {
   name: string;
-  boxBg: string;
-  boxBorder: string;
 }
 
 /**
@@ -57,7 +55,7 @@ export function parseDormRoomAndBed(
 }
 
 /**
- * 1, 2, 3 기숙사별 고유 색상 테마 계산
+ * 1, 2, 3 기숙사별 명칭 계산
  */
 function resolveDormitoryTheme(
   dormType?: string,
@@ -66,16 +64,10 @@ function resolveDormitoryTheme(
 ): DormitoryTheme {
   const combined = `${dormType || ""} ${dormBuilding || ""}`.trim();
 
-  // 미배정 또는 데이터 없음
   if (!combined || combined === "-") {
-    return {
-      name: "-",
-      boxBg: "var(--bg-subtle)",
-      boxBorder: "var(--border-default)",
-    };
+    return { name: "-" };
   }
 
-  // 제2기숙사 (직영 / BTL / A동 / B동)
   if (
     combined.includes("02") ||
     combined.includes("03") ||
@@ -84,28 +76,19 @@ function resolveDormitoryTheme(
     combined.includes("A동") ||
     combined.includes("B동")
   ) {
-    return {
-      name: translate("dormitory:card.dormNames.2"),
-      boxBg: "var(--bg-subtle)",
-      boxBorder: "var(--border-default)",
-    };
+    return { name: translate("dormitory:card.dormNames.2") };
   }
 
-  // 제3기숙사 (BTL)
-  if (combined.includes("04") || combined.includes("05") || combined.includes("3기숙사") || combined.includes("제3")) {
-    return {
-      name: translate("dormitory:card.dormNames.3_btl"),
-      boxBg: "var(--bg-subtle)",
-      boxBorder: "var(--border-default)",
-    };
+  if (
+    combined.includes("04") ||
+    combined.includes("05") ||
+    combined.includes("3기숙사") ||
+    combined.includes("제3")
+  ) {
+    return { name: translate("dormitory:card.dormNames.3_btl") };
   }
 
-  // 제1기숙사
-  return {
-    name: translate("dormitory:card.dormNames.1"),
-    boxBg: "var(--bg-subtle)",
-    boxBorder: "var(--border-default)",
-  };
+  return { name: translate("dormitory:card.dormNames.1") };
 }
 
 /**
@@ -129,24 +112,7 @@ function formatSemesterTerm(
     : translate("dormitory:card.semesters.suffix", { term: trimmed });
 }
 
-export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
-  studentName = "-",
-  englishName,
-  studentId = "-",
-  department = "-",
-  grade = "-",
-  photoSrc,
-  dormitoryType,
-  dormitoryBuilding,
-  studentDormNo = "-",
-  roomNumber,
-  bedNumber,
-  year,
-  term,
-  status = "-",
-  fullscreen = true,
-}) => {
-  const { t } = useTranslation("dormitory");
+function LiveClock() {
   const [clockText, setClockText] = useState<string>("");
 
   useEffect(() => {
@@ -166,6 +132,28 @@ export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
     const timer = setInterval(update, 33);
     return () => clearInterval(timer);
   }, []);
+
+  return <ClockText dateTime={clockText}>{clockText || "—"}</ClockText>;
+}
+
+export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
+  studentName = "-",
+  englishName,
+  studentId = "-",
+  department = "-",
+  grade = "-",
+  photoSrc,
+  dormitoryType,
+  dormitoryBuilding,
+  studentDormNo = "-",
+  roomNumber,
+  bedNumber,
+  year,
+  term,
+  status = "-",
+  fullscreen = true,
+}) => {
+  const { t } = useTranslation("dormitory");
 
   const theme = useMemo(
     () => resolveDormitoryTheme(dormitoryType, dormitoryBuilding, (k) => t(k.replace(/^dormitory:/, ""))),
@@ -219,12 +207,18 @@ export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
         ? t("card.yearSuffix", { year })
         : "";
 
-  // Apple Wallet 감성의 3D 틸트 & 홀로그램 인터랙션
+  // 3D 틸트 & 홀로그램 인터랙션 (모션 감소 설정 시 비활성화)
   const [tilt, setTilt] = useState({ x: 0, y: 0, isTouching: false });
   const cardRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useMemo(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+    [],
+  );
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (!cardRef.current) return;
+    if (prefersReducedMotion || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -318,7 +312,7 @@ export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
         </ProfileSection>
 
         {/* 핵심 사생 정보 박스: 기숙사 + 사생번호 + 배정 호실/침대 + 입사 구분 */}
-        <DetailBox $boxBg={theme.boxBg} $boxBorder={theme.boxBorder}>
+        <DetailBox>
           <DetailHeader>
             <DetailLabel>{t("card.dormitory")}</DetailLabel>
             <DormitoryBadge dormType={dormitoryDisplayName} size="md">
@@ -350,9 +344,9 @@ export const MobileDormitoryCard: React.FC<MobileDormitoryCardProps> = ({
         </DetailBox>
       </CardBody>
 
-      {/* 하단 풋터: 밀리초 실시간 시계 */}
+      {/* 하단 풋터: 밀리초 시계 */}
       <FooterSection>
-        <ClockText dateTime={clockText}>{clockText || "—"}</ClockText>
+        <LiveClock />
       </FooterSection>
     </CardContainer>
   );
@@ -375,7 +369,7 @@ const CardContainer = styled.article<{
 }>`
   position: relative;
   width: 100%;
-  max-width: 420px;
+  max-width: 400px;
   height: 100%;
   max-height: 100%;
   flex: 1;
@@ -393,13 +387,17 @@ const CardContainer = styled.article<{
   min-height: 0;
   touch-action: pan-y;
 
-  /* Apple Wallet 스타일 3D 틸트 */
   transform: perspective(900px) rotateX(${({ $rotateX = 0 }) => $rotateX}deg) rotateY(${({ $rotateY = 0 }) => $rotateY}deg);
   transition: ${({ $isTouching }) =>
     $isTouching
       ? "transform 0.08s ease-out"
       : "transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)"};
   will-change: transform;
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    transition: none;
+  }
 `;
 
 const HologramShine = styled.div<{ $rotateX: number; $rotateY: number; $active: boolean }>`
@@ -434,11 +432,15 @@ const WatermarkRow = styled.div<{ $reverse?: boolean }>`
   display: flex;
   width: 200%;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   color: var(--text-secondary);
   animation: ${watermarkFlow} 24s linear infinite;
   animation-direction: ${({ $reverse }) => ($reverse ? "reverse" : "normal")};
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 
 const HeaderSection = styled.header`
@@ -461,25 +463,23 @@ const SubHeading = styled.span`
   font-size: 13px;
   color: var(--text-tertiary);
   font-weight: 600;
-  letter-spacing: -0.2px;
 `;
 
 const MainTitle = styled.h2`
   font-size: clamp(18px, 4.5vw, 20px);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 2px 0 0 0;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.2px;
 `;
 
 const TermBadge = styled.span`
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-secondary);
   background-color: var(--bg-muted);
   padding: 4px 10px;
   border-radius: var(--radius-full);
-  letter-spacing: -0.2px;
 `;
 
 const CardBody = styled.div<{ $fullscreen?: boolean }>`
@@ -545,11 +545,16 @@ const NameRow = styled.div`
 
 const StudentName = styled.h1`
   font-size: clamp(22px, 5.5vw, 26px);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
   line-height: 1.2;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.3px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: keep-all;
 `;
 
 const EnglishName = styled.span`
@@ -558,6 +563,10 @@ const EnglishName = styled.span`
   color: var(--text-tertiary);
   margin-top: 2px;
   letter-spacing: 0.2px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 const MetaList = styled.div`
@@ -569,37 +578,48 @@ const MetaList = styled.div`
 const MetaItem = styled.div`
   display: flex;
   align-items: center;
+  gap: 8px;
   font-size: clamp(13px, 3.5vw, 14.5px);
   font-weight: 500;
+  min-width: 0;
 `;
 
 const MetaKey = styled.span`
   color: var(--text-tertiary);
-  width: 36px;
+  min-width: 42px;
+  max-width: 96px;
   flex-shrink: 0;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 `;
 
 const MetaVal = styled.span`
   color: var(--text-primary);
   font-weight: 600;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: keep-all;
 
   &.font-mono {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0.3px;
   }
 `;
 
-const DetailBox = styled.div<{ $boxBg: string; $boxBorder: string }>`
+const DetailBox = styled.div`
   position: relative;
   z-index: 2;
   margin: 0 clamp(16px, 4vw, 22px);
   padding: clamp(12px, 2vh, 16px) clamp(16px, 3.5vw, 20px);
   border-radius: var(--radius-lg);
-  background-color: ${({ $boxBg }) => $boxBg};
-  border: 1px solid ${({ $boxBorder }) => $boxBorder};
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
   display: flex;
   flex-direction: column;
   gap: clamp(8px, 1.4vh, 12px);
@@ -636,7 +656,8 @@ const DormNoLabel = styled.span`
 const DormNoValue = styled.span`
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: clamp(24px, 6vw, 28px);
-  font-weight: 900;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   letter-spacing: 0.5px;
 `;
@@ -720,6 +741,7 @@ const ClockText = styled.time`
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: clamp(13px, 3.5vw, 15px);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   letter-spacing: 0.5px;
 `;
