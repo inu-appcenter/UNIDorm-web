@@ -90,18 +90,20 @@
   },
   "migrationConfirm": "지금 바로 신입생 임시 계정을 학교 포털 계정으로 통합하세요.\n곧 통합하지 않은 임시 계정은 삭제될 예정이에요.",
   "dormCardButton": {
-    "subtitleDefault": "스마트폰으로 기숙사 출입하기",
+    "subtitleDefault": "행사·간식나눔 사생 확인",
     "titleDefault": "모바일 사생증",
     "actionOpen": "열기",
     "subtitleExpired": "이용 기간 만료",
     "titleRenew": "새 학기 사생증 갱신하기",
     "actionRenew": "갱신하기",
     "subtitleResident": "생활원 거주 중",
-    "titleResidentNamed": "{{name}} 사생님 출입하기",
-    "titleResidentDefault": "모바일 사생증 출입하기",
-    "actionEnter": "출입하기",
+    "titleResidentNamed": "{{name}}님의 모바일 사생증",
+    "titleResidentDefault": "모바일 사생증 보기",
+    "actionEnter": "열기",
     "titleIssue": "모바일 사생증 발급받기",
-    "actionIssue": "발급하기"
+    "actionIssue": "발급하기",
+    "quickCard": "모바일 사생증",
+    "quickInfo": "사생정보조회"
   },
   "aiChatButton": {
     "openAria": "AI 챗봇 열기",
