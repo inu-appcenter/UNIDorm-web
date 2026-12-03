@@ -41,9 +41,9 @@
     },
     "listPage": {
       "guideDesc": "Submit complaints to the Dormitory Office.\nComplaints are processed during office hours and may be delayed depending on staff availability.\nFor UNIDorm app inquiries, please use 1:1 Inquiry in My Page.",
-      "aiBannerTitle": "Ask Torch AI first!",
-      "aiBannerDesc": "Torch AI can answer simple questions right away.\nTap here to see what Torch AI can help with.",
-      "aiBannerAlt": "Torch AI",
+      "aiBannerTitle": "Ask Chatbuli first!",
+      "aiBannerDesc": "Chatbuli can answer simple questions right away.\nTap here to see what Chatbuli can help with.",
+      "aiBannerAlt": "Chatbuli",
       "recentTitle": "Recent Complaint Status",
       "myListTitle": "My Complaints",
       "myListDesc": "Only complaints you submitted are shown.",

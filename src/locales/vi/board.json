@@ -41,9 +41,9 @@
     },
     "listPage": {
       "guideDesc": "Bạn có thể gửi phản ánh tới Ban Quản lý KTX.\nPhản ánh được xử lý trong giờ hành chính và có thể chậm trễ tùy tình hình nhân sự.\nVới thắc mắc về ứng dụng UNIDorm, vui lòng dùng Hỏi đáp 1:1 tại trang Tôi.",
-      "aiBannerTitle": "Hãy hỏi Torch AI trước nhé!",
-      "aiBannerDesc": "Torch AI có thể trả lời nhanh các câu hỏi đơn giản.\nNhấn vào đây để xem Torch AI có thể giúp gì cho bạn.",
-      "aiBannerAlt": "Torch AI",
+      "aiBannerTitle": "Hãy hỏi Chatbuli trước nhé!",
+      "aiBannerDesc": "Chatbuli có thể trả lời nhanh các câu hỏi đơn giản.\nNhấn vào đây để xem Chatbuli có thể giúp gì cho bạn.",
+      "aiBannerAlt": "Chatbuli",
       "recentTitle": "Trạng thái phản ánh gần đây",
       "myListTitle": "Phản ánh của tôi",
       "myListDesc": "Chỉ hiển thị các phản ánh do bạn gửi.",

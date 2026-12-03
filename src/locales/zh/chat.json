@@ -140,11 +140,11 @@
     "saveBtn": "保存"
   },
   "bot": {
-    "chatbuli": "Torch AI",
+    "chatbuli": "Chatbuli",
     "noticeBot": "公告机器人",
-    "goToChatbuli": "前往 Torch AI",
-    "aiDisclaimer": "Torch AI 为人工智能，并非仁川大学官方答复。",
-    "askChatbuli": "向 Torch AI 提问"
+    "goToChatbuli": "前往 Chatbuli",
+    "aiDisclaimer": "Chatbuli 为人工智能，并非仁川大学官方答复。",
+    "askChatbuli": "向 Chatbuli 提问"
   },
   "common": {
     "anonymous": "匿名",

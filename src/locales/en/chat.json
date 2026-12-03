@@ -140,11 +140,11 @@
     "saveBtn": "Save"
   },
   "bot": {
-    "chatbuli": "Torch AI",
+    "chatbuli": "Chatbuli",
     "noticeBot": "Notice Bot",
-    "goToChatbuli": "Go to Torch AI",
-    "aiDisclaimer": "Torch AI is an AI assistant and not an official INU response.",
-    "askChatbuli": "Ask Torch AI"
+    "goToChatbuli": "Go to Chatbuli",
+    "aiDisclaimer": "Chatbuli is an AI assistant and not an official INU response.",
+    "askChatbuli": "Ask Chatbuli"
   },
   "common": {
     "anonymous": "Anonymous",

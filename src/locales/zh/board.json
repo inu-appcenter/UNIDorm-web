@@ -41,9 +41,9 @@
     },
     "listPage": {
       "guideDesc": "您可以在此提交宿舍管理处投诉/报修。\n将在综合行政室工作时间内处理，视负责人情况可能会有所延迟。\nUNIDorm 应用相关咨询请使用“我的页面”中的 1对1 咨询。",
-      "aiBannerTitle": "先问问 Torch AI 吧！",
-      "aiBannerDesc": "简单的问题可以由 Torch AI 为您解答。\n点击这里了解 Torch AI 能帮您做什么。",
-      "aiBannerAlt": "Torch AI",
+      "aiBannerTitle": "先问问 Chatbuli 吧！",
+      "aiBannerDesc": "简单的问题可以由 Chatbuli 为您解答。\n点击这里了解 Chatbuli 能帮您做什么。",
+      "aiBannerAlt": "Chatbuli",
       "recentTitle": "近期处理进度",
       "myListTitle": "我的投诉列表",
       "myListDesc": "仅显示本人提交的投诉。",

@@ -140,11 +140,11 @@
     "saveBtn": "Lưu"
   },
   "bot": {
-    "chatbuli": "Torch AI",
+    "chatbuli": "Chatbuli",
     "noticeBot": "Bot thông báo",
-    "goToChatbuli": "Đi tới Torch AI",
-    "aiDisclaimer": "Torch AI là trợ lý AI, không phải câu trả lời chính thức từ ĐH Incheon.",
-    "askChatbuli": "Hỏi Torch AI"
+    "goToChatbuli": "Đi tới Chatbuli",
+    "aiDisclaimer": "Chatbuli là trợ lý AI, không phải câu trả lời chính thức từ ĐH Incheon.",
+    "askChatbuli": "Hỏi Chatbuli"
   },
   "common": {
     "anonymous": "Ẩn danh",
