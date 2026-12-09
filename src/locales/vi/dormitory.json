@@ -288,8 +288,8 @@
     "dormNames": {
       "1": "KTX 1",
       "2": "KTX 2",
-      "2_btl": "KTX 2 (BTL)",
       "3": "KTX 3",
+      "2_btl": "KTX 2 (BTL)",
       "3_btl": "KTX 3 (BTL)"
     },
     "semesters": {
@@ -316,7 +316,7 @@
     "checkOutDateLabel": "Ngày trả phòng",
     "guideStep1": "Vui lòng kiểm tra phân phòng và trạng thái nhập KTX trên Cổng thông tin (ERP) trước.",
     "guideStep2Prefix": "Nếu Cổng hiển thị đã nhập KTX nhưng chưa cấp thẻ, hãy liên hệ nhóm UNIDorm qua ",
-    "guideStep2Link": "Hỏi đáp 1:1 Trang cá nhân",
+    "guideStep2Link": "Hỏi đáp 1:1",
     "guideStep2Suffix": ".",
     "reissueBtn": "Cấp lại thẻ nội trú",
     "nonResidentFootnote": "Nếu vừa hoàn tất nhận phòng hoặc đổi phòng, nhấn [Cấp lại thẻ nội trú] hoặc [Làm mới].",
@@ -325,9 +325,11 @@
     "checkingSync": "Đang kiểm tra...",
     "refreshAriaLabel": "Làm mới thẻ nội trú",
     "syncingShort": "Đang đồng bộ...",
+    "refreshFailed": "Không thể làm mới Thẻ KTX. Vui lòng thử lại sau.",
+    "refreshUnlinked": "Chưa liên kết tài khoản Portal. Vui lòng liên kết trước.",
     "pledgeNotice": "Bạn chưa nộp bản cam kết nội trú",
     "pledgeSubmitShort": "Nộp ngay",
-    "viewStudentInfoBtn": "Xem thông tin nội trú",
+    "viewStudentInfoBtn": "Xem thông tin nội trú & điểm",
     "nonResident": {
       "prevTerm": "Kỳ trước",
       "pastBadge": "Cư trú kỳ trước",
@@ -359,7 +361,7 @@
     "doNotClose": "Vui lòng <strong>không rời màn hình hoặc đóng ứng dụng</strong> cho đến khi hoàn tất",
     "secureChannel": "Đang truyền dữ liệu mã hóa đầu cuối với INU Portal",
     "accountModalTitle": "Liên kết Portal 1 lần",
-    "accountModalNotice": "<strong>Yên tâm nhé!</strong> Portal INU, LMS và Thư viện dùng chung ID/mật khẩu. Chỉ cần đăng ký 1 lần để lưu mã hóa trong KeyStore thiết bị và tự động đồng bộ.",
+    "accountModalNotice": "Đăng ký mã sinh viên và mật khẩu INU Portal 1 lần. Thông tin được mã hóa trong KeyStore thiết bị để dùng cho Thẻ KTX di động và tra cứu nội trú.",
     "studentIdLabel": "Mã sinh viên Portal",
     "studentIdPlaceholder": "VD: 202600000",
     "passwordLabel": "Mật khẩu Portal",
@@ -405,8 +407,14 @@
       "pledge": "Cam kết nội trú",
       "apply": "Đăng ký",
       "payment": "Thanh toán",
-      "academic": "Học vụ"
+      "academic": "Học vụ",
+      "address": "Địa chỉ",
+      "detailAddress": "Địa chỉ chi tiết",
+      "guardianPhone": "SĐT phụ huynh"
     },
+    "phoneLabel": "Số điện thoại",
+    "emailLabel": "Email",
+    "zipCodeLabel": "Mã bưu điện",
     "refresh": "Làm mới",
     "empty": "Không có dữ liệu hiển thị.",
     "pageDescription": "Xem thông tin nội trú, điểm thưởng/phạt, lịch sử nhận/trả phòng và phí sinh hoạt.",
@@ -479,7 +487,18 @@
     "rawDataTitle": "Dữ liệu thô ({{count}} trường)",
     "emptyVal": "(trống)",
     "charCountTitle": "Tổng dữ liệu: {{count}} ký tự",
-    "fetchingModalTitle": "Đang tải thông tin nội trú"
+    "fetchingModalTitle": "Đang tải thông tin nội trú",
+    "syncFresh": "Mới nhất",
+    "syncStale": "Nên làm mới",
+    "syncEmpty": "Chưa tải thông tin nội trú",
+    "fetchNow": "Tải từ Portal",
+    "refreshRecommendedBtn": "Làm mới thông tin",
+    "emptyStateTitle": "Chưa có thông tin nội trú",
+    "emptyStateDesc": "Nhấn nút bên dưới để tải thông tin nội trú và điểm từ INU Portal.",
+    "showDetailInfo": "Xem thêm chi tiết",
+    "hideDetailInfo": "Thu gọn chi tiết",
+    "copyAccount": "Sao chép",
+    "copiedAccount": "Đã chép"
   },
   "pledge": {
     "emptyTitle": "Chưa có bản cam kết nội trú",

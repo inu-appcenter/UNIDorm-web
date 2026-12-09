@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import styled, { keyframes } from "styled-components";
-import { Loader2, AlertTriangle, ShieldCheck } from "lucide-react";
+import { Loader2, AlertTriangle } from "lucide-react";
 
 export interface PortalSyncProgressModalProps {
   isOpen: boolean;
@@ -59,7 +59,6 @@ export default function PortalSyncProgressModal({
         </WarningBanner>
 
         <SecurityFooter>
-          <ShieldCheck size={14} color="#8B95A1" />
           <span>{t("portalSync.secureChannel")}</span>
         </SecurityFooter>
       </ModalCard>
@@ -99,7 +98,7 @@ const spin = keyframes`
 const Overlay = styled.div`
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 20000;
   background-color: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -114,7 +113,7 @@ const Overlay = styled.div`
 const ModalCard = styled.div`
   width: 100%;
   max-width: 340px;
-  background: var(--surface-primary, #ffffff);
+  background: var(--bg-base, #ffffff);
   border-radius: 24px;
   padding: 32px 24px 24px;
   box-sizing: border-box;
@@ -137,7 +136,7 @@ const SpinnerWrapper = styled.div`
 const Title = styled.h3`
   font-size: 19px;
   font-weight: 700;
-  color: var(--content-primary, #191f28);
+  color: var(--text-primary, #191f28);
   margin: 0 0 8px;
   line-height: 1.35;
   letter-spacing: -0.3px;
@@ -146,7 +145,7 @@ const Title = styled.h3`
 const StepMessage = styled.p`
   font-size: 14px;
   font-weight: 500;
-  color: var(--content-secondary, #4e5968);
+  color: var(--text-secondary, #333d4b);
   margin: 0 0 20px;
   line-height: 1.5;
   min-height: 42px;
@@ -177,7 +176,7 @@ const WarningBanner = styled.div`
     font-size: 12px;
     line-height: 1.4;
     color: #b45309;
-    letter-spacing: -0.2px;
+    letter-spacing: 0;
 
     strong {
       color: #92400e;
@@ -189,9 +188,9 @@ const WarningBanner = styled.div`
 const SecurityFooter = styled.div`
   display: flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
   font-size: 11px;
   font-weight: 500;
-  color: var(--content-tertiary, #8b95a1);
-  letter-spacing: -0.2px;
+  color: var(--text-tertiary, #8b95a1);
+  letter-spacing: 0;
 `;

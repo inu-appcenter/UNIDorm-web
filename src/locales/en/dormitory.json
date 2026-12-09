@@ -288,8 +288,8 @@
     "dormNames": {
       "1": "Dorm 1",
       "2": "Dorm 2",
-      "2_btl": "Dorm 2 (BTL)",
       "3": "Dorm 3",
+      "2_btl": "Dorm 2 (BTL)",
       "3_btl": "Dorm 3 (BTL)"
     },
     "semesters": {
@@ -316,7 +316,7 @@
     "checkOutDateLabel": "Move-out Date",
     "guideStep1": "Check your room assignment and move-in status in the INU Portal (ERP) first.",
     "guideStep2Prefix": "If the portal shows you as moved in but your Dorm ID is not issued, please contact the UNIDorm team via ",
-    "guideStep2Link": "My Page 1:1 Inquiry",
+    "guideStep2Link": "1:1 Inquiry",
     "guideStep2Suffix": ".",
     "reissueBtn": "Reissue Dorm ID",
     "nonResidentFootnote": "If you just moved in or changed rooms, tap [Reissue Dorm ID] or [Refresh] to check the latest info.",
@@ -325,9 +325,11 @@
     "checkingSync": "Checking...",
     "refreshAriaLabel": "Refresh Dorm ID info",
     "syncingShort": "Syncing...",
+    "refreshFailed": "Couldn't refresh Dorm ID info. Please try again later.",
+    "refreshUnlinked": "No linked portal account found. Please link your portal account first.",
     "pledgeNotice": "You haven't submitted your dormitory pledge yet",
     "pledgeSubmitShort": "Submit",
-    "viewStudentInfoBtn": "View student info",
+    "viewStudentInfoBtn": "View resident info & points",
     "nonResident": {
       "prevTerm": "Previous Term",
       "pastBadge": "Past Resident",
@@ -359,7 +361,7 @@
     "doNotClose": "Please <strong>do not leave this screen or close the app</strong> until finished",
     "secureChannel": "End-to-end encrypted communication with INU Portal",
     "accountModalTitle": "Link Portal Account",
-    "accountModalNotice": "<strong>Rest assured!</strong> INU Portal, LMS, and Library share the same ID/password. Register once to store them encrypted in your device KeyStore and auto-sync all services.",
+    "accountModalNotice": "Register your INU Portal ID and password once. They stay encrypted in your device KeyStore and are used for Mobile Dorm ID and resident info.",
     "studentIdLabel": "Portal Student ID",
     "studentIdPlaceholder": "e.g., 202600000",
     "passwordLabel": "Portal Password",
@@ -405,8 +407,14 @@
       "pledge": "Dorm Pledge",
       "apply": "Applications",
       "payment": "Payments",
-      "academic": "Academic"
+      "academic": "Academic",
+      "address": "Address",
+      "detailAddress": "Detail Address",
+      "guardianPhone": "Guardian Phone"
     },
+    "phoneLabel": "Phone",
+    "emailLabel": "Email",
+    "zipCodeLabel": "ZIP Code",
     "refresh": "Refresh",
     "empty": "No records to display.",
     "pageDescription": "View resident info, reward/penalty records, move-in/out history, and utility fees.",
@@ -479,7 +487,18 @@
     "rawDataTitle": "Raw Data ({{count}} fields)",
     "emptyVal": "(empty)",
     "charCountTitle": "Total data: {{count}} chars",
-    "fetchingModalTitle": "Fetching resident info"
+    "fetchingModalTitle": "Fetching resident info",
+    "syncFresh": "Up to date",
+    "syncStale": "Refresh recommended",
+    "syncEmpty": "No resident info loaded yet",
+    "fetchNow": "Fetch from Portal",
+    "refreshRecommendedBtn": "Refresh latest info",
+    "emptyStateTitle": "No resident info yet",
+    "emptyStateDesc": "Tap the button below to fetch your resident info and points from the INU Portal.",
+    "showDetailInfo": "More details",
+    "hideDetailInfo": "Hide details",
+    "copyAccount": "Copy",
+    "copiedAccount": "Copied"
   },
   "pledge": {
     "emptyTitle": "No dormitory pledge found",

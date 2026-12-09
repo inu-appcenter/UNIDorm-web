@@ -19,6 +19,7 @@ import { ChevronRight, RotateCw, Clock } from "lucide-react";
 import PortalSyncProgressModal from "@/components/portal/PortalSyncProgressModal";
 import { isDormitorySemesterExpired } from "@/utils/semesterGuard";
 import PortalSyncOnboarding from "@/components/portal/PortalSyncOnboarding";
+import { preserveHeavyTabsOnRefresh } from "@/components/portal/portalSyncHelper";
 import {
   setScreenCapturePrevented,
   isPortalAgentAvailable,
@@ -426,6 +427,7 @@ export default function MobileDormitoryCardPage() {
 
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
   const [dormInfo, setDormInfo] = useState<DormitoryStudentInfo | null>(null);
   const [fallbackAcademic, setFallbackAcademic] = useState<any | null>(null);
   const [lastSyncTimeText, setLastSyncTimeText] = useState<string>("");
@@ -618,7 +620,7 @@ export default function MobileDormitoryCardPage() {
     } finally {
       setIsInitialLoading(false);
     }
-  }, [isPreviewMode, updateLastSyncTime]);
+  }, [isPreviewMode, previewSimulatedStatus, updateLastSyncTime]);
 
   useEffect(() => {
     void fetchCached();
@@ -627,10 +629,10 @@ export default function MobileDormitoryCardPage() {
   const handleRefresh = useCallback(async () => {
     if (isRefreshing) return;
     setIsRefreshing(true);
+    setRefreshError(null);
     try {
       if (isPreviewMode) {
-        // 프리뷰 환경 실시간 시뮬레이션: 1.2초간 동기화 수행
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await new Promise((resolve) => setTimeout(resolve, 1200));
         const now = new Date();
         updateLastSyncTime(now.getTime());
         if (previewSimulatedStatus === "expired") {
@@ -638,33 +640,49 @@ export default function MobileDormitoryCardPage() {
         }
         return;
       }
-      if (isPortalAgentAvailable()) {
-        const accountStatus = await checkPortalAccountLinked().catch(() => ({
-          linked: false,
-          studentId: undefined,
-        }));
-        if (accountStatus.linked) {
-          const studentId = accountStatus.studentId || resolveCurrentStudentId();
-          const res = await fetchDormitoryStudentInfoFromApp({ stuno: studentId });
-          if (res.success && res.data) {
-            const nowIso = new Date().toISOString();
-            await secureStorage.setCacheWithTtl(
-              STORAGE_KEY_DORMITORY_DATA,
-              res.data,
-              24 * 60 * 60 * 1000
-            );
-            localStorage.setItem("portal_dormitory_last_updated", nowIso);
-            updateLastSyncTime(nowIso);
-          }
-        }
+      if (!isPortalAgentAvailable()) {
+        setRefreshError(t("card.refreshFailed"));
+        return;
       }
-      await fetchCached();
+      const accountStatus = await checkPortalAccountLinked().catch(() => ({
+        linked: false,
+        studentId: undefined,
+      }));
+      if (!accountStatus.linked) {
+        setRefreshError(t("card.refreshUnlinked"));
+        return;
+      }
+      const studentId = accountStatus.studentId || resolveCurrentStudentId();
+      const res = await fetchDormitoryStudentInfoFromApp({ stuno: studentId });
+      if (res.success && res.data) {
+        const nowIso = new Date().toISOString();
+        const existingCached = await secureStorage
+          .getItem<Partial<DormitoryStudentInfo>>(STORAGE_KEY_DORMITORY_DATA)
+          .catch(() => null);
+        const preservedData = preserveHeavyTabsOnRefresh(res.data, existingCached);
+        const sanitizedDormData = {
+          ...preservedData,
+          rawDatasets: {},
+          rawFields: undefined,
+        };
+        await secureStorage.setCacheWithTtl(
+          STORAGE_KEY_DORMITORY_DATA,
+          sanitizedDormData,
+          24 * 60 * 60 * 1000
+        );
+        localStorage.setItem("portal_dormitory_last_updated", nowIso);
+        updateLastSyncTime(nowIso);
+        await fetchCached();
+      } else {
+        setRefreshError(res.errorMessage || t("card.refreshFailed"));
+      }
     } catch (e) {
       console.error("사생증 정보 새로고침 실패", e);
+      setRefreshError(e instanceof Error ? e.message : t("card.refreshFailed"));
     } finally {
       setIsRefreshing(false);
     }
-  }, [fetchCached, isPreviewMode, isRefreshing, previewSimulatedStatus, updateLastSyncTime]);
+  }, [fetchCached, isPreviewMode, isRefreshing, previewSimulatedStatus, t, updateLastSyncTime]);
 
   useSetHeader({
     title: t("card.pageTitle"),
@@ -975,83 +993,61 @@ export default function MobileDormitoryCardPage() {
   if (!isInitialLoading && hasValidData && isSemesterExpired) {
     const translateDorm = (k: string, o?: Record<string, unknown>) =>
       (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string;
+    const hasExpiredMeta = Boolean(year || term || (resolvedDormType && resolvedDormType !== "-") || roomNumber);
+
     return (
       <PageContainer as="main" $isScrollable>
-        <NonResidentWrapper>
-          <NonResidentCard as="section">
-            <NonResidentTitle>{t("card.expiredTitle")}</NonResidentTitle>
-            <NonResidentDesc>{t("card.expiredDesc")}</NonResidentDesc>
+        <StatusScreenContainer>
+          <StatusHeader>
+            <HistoryStatusBadge $status="02">{t("card.expiredBadge")}</HistoryStatusBadge>
+            <StatusTitle>{t("card.expiredTitle")}</StatusTitle>
+            <StatusDesc>{t("card.expiredDesc")}</StatusDesc>
+          </StatusHeader>
 
-            <HistorySummaryBox>
-              <HistorySummaryHeader>
-                <HistorySummaryTitle>{t("card.expiredBoxTitle")}</HistorySummaryTitle>
-                <HistoryStatusBadge $status="02">{t("card.expiredBadge")}</HistoryStatusBadge>
-              </HistorySummaryHeader>
-              <HistorySummaryDetail>
-                <HistoryItem>
-                  <span className="label">{t("card.issuedTermLabel")}</span>
+          {hasExpiredMeta && (
+            <InfoListSection as="section" aria-label={t("card.expiredBoxTitle")}>
+              <InfoRow>
+                <span className="label">{t("card.issuedTermLabel")}</span>
+                <span className="value">
+                  {year ? `${t("card.yearSuffix", { year })} ` : ""}
+                  {formatSemesterTerm(term, translateDorm) || "-"}
+                </span>
+              </InfoRow>
+              {resolvedDormType && resolvedDormType !== "-" && (
+                <InfoRow>
+                  <span className="label">{t("card.dormitory")}</span>
+                  <DormitoryBadge
+                    dormType={resolvedDormType}
+                    variant="subtle"
+                    size="sm"
+                  />
+                </InfoRow>
+              )}
+              {roomNumber && (
+                <InfoRow>
+                  <span className="label">{t("card.roomLabel")}</span>
                   <span className="value">
-                    {year ? `${t("card.yearSuffix", { year })} ` : ""}
-                    {formatSemesterTerm(term, translateDorm) || "-"}
+                    {t("card.roomUnit", { room: roomNumber.replace(/호$/, "") })}{" "}
+                    {bedNumber ? `(${bedNumber})` : ""}
                   </span>
-                </HistoryItem>
-                {resolvedDormType && resolvedDormType !== "-" && (
-                  <HistoryItem>
-                    <span className="label">{t("card.dormitory")}</span>
-                    <span className="value">{resolvedDormType}</span>
-                  </HistoryItem>
-                )}
-                {roomNumber && (
-                  <HistoryItem>
-                    <span className="label">{t("card.roomLabel")}</span>
-                    <span className="value">
-                      {t("card.roomUnit", { room: roomNumber.replace(/호$/, "") })}{" "}
-                      {bedNumber ? `(${bedNumber})` : ""}
-                    </span>
-                  </HistoryItem>
-                )}
-              </HistorySummaryDetail>
-            </HistorySummaryBox>
+                </InfoRow>
+              )}
+            </InfoListSection>
+          )}
 
-            <ButtonGroupColumn>
-              <CapsuleButton
-                variant="primary"
-                fullWidth
-                onClick={() => {
-                  mixpanelTrack.dormitoryCardEntryClicked("만료사생증_갱신하기");
-                  setIsForceOnboarding(true);
-                }}
-              >
-                {t("card.renewBtn")}
-              </CapsuleButton>
-
-              <CapsuleButton
-                variant="secondary"
-                fullWidth
-                disabled={isRefreshing}
-                onClick={handleRefresh}
-              >
-                <RefreshIconWrapper $isSpinning={isRefreshing}>
-                  <RotateCw size={16} />
-                </RefreshIconWrapper>
-                <span>{isRefreshing ? t("card.syncingBtn") : t("card.refreshButton")}</span>
-              </CapsuleButton>
-
-              <CapsuleButton
-                variant="secondary"
-                fullWidth
-                onClick={() => {
-                  mixpanelTrack.dormitoryCardNonResidentHomeClicked();
-                  navigate(PATHS.HOME);
-                }}
-              >
-                {t("card.homeBtn")}
-              </CapsuleButton>
-            </ButtonGroupColumn>
-          </NonResidentCard>
-
-          <FootnoteNotice>{t("card.expiredFootnote")}</FootnoteNotice>
-        </NonResidentWrapper>
+          <StatusBottomAction>
+            <CapsuleButton
+              variant="primary"
+              fullWidth
+              onClick={() => {
+                mixpanelTrack.dormitoryCardEntryClicked("만료사생증_갱신하기");
+                setIsForceOnboarding(true);
+              }}
+            >
+              {t("card.renewBtn")}
+            </CapsuleButton>
+          </StatusBottomAction>
+        </StatusScreenContainer>
       </PageContainer>
     );
   }
@@ -1061,114 +1057,79 @@ export default function MobileDormitoryCardPage() {
     const translateDorm = (k: string, o?: Record<string, unknown>) =>
       (o ? t(k.replace(/^dormitory:/, ""), o) : t(k.replace(/^dormitory:/, ""))) as string;
     const reasonDetail = resolveNonResidentReasonDetail(residentEvaluation, translateDorm);
+    const hasHistoryMeta = Boolean(
+      lastHistory?.year || lastHistory?.dormitoryType || lastHistory?.checkOutDate,
+    );
 
     return (
       <PageContainer as="main" $isScrollable>
-        <NonResidentWrapper>
-          <NonResidentCard as="section">
-            <NonResidentTitle>{reasonDetail.title}</NonResidentTitle>
-            <NonResidentDesc>{reasonDetail.description}</NonResidentDesc>
+        <StatusScreenContainer>
+          <StatusHeader>
+            <HistoryStatusBadge $status={reasonDetail.badgeStatus}>
+              {reasonDetail.badgeLabel}
+            </HistoryStatusBadge>
+            <StatusTitle>{reasonDetail.title}</StatusTitle>
+            <StatusDesc>{reasonDetail.description}</StatusDesc>
+          </StatusHeader>
 
-            <HistorySummaryBox>
-              <HistorySummaryHeader>
-                <HistorySummaryTitle>{t("card.portalCheckedTitle")}</HistorySummaryTitle>
-                <HistoryStatusBadge $status={reasonDetail.badgeStatus}>
-                  {reasonDetail.badgeLabel}
-                </HistoryStatusBadge>
-              </HistorySummaryHeader>
-              <HistorySummaryDetail>
-                <HistoryItem>
-                  <span className="label">{t("card.reasonLabel")}</span>
-                  <span className="value">{reasonDetail.statusSummary}</span>
-                </HistoryItem>
-                {lastHistory?.year && (
-                  <HistoryItem>
-                    <span className="label">{t("card.recentTermLabel")}</span>
-                    <span className="value">
-                      {t("card.yearSuffix", { year: lastHistory.year })}{" "}
-                      {formatSemesterTerm(lastHistory.term, translateDorm)}
-                    </span>
-                  </HistoryItem>
-                )}
-                {lastHistory?.dormitoryType && (
-                  <HistoryItem>
-                    <span className="label">{t("card.dormitory")}</span>
-                    <DormitoryBadge
-                      dormType={mapDormitoryType(lastHistory.dormitoryType)}
-                      variant="subtle"
-                      size="sm"
-                    />
-                  </HistoryItem>
-                )}
-                {lastHistory?.checkOutDate && (
-                  <HistoryItem>
-                    <span className="label">{t("card.checkOutDateLabel")}</span>
-                    <span className="value">{lastHistory.checkOutDate}</span>
-                  </HistoryItem>
-                )}
-              </HistorySummaryDetail>
-            </HistorySummaryBox>
+          {hasHistoryMeta && (
+            <InfoListSection as="section" aria-label={t("card.portalCheckedTitle")}>
+              {lastHistory?.year && (
+                <InfoRow>
+                  <span className="label">{t("card.recentTermLabel")}</span>
+                  <span className="value">
+                    {t("card.yearSuffix", { year: lastHistory.year })}{" "}
+                    {formatSemesterTerm(lastHistory.term, translateDorm)}
+                  </span>
+                </InfoRow>
+              )}
+              {lastHistory?.dormitoryType && (
+                <InfoRow>
+                  <span className="label">{t("card.dormitory")}</span>
+                  <DormitoryBadge
+                    dormType={mapDormitoryType(lastHistory.dormitoryType)}
+                    variant="subtle"
+                    size="sm"
+                  />
+                </InfoRow>
+              )}
+              {lastHistory?.checkOutDate && (
+                <InfoRow>
+                  <span className="label">{t("card.checkOutDateLabel")}</span>
+                  <span className="value">{lastHistory.checkOutDate}</span>
+                </InfoRow>
+              )}
+            </InfoListSection>
+          )}
 
-            <ActionGuideBox>
-              <GuideStep>
-                <StepBadge>1</StepBadge>
-                <StepText>{t("card.guideStep1")}</StepText>
-              </GuideStep>
-              <GuideStep>
-                <StepBadge>2</StepBadge>
-                <StepText>
-                  {t("card.guideStep2Prefix")}
-                  <InquiryLink
-                    href="https://forms.gle/PGkiDutmmT8gzddF7"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {t("card.guideStep2Link")}
-                  </InquiryLink>
-                  {t("card.guideStep2Suffix")}
-                </StepText>
-              </GuideStep>
-            </ActionGuideBox>
-
-            <ButtonGroupColumn>
-              <CapsuleButton
-                variant="primary"
-                fullWidth
-                onClick={() => {
-                  mixpanelTrack.dormitoryCardEntryClicked("비사생_다시발급하기");
-                  setIsForceOnboarding(true);
-                }}
+          <GuideList>
+            <GuideText>{t("card.guideStep1")}</GuideText>
+            <GuideText>
+              {t("card.guideStep2Prefix")}
+              <InquiryLink
+                href="https://forms.gle/PGkiDutmmT8gzddF7"
+                target="_blank"
+                rel="noreferrer"
               >
-                {t("card.reissueBtn")}
-              </CapsuleButton>
+                {t("card.guideStep2Link")}
+              </InquiryLink>
+              {t("card.guideStep2Suffix")}
+            </GuideText>
+          </GuideList>
 
-              <CapsuleButton
-                variant="secondary"
-                fullWidth
-                disabled={isRefreshing}
-                onClick={handleRefresh}
-              >
-                <RefreshIconWrapper $isSpinning={isRefreshing}>
-                  <RotateCw size={16} />
-                </RefreshIconWrapper>
-                <span>{isRefreshing ? t("card.syncingBtn") : t("card.refreshButton")}</span>
-              </CapsuleButton>
-
-              <CapsuleButton
-                variant="secondary"
-                fullWidth
-                onClick={() => {
-                  mixpanelTrack.dormitoryCardNonResidentHomeClicked();
-                  navigate(PATHS.HOME);
-                }}
-              >
-                {t("card.homeBtn")}
-              </CapsuleButton>
-            </ButtonGroupColumn>
-          </NonResidentCard>
-
-          <FootnoteNotice>{t("card.nonResidentFootnote")}</FootnoteNotice>
-        </NonResidentWrapper>
+          <StatusBottomAction>
+            <CapsuleButton
+              variant="primary"
+              fullWidth
+              onClick={() => {
+                mixpanelTrack.dormitoryCardEntryClicked("비사생_다시발급하기");
+                setIsForceOnboarding(true);
+              }}
+            >
+              {t("card.reissueBtn")}
+            </CapsuleButton>
+          </StatusBottomAction>
+        </StatusScreenContainer>
       </PageContainer>
     );
   }
@@ -1198,7 +1159,7 @@ export default function MobileDormitoryCardPage() {
         />
         <SyncInfoBar>
           <SyncTimeWrapper>
-            <Clock size={12} color="var(--content-tertiary, #8B95A1)" />
+            <Clock size={12} color="var(--text-tertiary)" />
             <span>
               {t("card.lastSyncPrefix", {
                 time: lastSyncTimeText || t("card.checkingSync"),
@@ -1218,6 +1179,10 @@ export default function MobileDormitoryCardPage() {
       </CardWrapper>
 
       <PortalSyncProgressModal isOpen={isRefreshing} />
+
+      {refreshError && (
+        <RefreshErrorBar role="alert">{refreshError}</RefreshErrorBar>
+      )}
 
       {isCurrentlyResident &&
         dormInfo?.pledge &&
@@ -1242,7 +1207,7 @@ export default function MobileDormitoryCardPage() {
           }}
         >
           <span>{t("card.viewStudentInfoBtn")}</span>
-          <ChevronRight size={18} color="var(--interactive-primary, #3182F6)" />
+          <ChevronRight size={18} color="var(--interactive-primary)" />
         </DormitoryInfoButton>
       </BottomButtonWrapper>
     </PageContainer>
@@ -1258,16 +1223,33 @@ const spinKeyframes = keyframes`
   }
 `;
 
+const RefreshErrorBar = styled.div`
+  width: 100%;
+  max-width: 400px;
+  margin: 10px auto 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-error);
+  border: 1px solid var(--border-error-subtle);
+  color: var(--text-error);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  word-break: keep-all;
+  box-sizing: border-box;
+`;
+
 const PledgeNoticeBar = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  max-width: 360px;
-  margin-top: 10px;
+  max-width: 400px;
+  margin: 10px auto 0;
   padding: 10px 14px;
-  background: rgba(255, 146, 0, 0.12);
+  background: var(--bg-warn);
+  border: 1px solid var(--border-warn);
   border-radius: 14px;
   box-sizing: border-box;
 `;
@@ -1275,17 +1257,18 @@ const PledgeNoticeBar = styled.div`
 const PledgeNoticeText = styled.span`
   font-size: 13px;
   font-weight: 600;
-  color: #9e5300;
+  color: var(--yellow-700);
   word-break: keep-all;
 `;
 
 const PledgeActionButton = styled.button`
   flex-shrink: 0;
+  min-height: 34px;
   padding: 6px 12px;
   border: none;
   border-radius: 999px;
-  background: var(--interactive-primary, #3182f6);
-  color: #ffffff;
+  background: var(--interactive-primary);
+  color: var(--text-inverse);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -1296,10 +1279,10 @@ const SyncInfoBar = styled.div`
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 360px;
+  max-width: 400px;
   margin-top: 10px;
-  padding: 6px 12px;
-  background: var(--surface-secondary, #f2f4f6);
+  padding: 6px 10px 6px 14px;
+  background: var(--bg-muted);
   border-radius: 14px;
   box-sizing: border-box;
 `;
@@ -1310,34 +1293,35 @@ const SyncTimeWrapper = styled.div`
   gap: 5px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--content-secondary, #4e5968);
-  letter-spacing: -0.2px;
+  color: var(--text-secondary);
 `;
 
 const SyncInlineButton = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid var(--border-subtle, #e5e8eb);
-  background: var(--surface-primary, #ffffff);
-  color: var(--interactive-primary, #3182f6);
-  font-size: 11px;
+  min-height: 36px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-base);
+  color: var(--text-brand);
+  font-size: 12px;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 6px 12px;
   border-radius: 10px;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: all 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 
   &:hover {
-    background: #ffffff;
-    filter: brightness(0.98);
+    background: var(--bg-subtle);
   }
 
   &:active {
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
 
   &:disabled {
@@ -1351,8 +1335,8 @@ const SyncInlineButton = styled.button`
 `;
 
 const PreviewBadge = styled.div`
-  background: var(--surface-secondary, #F2F4F6);
-  color: var(--content-secondary, #4E5968);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 600;
   padding: 4px 10px;
@@ -1366,22 +1350,16 @@ const PageContainer = styled.div<{ $isScrollable?: boolean }>`
   width: 100%;
   max-width: 440px;
   flex: 1;
-  height: 100%;
-  max-height: ${(props) =>
-    props.$isScrollable
-      ? "none"
-      : "calc(100dvh - 70px - var(--safe-area-top, 0px) - var(--safe-area-bottom, 0px))"};
+  min-height: calc(100dvh - 70px - var(--safe-area-top, 0px));
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding: 8px ${MOBILE_PAGE_GUTTER} calc(12px + var(--safe-area-bottom, 0px));
+  padding: 8px ${MOBILE_PAGE_GUTTER} calc(16px + var(--safe-area-bottom, 0px));
   box-sizing: border-box;
-  overflow-y: ${(props) => (props.$isScrollable ? "auto" : "hidden")};
+  overflow-y: auto;
   overflow-x: hidden;
-  min-height: 0;
 
   @media (min-width: 768px) {
-    max-height: none;
     min-height: 600px;
     padding: 20px 0 calc(20px + var(--safe-area-bottom, 0px));
   }
@@ -1389,18 +1367,20 @@ const PageContainer = styled.div<{ $isScrollable?: boolean }>`
 
 const CardWrapper = styled.section`
   width: 100%;
-  height: 100%;
+  max-width: 400px;
+  margin: 0 auto;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 0;
-  overflow: hidden;
 `;
 
 const BottomButtonWrapper = styled.div`
   width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
   padding-top: 10px;
   flex-shrink: 0;
 `;
@@ -1408,8 +1388,8 @@ const BottomButtonWrapper = styled.div`
 const DormitoryInfoButton = styled.button`
   width: 100%;
   height: 52px;
-  background: #ffffff;
-  border: 1px solid #e5e8eb;
+  background: var(--bg-base);
+  border: 1px solid var(--border-default);
   border-radius: 16px;
   display: flex;
   align-items: center;
@@ -1417,147 +1397,126 @@ const DormitoryInfoButton = styled.button`
   padding: 0 18px;
   font-size: 15px;
   font-weight: 700;
-  color: #191f28;
+  color: var(--text-primary);
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
-    background: #f9fafb;
+    background: var(--bg-subtle);
   }
 
   &:active {
     transform: scale(0.99);
-    background: #f2f4f6;
+    background: var(--bg-muted);
   }
 `;
 
-const NonResidentWrapper = styled.div`
+const StatusScreenContainer = styled.div`
   width: 100%;
-  max-width: 420px;
-  margin: auto auto;
+  max-width: 400px;
+  flex: 1;
+  margin: 0 auto;
+  padding-top: 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 0 24px;
   box-sizing: border-box;
 `;
 
-const NonResidentCard = styled.div`
-  width: 100%;
-  background: var(--bg-base, #ffffff);
-  border: 1px solid var(--border-default, #e5e8eb);
-  border-radius: var(--radius-xl, 24px);
-  padding: 36px 24px 28px;
-  box-sizing: border-box;
-  text-align: center;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-`;
-
-
-
-const NonResidentTitle = styled.h2`
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary, #191f28);
-  margin: 0 0 8px;
-  line-height: 1.4;
-  letter-spacing: -0.3px;
-`;
-
-const NonResidentDesc = styled.p`
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--text-secondary, #4e5968);
-  margin: 0 0 24px;
-  line-height: 1.5;
-  word-break: keep-all;
-`;
-
-const HistorySummaryBox = styled.div`
-  background: var(--bg-muted, #f2f4f6);
-  border-radius: 16px;
-  padding: 16px 18px;
-  margin-bottom: 24px;
-  text-align: left;
-`;
-
-const HistorySummaryHeader = styled.div`
+const StatusHeader = styled.header`
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-`;
-
-const HistorySummaryTitle = styled.span`
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary, #4e5968);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 28px;
 `;
 
 const HistoryStatusBadge = styled.span<{ $status?: string }>`
   font-size: 12px;
   font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
   background-color: ${(props) =>
     props.$status === "01"
-      ? "var(--brand-subtle, #e8f3ff)"
+      ? "var(--bg-brand)"
       : props.$status === "02"
-      ? "#fee8e8"
-      : "#e5e8eb"};
+      ? "var(--bg-error)"
+      : "var(--bg-muted)"};
   color: ${(props) =>
     props.$status === "01"
-      ? "var(--brand-primary, #3182f6)"
+      ? "var(--text-brand)"
       : props.$status === "02"
-      ? "var(--status-error, #f04452)"
-      : "#4e5968"};
+      ? "var(--text-error)"
+      : "var(--text-secondary)"};
 `;
 
-const ActionGuideBox = styled.div`
+const StatusTitle = styled.h1`
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.35;
+  letter-spacing: -0.3px;
+  word-break: keep-all;
+`;
+
+const StatusDesc = styled.p`
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.55;
+  word-break: keep-all;
+`;
+
+const InfoListSection = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-divider, #e5e8eb);
-  border-radius: 16px;
-  padding: 16px 18px;
-  margin-bottom: 24px;
-  text-align: left;
+  padding: 16px 0;
+  border-top: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default);
+  margin-bottom: 20px;
 `;
 
-const GuideStep = styled.div`
+const InfoRow = styled.div`
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-`;
-
-const StepBadge = styled.span`
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--brand-subtle, #e8f3ff);
-  color: var(--brand-primary, #3182f6);
-  font-size: 11px;
-  font-weight: 700;
-  flex-shrink: 0;
-  margin-top: 1px;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+
+  .label {
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+  }
+
+  .value {
+    color: var(--text-primary);
+    font-weight: 600;
+    text-align: right;
+    word-break: keep-all;
+  }
 `;
 
-const StepText = styled.p`
+const GuideList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-default);
+`;
+
+const GuideText = styled.p`
   margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-secondary, #4e5968);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
   word-break: keep-all;
 `;
 
 const InquiryLink = styled.a`
-  color: var(--brand-primary, #3182f6);
+  color: var(--text-brand);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -1568,61 +1527,9 @@ const InquiryLink = styled.a`
   }
 `;
 
-const HistorySummaryDetail = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const HistoryItem = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-
-  .label {
-    color: var(--text-tertiary, #8b95a1);
-  }
-
-  .value {
-    color: var(--text-primary, #191f28);
-    font-weight: 600;
-  }
-`;
-
-const ButtonGroupColumn = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+const StatusBottomAction = styled.div`
+  margin-top: auto;
+  padding-top: 24px;
   width: 100%;
-`;
-
-const FootnoteNotice = styled.p`
-  font-size: 13px;
-  color: var(--text-tertiary, #8b95a1);
-  margin: 16px 0 0;
-  text-align: center;
-  line-height: 1.5;
-  word-break: keep-all;
-`;
-
-const spinAnimation = keyframes`
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-`;
-
-const RefreshIconWrapper = styled.span<{ $isSpinning?: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 6px;
-
-  svg {
-    animation: ${(props) => (props.$isSpinning ? spinAnimation : "none")} 1s linear infinite;
-  }
 `;
 

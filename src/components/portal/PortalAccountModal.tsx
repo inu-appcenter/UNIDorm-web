@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import styled from "styled-components";
-import { X, ShieldCheck, Lock, User } from "lucide-react";
+import { X, Lock, User } from "lucide-react";
 import { savePortalAccount, isPortalAgentAvailable } from "@/apis/mobileAgentBridge";
 import CapsuleButton from "@/components/common/CapsuleButton";
 
@@ -17,7 +17,7 @@ export const PortalAccountModal: React.FC<Props> = ({
   onClose,
   onSuccess,
 }) => {
-  const { t } = useTranslation("dormitory");
+  const { t } = useTranslation(["dormitory", "common"]);
   const [studentId, setStudentId] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -73,13 +73,16 @@ export const PortalAccountModal: React.FC<Props> = ({
       <ModalContainer onClick={(e) => e.stopPropagation()}>
         <Header>
           <Title>{t("portalSync.accountModalTitle")}</Title>
-          <CloseButton onClick={onClose} type="button">
+          <CloseButton
+            onClick={onClose}
+            type="button"
+            aria-label={t("common:actions.close")}
+          >
             <X size={20} color="var(--text-tertiary)" />
           </CloseButton>
         </Header>
 
         <SecurityNotice>
-          <ShieldCheck size={18} color="var(--text-success)" />
           <SecurityNoticeText>
             <Trans
               i18nKey="portalSync.accountModalNotice"
@@ -146,7 +149,7 @@ const Overlay = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
+  z-index: 20000;
   padding: 20px;
 `;
 
@@ -179,26 +182,28 @@ const CloseButton = styled.button`
   background: none;
   border: none;
   cursor: pointer;
-  padding: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px -10px -10px 0;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
 `;
 
 const SecurityNotice = styled.div`
-  background: rgb(232, 248, 240);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
   border-radius: 12px;
   padding: 10px 12px;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
 `;
 
 const SecurityNoticeText = styled.p`
-  font-size: 11.5px;
-  color: var(--text-success);
-  line-height: 1.45;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
   margin: 0;
+  word-break: keep-all;
 `;
 
 const Form = styled.form`

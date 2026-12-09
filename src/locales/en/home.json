@@ -90,18 +90,20 @@
   },
   "migrationConfirm": "Link your freshman temporary account with your INU portal account now.\nUnlinked temporary accounts will be deleted soon.",
   "dormCardButton": {
-    "subtitleDefault": "Enter the dorm with your phone",
-    "titleDefault": "Dorm ID",
+    "subtitleDefault": "Resident verification for events",
+    "titleDefault": "Mobile Dorm ID",
     "actionOpen": "Open",
     "subtitleExpired": "Term expired",
     "titleRenew": "Renew Dorm ID for new term",
     "actionRenew": "Renew",
     "subtitleResident": "Dormitory Resident",
-    "titleResidentNamed": "Dorm ID · {{name}}",
-    "titleResidentDefault": "Enter with Dorm ID",
+    "titleResidentNamed": "{{name}}'s Mobile Dorm ID",
+    "titleResidentDefault": "View Mobile Dorm ID",
     "actionEnter": "Open",
     "titleIssue": "Get Mobile Dorm ID",
-    "actionIssue": "Issue"
+    "actionIssue": "Issue",
+    "quickCard": "Mobile Dorm ID",
+    "quickInfo": "Resident Info"
   },
   "aiChatButton": {
     "openAria": "Open AI Chatbot",

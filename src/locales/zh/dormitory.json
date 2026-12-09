@@ -288,8 +288,8 @@
     "dormNames": {
       "1": "第1宿舍",
       "2": "第2宿舍",
-      "2_btl": "第2宿舍(BTL)",
       "3": "第3宿舍",
+      "2_btl": "第2宿舍(BTL)",
       "3_btl": "第3宿舍(BTL)"
     },
     "semesters": {
@@ -316,7 +316,7 @@
     "checkOutDateLabel": "退宿日期",
     "guideStep1": "请先在学校门户(ERP)住宿信息查询中确认本学期房间分配及入住状态是否正常。",
     "guideStep2Prefix": "如果门户显示正常入住但无法签发住宿证，请通过",
-    "guideStep2Link": "我的页面 1:1 咨询",
+    "guideStep2Link": "1:1 咨询",
     "guideStep2Suffix": "联系 UNIDorm 团队。",
     "reissueBtn": "重新签发住宿证",
     "nonResidentFootnote": "如刚完成入住或更换了房间，请点击[重新签发住宿证]或[刷新]查看最新信息。",
@@ -325,9 +325,11 @@
     "checkingSync": "确认中...",
     "refreshAriaLabel": "刷新住宿证信息",
     "syncingShort": "同步中...",
+    "refreshFailed": "无法刷新宿舍证信息，请稍后再试。",
+    "refreshUnlinked": "未找到已绑定的门户账号，请先绑定门户账号。",
     "pledgeNotice": "尚未提交入住承诺书",
     "pledgeSubmitShort": "去提交",
-    "viewStudentInfoBtn": "住宿信息查询(学生)",
+    "viewStudentInfoBtn": "查看住宿信息与奖惩分",
     "nonResident": {
       "prevTerm": "上一学期",
       "pastBadge": "往期住宿",
@@ -359,7 +361,7 @@
     "doNotClose": "完成前请勿<strong>离开页面或关闭应用</strong>",
     "secureChannel": "正在与仁川大学门户进行安全端到端通信",
     "accountModalTitle": "一次性绑定门户账号",
-    "accountModalNotice": "<strong>请放心！</strong> 仁川大门户、LMS 与图书馆使用相同的学号/密码。只需登记一次即可加密保存在设备安全区（KeyStore），并自动同步学籍、作业与图书馆座位。",
+    "accountModalNotice": "登记一次仁川大学门户学号和密码后，将仅加密保存在本设备安全区（KeyStore），用于电子宿舍证与住宿信息查询。",
     "studentIdLabel": "门户学号",
     "studentIdPlaceholder": "例：202600000",
     "passwordLabel": "门户密码",
@@ -405,8 +407,14 @@
       "pledge": "入住承诺书",
       "apply": "申请",
       "payment": "缴费/退款",
-      "academic": "学籍信息"
+      "academic": "学籍信息",
+      "address": "地址",
+      "detailAddress": "详细地址",
+      "guardianPhone": "监护人电话"
     },
+    "phoneLabel": "联系电话",
+    "emailLabel": "邮箱",
+    "zipCodeLabel": "邮编",
     "refresh": "刷新",
     "empty": "暂无记录。",
     "pageDescription": "查询生活院住宿信息、奖惩分、入退宿及水电费等明细。",
@@ -479,7 +487,18 @@
     "rawDataTitle": "原始数据 ({{count}}个字段)",
     "emptyVal": "(空)",
     "charCountTitle": "总数据: {{count}}字符",
-    "fetchingModalTitle": "正在获取住宿信息"
+    "fetchingModalTitle": "正在获取住宿信息",
+    "syncFresh": "最新信息",
+    "syncStale": "建议刷新",
+    "syncEmpty": "尚未获取住宿信息",
+    "fetchNow": "从门户获取",
+    "refreshRecommendedBtn": "刷新最新信息",
+    "emptyStateTitle": "尚未获取住宿信息",
+    "emptyStateDesc": "点击下方按钮从学校门户获取本学期住宿信息与奖惩分。",
+    "showDetailInfo": "展开联系与地址",
+    "hideDetailInfo": "收起联系与地址",
+    "copyAccount": "复制",
+    "copiedAccount": "已复制"
   },
   "pledge": {
     "emptyTitle": "暂无入住承诺书记录",

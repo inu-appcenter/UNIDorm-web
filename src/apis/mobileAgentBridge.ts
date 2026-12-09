@@ -131,163 +131,35 @@ declare global {
   }
 }
 
-const EXTENSION_BRIDGE_CHANNEL = 'unidorm-portal-agent';
+import {
+  createWebBridgeClient,
+  isMobileAppEnvironment,
+  isExtensionAgentEnvironment,
+  isLocalActionRunnerAvailable,
+} from '@inu-appcenter/inu-action-core/web';
 
-/**
- * 모바일 앱(React Native) 웹뷰 환경인지 확인
- */
-export function isMobileAppEnvironment(): boolean {
-  return typeof window !== 'undefined' && Boolean(window.ReactNativeWebView);
-}
+export const isPortalAgentAvailable = isLocalActionRunnerAvailable;
 
-/**
- * PC 브라우저에 UNIDorm 포털 연동 Chrome Extension이 설치·활성화되어 있는지 확인
- */
-export function isExtensionAgentEnvironment(): boolean {
-  return (
-    typeof document !== 'undefined' &&
-    document.documentElement?.dataset?.unidormExtension === '1'
-  );
-}
+export {
+  isMobileAppEnvironment,
+  isExtensionAgentEnvironment,
+};
 
-/**
- * 로컬 포털 에이전트(모바일 앱 웹뷰 또는 PC Chrome 확장)를 사용할 수 있는지 확인
- */
-export function isPortalAgentAvailable(): boolean {
-  return isMobileAppEnvironment() || isExtensionAgentEnvironment();
-}
+const unidormWebBridge = createWebBridgeClient({
+  unavailableMessage:
+    '유니돔 모바일 앱 또는 PC 크롬 확장(인천대 서비스 연동 도우미) 환경에서만 학교 시스템 직접 연동이 가능합니다.',
+  nativeEventNames: ['unidormAgentResult', 'intipAgentResult'],
+  onError: (info) => {
+    mixpanelTrack.nativeBridgeError(info);
+  },
+});
 
-/**
- * 로컬 에이전트 브릿지(모바일 네이티브 웹뷰 또는 Chrome Extension)로 액션 요청을 전송하고 응답을 기다리는 헬퍼
- */
-function sendBridgeAction<T = any>(type: string, payload?: any, timeoutMs = 15000): Promise<AgentActionResult<T>> {
-  return new Promise((resolve) => {
-    const useMobileApp = isMobileAppEnvironment();
-    const useExtension = !useMobileApp && isExtensionAgentEnvironment();
-
-    if (!useMobileApp && !useExtension) {
-      resolve({
-        success: false,
-        errorCode: 'NOT_IN_MOBILE_APP',
-        errorMessage: '유니돔 모바일 앱 또는 PC 크롬 확장 환경에서만 학교 시스템 직접 연동이 가능합니다.',
-      });
-      return;
-    }
-
-    const expectedResultType = `${type}Result`;
-    const requestId = `req_${type}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-    let timer: ReturnType<typeof setTimeout>;
-
-    const resolveFromDetail = (detail: any) => {
-      console.log(`[Bridge Action] Received response for ${type} (reqId: ${requestId}):`, detail);
-      clearTimeout(timer);
-      removeListeners();
-      const resolvedData = detail.data?.data !== undefined ? detail.data.data : detail.data;
-      const resolvedErrorCode = detail.errorCode || detail.data?.errorCode;
-      const resolvedErrorMessage = detail.errorMessage || detail.data?.errorMessage;
-
-      if (!detail.success || resolvedErrorCode) {
-        mixpanelTrack.nativeBridgeError({
-          actionType: type,
-          errorCode: String(resolvedErrorCode || "BRIDGE_ACTION_FAILED"),
-          errorMessage: String(resolvedErrorMessage || "브릿지 액션 실패"),
-        });
-      }
-
-      resolve({
-        success: Boolean(detail.success),
-        data: resolvedData,
-        errorCode: resolvedErrorCode,
-        errorMessage: resolvedErrorMessage,
-      });
-    };
-
-    const nativeHandler = (event: Event) => {
-      const customEvent = event as CustomEvent;
-      const detail = customEvent.detail;
-      if (!detail) return;
-
-      // detail에 requestId가 있으면 requestId로 매칭, 없으면(하위 호환) type으로 매칭
-      const isMatch = detail.requestId ? detail.requestId === requestId : detail.type === expectedResultType;
-      if (!isMatch) return;
-
-      resolveFromDetail(detail);
-    };
-
-    const extensionHandler = (event: MessageEvent) => {
-      if (event.source !== window || event.origin !== window.location.origin) return;
-      const data = event.data;
-      if (
-        !data ||
-        typeof data !== 'object' ||
-        data.channel !== EXTENSION_BRIDGE_CHANNEL ||
-        data.direction !== 'ext-to-web'
-      ) {
-        return;
-      }
-
-      const isMatch = data.requestId ? data.requestId === requestId : data.type === expectedResultType;
-      if (!isMatch) return;
-
-      resolveFromDetail(data);
-    };
-
-    // 이미 설치된 구버전 앱은 intipAgentResult로만 보낸다. 새 앱은 두 이름으로 모두
-    // 보내지만 첫 수신에서 리스너를 모두 떼므로 한 번만 처리된다.
-    const removeListeners = () => {
-      if (useMobileApp) {
-        window.removeEventListener('unidormAgentResult', nativeHandler);
-        window.removeEventListener('intipAgentResult', nativeHandler);
-      } else {
-        window.removeEventListener('message', extensionHandler);
-      }
-    };
-
-    if (useMobileApp) {
-      window.addEventListener('unidormAgentResult', nativeHandler);
-      window.addEventListener('intipAgentResult', nativeHandler);
-    } else {
-      window.addEventListener('message', extensionHandler);
-    }
-
-    timer = setTimeout(() => {
-      console.warn(`[Bridge Action] Request timed out for ${type} (reqId: ${requestId}, ${timeoutMs}ms)`);
-      removeListeners();
-      mixpanelTrack.nativeBridgeError({
-        actionType: type,
-        errorCode: 'TIMEOUT',
-        errorMessage: `요청 시간이 초과되었습니다 (${timeoutMs}ms)`,
-      });
-      resolve({
-        success: false,
-        errorCode: 'TIMEOUT',
-        errorMessage: '요청 시간이 초과되었습니다.',
-      });
-    }, timeoutMs);
-
-    if (useMobileApp) {
-      console.log(`[Bridge Action] Sending ${type} (reqId: ${requestId}) to React Native`);
-      window.ReactNativeWebView?.postMessage(
-        JSON.stringify({
-          type,
-          requestId,
-          payload,
-        })
-      );
-    } else {
-      console.log(`[Bridge Action] Sending ${type} (reqId: ${requestId}) to Chrome Extension`);
-      window.postMessage(
-        {
-          channel: EXTENSION_BRIDGE_CHANNEL,
-          direction: 'web-to-ext',
-          type,
-          requestId,
-          payload,
-        },
-        window.location.origin
-      );
-    }
-  });
+function sendBridgeAction<T = any>(
+  type: string,
+  payload?: any,
+  timeoutMs = 15000
+): Promise<AgentActionResult<T>> {
+  return unidormWebBridge.sendAction<T>(type, payload, timeoutMs);
 }
 
 /**
@@ -475,13 +347,58 @@ export async function fetchStudentTimetableFromApp(params?: {
 }
 
 /**
+ * 파싱된 사생 정보가 실제로 유효한 학생/사생 데이터를 포함하는지 판별합니다.
+ * 배치 요청이 전부 빈 문자열로 돌아온 경우(EMPTY_ERP_RESPONSE)를 구분하기 위해 사용합니다.
+ */
+export function hasValidDormitorySyncData(
+  info: DormitoryStudentInfo | null | undefined
+): boolean {
+  return Boolean(
+    info &&
+      (info.hasData ||
+        info.studentId ||
+        info.studentName ||
+        info.profile?.studentId ||
+        info.profile?.name ||
+        (info.rawFields && Object.keys(info.rawFields).length > 0))
+  );
+}
+
+function extractErpBatchErrorMessage(rawPayload: unknown): string | null {
+  const candidates: string[] = [];
+  if (typeof rawPayload === "string") {
+    candidates.push(rawPayload);
+  } else if (rawPayload && typeof rawPayload === "object") {
+    for (const val of Object.values(rawPayload as Record<string, unknown>)) {
+      if (typeof val === "string" && val.trim()) {
+        candidates.push(val);
+      }
+    }
+  }
+
+  for (const raw of candidates) {
+    if (raw.includes("파라미터 변경이 시도")) {
+      return "ERP 세션이 만료되었거나 파라미터 오류가 발생했습니다. 잠시 후 다시 시도해주세요.";
+    }
+    if (raw.includes("ErrorCode")) {
+      const tx = parseSsvTransactionResult(raw);
+      if (!tx.ok && tx.errorMessage) {
+        return tx.errorMessage;
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
  * 모바일 앱 백그라운드 브릿지를 통해 포털 ERP에서 생활원 사생정보조회(학생) 및 파싱
  * (부속행정 > 생활원 > 사생관리 > 사생정보조회)
  *
  * 타임아웃 방지 최적화:
- * - 35초 네이티브 제한을 초과하지 않도록 핵심 탭(메인, 주소, 상벌점, 입퇴사, 신청, 등록금, 학적)을 기본 고속 조회(Fast-Path)
+ * - 35초 네이티브 제한을 초과하지 않도록 핵심 탭(메인, 학적, 주소, 상벌점, 입퇴사, 신청, 등록금)만 기본 고속 조회(Fast-Path)
  * - 각 요청마다 Dataset:DS_COND를 명시하여 서버 풀스캔(Slow Query) 방지
- * - 무거운 서약서/공공요금은 includeHeavyTabs=true 또는 개별 조회 함수로 분리
+ * - 무거운 서약서/공공요금은 includeHeavyTabs=true 또는 개별 조회 함수(fetchDormitoryTabSpecificFromApp)로 분리
  */
 export async function fetchDormitoryStudentInfoFromApp(params?: {
   yy?: string;
@@ -566,20 +483,24 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
       pgmId: "P000886",
       body: dormCondBody,
     },
-    {
-      key: "tab07Utility",
-      url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab07.do",
-      menuId: "M001035",
-      pgmId: "P000886",
-      body: dormCondBody,
-    },
-    {
-      key: "tab07Pledge",
-      url: "/aff/dmty/Dmsm0120Ctr/findJoinPledgeData.do",
-      menuId: "M001035",
-      pgmId: "P000886",
-      body: dormCondBody,
-    },
+    ...(params?.includeHeavyTabs
+      ? [
+          {
+            key: "tab07Utility",
+            url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab07.do",
+            menuId: "M001035",
+            pgmId: "P000886",
+            body: dormCondBody,
+          },
+          {
+            key: "tab07Pledge",
+            url: "/aff/dmty/Dmsm0120Ctr/findJoinPledgeData.do",
+            menuId: "M001035",
+            pgmId: "P000886",
+            body: dormCondBody,
+          },
+        ]
+      : []),
   ];
 
   const instruction = {
@@ -617,6 +538,16 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
   try {
     const rawPayload = res.data;
     const parsed = parseDormitoryStudentInfo(rawPayload);
+    if (!hasValidDormitorySyncData(parsed)) {
+      const erpErrorMsg = extractErpBatchErrorMessage(rawPayload);
+      return {
+        success: false,
+        errorCode: "EMPTY_ERP_RESPONSE",
+        errorMessage:
+          erpErrorMsg ||
+          "포털 ERP에서 사생 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.",
+      };
+    }
     return {
       success: true,
       data: parsed,
@@ -714,6 +645,14 @@ export async function fetchDormitoryTabSpecificFromApp(
 
   try {
     const rawPayload = res.data;
+    const erpErrorMsg = extractErpBatchErrorMessage(rawPayload);
+    if (erpErrorMsg) {
+      return {
+        success: false,
+        errorCode: "ERP_ERROR",
+        errorMessage: erpErrorMsg,
+      };
+    }
     const parsed = parseDormitoryStudentInfo(rawPayload);
     return {
       success: true,
