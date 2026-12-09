@@ -347,13 +347,58 @@ export async function fetchStudentTimetableFromApp(params?: {
 }
 
 /**
+ * 파싱된 사생 정보가 실제로 유효한 학생/사생 데이터를 포함하는지 판별합니다.
+ * 배치 요청이 전부 빈 문자열로 돌아온 경우(EMPTY_ERP_RESPONSE)를 구분하기 위해 사용합니다.
+ */
+export function hasValidDormitorySyncData(
+  info: DormitoryStudentInfo | null | undefined
+): boolean {
+  return Boolean(
+    info &&
+      (info.hasData ||
+        info.studentId ||
+        info.studentName ||
+        info.profile?.studentId ||
+        info.profile?.name ||
+        (info.rawFields && Object.keys(info.rawFields).length > 0))
+  );
+}
+
+function extractErpBatchErrorMessage(rawPayload: unknown): string | null {
+  const candidates: string[] = [];
+  if (typeof rawPayload === "string") {
+    candidates.push(rawPayload);
+  } else if (rawPayload && typeof rawPayload === "object") {
+    for (const val of Object.values(rawPayload as Record<string, unknown>)) {
+      if (typeof val === "string" && val.trim()) {
+        candidates.push(val);
+      }
+    }
+  }
+
+  for (const raw of candidates) {
+    if (raw.includes("파라미터 변경이 시도")) {
+      return "ERP 세션이 만료되었거나 파라미터 오류가 발생했습니다. 잠시 후 다시 시도해주세요.";
+    }
+    if (raw.includes("ErrorCode")) {
+      const tx = parseSsvTransactionResult(raw);
+      if (!tx.ok && tx.errorMessage) {
+        return tx.errorMessage;
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
  * 모바일 앱 백그라운드 브릿지를 통해 포털 ERP에서 생활원 사생정보조회(학생) 및 파싱
  * (부속행정 > 생활원 > 사생관리 > 사생정보조회)
  *
  * 타임아웃 방지 최적화:
- * - 35초 네이티브 제한을 초과하지 않도록 핵심 탭(메인, 주소, 상벌점, 입퇴사, 신청, 등록금, 학적)을 기본 고속 조회(Fast-Path)
+ * - 35초 네이티브 제한을 초과하지 않도록 핵심 탭(메인, 학적, 주소, 상벌점, 입퇴사, 신청, 등록금)만 기본 고속 조회(Fast-Path)
  * - 각 요청마다 Dataset:DS_COND를 명시하여 서버 풀스캔(Slow Query) 방지
- * - 무거운 서약서/공공요금은 includeHeavyTabs=true 또는 개별 조회 함수로 분리
+ * - 무거운 서약서/공공요금은 includeHeavyTabs=true 또는 개별 조회 함수(fetchDormitoryTabSpecificFromApp)로 분리
  */
 export async function fetchDormitoryStudentInfoFromApp(params?: {
   yy?: string;
@@ -438,20 +483,24 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
       pgmId: "P000886",
       body: dormCondBody,
     },
-    {
-      key: "tab07Utility",
-      url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab07.do",
-      menuId: "M001035",
-      pgmId: "P000886",
-      body: dormCondBody,
-    },
-    {
-      key: "tab07Pledge",
-      url: "/aff/dmty/Dmsm0120Ctr/findJoinPledgeData.do",
-      menuId: "M001035",
-      pgmId: "P000886",
-      body: dormCondBody,
-    },
+    ...(params?.includeHeavyTabs
+      ? [
+          {
+            key: "tab07Utility",
+            url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab07.do",
+            menuId: "M001035",
+            pgmId: "P000886",
+            body: dormCondBody,
+          },
+          {
+            key: "tab07Pledge",
+            url: "/aff/dmty/Dmsm0120Ctr/findJoinPledgeData.do",
+            menuId: "M001035",
+            pgmId: "P000886",
+            body: dormCondBody,
+          },
+        ]
+      : []),
   ];
 
   const instruction = {
@@ -489,6 +538,16 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
   try {
     const rawPayload = res.data;
     const parsed = parseDormitoryStudentInfo(rawPayload);
+    if (!hasValidDormitorySyncData(parsed)) {
+      const erpErrorMsg = extractErpBatchErrorMessage(rawPayload);
+      return {
+        success: false,
+        errorCode: "EMPTY_ERP_RESPONSE",
+        errorMessage:
+          erpErrorMsg ||
+          "포털 ERP에서 사생 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.",
+      };
+    }
     return {
       success: true,
       data: parsed,
@@ -586,6 +645,14 @@ export async function fetchDormitoryTabSpecificFromApp(
 
   try {
     const rawPayload = res.data;
+    const erpErrorMsg = extractErpBatchErrorMessage(rawPayload);
+    if (erpErrorMsg) {
+      return {
+        success: false,
+        errorCode: "ERP_ERROR",
+        errorMessage: erpErrorMsg,
+      };
+    }
     const parsed = parseDormitoryStudentInfo(rawPayload);
     return {
       success: true,

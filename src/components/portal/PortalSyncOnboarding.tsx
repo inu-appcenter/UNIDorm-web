@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import {
@@ -20,6 +20,10 @@ import { openUnidormAppOrStore } from "@/utils/portalAppLauncher";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import CapsuleButton from "@/components/common/CapsuleButton";
 import PortalSyncProgressModal from "./PortalSyncProgressModal";
+import {
+  mergeAcademicDataIntoDormInfo,
+  resolveAcademicSupplementaryNeeds,
+} from "./portalSyncHelper";
 
 interface PortalSyncOnboardingProps {
   onSuccess: () => void;
@@ -42,6 +46,7 @@ export default function PortalSyncOnboarding({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadingMessage, setLoadingMessage] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
+  const isSyncingRef = useRef<boolean>(false);
 
   // 기기 키스토어 연동 상태 초기 확인
   const checkStatus = useCallback(async () => {
@@ -78,6 +83,9 @@ export default function PortalSyncOnboarding({
     targetStudentId: string,
     syncType: "saved_account" | "manual_input" = "saved_account",
   ) => {
+    if (isSyncingRef.current) return;
+    isSyncingRef.current = true;
+
     const startTime = Date.now();
     mixpanelTrack.dormitoryCardSyncStarted(syncType);
 
@@ -106,44 +114,49 @@ export default function PortalSyncOnboarding({
       let finalDormData = dormRes.data;
       let hasAttachedPhoto = false;
 
-      // 2. 사진이나 추가 학적이 필요한 경우 학적 정보도 동기화
-      setLoadingMessage(t("portalSync.checkingAcademic"));
-      try {
-        const academicRes = await fetchAcademicInfoFromApp(false);
-        if (academicRes.success && academicRes.data) {
-          await secureStorage.setItem("portal_student_info", academicRes.data);
-          const rf = academicRes.data.rawFields || {};
-          const photo =
-            (academicRes.data as { photoBase64?: string }).photoBase64 ||
-            rf.phtFile2 ||
-            rf.phtFile1 ||
-            rf.phtFile;
-
-          if (
-            photo &&
-            !finalDormData.photoBase64 &&
-            !finalDormData.profile?.photoBase64
-          ) {
-            hasAttachedPhoto = true;
-            finalDormData = {
-              ...finalDormData,
-              photoBase64: photo,
-              profile: finalDormData.profile
-                ? { ...finalDormData.profile, photoBase64: photo }
-                : finalDormData.profile,
-            };
+      // 2. 1단계 배치에 사진/학적 기본정보가 부족한 경우에만 캐시 확인 후 2차 학적 조회 실행
+      const initialNeeds = resolveAcademicSupplementaryNeeds(finalDormData);
+      if (initialNeeds.needsSupplementary) {
+        try {
+          const cachedAcademic = await secureStorage.getItem<unknown>("portal_student_info");
+          if (cachedAcademic && typeof cachedAcademic === "object") {
+            const cacheMerge = mergeAcademicDataIntoDormInfo(
+              finalDormData,
+              cachedAcademic as Record<string, unknown>
+            );
+            finalDormData = cacheMerge.merged;
+            hasAttachedPhoto = hasAttachedPhoto || cacheMerge.attachedPhoto;
           }
-        } else if (!academicRes.success) {
-          mixpanelTrack.dormitoryCardSyncFailed({
-            stage: "ACADEMIC_FETCH",
-            errorCode: academicRes.errorCode || "ACADEMIC_FETCH_WARNING",
-            errorMessage:
-              academicRes.errorMessage || t("portalSync.academicSkipped"),
-            durationMs: Date.now() - startTime,
-          });
+        } catch {
+          // 캐시 읽기 실패 시 네트워크 보강으로 진행
         }
-      } catch (acErr) {
-        console.warn("학적 추가 동기화 실패 (무시하고 계속)", acErr);
+      }
+
+      const afterCacheNeeds = resolveAcademicSupplementaryNeeds(finalDormData);
+      if (afterCacheNeeds.needsSupplementary) {
+        setLoadingMessage(t("portalSync.checkingAcademic"));
+        try {
+          const academicRes = await fetchAcademicInfoFromApp(false);
+          if (academicRes.success && academicRes.data) {
+            await secureStorage.setItem("portal_student_info", academicRes.data);
+            const liveMerge = mergeAcademicDataIntoDormInfo(
+              finalDormData,
+              academicRes.data
+            );
+            finalDormData = liveMerge.merged;
+            hasAttachedPhoto = hasAttachedPhoto || liveMerge.attachedPhoto;
+          } else if (!academicRes.success) {
+            mixpanelTrack.dormitoryCardSyncFailed({
+              stage: "ACADEMIC_FETCH",
+              errorCode: academicRes.errorCode || "ACADEMIC_FETCH_WARNING",
+              errorMessage:
+                academicRes.errorMessage || t("portalSync.academicSkipped"),
+              durationMs: Date.now() - startTime,
+            });
+          }
+        } catch (acErr) {
+          console.warn("학적 추가 동기화 실패 (무시하고 계속)", acErr);
+        }
       }
 
       // 3. 로컬 보안 스토리지에 저장
@@ -188,6 +201,7 @@ export default function PortalSyncOnboarding({
         err instanceof Error ? err.message : t("portalSync.genericError");
       setErrorMessage(msg);
     } finally {
+      isSyncingRef.current = false;
       setIsLoading(false);
       setLoadingMessage("");
     }
