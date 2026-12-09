@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   checkPortalAccountLinked,
+  fetchDormitoryStudentInfoFromApp,
   isExtensionAgentEnvironment,
   isMobileAppEnvironment,
   isPortalAgentAvailable,
@@ -267,5 +268,191 @@ describe("mobileAgentBridge transport routing", () => {
 
     expect(res.success).toBe(false);
     expect(res.errorCode).toBe("PLEDGE_VERIFY_FAILED");
+  });
+
+  it("omits heavy utility and pledge tabs by default in fetchDormitoryStudentInfoFromApp", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    let capturedKeys: string[] = [];
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as {
+          requestId?: string;
+          payload?: { instruction?: { request?: { batchRequests?: Array<{ key: string }> } } };
+        };
+        capturedKeys = (parsed.payload?.instruction?.request?.batchRequests || []).map((b) => b.key);
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: {
+                mainInfo: [
+                  "SSV:utf-8",
+                  "ErrorCode:int=0",
+                  "Dataset:DS_DMTY209",
+                  `_RowType_${US}stuno${US}korNm${US}dormGbn`,
+                  `N${US}202301234${US}김유니${US}02`,
+                ].join(RS),
+              },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(true);
+    expect(capturedKeys).toHaveLength(7);
+    expect(capturedKeys).not.toContain("tab07Utility");
+    expect(capturedKeys).not.toContain("tab07Pledge");
+  });
+
+  it("includes heavy utility and pledge tabs when includeHeavyTabs is true", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    let capturedKeys: string[] = [];
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as {
+          requestId?: string;
+          payload?: { instruction?: { request?: { batchRequests?: Array<{ key: string }> } } };
+        };
+        capturedKeys = (parsed.payload?.instruction?.request?.batchRequests || []).map((b) => b.key);
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: {
+                mainInfo: [
+                  "SSV:utf-8",
+                  "ErrorCode:int=0",
+                  "Dataset:DS_DMTY209",
+                  `_RowType_${US}stuno${US}korNm${US}dormGbn`,
+                  `N${US}202301234${US}김유니${US}02`,
+                ].join(RS),
+              },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({
+      stuno: "202301234",
+      includeHeavyTabs: true,
+    });
+
+    expect(res.success).toBe(true);
+    expect(capturedKeys).toHaveLength(9);
+    expect(capturedKeys).toContain("tab07Utility");
+    expect(capturedKeys).toContain("tab07Pledge");
+  });
+
+  it("returns EMPTY_ERP_RESPONSE instead of success when all batch responses are empty", async () => {
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: {
+                mainInfo: "",
+                academicInfo: "",
+                tab01Addr: "",
+                tab02Reward: "",
+                tab03InOut: "",
+                tab04Apply: "",
+                tab05Pay: "",
+              },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(false);
+    expect(res.errorCode).toBe("EMPTY_ERP_RESPONSE");
+    expect(res.errorMessage).toContain("사생 정보를 불러오지 못했습니다");
+  });
+
+  it("extracts ERP ErrorMsg when batch returns ErrorCode != 0 without datasets", async () => {
+    const RS = String.fromCharCode(30);
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: {
+                mainInfo: `SSV:utf-8${RS}ErrorCode:int=-1${RS}ErrorMsg:string=세션이 만료되었습니다.${RS}`,
+                academicInfo: "",
+              },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(false);
+    expect(res.errorCode).toBe("EMPTY_ERP_RESPONSE");
+    expect(res.errorMessage).toBe("세션이 만료되었습니다.");
+  });
+
+  it("allows valid non-resident students whose mainInfo is empty but academicInfo has student profile", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: {
+                mainInfo: `SSV:utf-8${RS}ErrorCode:int=0${RS}Dataset:DS_DMTY209${RS}_RowType_${US}stuno${US}korNm${RS}`,
+                academicInfo: [
+                  "SSV:utf-8",
+                  "ErrorCode:int=0",
+                  "Dataset:DS_BASE_SCHREG_INFO",
+                  `_RowType_${US}stuno${US}korNm${US}deptNm`,
+                  `N${US}202309999${US}비사생${US}컴퓨터공학부`,
+                ].join(RS),
+              },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202309999" });
+
+    expect(res.success).toBe(true);
+    expect(res.data?.hasData).toBe(true);
+    expect(res.data?.studentId).toBe("202309999");
+    expect(res.data?.studentDormNo).toBe("");
   });
 });
