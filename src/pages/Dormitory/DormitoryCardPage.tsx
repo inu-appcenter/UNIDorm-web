@@ -19,6 +19,7 @@ import { ChevronRight, RotateCw, Clock } from "lucide-react";
 import PortalSyncProgressModal from "@/components/portal/PortalSyncProgressModal";
 import { isDormitorySemesterExpired } from "@/utils/semesterGuard";
 import PortalSyncOnboarding from "@/components/portal/PortalSyncOnboarding";
+import { preserveHeavyTabsOnRefresh } from "@/components/portal/portalSyncHelper";
 import {
   setScreenCapturePrevented,
   isPortalAgentAvailable,
@@ -655,9 +656,18 @@ export default function MobileDormitoryCardPage() {
       const res = await fetchDormitoryStudentInfoFromApp({ stuno: studentId });
       if (res.success && res.data) {
         const nowIso = new Date().toISOString();
+        const existingCached = await secureStorage
+          .getItem<Partial<DormitoryStudentInfo>>(STORAGE_KEY_DORMITORY_DATA)
+          .catch(() => null);
+        const preservedData = preserveHeavyTabsOnRefresh(res.data, existingCached);
+        const sanitizedDormData = {
+          ...preservedData,
+          rawDatasets: {},
+          rawFields: undefined,
+        };
         await secureStorage.setCacheWithTtl(
           STORAGE_KEY_DORMITORY_DATA,
-          res.data,
+          sanitizedDormData,
           24 * 60 * 60 * 1000
         );
         localStorage.setItem("portal_dormitory_last_updated", nowIso);
