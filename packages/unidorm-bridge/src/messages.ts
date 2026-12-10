@@ -203,6 +203,44 @@ export const BridgeCapabilitiesPayload = z.object({
 });
 export type BridgeCapabilitiesPayload = { protocol: number; features: string[] };
 
+/**
+ * 앱 OTA(EAS Update) 진행 결과. 네이티브 셸에는 분석 SDK가 없어 웹이 받아
+ * Mixpanel에 기록한다. 이벤트 이름은 웹이 `type` 으로 정한다.
+ *
+ * `available`       — 새 업데이트를 찾았다.
+ * `download_failed` — 받는 중 실패했다.
+ * `applied`         — 새 번들로 다시 시작했다(적용 완료).
+ * `apply_failed`    — 다시 시작했지만 새 번들이 실행되지 않았다.
+ */
+export const AppUpdateEventPayload = z.object({
+  type: z.enum(["available", "download_failed", "applied", "apply_failed"]),
+  properties: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])),
+});
+export type AppUpdateEventType = "available" | "download_failed" | "applied" | "apply_failed";
+export type AppUpdateEventPayload = {
+  type: AppUpdateEventType;
+  properties: Record<string, string | number | boolean | null>;
+};
+
+/**
+ * 지금 실행 중인 네이티브 번들 정보. 웹이 Mixpanel 공통 속성으로 등록해
+ * 모든 이벤트를 OTA 번들별로 나눠 볼 수 있게 한다(`bridgeReady` 직후 전송).
+ */
+export const AppBuildInfoPayload = z.object({
+  appVersion: z.string(),
+  updateId: z.string().nullable(),
+  channel: z.string().nullable(),
+  runtimeVersion: z.string().nullable(),
+  isEmbeddedLaunch: z.boolean(),
+});
+export type AppBuildInfoPayload = {
+  appVersion: string;
+  updateId: string | null;
+  channel: string | null;
+  runtimeVersion: string | null;
+  isEmbeddedLaunch: boolean;
+};
+
 // ---------------------------------------------------------------------------
 // 스키마 (런타임 검증) — 비공개. 공개는 z.ZodType<...> 로 캐스팅해 내보낸다.
 // ---------------------------------------------------------------------------
@@ -279,6 +317,10 @@ const nativeToWebSchema = z.discriminatedUnion("event", [
   // focus/visibilitychange 도 발생하지 않으므로, 다른 웹뷰에서 일어난 변경을
   // 반영하려면 웹이 이 신호를 받아 화면 데이터를 다시 조회해야 한다.
   voidDef("pageFocus"),
+  // 앱 OTA 업데이트 진행 결과(웹이 Mixpanel에 기록). root 웹뷰에만 보낸다.
+  def("appUpdateEvent", AppUpdateEventPayload),
+  // 실행 중인 네이티브 번들 정보(웹이 Mixpanel 공통 속성으로 등록). `bridgeReady` 직후 전송.
+  def("appBuildInfo", AppBuildInfoPayload),
 ]);
 
 // ---------------------------------------------------------------------------
@@ -322,7 +364,9 @@ export type NativeToWeb =
   | ({ event: "checkBack"; value?: undefined } & Meta)
   | ({ event: "shareResult"; value: ShareResultPayload } & Meta)
   | ({ event: "bridgeCapabilities"; value: BridgeCapabilitiesPayload } & Meta)
-  | ({ event: "pageFocus"; value?: undefined } & Meta);
+  | ({ event: "pageFocus"; value?: undefined } & Meta)
+  | ({ event: "appUpdateEvent"; value: AppUpdateEventPayload } & Meta)
+  | ({ event: "appBuildInfo"; value: AppBuildInfoPayload } & Meta);
 export type NativeToWebEvent = NativeToWeb["event"];
 
 // ---------------------------------------------------------------------------
