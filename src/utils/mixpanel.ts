@@ -1,4 +1,9 @@
 import mixpanel from "mixpanel-browser";
+import type {
+  AppBuildInfoPayload,
+  AppUpdateEventPayload,
+  AppUpdateEventType,
+} from "@unidorm/bridge";
 import { getSessionId } from "@/utils/session";
 import { APP_VERSION, getOsHeaderValue } from "@/utils/deviceInfo";
 import { getMobilePlatform, isOfficialApp } from "@/utils/getMobilePlatform";
@@ -550,6 +555,38 @@ export const mixpanelTrack = {
   formSubmitted: (formId: number | string) => {
     trackEvent("form_submit", { form_id: formId });
   },
+};
+
+const APP_UPDATE_EVENT_NAMES: Record<AppUpdateEventType, string> = {
+  available: "앱 업데이트 발견",
+  download_failed: "앱 업데이트 다운로드 실패",
+  applied: "앱 업데이트 적용 완료",
+  apply_failed: "앱 업데이트 적용 실패",
+};
+
+/**
+ * 네이티브 앱의 OTA 업데이트 진행 결과를 기록합니다.
+ * 앱에는 분석 SDK가 없어 브릿지(`appUpdateEvent`)로 받아 웹 Mixpanel로 보냅니다.
+ */
+export const trackAppUpdateEvent = ({ type, properties }: AppUpdateEventPayload) => {
+  const eventName = APP_UPDATE_EVENT_NAMES[type];
+  if (!eventName) return;
+  trackEvent(eventName, properties);
+};
+
+/**
+ * 실행 중인 네이티브 번들 정보를 공통 속성으로 등록합니다.
+ * 모든 이벤트를 OTA 번들(`native_update_id`)별로 나눠 볼 수 있습니다.
+ */
+export const registerAppBuildInfo = (info: AppBuildInfoPayload) => {
+  if (!MIXPANEL_TOKEN) return;
+  mixpanel.register({
+    native_app_version: info.appVersion,
+    native_update_id: info.updateId,
+    native_update_channel: info.channel,
+    native_runtime_version: info.runtimeVersion,
+    native_is_embedded_launch: info.isEmbeddedLaunch,
+  });
 };
 
 /**

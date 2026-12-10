@@ -9,6 +9,7 @@ import type {
 } from "@unidorm/bridge";
 import { isOfficialApp } from "./getMobilePlatform";
 import { hasNativeFeature, recordBridgeCapabilities } from "./nativeFeatures";
+import { registerAppBuildInfo, trackAppUpdateEvent } from "./mixpanel";
 import { flushAllBroadcastSync } from "@/stores/middleware/broadcastSync";
 import { withTokenExpiry } from "./jwtExpiry";
 
@@ -33,6 +34,9 @@ function getChannel(): WebChannel | null {
       },
     });
     channel?.on("bridgeCapabilities", recordBridgeCapabilities);
+    // 앱 OTA 업데이트 결과와 실행 중인 번들 정보를 Mixpanel에 남긴다(앱에는 분석 SDK가 없다).
+    channel?.on("appUpdateEvent", trackAppUpdateEvent);
+    channel?.on("appBuildInfo", registerAppBuildInfo);
   }
   return channel;
 }

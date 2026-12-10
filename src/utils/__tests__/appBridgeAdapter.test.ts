@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
+// 실제 mixpanel-browser는 navigator 등 브라우저 전역을 읽으므로 어댑터가 쓰는 유틸만 대체한다.
+const mixpanelMock = vi.hoisted(() => ({
+  trackAppUpdateEvent: vi.fn(),
+  registerAppBuildInfo: vi.fn(),
+}));
+vi.mock("../mixpanel", () => mixpanelMock);
+
 /** 네이티브 → 웹 메시지를 흉내 낸다 (RN WebView는 문자열 data의 message 이벤트를 쏜다). */
 let listeners: ((e: MessageEvent) => void)[] = [];
 const fromNative = (message: unknown) => {
@@ -42,6 +49,31 @@ describe("appBridge (React Native 셸)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("네이티브의 앱 업데이트 이벤트와 번들 정보를 Mixpanel 유틸로 넘긴다", async () => {
+    const { trackAppUpdateEvent, registerAppBuildInfo } = mixpanelMock;
+    trackAppUpdateEvent.mockClear();
+    registerAppBuildInfo.mockClear();
+    const appBridge = await loadAdapter();
+    appBridge.bridgeReady();
+
+    const update = { type: "applied", properties: { to_update_id: "b", download_ms: 900 } };
+    const build = {
+      appVersion: "4.0.1",
+      updateId: "b",
+      channel: "production",
+      runtimeVersion: "4.0.1",
+      isEmbeddedLaunch: false,
+    };
+    fromNative({ event: "appUpdateEvent", value: update, v: 1 });
+    fromNative({ event: "appBuildInfo", value: build, v: 1 });
+    // 스키마에 없는 type은 채널이 버린다.
+    fromNative({ event: "appUpdateEvent", value: { type: "unknown", properties: {} }, v: 1 });
+
+    expect(trackAppUpdateEvent).toHaveBeenCalledTimes(1);
+    expect(trackAppUpdateEvent.mock.calls[0][0]).toEqual(update);
+    expect(registerAppBuildInfo.mock.calls[0][0]).toEqual(build);
   });
 
   it("계약 스키마에 맞는 봉투로 보낸다", async () => {
