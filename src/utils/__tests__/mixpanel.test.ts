@@ -19,7 +19,9 @@ import {
   initMixpanel,
   identifyUser,
   mixpanelTrack,
+  registerAppBuildInfo,
   resetMixpanel,
+  trackAppUpdateEvent,
 } from "../mixpanel";
 
 describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 검증", () => {
@@ -311,5 +313,42 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
     expect(mixpanel.track).toHaveBeenCalledWith("폼 상세 열람", { form_id: 10 });
     expect(mixpanel.track).toHaveBeenCalledWith("폼 작성 시작", { form_id: 10 });
     expect(mixpanel.track).toHaveBeenCalledWith("form_submit", { form_id: 10 });
+  });
+
+  it("앱 OTA 업데이트 결과가 type별 한글 이벤트명과 속성 그대로 전송되어야 한다", () => {
+    trackAppUpdateEvent({
+      type: "applied",
+      properties: { from_update_id: "a", to_update_id: "b", apply_trigger: "launch", download_ms: 1200 },
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("앱 업데이트 적용 완료", {
+      from_update_id: "a",
+      to_update_id: "b",
+      apply_trigger: "launch",
+      download_ms: 1200,
+    });
+
+    trackAppUpdateEvent({ type: "available", properties: { update_id: "b" } });
+    trackAppUpdateEvent({ type: "download_failed", properties: { error_message: "x" } });
+    trackAppUpdateEvent({ type: "apply_failed", properties: { error_message: "y" } });
+    expect(mixpanel.track).toHaveBeenCalledWith("앱 업데이트 발견", { update_id: "b" });
+    expect(mixpanel.track).toHaveBeenCalledWith("앱 업데이트 다운로드 실패", { error_message: "x" });
+    expect(mixpanel.track).toHaveBeenCalledWith("앱 업데이트 적용 실패", { error_message: "y" });
+  });
+
+  it("실행 중인 앱 번들 정보가 native_ 접두사 공통 속성으로 등록되어야 한다", () => {
+    registerAppBuildInfo({
+      appVersion: "4.0.1",
+      updateId: "78236064",
+      channel: "production",
+      runtimeVersion: "4.0.1",
+      isEmbeddedLaunch: false,
+    });
+    expect(mixpanel.register).toHaveBeenCalledWith({
+      native_app_version: "4.0.1",
+      native_update_id: "78236064",
+      native_update_channel: "production",
+      native_runtime_version: "4.0.1",
+      native_is_embedded_launch: false,
+    });
   });
 });

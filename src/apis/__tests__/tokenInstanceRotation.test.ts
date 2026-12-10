@@ -4,6 +4,13 @@ import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
 const refreshMock = vi.fn();
 vi.mock("../members", () => ({ refresh: () => refreshMock() }));
 
+// tokenInstance → appBridgeAdapter → mixpanel 경로로 mixpanel-browser가 불려 오는데,
+// 이 라이브러리는 불러오는 순간 navigator를 읽어 node 테스트 환경에서 깨진다.
+vi.mock("../../utils/mixpanel", () => ({
+  trackAppUpdateEvent: vi.fn(),
+  registerAppBuildInfo: vi.fn(),
+}));
+
 const setTokenInfoMock = vi.fn();
 vi.mock("../../stores/useUserStore", () => ({
   default: {
