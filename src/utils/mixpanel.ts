@@ -7,6 +7,19 @@ import type {
 import { getSessionId } from "@/utils/session";
 import { APP_VERSION, getOsHeaderValue } from "@/utils/deviceInfo";
 import { getMobilePlatform, isOfficialApp } from "@/utils/getMobilePlatform";
+import type { PortalTimingSummary } from "@/utils/portalTimings";
+
+const portalTimingProps = (timings?: PortalTimingSummary) =>
+  timings
+    ? {
+        ...(timings.loginSsoMs !== undefined && { login_sso_ms: timings.loginSsoMs }),
+        ...(timings.erpTotalMs !== undefined && { erp_total_ms: timings.erpTotalMs }),
+        ...(timings.erpRequestCount !== undefined && { erp_request_count: timings.erpRequestCount }),
+        ...(timings.slowestRequestKey && { erp_slowest_request: timings.slowestRequestKey }),
+        ...(timings.slowestRequestMs !== undefined && { erp_slowest_ms: timings.slowestRequestMs }),
+        ...(timings.stoppedEarly && { erp_stopped_early: timings.stoppedEarly }),
+      }
+    : {};
 
 const MIXPANEL_TOKEN = import.meta.env.VITE_MIXPANEL_TOKEN;
 const rawRecordPercent = Number(import.meta.env.VITE_MIXPANEL_RECORD_PERCENT);
@@ -463,11 +476,18 @@ export const mixpanelTrack = {
     durationMs: number;
     hasPhoto: boolean;
     hasDormInfo: boolean;
+    /** 학적 보강 조회(두 번째 포털 로그인)를 했는지 */
+    usedAcademicFetch?: boolean;
+    timings?: PortalTimingSummary;
   }) => {
     trackEvent("모바일 사생증 동기화 성공", {
       duration_ms: params.durationMs,
       has_photo: params.hasPhoto,
       has_dorm_info: params.hasDormInfo,
+      ...(params.usedAcademicFetch !== undefined && {
+        used_academic_fetch: params.usedAcademicFetch,
+      }),
+      ...portalTimingProps(params.timings),
     });
   },
 
@@ -489,6 +509,18 @@ export const mixpanelTrack = {
       error_message: params.errorMessage || "알 수 없는 오류",
       ...(params.durationMs !== undefined && { duration_ms: params.durationMs }),
     });
+  },
+
+  // 포털이 비밀번호를 거부했거나 기기에 포털 계정이 없어 유니돔 재로그인으로 보낸 경우
+  portalReauthStarted: (params: { reason: "rejected" | "missing"; source: string }) => {
+    trackEvent("포털 재로그인 시작", {
+      reason: params.reason,
+      source: params.source,
+    });
+  },
+
+  portalReauthCompleted: () => {
+    trackEvent("포털 재로그인 완료");
   },
 
   nativeBridgeError: (params: {

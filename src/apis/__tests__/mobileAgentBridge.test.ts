@@ -8,6 +8,11 @@ import {
   submitDormitoryPledgeFromApp,
 } from "../mobileAgentBridge";
 
+// 실패 응답은 Mixpanel에 브리지 오류를 기록한다. 테스트에서는 전송하지 않는다.
+vi.mock("../../utils/mixpanel", () => ({
+  mixpanelTrack: { nativeBridgeError: vi.fn() },
+}));
+
 type Listener = (event: unknown) => void;
 
 interface MockExtensionRequest {
@@ -454,5 +459,68 @@ describe("mobileAgentBridge transport routing", () => {
     expect(res.data?.hasData).toBe(true);
     expect(res.data?.studentId).toBe("202309999");
     expect(res.data?.studentDormNo).toBe("");
+  });
+  it("passes the app's cooldown wait through on failure", async () => {
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: false,
+              errorCode: "PORTAL_COOLDOWN",
+              errorMessage: "잠시 후 다시 시도해 주세요 (42초).",
+              data: { success: false, errorCode: "PORTAL_COOLDOWN", retryAfterSec: 42 },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(false);
+    expect(res.errorCode).toBe("PORTAL_COOLDOWN");
+    expect(res.retryAfterSec).toBe(42);
+  });
+
+  it("attaches the app's ERP timings to a successful dormitory result", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: JSON.stringify({
+                mainInfo: `SSV:utf-8${RS}ErrorCode:int=0${RS}Dataset:DS_DMTY209${RS}_RowType_${US}stuno${US}korNm${RS}N${US}202301234${US}홍길동${RS}`,
+                timings: {
+                  loginSsoMs: 3000,
+                  erpTotalMs: 1500,
+                  requests: [{ key: "mainInfo", ms: 700, status: 200 }],
+                },
+              }),
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(true);
+    expect(res.timings).toMatchObject({
+      loginSsoMs: 3000,
+      erpTotalMs: 1500,
+      slowestRequestKey: "mainInfo",
+    });
   });
 });

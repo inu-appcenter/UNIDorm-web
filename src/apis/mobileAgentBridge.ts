@@ -121,6 +121,10 @@ export interface AgentActionResult<T = any> {
   data?: T;
   errorCode?: string;
   errorMessage?: string;
+  /** 앱이 실패 후 대기 중(PORTAL_COOLDOWN)일 때 다시 조회할 수 있기까지 남은 초 */
+  retryAfterSec?: number;
+  /** 앱이 기록한 포털 로그인·ERP 조회 시간 요약(사생 정보 조회 성공 시) */
+  timings?: PortalTimingSummary;
 }
 
 declare global {
@@ -131,6 +135,7 @@ declare global {
   }
 }
 
+import { summarizePortalTimings, type PortalTimingSummary } from "@/utils/portalTimings";
 import {
   createWebBridgeClient,
   isMobileAppEnvironment,
@@ -154,12 +159,16 @@ const unidormWebBridge = createWebBridgeClient({
   },
 });
 
-function sendBridgeAction<T = any>(
+async function sendBridgeAction<T = any>(
   type: string,
   payload?: any,
   timeoutMs = 15000
 ): Promise<AgentActionResult<T>> {
-  return unidormWebBridge.sendAction<T>(type, payload, timeoutMs);
+  const res: AgentActionResult<T> = await unidormWebBridge.sendAction<T>(type, payload, timeoutMs);
+  if (res.success) return res;
+  // 앱은 대기 시간을 응답 data(executeAgentAction은 결과 전체)에 담아 보낸다.
+  const retryAfterSec = Number((res.data as { retryAfterSec?: unknown } | undefined)?.retryAfterSec);
+  return Number.isFinite(retryAfterSec) && retryAfterSec > 0 ? { ...res, retryAfterSec } : res;
 }
 
 /**
@@ -229,6 +238,7 @@ export async function fetchAcademicInfoFromApp(forceRefresh = false): Promise<Ag
           success: false,
           errorCode: bridgeRes.errorCode,
           errorMessage: bridgeRes.errorMessage,
+          retryAfterSec: bridgeRes.retryAfterSec,
         };
       }
 
@@ -302,6 +312,7 @@ export async function fetchStudentTimetableFromApp(params?: {
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
+      retryAfterSec: res.retryAfterSec,
     };
   }
 
@@ -532,6 +543,7 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
+      retryAfterSec: res.retryAfterSec,
     };
   }
 
@@ -551,6 +563,7 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
     return {
       success: true,
       data: parsed,
+      timings: summarizePortalTimings(rawPayload),
     };
   } catch (err: any) {
     return {
@@ -640,6 +653,7 @@ export async function fetchDormitoryTabSpecificFromApp(
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
+      retryAfterSec: res.retryAfterSec,
     };
   }
 
@@ -943,6 +957,7 @@ export async function fetchAdminDormitoryListFromExtension(params: {
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
+      retryAfterSec: res.retryAfterSec,
     };
   }
 
@@ -1008,6 +1023,7 @@ export async function fetchFullAcademicReportFromApp(params?: {
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
+      retryAfterSec: res.retryAfterSec,
     };
   }
 

@@ -66,6 +66,15 @@
 
 ---
 
+## 4-1. 학교 서버(포털·ERP) 요청 규칙
+
+사생증·사생정보·학적 조회는 앱이 학생 계정으로 학교 포털에 로그인해서 가져온다. 규칙 전문은 `unidorm-app/AGENTS.md`의 "School server requests" 절을 따른다.
+
+- 사용자가 누를 때만 조회한다. 화면 진입이나 타이머로 자동 조회하지 않는다.
+- 포털 계정은 `LoginPage`의 유니돔 로그인 성공 때만 `savePortalAccount`로 저장한다. 따로 입력받는 화면을 만들지 않는다.
+- 앱 오류 코드는 `src/utils/portalSyncErrors.ts`의 `classifyPortalSyncError`로 처리한다: `PORTAL_CREDENTIALS_REJECTED`·`AUTH_REQUIRED`·`NO_CREDENTIALS`는 `usePortalReauth`로 다시 로그인, `PORTAL_COOLDOWN`은 `usePortalCooldown`으로 남은 시간 동안 버튼을 막고, `PORTAL_BUSY`는 안내만 한다.
+- 조회 한 번에 포털 로그인이 한 번 더 일어나는 호출(`fetchAcademicInfoFromApp` 등)을 추가하기 전에 꼭 필요한지 확인한다.
+
 ## 5. 작업 완료 전 필수 검증
 
 UI 또는 라우트를 변경한 뒤 아래 명령을 실행해 통과를 확인한다.

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isAxiosError } from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { login, loginFreshman } from "@/apis/members";
 import { savePortalAccount, isPortalAgentAvailable } from "@/apis/mobileAgentBridge";
 import StyledInput from "@/components/common/StyledInput.tsx";
@@ -15,6 +15,9 @@ import { PATHS } from "@/constants/paths";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { useFeatureFlag } from "@/hooks/useFeatureFlags";
 import useUserStore from "@/stores/useUserStore";
+import { appBridge, supportsMultiWebView } from "@/utils/appBridgeAdapter";
+import { mixpanelTrack } from "@/utils/mixpanel";
+import { sanitizeReturnTo } from "@/utils/portalSyncErrors";
 import {
   AuthButtonWrapper,
   AuthDescription,
@@ -34,7 +37,21 @@ export default function LoginPage() {
     FRESHMAN_SIGNUP_FEATURE_FLAG_KEY,
   );
 
-  const [studentNumber, setStudentNumber] = useState("");
+  const [searchParams] = useSearchParams();
+  // 포털이 저장된 비밀번호를 거부했거나 기기에 포털 계정이 없을 때 사생증 화면 등에서 보낸다.
+  // 로그아웃하지 않고(사생증 캐시 유지) 로그인만 다시 해서 포털 계정을 새로 저장한다.
+  const isPortalReauth = searchParams.get("reauth") === "portal";
+  const reauthReturnTo = sanitizeReturnTo(searchParams.get("returnTo"));
+  const { userInfo } = useUserStore();
+
+  const [studentNumber, setStudentNumber] = useState(() => {
+    if (!isPortalReauth) return "";
+    try {
+      return localStorage.getItem("portal_student_id") || userInfo?.studentNumber || "";
+    } catch {
+      return userInfo?.studentNumber || "";
+    }
+  });
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -47,19 +64,33 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       let portalError: unknown;
+      // 서버 로그인(포털 검증)과 기기 저장에 같은 값을 쓴다. 앱은 저장할 때 앞뒤 공백을 지운다.
+      const loginId = studentNumber.trim();
+      const loginPassword = password.trim();
 
       try {
-        const response = await login(studentNumber, password);
+        const response = await login(loginId, loginPassword);
         setTokenInfo(response.data);
+        // 포털 계정은 여기서만 저장한다. 서버가 포털로 확인한 비밀번호만 기기에 남는다.
         if (isPortalAgentAvailable()) {
           try {
-            await savePortalAccount(studentNumber.trim(), password.trim());
-            localStorage.setItem("portal_student_id", studentNumber.trim());
+            await savePortalAccount(loginId, loginPassword);
+            localStorage.setItem("portal_student_id", loginId);
           } catch (e) {
             console.error("포털 계정 자동 연동 실패", e);
           }
         }
         //mixpanelTrack.loginCompleted("포털 계정");
+        if (isPortalReauth) {
+          mixpanelTrack.portalReauthCompleted();
+          // 앱에서는 이 로그인 화면이 사생증 화면 위에 새 웹뷰로 열려 있으므로 닫아서 돌아간다.
+          if (supportsMultiWebView()) {
+            appBridge.goBack();
+          } else {
+            navigate(reauthReturnTo || PATHS.HOME, { replace: true });
+          }
+          return;
+        }
         navigate(PATHS.HOME, { replace: true });
         return;
       } catch (error) {
@@ -71,7 +102,7 @@ export default function LoginPage() {
         throw portalError;
       }
 
-      const freshmanResponse = await loginFreshman(studentNumber, password);
+      const freshmanResponse = await loginFreshman(loginId, loginPassword);
       setTokenInfo(freshmanResponse.data);
       //mixpanelTrack.loginCompleted("신입생 임시 계정");
       navigate(PATHS.HOME, { replace: true });
@@ -106,7 +137,7 @@ export default function LoginPage() {
 
       <div>
         <AuthDescription>
-          {t("login.description")}
+          {isPortalReauth ? t("login.reauthDescription") : t("login.description")}
           <br />
           {isFreshmanLoginEnabled ? t("login.freshmanHint") : null}
         </AuthDescription>
