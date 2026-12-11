@@ -1,23 +1,25 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
-import {
-  User,
-  Lock,
-  AlertCircle,
-  Loader2,
-} from "lucide-react";
+import { User, AlertCircle, Loader2 } from "lucide-react";
 import {
   checkPortalAccountLinked,
-  savePortalAccount,
   fetchDormitoryStudentInfoFromApp,
   fetchAcademicInfoFromApp,
   resolveCurrentStudentId,
   isPortalAgentAvailable,
+  type AgentActionResult,
 } from "@/apis/mobileAgentBridge";
 import { secureStorage } from "@/utils/secureStorage";
 import { openUnidormAppOrStore } from "@/utils/portalAppLauncher";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import {
+  classifyPortalSyncError,
+  getPortalReauthCopy,
+  type PortalReauthReason,
+} from "@/utils/portalSyncErrors";
+import { usePortalReauth, useRecheckOnPageFocus } from "@/hooks/usePortalReauth";
+import { usePortalCooldown } from "@/hooks/usePortalCooldown";
 import CapsuleButton from "@/components/common/CapsuleButton";
 import PortalSyncProgressModal from "./PortalSyncProgressModal";
 import {
@@ -29,6 +31,13 @@ interface PortalSyncOnboardingProps {
   onSuccess: () => void;
 }
 
+/** 학교 서버 보호 등으로 앱이 조회를 거절했을 때 화면에서 처리하고 던지는 오류 */
+class HandledPortalIssueError extends Error {}
+
+/**
+ * 사생증 발급 화면. 포털 계정은 유니돔 로그인이 성공할 때만 기기에 저장되므로
+ * 여기서는 계정을 입력받지 않는다. 계정이 없거나 포털이 비밀번호를 거부하면 다시 로그인으로 보낸다.
+ */
 export default function PortalSyncOnboarding({
   onSuccess,
 }: PortalSyncOnboardingProps) {
@@ -36,11 +45,8 @@ export default function PortalSyncOnboarding({
   const [isCheckingLinked, setIsCheckingLinked] = useState<boolean>(true);
   const [isLinked, setIsLinked] = useState<boolean>(false);
   const [savedStudentId, setSavedStudentId] = useState<string>("");
-
-  // 폼 입력 상태
-  const [studentIdInput, setStudentIdInput] = useState<string>("");
-  const [passwordInput, setPasswordInput] = useState<string>("");
-  const [isRelinkMode, setIsRelinkMode] = useState<boolean>(false);
+  // 계정이 있어도 포털이 비밀번호를 거부했으면(앱이 계정을 지움) 거부 안내를 보여준다.
+  const [reauthReason, setReauthReason] = useState<PortalReauthReason>("missing");
 
   // 로딩 & 에러 상태
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -48,9 +54,12 @@ export default function PortalSyncOnboarding({
   const [errorMessage, setErrorMessage] = useState<string>("");
   const isSyncingRef = useRef<boolean>(false);
 
-  // 기기 키스토어 연동 상태 초기 확인
-  const checkStatus = useCallback(async () => {
-    setIsCheckingLinked(true);
+  const { goToReauth, isFreshmanAccount } = usePortalReauth("dormitory_card_onboarding");
+  const { remainingSec, isCoolingDown, startCooldown } = usePortalCooldown();
+
+  // 기기 키스토어 연동 상태 확인
+  const checkStatus = useCallback(async (options?: { silent?: boolean }) => {
+    if (!options?.silent) setIsCheckingLinked(true);
     try {
       if (isPortalAgentAvailable()) {
         const res = await checkPortalAccountLinked().catch(() => ({
@@ -59,6 +68,10 @@ export default function PortalSyncOnboarding({
         }));
         const linked = Boolean(res?.linked);
         setIsLinked(linked);
+        if (linked) {
+          setReauthReason("missing");
+          setErrorMessage("");
+        }
         const resolvedId =
           res?.studentId ||
           localStorage.getItem("portal_student_id") ||
@@ -78,16 +91,35 @@ export default function PortalSyncOnboarding({
     checkStatus();
   }, [checkStatus]);
 
+  // 다시 로그인 화면에서 돌아오면 새로 저장된 계정을 확인한다.
+  useRecheckOnPageFocus(() => {
+    if (!isSyncingRef.current) void checkStatus({ silent: true });
+  });
+
+  /** 앱이 조회를 거절한 이유가 재로그인·대기·진행 중이면 화면 상태를 바꾸고 true를 돌려준다. */
+  const applyPortalIssue = (res: Pick<AgentActionResult, "errorCode" | "retryAfterSec">) => {
+    const issue = classifyPortalSyncError(res);
+    if (!issue) return false;
+    if (issue.kind === "reauth") {
+      setReauthReason(issue.reason);
+      setIsLinked(false);
+      setErrorMessage("");
+    } else if (issue.kind === "cooldown") {
+      startCooldown(issue.retryAfterSec);
+      setErrorMessage(t("portalReauth.cooldown", { sec: issue.retryAfterSec }));
+    } else {
+      setErrorMessage(t("portalReauth.busy"));
+    }
+    return true;
+  };
+
   // 포털 데이터 동기화 실행 (기기 로컬 처리)
-  const executeSync = async (
-    targetStudentId: string,
-    syncType: "saved_account" | "manual_input" = "saved_account",
-  ) => {
+  const executeSync = async (targetStudentId: string) => {
     if (isSyncingRef.current) return;
     isSyncingRef.current = true;
 
     const startTime = Date.now();
-    mixpanelTrack.dormitoryCardSyncStarted(syncType);
+    mixpanelTrack.dormitoryCardSyncStarted("saved_account");
 
     setIsLoading(true);
     setErrorMessage("");
@@ -108,11 +140,13 @@ export default function PortalSyncOnboarding({
           errorMessage: msg,
           durationMs: Date.now() - startTime,
         });
+        if (applyPortalIssue(dormRes)) throw new HandledPortalIssueError(msg);
         throw new Error(msg);
       }
 
       let finalDormData = dormRes.data;
       let hasAttachedPhoto = false;
+      let usedAcademicFetch = false;
 
       // 2. 1단계 배치에 사진/학적 기본정보가 부족한 경우에만 캐시 확인 후 2차 학적 조회 실행
       const initialNeeds = resolveAcademicSupplementaryNeeds(finalDormData);
@@ -132,8 +166,10 @@ export default function PortalSyncOnboarding({
         }
       }
 
+      // 2차 학적 조회는 포털 로그인을 한 번 더 하므로, 1단계와 캐시로 채우지 못했을 때만 한다.
       const afterCacheNeeds = resolveAcademicSupplementaryNeeds(finalDormData);
       if (afterCacheNeeds.needsSupplementary) {
+        usedAcademicFetch = true;
         setLoadingMessage(t("portalSync.checkingAcademic"));
         try {
           const academicRes = await fetchAcademicInfoFromApp(false);
@@ -192,14 +228,18 @@ export default function PortalSyncOnboarding({
         durationMs: Date.now() - startTime,
         hasPhoto: Boolean(finalDormData.photoBase64 || finalDormData.profile?.photoBase64 || hasAttachedPhoto),
         hasDormInfo: Boolean(finalDormData.studentDormNo || finalDormData.dormitoryType),
+        usedAcademicFetch,
+        timings: dormRes.timings,
       });
 
       // 성공 콜백 호출
       onSuccess();
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : t("portalSync.genericError");
-      setErrorMessage(msg);
+      if (!(err instanceof HandledPortalIssueError)) {
+        const msg =
+          err instanceof Error ? err.message : t("portalSync.genericError");
+        setErrorMessage(msg);
+      }
     } finally {
       isSyncingRef.current = false;
       setIsLoading(false);
@@ -207,63 +247,14 @@ export default function PortalSyncOnboarding({
     }
   };
 
-  // 1) 이미 저장된 계정으로 바로 가져오기
   const handleSyncWithSavedAccount = async () => {
     const studentId = savedStudentId || resolveCurrentStudentId();
     if (!studentId) {
-      setIsRelinkMode(true);
+      setReauthReason("missing");
+      setIsLinked(false);
       return;
     }
-    await executeSync(studentId, "saved_account");
-  };
-
-  // 2) 신규 또는 재입력 계정 등록 후 가져오기
-  const handleSubmitNewAccount = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!studentIdInput.trim() || !passwordInput.trim()) {
-      setErrorMessage(t("portalSync.missingCredentials"));
-      return;
-    }
-
-    if (!isPortalAgentAvailable()) {
-      setErrorMessage(t("portalSync.appOnly"));
-      return;
-    }
-
-    setIsLoading(true);
-    setLoadingMessage(t("portalSync.saving"));
-    setErrorMessage("");
-
-    try {
-      const saveRes = await savePortalAccount(
-        studentIdInput.trim(),
-        passwordInput.trim(),
-      );
-
-      if (!saveRes.success) {
-        const errorMsg = saveRes.errorMessage || t("portalSync.linkFailed");
-        mixpanelTrack.dormitoryCardSyncFailed({
-          stage: "SAVE_ACCOUNT",
-          errorCode: saveRes.errorCode || "SAVE_FAILED",
-          errorMessage: errorMsg,
-        });
-        throw new Error(errorMsg);
-      }
-
-      localStorage.setItem("portal_student_id", studentIdInput.trim());
-      setSavedStudentId(studentIdInput.trim());
-      setIsLinked(true);
-      setIsRelinkMode(false);
-
-      // 저장 성공 후 즉시 사생정보 동기화 실행
-      await executeSync(studentIdInput.trim(), "manual_input");
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : t("portalSync.genericError");
-      setErrorMessage(msg);
-      setIsLoading(false);
-      setLoadingMessage("");
-    }
+    await executeSync(studentId);
   };
 
   if (isCheckingLinked) {
@@ -302,143 +293,81 @@ export default function PortalSyncOnboarding({
     );
   }
 
+  // 기기에 포털 계정이 없거나 포털이 비밀번호를 거부한 경우: 유니돔 다시 로그인 안내
+  if (!isLinked) {
+    const copy = getPortalReauthCopy(reauthReason, isFreshmanAccount);
+    return (
+      <Container>
+        <ContentArea>
+          <HeaderSection>
+            <Title>{t(copy.titleKey)}</Title>
+            <Subtitle>{t(copy.descKey)}</Subtitle>
+          </HeaderSection>
+
+          <SecurityCard>
+            <SecurityTitle>{t("portalSync.securityTitle")}</SecurityTitle>
+            <SecurityDesc>{t("portalSync.securityDesc")}</SecurityDesc>
+          </SecurityCard>
+        </ContentArea>
+
+        <BottomActionArea>
+          <CapsuleButton
+            variant="primary"
+            fullWidth
+            type="button"
+            onClick={() => goToReauth(reauthReason)}
+          >
+            {t(copy.buttonKey)}
+          </CapsuleButton>
+        </BottomActionArea>
+      </Container>
+    );
+  }
+
   return (
     <Container>
-      {/* 상태별 화면: 저장된 계정이 있는 경우 */}
-      {isLinked && !isRelinkMode ? (
-        <>
-          <ContentArea>
-            <HeaderSection>
-              <Title>{t("portalSync.fetchTitle")}</Title>
-              <Subtitle>{t("portalSync.fetchSubtitle")}</Subtitle>
-            </HeaderSection>
+      <ContentArea>
+        <HeaderSection>
+          <Title>{t("portalSync.fetchTitle")}</Title>
+          <Subtitle>{t("portalSync.fetchSubtitle")}</Subtitle>
+        </HeaderSection>
 
-            {/* 기기 로컬 처리 및 외부 전송 배제 안심 보안 안내 */}
-            <SecurityCard>
-              <SecurityTitle>{t("portalSync.securityTitle")}</SecurityTitle>
-              <SecurityDesc>{t("portalSync.securityDesc")}</SecurityDesc>
-            </SecurityCard>
+        {/* 기기 로컬 처리 및 외부 전송 배제 안내 */}
+        <SecurityCard>
+          <SecurityTitle>{t("portalSync.securityTitle")}</SecurityTitle>
+          <SecurityDesc>{t("portalSync.securityDesc")}</SecurityDesc>
+        </SecurityCard>
 
-            <SavedAccountBox>
-              <AccountInfoRow>
-                <User size={18} color="#4E5968" />
-                <AccountLabel>{t("portalSync.savedStudentIdLabel")}</AccountLabel>
-                <AccountStudentId>{savedStudentId || t("portalSync.savedStudentIdFallback")}</AccountStudentId>
-              </AccountInfoRow>
-              <AccountSubHint>{t("portalSync.savedAccountReady")}</AccountSubHint>
-            </SavedAccountBox>
+        <SavedAccountBox>
+          <AccountInfoRow>
+            <User size={18} color="#4E5968" />
+            <AccountLabel>{t("portalSync.savedStudentIdLabel")}</AccountLabel>
+            <AccountStudentId>{savedStudentId || t("portalSync.savedStudentIdFallback")}</AccountStudentId>
+          </AccountInfoRow>
+          <AccountSubHint>{t("portalSync.savedAccountReady")}</AccountSubHint>
+        </SavedAccountBox>
 
-            {errorMessage && (
-              <ErrorBox role="alert">
-                <AlertCircle size={16} />
-                <span>{errorMessage}</span>
-              </ErrorBox>
-            )}
-          </ContentArea>
+        {errorMessage && (
+          <ErrorBox role="alert">
+            <AlertCircle size={16} />
+            <span>{errorMessage}</span>
+          </ErrorBox>
+        )}
+      </ContentArea>
 
-          <BottomActionArea>
-            <CapsuleButton
-              variant="primary"
-              fullWidth
-              type="button"
-              onClick={handleSyncWithSavedAccount}
-              disabled={isLoading}
-            >
-              {t("portalSync.fetchDormCardBtn")}
-            </CapsuleButton>
-
-            {!isLoading && (
-              <SecondaryTextButton
-                type="button"
-                onClick={() => {
-                  setErrorMessage("");
-                  setIsRelinkMode(true);
-                }}
-              >
-                {t("portalSync.useOtherAccount")}
-              </SecondaryTextButton>
-            )}
-          </BottomActionArea>
-        </>
-      ) : (
-        /* 상태별 화면: 계정이 없거나 다른 계정 입력 모드인 경우 */
-        <Form onSubmit={handleSubmitNewAccount}>
-          <ContentArea>
-            <HeaderSection>
-              <Title>{t("portalSync.fetchTitle")}</Title>
-              <Subtitle>{t("portalSync.fetchSubtitle")}</Subtitle>
-            </HeaderSection>
-
-            <SecurityCard>
-              <SecurityTitle>{t("portalSync.securityTitle")}</SecurityTitle>
-              <SecurityDesc>{t("portalSync.securityDesc")}</SecurityDesc>
-            </SecurityCard>
-
-            <InputGroup>
-              <InputLabel htmlFor="portal-student-id">{t("portalSync.studentIdLabel")}</InputLabel>
-              <InputWrap>
-                <User size={18} color="#8B95A1" />
-                <StyledInput
-                  id="portal-student-id"
-                  type="text"
-                  inputMode="numeric"
-                  placeholder={t("portalSync.studentIdPlaceholder")}
-                  value={studentIdInput}
-                  onChange={(e) => setStudentIdInput(e.target.value)}
-                  disabled={isLoading}
-                />
-              </InputWrap>
-            </InputGroup>
-
-            <InputGroup>
-              <InputLabel htmlFor="portal-password">{t("portalSync.passwordLabel")}</InputLabel>
-              <InputWrap>
-                <Lock size={18} color="#8B95A1" />
-                <StyledInput
-                  id="portal-password"
-                  type="password"
-                  placeholder={t("portalSync.passwordPlaceholder")}
-                  value={passwordInput}
-                  onChange={(e) => setPasswordInput(e.target.value)}
-                  disabled={isLoading}
-                />
-              </InputWrap>
-            </InputGroup>
-
-            {errorMessage && (
-              <ErrorBox role="alert">
-                <AlertCircle size={16} />
-                <span>{errorMessage}</span>
-              </ErrorBox>
-            )}
-          </ContentArea>
-
-          <BottomActionArea>
-            <CapsuleButton
-              variant="primary"
-              fullWidth
-              type="submit"
-              disabled={
-                isLoading || !studentIdInput.trim() || !passwordInput.trim()
-              }
-            >
-              {t("portalSync.fetchInfoBtn")}
-            </CapsuleButton>
-
-            {isLinked && !isLoading && (
-              <SecondaryTextButton
-                type="button"
-                onClick={() => {
-                  setErrorMessage("");
-                  setIsRelinkMode(false);
-                }}
-              >
-                {t("portalSync.useSavedAccount")}
-              </SecondaryTextButton>
-            )}
-          </BottomActionArea>
-        </Form>
-      )}
+      <BottomActionArea>
+        <CapsuleButton
+          variant="primary"
+          fullWidth
+          type="button"
+          onClick={handleSyncWithSavedAccount}
+          disabled={isLoading || isCoolingDown}
+        >
+          {isCoolingDown
+            ? t("portalReauth.cooldownBtn", { sec: remainingSec })
+            : t("portalSync.fetchDormCardBtn")}
+        </CapsuleButton>
+      </BottomActionArea>
 
       <PortalSyncProgressModal
         isOpen={isLoading}
@@ -578,60 +507,6 @@ const AccountSubHint = styled.p`
   line-height: 1.4;
 `;
 
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 100%;
-`;
-
-const InputGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-`;
-
-const InputLabel = styled.label`
-  font-size: 13px;
-  font-weight: 600;
-  color: #4e5968;
-`;
-
-const InputWrap = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 16px;
-  height: 52px;
-  background: #ffffff;
-  border: 1px solid #e5e8eb;
-  border-radius: 14px;
-  box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-  &:focus-within {
-    border-color: #3182f6;
-    box-shadow: 0 0 0 1px #3182f6;
-  }
-`;
-
-const StyledInput = styled.input`
-  flex: 1;
-  border: none;
-  background: transparent;
-  font-size: 15px;
-  color: #191f28;
-  outline: none;
-
-  &::placeholder {
-    color: #b0b8c1;
-  }
-
-  &:disabled {
-    color: #8b95a1;
-  }
-`;
-
 const ErrorBox = styled.div`
   display: flex;
   align-items: center;
@@ -651,25 +526,4 @@ const BottomActionArea = styled.div`
   margin-top: auto;
   padding-top: 12px;
   width: 100%;
-`;
-
-
-const SecondaryTextButton = styled.button`
-  background: none;
-  border: none;
-  color: #8b95a1;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 10px;
-  cursor: pointer;
-  text-align: center;
-  transition: color 0.15s ease;
-
-  &:hover {
-    color: #4e5968;
-  }
-
-  &:active {
-    opacity: 0.7;
-  }
 `;

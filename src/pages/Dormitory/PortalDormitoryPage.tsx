@@ -29,7 +29,10 @@ import {
   DormitoryUtilityItem,
   parseDormitoryStudentInfo,
 } from "@/utils/ssvParser";
-import { PortalAccountModal } from "@/components/portal/PortalAccountModal";
+import PortalReauthModal from "@/components/portal/PortalReauthModal";
+import { usePortalReauth } from "@/hooks/usePortalReauth";
+import { usePortalCooldown } from "@/hooks/usePortalCooldown";
+import { classifyPortalSyncError, type PortalReauthReason } from "@/utils/portalSyncErrors";
 import PortalSyncProgressModal from "@/components/portal/PortalSyncProgressModal";
 import DormitoryPledgePanel from "@/components/portal/DormitoryPledgePanel";
 import { parseDormRoomAndBed } from "@/components/portal/MobileDormitoryCard";
@@ -382,7 +385,27 @@ export default function PortalDormitoryPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("");
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
-  const [isPortalAccountModalOpen, setIsPortalAccountModalOpen] = useState(false);
+  const [reauthReason, setReauthReason] = useState<PortalReauthReason | null>(null);
+  const { goToReauth, isFreshmanAccount } = usePortalReauth("portal_dormitory");
+  const { remainingSec: cooldownSec, isCoolingDown, startCooldown } = usePortalCooldown();
+
+  /** 앱이 조회를 거절한 이유가 재로그인·대기·진행 중이면 안내하고 true를 돌려준다. */
+  const handlePortalIssue = useCallback(
+    (res: { errorCode?: string; retryAfterSec?: number }) => {
+      const issue = classifyPortalSyncError(res);
+      if (!issue) return false;
+      if (issue.kind === "reauth") {
+        setReauthReason(issue.reason);
+      } else if (issue.kind === "cooldown") {
+        startCooldown(issue.retryAfterSec);
+        setFeedbackError(t("portalReauth.cooldown", { sec: issue.retryAfterSec }));
+      } else {
+        setFeedbackError(t("portalReauth.busy"));
+      }
+      return true;
+    },
+    [startCooldown, t]
+  );
   const [activeTab, setActiveTab] = useState<ActiveTab>(resolvedInitialTab);
   const [showDetailInfo, setShowDetailInfo] = useState(false);
   const [copiedAccountIdx, setCopiedAccountIdx] = useState<number | null>(null);
@@ -462,7 +485,7 @@ export default function PortalDormitoryPage() {
 
       const accountStatus = await checkPortalAccountLinked();
       if (!accountStatus.linked) {
-        setIsPortalAccountModalOpen(true);
+        setReauthReason("missing");
         setIsLoading(false);
         return;
       }
@@ -526,8 +549,9 @@ export default function PortalDormitoryPage() {
           console.warn("Dormitory cache save error:", storageErr);
         }
 
-        const existingAcademic = await secureStorage.getItem("portal_student_info").catch(() => null);
-        if (!existingAcademic || (!finalDormData.photoBase64 && !finalDormData.profile?.photoBase64)) {
+        // 학적 조회는 포털 로그인을 한 번 더 하므로 사진이 비었을 때만 한다.
+        // (학적 캐시만 채우려고 학교 서버에 다시 로그인하지 않는다)
+        if (!finalDormData.photoBase64 && !finalDormData.profile?.photoBase64) {
           fetchAcademicInfoFromApp(false)
             .then((acRes) => {
               if (acRes.success && acRes.data) {
@@ -554,7 +578,7 @@ export default function PortalDormitoryPage() {
               void err;
             });
         }
-      } else {
+      } else if (!handlePortalIssue(res)) {
         setFeedbackError(res.errorMessage || t("portalDormitoryExtra.fetchError"));
       }
     } catch (e: unknown) {
@@ -563,7 +587,7 @@ export default function PortalDormitoryPage() {
       setIsLoading(false);
       setLoadingMessage("");
     }
-  }, [navigate, t]);
+  }, [handlePortalIssue, navigate, t]);
 
   const [tabLoading, setTabLoading] = useState<string | null>(null);
   const handleFetchTabSpecific = useCallback(
@@ -594,7 +618,7 @@ export default function PortalDormitoryPage() {
             void secureStorage.setCacheWithTtl(STORAGE_KEY_DORMITORY_DATA, updated);
             return updated;
           });
-        } else {
+        } else if (!handlePortalIssue(res)) {
           setFeedbackError(res.errorMessage || t("portalDormitoryExtra.tabFetchError"));
         }
       } catch (e: unknown) {
@@ -603,7 +627,7 @@ export default function PortalDormitoryPage() {
         setTabLoading(null);
       }
     },
-    [navigate, t]
+    [handlePortalIssue, navigate, t]
   );
 
   const handleSubmitPledge = useCallback(async () => {
@@ -1509,22 +1533,27 @@ export default function PortalDormitoryPage() {
         <FloatingRefreshWrapper>
           <FloatingRefreshButton
             type="button"
-            disabled={isLoading}
+            disabled={isLoading || isCoolingDown}
             $emphasized={isRefreshNeeded}
             onClick={loadDormitoryInfo}
           >
             <RefreshCw size={15} className={isLoading ? "spin" : ""} />
-            <span>{floatingButtonLabel}</span>
+            <span>
+              {!isLoading && isCoolingDown
+                ? t("portalReauth.cooldownBtn", { sec: cooldownSec })
+                : floatingButtonLabel}
+            </span>
           </FloatingRefreshButton>
         </FloatingRefreshWrapper>
       )}
 
-      <PortalAccountModal
-        isOpen={isPortalAccountModalOpen}
-        onClose={() => setIsPortalAccountModalOpen(false)}
-        onSuccess={() => {
-          setIsPortalAccountModalOpen(false);
-          loadDormitoryInfo();
+      <PortalReauthModal
+        reason={reauthReason}
+        isFreshmanAccount={isFreshmanAccount}
+        onClose={() => setReauthReason(null)}
+        onConfirm={(reason) => {
+          setReauthReason(null);
+          goToReauth(reason);
         }}
       />
 

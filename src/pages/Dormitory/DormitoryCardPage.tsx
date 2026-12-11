@@ -19,6 +19,10 @@ import { ChevronRight, RotateCw, Clock } from "lucide-react";
 import PortalSyncProgressModal from "@/components/portal/PortalSyncProgressModal";
 import { isDormitorySemesterExpired } from "@/utils/semesterGuard";
 import PortalSyncOnboarding from "@/components/portal/PortalSyncOnboarding";
+import PortalReauthModal from "@/components/portal/PortalReauthModal";
+import { usePortalReauth } from "@/hooks/usePortalReauth";
+import { usePortalCooldown } from "@/hooks/usePortalCooldown";
+import { classifyPortalSyncError, type PortalReauthReason } from "@/utils/portalSyncErrors";
 import { preserveHeavyTabsOnRefresh } from "@/components/portal/portalSyncHelper";
 import {
   setScreenCapturePrevented,
@@ -428,6 +432,10 @@ export default function MobileDormitoryCardPage() {
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
+  const [reauthReason, setReauthReason] = useState<PortalReauthReason | null>(null);
+  const { goToReauth, isFreshmanAccount } = usePortalReauth("dormitory_card_refresh");
+  const { remainingSec: refreshCooldownSec, isCoolingDown: isRefreshCoolingDown, startCooldown } =
+    usePortalCooldown();
   const [dormInfo, setDormInfo] = useState<DormitoryStudentInfo | null>(null);
   const [fallbackAcademic, setFallbackAcademic] = useState<any | null>(null);
   const [lastSyncTimeText, setLastSyncTimeText] = useState<string>("");
@@ -649,7 +657,8 @@ export default function MobileDormitoryCardPage() {
         studentId: undefined,
       }));
       if (!accountStatus.linked) {
-        setRefreshError(t("card.refreshUnlinked"));
+        // 포털 계정은 유니돔 로그인으로만 저장되므로 다시 로그인을 안내한다.
+        setReauthReason("missing");
         return;
       }
       const studentId = accountStatus.studentId || resolveCurrentStudentId();
@@ -674,7 +683,17 @@ export default function MobileDormitoryCardPage() {
         updateLastSyncTime(nowIso);
         await fetchCached();
       } else {
-        setRefreshError(res.errorMessage || t("card.refreshFailed"));
+        const issue = classifyPortalSyncError(res);
+        if (issue?.kind === "reauth") {
+          setReauthReason(issue.reason);
+        } else if (issue?.kind === "cooldown") {
+          startCooldown(issue.retryAfterSec);
+          setRefreshError(t("portalReauth.cooldown", { sec: issue.retryAfterSec }));
+        } else if (issue?.kind === "busy") {
+          setRefreshError(t("portalReauth.busy"));
+        } else {
+          setRefreshError(res.errorMessage || t("card.refreshFailed"));
+        }
       }
     } catch (e) {
       console.error("사생증 정보 새로고침 실패", e);
@@ -682,7 +701,7 @@ export default function MobileDormitoryCardPage() {
     } finally {
       setIsRefreshing(false);
     }
-  }, [fetchCached, isPreviewMode, isRefreshing, previewSimulatedStatus, t, updateLastSyncTime]);
+  }, [fetchCached, isPreviewMode, isRefreshing, previewSimulatedStatus, startCooldown, t, updateLastSyncTime]);
 
   useSetHeader({
     title: t("card.pageTitle"),
@@ -1168,12 +1187,18 @@ export default function MobileDormitoryCardPage() {
           </SyncTimeWrapper>
           <SyncInlineButton
             type="button"
-            disabled={isRefreshing}
+            disabled={isRefreshing || isRefreshCoolingDown}
             onClick={handleRefresh}
             aria-label={t("card.refreshAriaLabel")}
           >
             <RotateCw size={12} className={isRefreshing ? "spin-icon" : ""} />
-            <span>{isRefreshing ? t("card.syncingShort") : t("card.refreshButton")}</span>
+            <span>
+              {isRefreshing
+                ? t("card.syncingShort")
+                : isRefreshCoolingDown
+                  ? t("portalReauth.cooldownBtn", { sec: refreshCooldownSec })
+                  : t("card.refreshButton")}
+            </span>
           </SyncInlineButton>
         </SyncInfoBar>
       </CardWrapper>
@@ -1183,6 +1208,16 @@ export default function MobileDormitoryCardPage() {
       {refreshError && (
         <RefreshErrorBar role="alert">{refreshError}</RefreshErrorBar>
       )}
+
+      <PortalReauthModal
+        reason={reauthReason}
+        isFreshmanAccount={isFreshmanAccount}
+        onClose={() => setReauthReason(null)}
+        onConfirm={(reason) => {
+          setReauthReason(null);
+          goToReauth(reason);
+        }}
+      />
 
       {isCurrentlyResident &&
         dormInfo?.pledge &&

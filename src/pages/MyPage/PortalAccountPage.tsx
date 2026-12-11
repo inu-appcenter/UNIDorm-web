@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
@@ -6,7 +6,6 @@ import { useSetHeader } from "@/hooks/useSetHeader";
 import useUserStore from "@/stores/useUserStore";
 import {
   checkPortalAccountLinked,
-  savePortalAccount,
   deletePortalAccount,
   fetchAcademicInfoFromApp,
   isPortalAgentAvailable,
@@ -21,24 +20,28 @@ import CapsuleButton from "@/components/common/CapsuleButton";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import Modal from "@/components/portal/PortalConfirmModal";
 import Skeleton from "@/components/common/Skeleton";
+import { usePortalReauth, useRecheckOnPageFocus } from "@/hooks/usePortalReauth";
+import { usePortalCooldown } from "@/hooks/usePortalCooldown";
+import {
+  classifyPortalSyncError,
+  getPortalReauthCopy,
+  type PortalReauthReason,
+} from "@/utils/portalSyncErrors";
 import {
   ShieldCheck,
   CheckCircle2,
-  Lock,
-  User,
   GraduationCap,
   FileText,
   RotateCcw,
   Trash2,
   ChevronRight,
-  AlertCircle,
   Smartphone,
   Globe,
   RefreshCw,
 } from "lucide-react";
 
 export default function MobilePortalAccountPage() {
-  const { t } = useTranslation(["mypage", "common"]);
+  const { t } = useTranslation(["mypage", "common", "dormitory"]);
   const navigate = useNavigate();
   const { userInfo } = useUserStore();
 
@@ -50,12 +53,10 @@ export default function MobilePortalAccountPage() {
   const [connectionStatus, setConnectionStatus] = useState<"idle" | "testing" | "success" | "error">("idle");
   const [connectionError, setConnectionError] = useState<string>("");
 
-  // 등록/재등록 폼 상태
-  const [studentIdInput, setStudentIdInput] = useState<string>("");
-  const [passwordInput, setPasswordInput] = useState<string>("");
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string>("");
-  const [isRelinkMode, setIsRelinkMode] = useState<boolean>(false);
+  // 포털 계정은 유니돔 로그인이 성공할 때만 저장된다. 없거나 거부되면 다시 로그인으로 보낸다.
+  const [reauthReason, setReauthReason] = useState<PortalReauthReason>("missing");
+  const { goToReauth, isFreshmanAccount } = usePortalReauth("mypage_portal_account");
+  const { remainingSec: cooldownSec, isCoolingDown, startCooldown } = usePortalCooldown();
 
   // 모달 상태
   const [isUnlinkModalOpen, setIsUnlinkModalOpen] = useState<boolean>(false);
@@ -70,8 +71,8 @@ export default function MobilePortalAccountPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const loadStatus = useCallback(async () => {
-    setIsLoading(true);
+  const loadStatus = useCallback(async (options?: { silent?: boolean }) => {
+    if (!options?.silent) setIsLoading(true);
     try {
       // 1. 보안 스토리지에 캐시된 학적 정보 확인 (Fast-Path)
       const savedInfo = await secureStorage.getItem<StudentInfo>("portal_student_info");
@@ -84,6 +85,7 @@ export default function MobilePortalAccountPage() {
         const res = await checkPortalAccountLinked().catch(() => ({ linked: false, studentId: undefined }));
         const isLinkedBool = Boolean(res?.linked);
         setIsLinked(isLinkedBool);
+        if (isLinkedBool) setReauthReason("missing");
 
         const sid = res?.studentId || localStorage.getItem("portal_student_id");
         if (isLinkedBool && sid && !savedInfo?.studentId) {
@@ -108,6 +110,11 @@ export default function MobilePortalAccountPage() {
     loadStatus();
   }, [loadStatus]);
 
+  // 다시 로그인 화면에서 돌아오면 새로 저장된 계정을 확인한다.
+  useRecheckOnPageFocus(() => {
+    void loadStatus({ silent: true });
+  });
+
   // 포털 실제 접속 여부 테스트 핸들러
   const handleTestConnection = async () => {
     if (!guardPortalAgent({ navigate })) return;
@@ -125,8 +132,22 @@ export default function MobilePortalAccountPage() {
         setConnectionStatus("success");
         showToast(t("mypage:portalAccount.testSuccess"));
       } else {
+        const issue = classifyPortalSyncError(academicRes);
+        if (issue?.kind === "reauth") {
+          // 앱이 거부된 계정을 지웠거나 계정이 없다. 다시 로그인 안내 화면으로 바꾼다.
+          setConnectionStatus("idle");
+          setReauthReason(issue.reason);
+          setIsLinked(false);
+          return;
+        }
+        if (issue?.kind === "cooldown") startCooldown(issue.retryAfterSec);
         setConnectionStatus("error");
-        const errMsg = academicRes.errorMessage || t("mypage:portalAccount.testLoginFail");
+        const errMsg =
+          issue?.kind === "cooldown"
+            ? t("dormitory:portalReauth.cooldown", { sec: issue.retryAfterSec })
+            : issue?.kind === "busy"
+              ? t("dormitory:portalReauth.busy")
+              : academicRes.errorMessage || t("mypage:portalAccount.testLoginFail");
         setConnectionError(errMsg);
         showToast(t("mypage:portalAccount.testFail", { message: errMsg }));
       }
@@ -135,43 +156,6 @@ export default function MobilePortalAccountPage() {
       const errMsg = err?.message || t("mypage:portalAccount.networkError");
       setConnectionError(errMsg);
       showToast(errMsg);
-    }
-  };
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!studentIdInput.trim() || !passwordInput.trim()) {
-      setErrorMessage(t("mypage:portalAccount.missingCredentials"));
-      return;
-    }
-
-    if (!guardPortalAgent({ navigate })) {
-      setErrorMessage(t("mypage:portalAccount.appOnlyError"));
-      return;
-    }
-
-    setIsSubmitting(true);
-    setErrorMessage("");
-
-    try {
-      const saveRes = await savePortalAccount(studentIdInput.trim(), passwordInput.trim());
-      if (saveRes.success) {
-        localStorage.setItem("portal_student_id", studentIdInput.trim());
-        setIsLinked(true);
-        setIsRelinkMode(false);
-        setStudentIdInput("");
-        setPasswordInput("");
-        showToast(t("mypage:portalAccount.saveSuccess"));
-
-        // 등록 후 바로 연결 상태도 검증 진행
-        handleTestConnection();
-      } else {
-        setErrorMessage(saveRes.errorMessage || t("mypage:portalAccount.saveFail"));
-      }
-    } catch (err: any) {
-      setErrorMessage(err?.message || t("mypage:portalAccount.genericError"));
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -184,7 +168,6 @@ export default function MobilePortalAccountPage() {
       secureStorage.clearAllPortalCaches();
       setStudentInfo(null);
       setIsLinked(false);
-      setIsRelinkMode(false);
       showToast(t("mypage:portalAccount.unlinkSuccess"));
     } catch (e: any) {
       alert(e?.message || t("mypage:portalAccount.unlinkError"));
@@ -235,7 +218,7 @@ export default function MobilePortalAccountPage() {
             <FootnoteText>{t("mypage:portalAccount.appFootnote")}</FootnoteText>
           </NotAppCard>
         </ContentContainer>
-      ) : isLinked && !isRelinkMode ? (
+      ) : isLinked ? (
         /* 1. 연동 완료 상태 화면 */
         <ContentContainer>
           <StatusCard as="section">
@@ -303,18 +286,22 @@ export default function MobilePortalAccountPage() {
                 <CapsuleButton
                   variant={connectionStatus === "success" ? "secondary" : "brand"}
                   onClick={handleTestConnection}
-                  disabled={connectionStatus === "testing"}
+                  disabled={connectionStatus === "testing" || isCoolingDown}
                   loading={connectionStatus === "testing"}
                   fullWidth
                 >
                   <RefreshCw size={13} className={connectionStatus === "testing" ? "spin" : ""} style={{ marginRight: 6 }} />
-                  {connectionStatus === "testing" ? t("mypage:portalAccount.testButtonLoading") : t("mypage:portalAccount.testButton")}
+                  {connectionStatus === "testing"
+                    ? t("mypage:portalAccount.testButtonLoading")
+                    : isCoolingDown
+                      ? t("dormitory:portalReauth.cooldownBtn", { sec: cooldownSec })
+                      : t("mypage:portalAccount.testButton")}
                 </CapsuleButton>
               </ConnectionBtnWrapper>
             </ConnectionBox>
 
             <ActionButtonsRow>
-              <SubActionBtn onClick={() => setIsRelinkMode(true)}>
+              <SubActionBtn onClick={() => goToReauth("missing")}>
                 <RotateCcw size={14} />
                 <span>{t("mypage:portalAccount.relink")}</span>
               </SubActionBtn>
@@ -365,14 +352,14 @@ export default function MobilePortalAccountPage() {
           <FootnoteText>{t("mypage:portalAccount.securityFootnote")}</FootnoteText>
         </ContentContainer>
       ) : (
-        /* 2. 미연동 또는 재등록 폼 화면 */
+        /* 2. 미연동(계정 없음·비밀번호 거부) 화면: 유니돔 다시 로그인 안내 */
         <ContentContainer>
           <HeroCard as="section">
             <HeroTitle>
-              {isRelinkMode ? t("mypage:portalAccount.relinkTitle") : t("mypage:portalAccount.linkTitle")}
+              {t(`dormitory:${getPortalReauthCopy(reauthReason, isFreshmanAccount).titleKey}`)}
             </HeroTitle>
             <HeroSubtitle>
-              {t("mypage:portalAccount.linkDesc")}
+              {t(`dormitory:${getPortalReauthCopy(reauthReason, isFreshmanAccount).descKey}`)}
             </HeroSubtitle>
 
             <UsageGuideBox>
@@ -395,63 +382,14 @@ export default function MobilePortalAccountPage() {
             </SecurityNoticeContent>
           </SecurityNoticeCard>
 
-          <FormCard onSubmit={handleRegister}>
-            <InputGroup>
-              <InputLabel htmlFor="portal-student-id">{t("mypage:portalAccount.inputStudentId")}</InputLabel>
-              <InputWrap>
-                <User size={18} color="var(--text-tertiary)" />
-                <StyledInput
-                  id="portal-student-id"
-                  type="text"
-                  inputMode="numeric"
-                  placeholder={t("mypage:portalAccount.inputStudentIdPlaceholder")}
-                  value={studentIdInput}
-                  onChange={(e) => setStudentIdInput(e.target.value)}
-                  disabled={isSubmitting}
-                />
-              </InputWrap>
-            </InputGroup>
-
-            <InputGroup>
-              <InputLabel htmlFor="portal-password">{t("mypage:portalAccount.inputPassword")}</InputLabel>
-              <InputWrap>
-                <Lock size={18} color="var(--text-tertiary)" />
-                <StyledInput
-                  id="portal-password"
-                  type="password"
-                  placeholder={t("mypage:portalAccount.inputPasswordPlaceholder")}
-                  value={passwordInput}
-                  onChange={(e) => setPasswordInput(e.target.value)}
-                  disabled={isSubmitting}
-                />
-              </InputWrap>
-            </InputGroup>
-
-            {errorMessage && (
-              <ErrorBox role="alert">
-                <AlertCircle size={15} />
-                <span>{errorMessage}</span>
-              </ErrorBox>
-            )}
-
-            <ButtonGroupWrapper>
-              <CapsuleButton
-                type="submit"
-                variant="brand"
-                fullWidth
-                loading={isSubmitting}
-                disabled={!studentIdInput.trim() || !passwordInput.trim()}
-              >
-                {isSubmitting ? t("mypage:portalAccount.submitting") : t("mypage:portalAccount.submitButton")}
-              </CapsuleButton>
-
-              {isRelinkMode && (
-                <CancelTextBtn type="button" onClick={() => setIsRelinkMode(false)}>
-                  {t("mypage:portalAccount.cancelRelink")}
-                </CancelTextBtn>
-              )}
-            </ButtonGroupWrapper>
-          </FormCard>
+          <CapsuleButton
+            type="button"
+            variant="brand"
+            fullWidth
+            onClick={() => goToReauth(reauthReason)}
+          >
+            {t(`dormitory:${getPortalReauthCopy(reauthReason, isFreshmanAccount).buttonKey}`)}
+          </CapsuleButton>
 
           <FootnoteText>{t("mypage:portalAccount.securityFootnote")}</FootnoteText>
         </ContentContainer>
@@ -868,90 +806,6 @@ const UsageGuideList = styled.ul`
     font-size: 12px;
     color: var(--text-secondary);
     line-height: 1.4;
-  }
-`;
-
-const FormCard = styled.form`
-  background: var(--bg-base);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-`;
-
-const InputGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-`;
-
-const InputLabel = styled.label`
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
-`;
-
-const InputWrap = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--bg-muted);
-  border-radius: var(--radius-md);
-  padding: 0 14px;
-  height: 48px;
-  border: 1px solid var(--border-default);
-
-  &:focus-within {
-    border-color: var(--blue-600);
-    background: var(--bg-base);
-  }
-`;
-
-const StyledInput = styled.input`
-  border: none;
-  background: transparent;
-  width: 100%;
-  font-size: 15px;
-  color: var(--text-primary);
-  outline: none;
-
-  &::placeholder {
-    color: var(--text-disabled);
-  }
-`;
-
-const ErrorBox = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  color: var(--text-error);
-  background: var(--bg-error);
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-`;
-
-const ButtonGroupWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 6px;
-`;
-
-const CancelTextBtn = styled.button`
-  background: none;
-  border: none;
-  color: var(--text-tertiary);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 6px 0;
-
-  &:hover {
-    color: var(--text-secondary);
   }
 `;
 
