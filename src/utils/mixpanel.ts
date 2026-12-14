@@ -523,6 +523,31 @@ export const mixpanelTrack = {
     trackEvent("포털 재로그인 완료");
   },
 
+  dormitoryPassEntryClicked: (location: string) => {
+    trackEvent("기숙사 합격조회 진입 클릭", { location });
+  },
+
+  dormitoryPassSyncCompleted: (params: {
+    status: string;
+    isTermOpen: boolean;
+    year: string;
+    term: string;
+  }) => {
+    trackEvent("기숙사 합격조회 완료", {
+      status: params.status,
+      is_term_open: params.isTermOpen,
+      year: params.year,
+      term: params.term,
+    });
+  },
+
+  dormitoryPassSyncFailed: (params: { errorCode: string; durationMs: number }) => {
+    trackEvent("기숙사 합격조회 실패", {
+      error_code: params.errorCode || "UNKNOWN",
+      duration_ms: params.durationMs,
+    });
+  },
+
   nativeBridgeError: (params: {
     actionType: string;
     errorCode: string;

@@ -191,6 +191,14 @@
         "shortLabel1": "3宿舍",
         "shortLabel2": "管理室电话",
         "chip": "直接拨号"
+      },
+      "dorm-pass-result": {
+        "title": "宿舍录取查询",
+        "description": "通过仁川大学门户查询宿舍录取结果、分配房间及缴费状态。",
+        "actionLabel": "查询",
+        "shortLabel1": "录取",
+        "shortLabel2": "结果查询",
+        "chip": "在 UNIDorm 查看"
       }
     },
     "changeDormMenu": "切换宿舍 ({{dorm}})",
@@ -319,6 +327,7 @@
     "guideStep2Link": "1:1 咨询",
     "guideStep2Suffix": "联系 UNIDorm 团队。",
     "reissueBtn": "重新签发住宿证",
+    "checkPassBtn": "查看录取结果",
     "nonResidentFootnote": "如刚完成入住或更换了房间，请点击[重新签发住宿证]或[刷新]查看最新信息。",
     "previewBadge": "PC 浏览器开发预览模式 (?preview=true)",
     "lastSyncPrefix": "最近同步 {{time}}",
@@ -561,5 +570,104 @@
     "cooldown": "为保护学校服务器，暂时停止查询。请在 {{sec}} 秒后重试。",
     "cooldownBtn": "{{sec}} 秒后可重试",
     "busy": "另一个门户查询正在进行，完成后请重试。"
+  },
+  "passResult": {
+    "pageTitle": "宿舍录取查询",
+    "previewBadge": "预览模式 (?preview_pass)",
+    "badges": {
+      "webOnly": "仅限应用",
+      "loginRequired": "需要登录",
+      "idle": "未查询",
+      "outOfTerm": "非查询期间",
+      "passed": "录取",
+      "failed": "未录取",
+      "cancelled": "已取消入住",
+      "withdrawn": "已退宿",
+      "noInfo": "无查询结果"
+    },
+    "titles": {
+      "webOnly": "请在 UNIDorm 应用中查看",
+      "loginRequired": "登录后即可查询",
+      "idle": "查询宿舍录取结果",
+      "outOfTerm": "当前非录取查询期间",
+      "passed": "{{name}} 已被录取",
+      "passedNoName": "已获得宿舍入住资格",
+      "failed": "本次选拔未能录取",
+      "cancelled": "当前状态为取消入住",
+      "withdrawn": "该申请记录已办理退宿",
+      "noInfo": "未找到录取信息"
+    },
+    "descriptions": {
+      "webOnly": "该功能需连接学校门户获取录取结果，仅支持 UNIDorm 手机应用或 Chrome 扩展。",
+      "loginRequired": "请使用门户账号登录 UNIDorm 后再查询录取结果。",
+      "idle": "点击下方按钮连接学校门户，获取官方基准学期的录取与缴费信息。",
+      "outOfTerm": "仅在学校门户生活院开放录取查询期间可查看结果。",
+      "passed": "请确认下方的分配房间及住宿费缴纳状态。",
+      "failed": "后续选拔或补录日程请关注宿舍公告。",
+      "cancelled": "如需重新申请，请在下次申请期间提交。",
+      "withdrawn": "可在住宿生信息查询中查看详细记录。",
+      "noInfo": "当前基准学期暂无录取记录，或尚未到公布时间。"
+    },
+    "sections": {
+      "account": "查询对象信息",
+      "assignment": "申请与分配信息",
+      "payment": "住宿费缴纳状态",
+      "roommate": "室友匹配",
+      "termNotice": "门户通知"
+    },
+    "labels": {
+      "studentId": "学号",
+      "studentName": "姓名",
+      "department": "院系",
+      "grade": "年级",
+      "term": "基准学期",
+      "applyDate": "申请日期",
+      "dormitory": "宿舍",
+      "roomType": "房型",
+      "stayPeriod": "入住期间",
+      "studentDormNo": "住宿生编号",
+      "building": "楼栋",
+      "roomAndBed": "分配房间",
+      "totalAmount": "总住宿费",
+      "installment": "是否分期",
+      "firstAmount": "第一期费用",
+      "secondAmount": "第二期费用",
+      "paymentStatus": "缴费状态",
+      "paidDate": "缴清日期",
+      "billPrint": "缴费单打印",
+      "roommateId": "申请的室友学号",
+      "roommateMatched": "匹配状态"
+    },
+    "values": {
+      "yes": "是",
+      "no": "否",
+      "matched": "已匹配",
+      "unmatched": "待匹配",
+      "billAvailable": "可在门户打印",
+      "billUnavailable": "非打印对象",
+      "amountWon": "{{amount}}韩元",
+      "yearSuffix": "{{year}}年"
+    },
+    "actions": {
+      "fetch": "查询录取结果",
+      "refetch": "重新查询",
+      "fetching": "正在从门户获取...",
+      "openApp": "在 UNIDorm 应用中打开",
+      "goLogin": "前往登录",
+      "viewCard": "查看手机住宿证"
+    },
+    "sync": {
+      "lastChecked": "最近查询 {{time}}",
+      "justNow": "刚刚"
+    },
+    "guide": {
+      "step1": "1. 也可以在学校门户（综合信息 → 附属行政(生活院) → 录取查询）确认记录。",
+      "step2Prefix": "2. 若门户显示已录取但此处未显示，请通过 ",
+      "step2Link": "UNIDorm 1:1 咨询",
+      "step2Suffix": " 留下学号和情况。"
+    },
+    "errors": {
+      "fetchFailed": "未能获取录取结果，请稍后再试。"
+    }
   }
 }

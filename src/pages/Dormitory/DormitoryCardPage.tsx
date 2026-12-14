@@ -1147,6 +1147,15 @@ export default function MobileDormitoryCardPage() {
             >
               {t("card.reissueBtn")}
             </CapsuleButton>
+            <SecondaryTextAction
+              type="button"
+              onClick={() => {
+                mixpanelTrack.dormitoryPassEntryClicked("비사생화면");
+                navigate(PATHS.DORMITORY_PASS);
+              }}
+            >
+              {t("card.checkPassBtn")}
+            </SecondaryTextAction>
           </StatusBottomAction>
         </StatusScreenContainer>
       </PageContainer>
@@ -1566,5 +1575,24 @@ const StatusBottomAction = styled.div`
   margin-top: auto;
   padding-top: 24px;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`;
+
+const SecondaryTextAction = styled.button`
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  border-radius: var(--radius-full, 999px);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:active {
+    background: var(--bg-muted);
+  }
 `;
 

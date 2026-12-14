@@ -2,6 +2,7 @@ import { TFunction } from "i18next";
 import { MenuGroup } from "@/types/mypage";
 import { PATHS } from "@/constants/paths";
 import { guardAppOnly, guardLogin } from "@/utils/guard";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 // 마이페이지용 메뉴 그룹
 export const createMyPageMenuGroups = (
@@ -23,6 +24,13 @@ export const createMyPageMenuGroups = (
       {
         label: t("mypage:menuGroups.account.portalAccount"),
         onClick: () => navigate(PATHS.PORTAL_ACCOUNT),
+      },
+      {
+        label: t("mypage:menuGroups.account.dormitoryPass"),
+        onClick: () => {
+          mixpanelTrack.dormitoryPassEntryClicked("마이페이지");
+          navigate(PATHS.DORMITORY_PASS);
+        },
       },
     ],
   },
