@@ -191,6 +191,14 @@
         "shortLabel1": "Dorm 3",
         "shortLabel2": "Office Call",
         "chip": "Direct Call"
+      },
+      "dorm-pass-result": {
+        "title": "Dormitory Admission Result",
+        "description": "Check your dormitory admission status, room assignment, and fee payment from INU Portal.",
+        "actionLabel": "Check",
+        "shortLabel1": "Admission",
+        "shortLabel2": "Result",
+        "chip": "Check in UNIDorm"
       }
     },
     "changeDormMenu": "Change Dorm ({{dorm}})",
@@ -319,6 +327,7 @@
     "guideStep2Link": "1:1 Inquiry",
     "guideStep2Suffix": ".",
     "reissueBtn": "Reissue Dorm ID",
+    "checkPassBtn": "Check Admission Result",
     "nonResidentFootnote": "If you just moved in or changed rooms, tap [Reissue Dorm ID] or [Refresh] to check the latest info.",
     "previewBadge": "PC Browser Preview Mode (?preview=true)",
     "lastSyncPrefix": "Last synced {{time}}",
@@ -561,5 +570,104 @@
     "cooldown": "Pausing briefly to protect the school server. Please try again in {{sec}}s.",
     "cooldownBtn": "You can try again in {{sec}}s",
     "busy": "Another portal request is in progress. Please try again when it finishes."
+  },
+  "passResult": {
+    "pageTitle": "Dormitory Admission Result",
+    "previewBadge": "Preview Mode (?preview_pass)",
+    "badges": {
+      "webOnly": "App Only",
+      "loginRequired": "Sign In Required",
+      "idle": "Not Checked",
+      "outOfTerm": "Closed",
+      "passed": "Admitted",
+      "failed": "Not Selected",
+      "cancelled": "Cancelled",
+      "withdrawn": "Withdrawn",
+      "noInfo": "No Record"
+    },
+    "titles": {
+      "webOnly": "Available in the UNIDorm app",
+      "loginRequired": "Sign in to check your result",
+      "idle": "Check your dormitory admission result",
+      "outOfTerm": "Admission check is currently closed",
+      "passed": "{{name}}, you have been admitted",
+      "passedNoName": "You have been admitted to the dormitory",
+      "failed": "Not selected in this round",
+      "cancelled": "Your admission is cancelled",
+      "withdrawn": "This application is marked as withdrawn",
+      "noInfo": "No admission record found"
+    },
+    "descriptions": {
+      "webOnly": "Admission results are fetched via INU Portal, so this feature is available only in the UNIDorm mobile app or Chrome extension.",
+      "loginRequired": "Sign in to UNIDorm with your portal account to check your admission result.",
+      "idle": "Tap below to connect to INU Portal and fetch the official term admission, room, and payment status.",
+      "outOfTerm": "Results can only be viewed while the admission inquiry period is open in INU Portal.",
+      "passed": "Review your assigned room and dormitory fee payment details below.",
+      "failed": "Check dormitory announcements for upcoming selection rounds or additional recruitment.",
+      "cancelled": "If you wish to apply again, please submit a new application in the next period.",
+      "withdrawn": "You can view full history in Dormitory Student Info.",
+      "noInfo": "There is no record for the current term, or results have not been released yet."
+    },
+    "sections": {
+      "account": "Student Info",
+      "assignment": "Application & Assignment",
+      "payment": "Dormitory Fee Status",
+      "roommate": "Roommate Matching",
+      "termNotice": "Portal Notice"
+    },
+    "labels": {
+      "studentId": "Student ID",
+      "studentName": "Name",
+      "department": "Department",
+      "grade": "Year",
+      "term": "Term",
+      "applyDate": "Applied Date",
+      "dormitory": "Dormitory",
+      "roomType": "Room Type",
+      "stayPeriod": "Stay Period",
+      "studentDormNo": "Dorm Student No.",
+      "building": "Building",
+      "roomAndBed": "Assigned Room",
+      "totalAmount": "Total Fee",
+      "installment": "Installment",
+      "firstAmount": "1st Fee",
+      "secondAmount": "2nd Fee",
+      "paymentStatus": "Payment Status",
+      "paidDate": "Paid Date",
+      "billPrint": "Bill Print",
+      "roommateId": "Requested Roommate ID",
+      "roommateMatched": "Match Status"
+    },
+    "values": {
+      "yes": "Yes",
+      "no": "No",
+      "matched": "Matched",
+      "unmatched": "Pending",
+      "billAvailable": "Available on Portal",
+      "billUnavailable": "Not eligible",
+      "amountWon": "{{amount}} KRW",
+      "yearSuffix": "{{year}}"
+    },
+    "actions": {
+      "fetch": "Check Admission Result",
+      "refetch": "Check Again",
+      "fetching": "Fetching from INU Portal...",
+      "openApp": "Open in UNIDorm App",
+      "goLogin": "Go to Sign In",
+      "viewCard": "View Mobile Dorm ID"
+    },
+    "sync": {
+      "lastChecked": "Last checked {{time}}",
+      "justNow": "Just now"
+    },
+    "guide": {
+      "step1": "1. You can also check your status directly in INU Portal (ERP → Dormitory → Admission Result).",
+      "step2Prefix": "2. If you see your result on the portal but not here, leave a note via ",
+      "step2Link": "UNIDorm 1:1 Inquiry",
+      "step2Suffix": " with your student ID."
+    },
+    "errors": {
+      "fetchFailed": "Could not load your admission result. Please try again later."
+    }
   }
 }

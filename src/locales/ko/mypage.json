@@ -12,7 +12,8 @@
       "title": "내 계정",
       "editInfo": "내 정보 수정",
       "checklist": "사전 체크리스트 등록/수정",
-      "portalAccount": "포털 계정 관리"
+      "portalAccount": "포털 계정 관리",
+      "dormitoryPass": "기숙사 합격 조회"
     },
     "community": {
       "title": "커뮤니티",

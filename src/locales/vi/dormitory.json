@@ -191,6 +191,14 @@
         "shortLabel1": "KTX 3",
         "shortLabel2": "Gọi quản lý",
         "chip": "Gọi trực tiếp"
+      },
+      "dorm-pass-result": {
+        "title": "Tra cứu kết quả KTX",
+        "description": "Kiểm tra kết quả trúng tuyển KTX, phòng được xếp và trạng thái nộp phí từ cổng INU.",
+        "actionLabel": "Tra cứu",
+        "shortLabel1": "Kết quả",
+        "shortLabel2": "Trúng tuyển",
+        "chip": "Xem tại UNIDorm"
       }
     },
     "changeDormMenu": "Đổi KTX ({{dorm}})",
@@ -319,6 +327,7 @@
     "guideStep2Link": "Hỏi đáp 1:1",
     "guideStep2Suffix": ".",
     "reissueBtn": "Cấp lại thẻ nội trú",
+    "checkPassBtn": "Xem kết quả trúng tuyển",
     "nonResidentFootnote": "Nếu vừa hoàn tất nhận phòng hoặc đổi phòng, nhấn [Cấp lại thẻ nội trú] hoặc [Làm mới].",
     "previewBadge": "Chế độ xem trước PC (?preview=true)",
     "lastSyncPrefix": "Đồng bộ gần nhất {{time}}",
@@ -561,5 +570,104 @@
     "cooldown": "Tạm dừng để bảo vệ máy chủ của trường. Vui lòng thử lại sau {{sec}} giây.",
     "cooldownBtn": "Có thể thử lại sau {{sec}} giây",
     "busy": "Một yêu cầu khác đang chạy. Vui lòng thử lại khi hoàn tất."
+  },
+  "passResult": {
+    "pageTitle": "Tra cứu kết quả KTX",
+    "previewBadge": "Chế độ xem trước (?preview_pass)",
+    "badges": {
+      "webOnly": "Chỉ trên ứng dụng",
+      "loginRequired": "Cần đăng nhập",
+      "idle": "Chưa tra cứu",
+      "outOfTerm": "Ngoài thời gian",
+      "passed": "Trúng tuyển",
+      "failed": "Không trúng tuyển",
+      "cancelled": "Đã hủy nhập trú",
+      "withdrawn": "Đã xuất trú",
+      "noInfo": "Không có dữ liệu"
+    },
+    "titles": {
+      "webOnly": "Chỉ hỗ trợ trên ứng dụng UNIDorm",
+      "loginRequired": "Vui lòng đăng nhập để tra cứu",
+      "idle": "Kiểm tra kết quả trúng tuyển KTX",
+      "outOfTerm": "Hiện không phải thời gian tra cứu",
+      "passed": "Chúc mừng {{name}} đã trúng tuyển",
+      "passedNoName": "Bạn đã trúng tuyển KTX",
+      "failed": "Chưa trúng tuyển trong đợt này",
+      "cancelled": "Đơn đăng ký đã hủy nhập trú",
+      "withdrawn": "Đơn đăng ký đã xuất trú",
+      "noInfo": "Không tìm thấy thông tin trúng tuyển"
+    },
+    "descriptions": {
+      "webOnly": "Tính năng kết nối trực tiếp với cổng trường, chỉ khả dụng trên ứng dụng UNIDorm hoặc tiện ích Chrome.",
+      "loginRequired": "Hãy đăng nhập UNIDorm bằng tài khoản cổng trường để xem kết quả.",
+      "idle": "Nhấn nút bên dưới để lấy kết quả trúng tuyển, phòng ở và tình trạng nộp phí từ cổng trường.",
+      "outOfTerm": "Chỉ xem được kết quả khi cổng trường đang mở tra cứu trúng tuyển KTX.",
+      "passed": "Vui lòng kiểm tra thông tin phòng được xếp và tình trạng nộp phí bên dưới.",
+      "failed": "Theo dõi thông báo KTX để cập nhật lịch tuyển bổ sung.",
+      "cancelled": "Nếu muốn đăng ký lại, vui lòng nộp đơn vào đợt tiếp theo.",
+      "withdrawn": "Bạn có thể xem lịch sử chi tiết tại mục Thông tin sinh viên nội trú.",
+      "noInfo": "Chưa có dữ liệu trong học kỳ hiện tại hoặc chưa đến thời gian công bố."
+    },
+    "sections": {
+      "account": "Thông tin tra cứu",
+      "assignment": "Thông tin đăng ký & xếp phòng",
+      "payment": "Tình trạng nộp phí KTX",
+      "roommate": "Ghép bạn cùng phòng",
+      "termNotice": "Thông báo từ cổng trường"
+    },
+    "labels": {
+      "studentId": "Mã sinh viên",
+      "studentName": "Họ tên",
+      "department": "Khoa/Ngành",
+      "grade": "Năm học",
+      "term": "Học kỳ",
+      "applyDate": "Ngày đăng ký",
+      "dormitory": "Ký túc xá",
+      "roomType": "Loại phòng",
+      "stayPeriod": "Thời gian lưu trú",
+      "studentDormNo": "Mã nội trú",
+      "building": "Tòa nhà",
+      "roomAndBed": "Phòng được xếp",
+      "totalAmount": "Tổng phí KTX",
+      "installment": "Trả góp",
+      "firstAmount": "Phí đợt 1",
+      "secondAmount": "Phí đợt 2",
+      "paymentStatus": "Trạng thái nộp",
+      "paidDate": "Ngày hoàn tất",
+      "billPrint": "In giấy báo phí",
+      "roommateId": "Mã SV bạn cùng phòng",
+      "roommateMatched": "Trạng thái ghép"
+    },
+    "values": {
+      "yes": "Có",
+      "no": "Không",
+      "matched": "Đã ghép",
+      "unmatched": "Chờ ghép",
+      "billAvailable": "Có thể in trên cổng trường",
+      "billUnavailable": "Không thuộc diện in",
+      "amountWon": "{{amount}} KRW",
+      "yearSuffix": "Năm {{year}}"
+    },
+    "actions": {
+      "fetch": "Tra cứu kết quả",
+      "refetch": "Tra cứu lại",
+      "fetching": "Đang tải từ cổng trường...",
+      "openApp": "Mở ứng dụng UNIDorm",
+      "goLogin": "Đến trang đăng nhập",
+      "viewCard": "Xem thẻ nội trú"
+    },
+    "sync": {
+      "lastChecked": "Tra cứu gần nhất {{time}}",
+      "justNow": "Vừa xong"
+    },
+    "guide": {
+      "step1": "1. Bạn cũng có thể kiểm tra trực tiếp trên cổng trường (ERP → KTX → Tra cứu trúng tuyển).",
+      "step2Prefix": "2. Nếu cổng trường báo trúng tuyển nhưng ở đây chưa có, hãy gửi phản hồi qua ",
+      "step2Link": "Hỏi đáp 1:1 UNIDorm",
+      "step2Suffix": " kèm mã sinh viên."
+    },
+    "errors": {
+      "fetchFailed": "Không thể tải kết quả trúng tuyển. Vui lòng thử lại sau."
+    }
   }
 }

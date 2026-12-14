@@ -191,6 +191,14 @@
         "shortLabel1": "3기숙사",
         "shortLabel2": "관리실 전화",
         "chip": "전화로 바로 연결"
+      },
+      "dorm-pass-result": {
+        "title": "기숙사 합격 조회",
+        "description": "인천대 포털 생활원 합격 여부와 호실·기숙사비 납부 현황을 확인해요.",
+        "actionLabel": "조회하기",
+        "shortLabel1": "합격",
+        "shortLabel2": "결과 조회",
+        "chip": "유니돔에서 바로 보기"
       }
     },
     "changeDormMenu": "기숙사 변경 ({{dorm}})",
@@ -319,6 +327,7 @@
     "guideStep2Link": "1:1 문의",
     "guideStep2Suffix": "에서 유니돔 팀으로 문의해 주세요.",
     "reissueBtn": "사생증 다시 발급하기",
+    "checkPassBtn": "합격 결과 확인하기",
     "nonResidentFootnote": "방금 입사 처리가 되었거나 호실 배정이 변경되었다면 [사생증 다시 발급하기] 또는 [새로고침]을 눌러 최신 정보를 확인해 주세요.",
     "previewBadge": "PC 브라우저 개발 미리보기 모드 (?preview=true)",
     "lastSyncPrefix": "최근 동기화 {{time}}",
@@ -561,5 +570,104 @@
     "cooldown": "학교 서버 보호를 위해 잠시 쉬고 있어요. {{sec}}초 뒤에 다시 시도해 주세요.",
     "cooldownBtn": "{{sec}}초 뒤에 다시 시도할 수 있어요",
     "busy": "다른 포털 조회가 진행 중이에요. 끝나면 다시 시도해 주세요."
+  },
+  "passResult": {
+    "pageTitle": "기숙사 합격 조회",
+    "previewBadge": "미리보기 모드 (?preview_pass)",
+    "badges": {
+      "webOnly": "앱 전용 기능",
+      "loginRequired": "로그인 필요",
+      "idle": "조회 전",
+      "outOfTerm": "조회 기간 아님",
+      "passed": "합격",
+      "failed": "불합격",
+      "cancelled": "입사취소",
+      "withdrawn": "퇴사",
+      "noInfo": "조회 결과 없음"
+    },
+    "titles": {
+      "webOnly": "유니돔 앱에서 확인할 수 있어요",
+      "loginRequired": "로그인 후 조회할 수 있어요",
+      "idle": "기숙사 합격 결과를 확인해요",
+      "outOfTerm": "지금은 합격 조회 기간이 아니에요",
+      "passed": "{{name}}님은 합격했어요",
+      "passedNoName": "기숙사 입사에 합격했어요",
+      "failed": "이번 선발에서 합격하지 못했어요",
+      "cancelled": "입사 취소로 처리되어 있어요",
+      "withdrawn": "퇴사 처리된 신청 내역이에요",
+      "noInfo": "합격 정보를 찾지 못했어요"
+    },
+    "descriptions": {
+      "webOnly": "학교 포털과 연동해 합격 여부를 불러오므로 유니돔 모바일 앱 또는 PC 크롬 확장에서만 이용할 수 있어요.",
+      "loginRequired": "포털 계정으로 유니돔에 로그인한 뒤 합격 결과를 조회해 주세요.",
+      "idle": "버튼을 누르면 학교 포털에 연결해 공식 기준 학기의 합격 여부와 배정·납부 현황을 가져와요.",
+      "outOfTerm": "인천대학교 포털 생활원에서 합격 조회 기간으로 열려 있을 때만 결과를 확인할 수 있어요.",
+      "passed": "아래 배정 호실과 기숙사비 납부 현황을 확인해 주세요.",
+      "failed": "다음 선발 일정이나 추가 모집 공고는 기숙사 공지사항에서 확인할 수 있어요.",
+      "cancelled": "다시 입사를 원하면 다음 신청 기간에 새로 신청해 주세요.",
+      "withdrawn": "관련 이력은 사생정보조회에서 자세히 볼 수 있어요.",
+      "noInfo": "기준 학기에 접수된 합격 정보가 없거나, 아직 발표 전일 수 있어요."
+    },
+    "sections": {
+      "account": "조회 대상 정보",
+      "assignment": "신청 및 배정 정보",
+      "payment": "기숙사비 납부 현황",
+      "roommate": "룸메이트 매칭",
+      "termNotice": "포털 안내"
+    },
+    "labels": {
+      "studentId": "학번",
+      "studentName": "성명",
+      "department": "학과",
+      "grade": "학년",
+      "term": "기준 학기",
+      "applyDate": "신청일",
+      "dormitory": "기숙사",
+      "roomType": "호실 유형",
+      "stayPeriod": "입사 기간",
+      "studentDormNo": "사생번호",
+      "building": "건물",
+      "roomAndBed": "배정 호실",
+      "totalAmount": "전체 기숙사비",
+      "installment": "분납 여부",
+      "firstAmount": "1차 기숙사비",
+      "secondAmount": "2차 기숙사비",
+      "paymentStatus": "납부 상태",
+      "paidDate": "완납일",
+      "billPrint": "고지서 출력",
+      "roommateId": "신청한 룸메이트 학번",
+      "roommateMatched": "매칭 여부"
+    },
+    "values": {
+      "yes": "예",
+      "no": "아니오",
+      "matched": "매칭 완료",
+      "unmatched": "매칭 전",
+      "billAvailable": "포털에서 출력 가능",
+      "billUnavailable": "출력 대상 아님",
+      "amountWon": "{{amount}}원",
+      "yearSuffix": "{{year}}년"
+    },
+    "actions": {
+      "fetch": "합격 결과 조회하기",
+      "refetch": "다시 조회하기",
+      "fetching": "포털에서 조회하고 있어요...",
+      "openApp": "유니돔 앱에서 열기",
+      "goLogin": "로그인하러 가기",
+      "viewCard": "모바일 사생증 보기"
+    },
+    "sync": {
+      "lastChecked": "최근 조회 {{time}}",
+      "justNow": "방금 전"
+    },
+    "guide": {
+      "step1": "1. 학교 포털(통합정보 → 부속행정(생활원) → 합격조회)에서도 신청 내역을 확인할 수 있어요.",
+      "step2Prefix": "2. 포털에서는 합격인데 여기에서 보이지 않으면 ",
+      "step2Link": "유니돔 팀 1:1 문의",
+      "step2Suffix": "로 학번과 상황을 남겨 주세요."
+    },
+    "errors": {
+      "fetchFailed": "합격 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
+    }
   }
 }

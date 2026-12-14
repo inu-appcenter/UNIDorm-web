@@ -523,6 +523,78 @@ export const mixpanelTrack = {
     trackEvent("포털 재로그인 완료");
   },
 
+  dormitoryPassEntryClicked: (location: string) => {
+    trackEvent("기숙사 합격조회 진입 클릭", { location });
+  },
+
+  dormitoryPassSyncStarted: (params: {
+    isRefetch: boolean;
+    hasCachedResult: boolean;
+  }) => {
+    trackEvent("기숙사 합격조회 시작", {
+      is_refetch: params.isRefetch,
+      has_cached_result: params.hasCachedResult,
+    });
+  },
+
+  dormitoryPassSyncCompleted: (params: {
+    status: string;
+    isTermOpen: boolean;
+    year: string;
+    term: string;
+    baseYear: string;
+    baseTerm: string;
+    requestedYear: string;
+    requestedTerm: string;
+    rawPassCode: string;
+    hasRoomAssignment: boolean;
+    hasPaymentInfo: boolean;
+    termNoticeMessage?: string;
+    durationMs: number;
+    timings?: PortalTimingSummary;
+  }) => {
+    const termMismatch = Boolean(
+      params.baseYear &&
+        params.requestedYear &&
+        (params.baseYear !== params.requestedYear || params.baseTerm !== params.requestedTerm),
+    );
+    trackEvent("기숙사 합격조회 완료", {
+      status: params.status,
+      is_term_open: params.isTermOpen,
+      year: params.year,
+      term: params.term,
+      base_year: params.baseYear,
+      base_term: params.baseTerm,
+      requested_year: params.requestedYear,
+      requested_term: params.requestedTerm,
+      term_mismatch: termMismatch,
+      raw_pass_code: params.rawPassCode,
+      has_room_assignment: params.hasRoomAssignment,
+      has_payment_info: params.hasPaymentInfo,
+      ...(params.termNoticeMessage
+        ? { term_notice_preview: params.termNoticeMessage.slice(0, 80) }
+        : {}),
+      duration_ms: params.durationMs,
+      ...portalTimingProps(params.timings),
+    });
+  },
+
+  dormitoryPassSyncFailed: (params: {
+    stage: "FETCH" | "PARSE" | "STORAGE_SAVE" | "UNKNOWN";
+    issueKind: "reauth" | "cooldown" | "busy" | "error";
+    errorCode: string;
+    errorMessage: string;
+    durationMs: number;
+  }) => {
+    trackEvent("기숙사 합격조회 실패", {
+      stage: params.stage,
+      issue_kind: params.issueKind,
+      error_code: params.errorCode || "UNKNOWN",
+      error_message: (params.errorMessage || "알 수 없는 오류").slice(0, 200),
+      duration_ms: params.durationMs,
+    });
+  },
+
   nativeBridgeError: (params: {
     actionType: string;
     errorCode: string;

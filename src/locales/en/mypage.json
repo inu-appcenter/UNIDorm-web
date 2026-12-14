@@ -12,7 +12,8 @@
       "title": "My Account",
       "editInfo": "Edit Profile",
       "checklist": "Roommate Checklist",
-      "portalAccount": "Portal Account"
+      "portalAccount": "Portal Account",
+      "dormitoryPass": "Dormitory Admission Result"
     },
     "community": {
       "title": "Community",
