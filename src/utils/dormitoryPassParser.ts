@@ -12,6 +12,8 @@ export interface DormitoryPassResult {
   term: string;
   baseYear: string;
   baseTerm: string;
+  requestedYear: string;
+  requestedTerm: string;
   isTermOpen: boolean;
   termNoticeMessage: string;
   checkedAt: string;
@@ -231,6 +233,8 @@ export function parseDormitoryPassBatchPayload(
       term: baseTerm,
       baseYear,
       baseTerm,
+      requestedYear: options.fallbackYear,
+      requestedTerm: options.fallbackTerm,
       isTermOpen: false,
       termNoticeMessage,
       checkedAt,
@@ -291,6 +295,8 @@ export function parseDormitoryPassBatchPayload(
       term: baseTerm,
       baseYear,
       baseTerm,
+      requestedYear: options.fallbackYear,
+      requestedTerm: options.fallbackTerm,
       isTermOpen: true,
       termNoticeMessage: "",
       checkedAt,
@@ -342,6 +348,8 @@ export function parseDormitoryPassBatchPayload(
     term: cleanField(row["tmGbn"]) || baseTerm,
     baseYear,
     baseTerm,
+    requestedYear: options.fallbackYear,
+    requestedTerm: options.fallbackTerm,
     isTermOpen: true,
     termNoticeMessage: "",
     checkedAt,
