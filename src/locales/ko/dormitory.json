@@ -328,6 +328,7 @@
     "guideStep2Suffix": "에서 유니돔 팀으로 문의해 주세요.",
     "reissueBtn": "사생증 다시 발급하기",
     "checkPassBtn": "합격 결과 확인하기",
+    "passPendingHint": "합격 조회에서 합격이 확인되었더라도, 생활원 입사 처리가 완료되기 전에는 사생증에 반영되지 않을 수 있어요.",
     "nonResidentFootnote": "방금 입사 처리가 되었거나 호실 배정이 변경되었다면 [사생증 다시 발급하기] 또는 [새로고침]을 눌러 최신 정보를 확인해 주세요.",
     "previewBadge": "PC 브라우저 개발 미리보기 모드 (?preview=true)",
     "lastSyncPrefix": "최근 동기화 {{time}}",
@@ -668,6 +669,10 @@
     },
     "errors": {
       "fetchFailed": "합격 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
+    },
+    "hints": {
+      "cardPendingAssignment": "호실 배정과 생활원 입사 처리가 끝나면 모바일 사생증을 발급받을 수 있어요.",
+      "cardSyncDelay": "모바일 사생증은 생활원 입사 처리가 끝난 뒤 발급할 수 있어요. 합격 직후에는 사생증에 아직 반영되지 않았을 수 있어요."
     }
   }
 }

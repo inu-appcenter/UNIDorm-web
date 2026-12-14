@@ -464,6 +464,8 @@ export default function MobileDormitoryCardPage() {
     }
   }, []);
 
+  const [hasCachedPassRecord, setHasCachedPassRecord] = useState(false);
+
   const isPreviewMode =
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("preview") === "true";
@@ -622,6 +624,21 @@ export default function MobileDormitoryCardPage() {
         updateLastSyncTime(cachedResult.savedAt);
       } else {
         updateLastSyncTime();
+      }
+
+      try {
+        const cachedPass = await secureStorage.getCacheWithTtl<{
+          status?: string;
+          studentId?: string;
+        }>("portal_dormitory_pass_result");
+        const activeSid = resolveCurrentStudentId();
+        const passSid = (cachedPass?.data?.studentId || "").trim();
+        const isSameStudent = !passSid || !activeSid || passSid === activeSid;
+        setHasCachedPassRecord(
+          Boolean(isSameStudent && cachedPass?.data?.status === "PASSED"),
+        );
+      } catch {
+        setHasCachedPassRecord(false);
       }
     } catch (e) {
       console.error("사생정보 로드 실패", e);
@@ -1122,6 +1139,9 @@ export default function MobileDormitoryCardPage() {
           )}
 
           <GuideList>
+            {!isPastRecord && !isExplicitlyTerminated && hasCachedPassRecord && (
+              <PassPendingHint>{t("card.passPendingHint")}</PassPendingHint>
+            )}
             <GuideText>{t("card.guideStep1")}</GuideText>
             <GuideText>
               {t("card.guideStep2Prefix")}
@@ -1557,6 +1577,11 @@ const GuideText = styled.p`
   line-height: 1.55;
   color: var(--text-secondary);
   word-break: keep-all;
+`;
+
+const PassPendingHint = styled(GuideText)`
+  color: var(--text-primary);
+  font-weight: 500;
 `;
 
 const InquiryLink = styled.a`

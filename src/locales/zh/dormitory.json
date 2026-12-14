@@ -328,6 +328,7 @@
     "guideStep2Suffix": "联系 UNIDorm 团队。",
     "reissueBtn": "重新签发住宿证",
     "checkPassBtn": "查看录取结果",
+    "passPendingHint": "即使已查询到录取结果，在生活院完成入住手续前，住宿证可能尚未更新。",
     "nonResidentFootnote": "如刚完成入住或更换了房间，请点击[重新签发住宿证]或[刷新]查看最新信息。",
     "previewBadge": "PC 浏览器开发预览模式 (?preview=true)",
     "lastSyncPrefix": "最近同步 {{time}}",
@@ -668,6 +669,10 @@
     },
     "errors": {
       "fetchFailed": "未能获取录取结果，请稍后再试。"
+    },
+    "hints": {
+      "cardPendingAssignment": "完成房间分配和入住手续后即可签发手机住宿证。",
+      "cardSyncDelay": "手机住宿证需在生活院完成入住手续后方可签发，刚录取时可能尚未同步。"
     }
   }
 }
