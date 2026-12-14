@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styled from "styled-components";
-import { Clock, RotateCw } from "lucide-react";
+import { Clock } from "lucide-react";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { useSetAIChat } from "@/hooks/useSetAIChat";
 import { usePortalReauth, useRecheckOnPageFocus } from "@/hooks/usePortalReauth";
@@ -771,15 +771,6 @@ export default function DormitoryPassResultPage() {
               <Clock size={12} color="var(--text-tertiary)" />
               <span>{t("passResult.sync.lastChecked", { time: checkedAtText })}</span>
             </SyncTimeWrapper>
-            <SyncInlineButton
-              type="button"
-              disabled={isFetching || isCoolingDown}
-              onClick={handleFetchPassResult}
-              aria-label={t("passResult.actions.refetch")}
-            >
-              <RotateCw size={12} />
-              <span>{t("passResult.actions.refetch")}</span>
-            </SyncInlineButton>
           </SyncInfoBar>
         )}
 
@@ -1013,25 +1004,6 @@ const SyncTimeWrapper = styled.div`
   font-size: 12px;
   color: var(--text-tertiary, #8b95a1);
   font-variant-numeric: tabular-nums;
-`;
-
-const SyncInlineButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 4px 8px;
-  border: none;
-  background: transparent;
-  color: var(--text-secondary, #333d4b);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
 `;
 
 const ErrorBanner = styled.div`
