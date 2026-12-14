@@ -223,12 +223,17 @@
     "인문대": "인문대"
   },
   "errorBoundary": {
-    "copiedAlert": "에러 메시지가 복사되었습니다.",
-    "copyFailedAlert": "복사에 실패했습니다.",
-    "title": "앱에서 오류가 발생했습니다.",
-    "desc": "개발자에게 아래 메시지를 전달해주세요.",
-    "copyBtn": "오류 복사",
-    "homeBtn": "홈으로 가기"
+    "title": "잠시 문제가 생겼어요",
+    "desc": "화면을 불러오는 중에 예상치 못한 오류가 났어요.\n다시 시도하거나 홈으로 이동해 주세요.",
+    "retryBtn": "다시 시도하기",
+    "homeBtn": "홈으로 이동하기",
+    "detailsShowBtn": "오류 상세 보기",
+    "detailsHideBtn": "오류 상세 접기",
+    "detailsHint": "문제가 계속되면 아래 내용을 복사해 앱센터에 전달해 주세요.",
+    "copyBtn": "오류 내용 복사하기",
+    "copiedAlert": "오류 내용을 복사했어요.",
+    "copyFailedAlert": "복사에 실패했어요. 아래 내용을 직접 선택해 복사해 주세요.",
+    "illustrationAlt": "위로하는 횃불이 일러스트"
   },
   "logout": {
     "alert": "로그아웃되었습니다.",

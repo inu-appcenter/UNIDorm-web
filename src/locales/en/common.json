@@ -223,12 +223,17 @@
     "인문대": "Humanities"
   },
   "errorBoundary": {
-    "copiedAlert": "Error message copied.",
-    "copyFailedAlert": "Failed to copy.",
-    "title": "An error occurred in the app.",
-    "desc": "Please share the message below with the developer.",
-    "copyBtn": "Copy Error",
-    "homeBtn": "Go Home"
+    "title": "Something went wrong",
+    "desc": "An unexpected error occurred while loading this screen.\nPlease try again or go back to Home.",
+    "retryBtn": "Try again",
+    "homeBtn": "Go to Home",
+    "detailsShowBtn": "View error details",
+    "detailsHideBtn": "Hide error details",
+    "detailsHint": "If the issue persists, copy the details below and share them with AppCenter.",
+    "copyBtn": "Copy error details",
+    "copiedAlert": "Error details copied.",
+    "copyFailedAlert": "Copy failed. Please select and copy the text below.",
+    "illustrationAlt": "Comforting mascot illustration"
   },
   "logout": {
     "alert": "You have been logged out.",

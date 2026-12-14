@@ -223,12 +223,17 @@
     "인문대": "人文学院"
   },
   "errorBoundary": {
-    "copiedAlert": "已复制错误信息。",
-    "copyFailedAlert": "复制失败。",
-    "title": "应用发生错误。",
-    "desc": "请将以下信息发送给开发人员。",
-    "copyBtn": "复制错误",
-    "homeBtn": "返回首页"
+    "title": "页面暂时出现了问题",
+    "desc": "加载页面时发生了意外错误。\n请重试或返回首页。",
+    "retryBtn": "重试",
+    "homeBtn": "返回首页",
+    "detailsShowBtn": "查看错误详情",
+    "detailsHideBtn": "收起错误详情",
+    "detailsHint": "如果问题持续出现，请复制以下内容并反馈给应用中心。",
+    "copyBtn": "复制错误内容",
+    "copiedAlert": "已复制错误内容。",
+    "copyFailedAlert": "复制失败，请手动选择下方内容进行复制。",
+    "illustrationAlt": "安慰的吉祥物插图"
   },
   "logout": {
     "alert": "已退出登录。",
