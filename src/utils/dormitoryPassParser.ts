@@ -100,6 +100,11 @@ function cleanField(raw?: string): string {
   return cleaned;
 }
 
+function parseValidYear(raw?: string): string {
+  const clean = cleanField(raw);
+  return /^20\d{2}$/.test(clean) ? clean : "";
+}
+
 function formatDate(raw?: string): string {
   const clean = cleanField(raw);
   if (!clean) return "";
@@ -219,7 +224,7 @@ export function parseDormitoryPassBatchPayload(
 
   const basiDatasets = parseNexacroDatasets(basiYyTmSsv);
   const basiRow = basiDatasets["DS_YY_TMGBN"]?.[0] || {};
-  const baseYear = cleanField(basiRow["yy"]) || options.fallbackYear;
+  const baseYear = parseValidYear(basiRow["yy"]) || options.fallbackYear;
   const baseTerm = cleanField(basiRow["tmGbn"]) || options.fallbackTerm;
 
   const ynValue = extractSsvParam(termAuthSsv, "yn");
@@ -344,7 +349,7 @@ export function parseDormitoryPassBatchPayload(
     payStatusMap[paymentStatusCode] || (paymentStatusCode ? paymentStatusCode : "");
 
   return {
-    year: cleanField(row["yy"]) || baseYear,
+    year: parseValidYear(row["yy"]) || baseYear,
     term: cleanField(row["tmGbn"]) || baseTerm,
     baseYear,
     baseTerm,
