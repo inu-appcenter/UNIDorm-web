@@ -223,12 +223,17 @@
     "인문대": "Nhân văn"
   },
   "errorBoundary": {
-    "copiedAlert": "Đã sao chép thông báo lỗi.",
-    "copyFailedAlert": "Sao chép thất bại.",
-    "title": "Đã xảy ra lỗi trong ứng dụng.",
-    "desc": "Vui lòng gửi thông báo bên dưới cho nhà phát triển.",
-    "copyBtn": "Sao chép lỗi",
-    "homeBtn": "Về trang chủ"
+    "title": "Đã xảy ra sự cố tạm thời",
+    "desc": "Có lỗi ngoài ý muốn khi tải màn hình.\nVui lòng thử lại hoặc quay về trang chủ.",
+    "retryBtn": "Thử lại",
+    "homeBtn": "Về trang chủ",
+    "detailsShowBtn": "Xem chi tiết lỗi",
+    "detailsHideBtn": "Ẩn chi tiết lỗi",
+    "detailsHint": "Nếu sự cố vẫn tiếp diễn, hãy sao chép nội dung bên dưới và gửi cho AppCenter.",
+    "copyBtn": "Sao chép chi tiết lỗi",
+    "copiedAlert": "Đã sao chép chi tiết lỗi.",
+    "copyFailedAlert": "Sao chép thất bại. Vui lòng chọn và sao chép nội dung bên dưới.",
+    "illustrationAlt": "Hình minh họa linh vật an ủi"
   },
   "logout": {
     "alert": "Đã đăng xuất.",
