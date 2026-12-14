@@ -1,5 +1,6 @@
-import { Component, ReactNode } from "react";
-import i18n from "@/i18n";
+import { Component, type ErrorInfo, type ReactNode } from "react";
+import ErrorFallbackView from "@/components/common/ErrorFallbackView";
+import { navigateToHomeSafe } from "@/utils/errorFallback";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -19,52 +20,30 @@ export class ErrorBoundary extends Component<
     this.state = { hasError: false, error: null };
   }
 
-  static getDerivedStateFromError(error: Error) {
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: any) {
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
   }
 
-  copyErrorToClipboard = () => {
-    const errorText = `
-${this.state.error?.name}
-${this.state.error?.message}
-${this.state.error?.stack}
-    `;
-    navigator.clipboard.writeText(errorText).then(
-      () => alert(i18n.t("common:errorBoundary.copiedAlert")),
-      () => alert(i18n.t("common:errorBoundary.copyFailedAlert")),
-    );
+  handleRetry = () => {
+    window.location.reload();
+  };
+
+  handleGoHome = () => {
+    navigateToHomeSafe(window.location.pathname);
   };
 
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: "20px", color: "red" }}>
-          <h2>{i18n.t("common:errorBoundary.title")}</h2>
-          <p>{i18n.t("common:errorBoundary.desc")}</p>
-          <pre>{this.state.error?.name}</pre>
-          <pre>{this.state.error?.message}</pre>
-          <pre>{this.state.error?.stack}</pre>
-          <button
-            onClick={this.copyErrorToClipboard}
-            style={{ marginLeft: "10px" }}
-          >
-            {i18n.t("common:errorBoundary.copyBtn")}
-          </button>
-          <br />
-          <br />
-
-          <button
-            onClick={() => {
-              window.location.href = "https://unidorm.inuappcenter.kr/home";
-            }}
-          >
-            {i18n.t("common:errorBoundary.homeBtn")}
-          </button>
-        </div>
+        <ErrorFallbackView
+          error={this.state.error}
+          onRetry={this.handleRetry}
+          onGoHome={this.handleGoHome}
+        />
       );
     }
 
