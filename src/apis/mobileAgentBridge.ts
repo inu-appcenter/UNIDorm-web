@@ -828,14 +828,7 @@ export async function fetchDormitoryPassResultFromApp(params?: {
     };
   }
 
-  let targetUserNm = (params?.userNm || "").trim();
-  if (!targetUserNm) {
-    try {
-      targetUserNm = String(useUserStore.getState()?.userInfo?.name || "").trim();
-    } catch {
-      targetUserNm = "";
-    }
-  }
+  const targetUserNm = (params?.userNm || "").trim();
 
   const RS = String.fromCharCode(30);
   const US = String.fromCharCode(31);
