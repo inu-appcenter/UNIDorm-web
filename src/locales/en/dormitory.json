@@ -328,6 +328,7 @@
     "guideStep2Suffix": ".",
     "reissueBtn": "Reissue Dorm ID",
     "checkPassBtn": "Check Admission Result",
+    "passPendingHint": "Even if you were admitted in Admission Result, your Dorm ID may not appear until check-in processing is completed.",
     "nonResidentFootnote": "If you just moved in or changed rooms, tap [Reissue Dorm ID] or [Refresh] to check the latest info.",
     "previewBadge": "PC Browser Preview Mode (?preview=true)",
     "lastSyncPrefix": "Last synced {{time}}",
@@ -668,6 +669,10 @@
     },
     "errors": {
       "fetchFailed": "Could not load your admission result. Please try again later."
+    },
+    "hints": {
+      "cardPendingAssignment": "You can issue your Mobile Dorm ID once room assignment and check-in processing are completed.",
+      "cardSyncDelay": "Mobile Dorm ID is available after dormitory check-in processing. Right after admission, it may not appear yet."
     }
   }
 }

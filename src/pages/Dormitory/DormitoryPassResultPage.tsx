@@ -546,6 +546,7 @@ export default function DormitoryPassResultPage() {
   const isFailed = passResult.status === "FAILED";
   const isCancelled = passResult.status === "CANCELLED";
   const isWithdrawn = passResult.status === "WITHDRAWN";
+  const hasRoomOrDormNo = Boolean(passResult.studentDormNo || passResult.roomNumber);
 
   const badgeTone: "positive" | "warn" | "neutral" = isPassed
     ? "positive"
@@ -786,13 +787,22 @@ export default function DormitoryPassResultPage() {
           >
             {fetchButtonLabel}
           </CapsuleButton>
-          {isPassed && (
-            <SecondaryTextButton
-              type="button"
-              onClick={() => navigate(PATHS.DORMITORY_CARD)}
-            >
-              {t("passResult.actions.viewCard")}
-            </SecondaryTextButton>
+          {isPassed && hasRoomOrDormNo && (
+            <>
+              <CardSyncHint>{t("passResult.hints.cardSyncDelay")}</CardSyncHint>
+              <SecondaryTextButton
+                type="button"
+                onClick={() => {
+                  mixpanelTrack.dormitoryCardEntryClicked("합격조회화면");
+                  navigate(PATHS.DORMITORY_CARD);
+                }}
+              >
+                {t("passResult.actions.viewCard")}
+              </SecondaryTextButton>
+            </>
+          )}
+          {isPassed && !hasRoomOrDormNo && (
+            <CardSyncHint>{t("passResult.hints.cardPendingAssignment")}</CardSyncHint>
           )}
         </StatusBottomAction>
       </StatusScreenContainer>
@@ -1039,4 +1049,13 @@ const SecondaryTextButton = styled.button`
   &:active {
     background: var(--bg-muted, #f1f3f5);
   }
+`;
+
+const CardSyncHint = styled.p`
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-tertiary, #8b95a1);
+  text-align: center;
+  word-break: keep-all;
 `;

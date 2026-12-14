@@ -328,6 +328,7 @@
     "guideStep2Suffix": ".",
     "reissueBtn": "Cấp lại thẻ nội trú",
     "checkPassBtn": "Xem kết quả trúng tuyển",
+    "passPendingHint": "Dù đã có kết quả trúng tuyển, thẻ nội trú có thể chưa hiển thị cho đến khi hoàn tất thủ tục nhập trú.",
     "nonResidentFootnote": "Nếu vừa hoàn tất nhận phòng hoặc đổi phòng, nhấn [Cấp lại thẻ nội trú] hoặc [Làm mới].",
     "previewBadge": "Chế độ xem trước PC (?preview=true)",
     "lastSyncPrefix": "Đồng bộ gần nhất {{time}}",
@@ -668,6 +669,10 @@
     },
     "errors": {
       "fetchFailed": "Không thể tải kết quả trúng tuyển. Vui lòng thử lại sau."
+    },
+    "hints": {
+      "cardPendingAssignment": "Bạn có thể cấp thẻ nội trú di động sau khi hoàn tất xếp phòng và thủ tục nhập trú.",
+      "cardSyncDelay": "Thẻ nội trú chỉ hiển thị sau khi hoàn tất thủ tục nhập trú. Ngay sau khi trúng tuyển có thể chưa được cập nhật."
     }
   }
 }
