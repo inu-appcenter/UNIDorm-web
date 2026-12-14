@@ -103,7 +103,8 @@
     "titleIssue": "모바일 사생증 발급받기",
     "actionIssue": "발급하기",
     "quickCard": "모바일 사생증",
-    "quickInfo": "사생정보조회"
+    "quickInfo": "사생정보조회",
+    "quickPass": "합격 조회"
   },
   "aiChatButton": {
     "openAria": "AI 챗봇 열기",

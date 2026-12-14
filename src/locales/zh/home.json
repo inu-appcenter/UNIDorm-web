@@ -103,7 +103,8 @@
     "titleIssue": "申领电子宿舍证",
     "actionIssue": "申领",
     "quickCard": "电子宿舍证",
-    "quickInfo": "住宿信息查询"
+    "quickInfo": "住宿信息查询",
+    "quickPass": "录取查询"
   },
   "aiChatButton": {
     "openAria": "打开 AI 聊天机器人",

@@ -162,7 +162,7 @@ export default function DormitoryPassResultPage() {
   const { t } = useTranslation("dormitory");
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { tokenInfo, userInfo } = useUserStore();
+  const { tokenInfo } = useUserStore();
   const isLoggedIn = Boolean(tokenInfo?.accessToken);
 
   useSetHeader({ title: t("passResult.pageTitle") });
@@ -259,7 +259,6 @@ export default function DormitoryPassResultPage() {
     try {
       const res = await fetchDormitoryPassResultFromApp({
         stuno: linkedStudentId || resolveCurrentStudentId(),
-        userNm: userInfo?.name || "",
       });
 
       if (!res.success || !res.data) {
@@ -405,12 +404,6 @@ export default function DormitoryPassResultPage() {
               <span className="label">{t("passResult.labels.studentId")}</span>
               <span className="value tabular">{displayStudentId}</span>
             </InfoRow>
-            {userInfo?.name && (
-              <InfoRow>
-                <span className="label">{t("passResult.labels.studentName")}</span>
-                <span className="value">{userInfo.name}</span>
-              </InfoRow>
-            )}
           </InfoListSection>
 
           {errorMessage && <ErrorBanner role="alert">{errorMessage}</ErrorBanner>}
