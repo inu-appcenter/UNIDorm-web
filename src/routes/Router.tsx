@@ -46,6 +46,9 @@ const NotificationPage = lazy(() => import("@/pages/NotificationPage"));
 const CalendarPage = lazy(() => import("@/pages/CalendarPage"));
 const PortalDormitoryPage = lazy(() => import("@/pages/Dormitory/PortalDormitoryPage"));
 const DormitoryCardPage = lazy(() => import("@/pages/Dormitory/DormitoryCardPage"));
+const DormitoryPassResultPage = lazy(
+  () => import("@/pages/Dormitory/DormitoryPassResultPage"),
+);
 const DormitoryGuidePage = lazy(() => import("@/pages/Dormitory/DormitoryGuidePage"));
 const DormitoryWebViewerPage = lazy(() => import("@/pages/Dormitory/DormitoryWebViewerPage"));
 const PortalAccountPage = lazy(() => import("@/pages/MyPage/PortalAccountPage"));
@@ -334,6 +337,7 @@ export const router = createBrowserRouter([
             children: [
               { path: "info", element: <PortalDormitoryPage />, handle: { bg: "gray" } },
               { path: "card", element: <DormitoryCardPage />, handle: { bg: "gray" } },
+              { path: "pass", element: <DormitoryPassResultPage />, handle: { bg: "gray" } },
               { path: "guide", element: <DormitoryGuidePage />, handle: { bg: "white" } },
               { path: "viewer", element: <DormitoryWebViewerPage />, handle: { bg: "white" } },
             ],
