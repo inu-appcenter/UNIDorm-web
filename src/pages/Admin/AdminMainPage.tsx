@@ -126,6 +126,30 @@ export default function AdminMainPage() {
       category: "개발 지원",
     },
     {
+      label: "합격조회 시뮬레이션 (합격)",
+      path: "/dormitory/pass?preview_pass=passed",
+      description: "합격 판정, 배정 호실, 기숙사비 납부, 룸메이트 매칭 화면을 확인해요.",
+      category: "개발 지원",
+    },
+    {
+      label: "합격조회 시뮬레이션 (불합격)",
+      path: "/dormitory/pass?preview_pass=failed",
+      description: "불합격 판정 안내와 신청 내역 요약 화면을 확인해요.",
+      category: "개발 지원",
+    },
+    {
+      label: "합격조회 시뮬레이션 (기간 외)",
+      path: "/dormitory/pass?preview_pass=out_of_term",
+      description: "조회 기간이 아닐 때 ERP 안내 문구 표시 화면을 확인해요.",
+      category: "개발 지원",
+    },
+    {
+      label: "합격조회 시뮬레이션 (정보 없음)",
+      path: "/dormitory/pass?preview_pass=empty",
+      description: "합격 정보가 없을 때 포털 확인 가이드 화면을 확인해요.",
+      category: "개발 지원",
+    },
+    {
       label: "사생정보조회 ERP 연동",
       path: "/dormitory/portal",
       description: "기숙사 사생 배정 정보, 상벌점, 공공요금을 점검해요.",
