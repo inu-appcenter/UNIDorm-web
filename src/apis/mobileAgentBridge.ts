@@ -19,6 +19,10 @@ import {
   ParsedAdminDormitoryResult,
   parseAdminDormitoryBatchPayload,
 } from "@/utils/dormitoryAdminParser";
+import {
+  DormitoryPassResult,
+  parseDormitoryPassBatchPayload,
+} from "@/utils/dormitoryPassParser";
 
 /**
  * 로그인 세션 또는 로컬 스토리지에서 현재 사용자 학번을 안전하게 추출
@@ -790,6 +794,145 @@ export async function submitDormitoryPledgeFromApp(params?: {
     success: true,
     data: verifiedPledge,
   };
+}
+
+/**
+ * 모바일 앱·크롬 확장 브릿지를 통해 포털 ERP 합격조회(dmsl0030) 결과를 조회합니다.
+ * 읽기 전용 API만 호출하며 민감정보는 파서 단계에서 제외합니다.
+ */
+export async function fetchDormitoryPassResultFromApp(params?: {
+  yy?: string;
+  tmGbn?: string;
+  stuno?: string;
+  userNm?: string;
+}): Promise<AgentActionResult<DormitoryPassResult>> {
+  const now = new Date();
+  const currentMonth = now.getMonth() + 1;
+  const defaultTm =
+    currentMonth >= 2 && currentMonth <= 6
+      ? "10"
+      : currentMonth >= 8 && currentMonth <= 11
+      ? "20"
+      : currentMonth === 7
+      ? "30"
+      : "40";
+  const currentYy = params?.yy || String(now.getFullYear());
+  const currentTmGbn = params?.tmGbn || defaultTm;
+  const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
+
+  if (!targetStuno) {
+    return {
+      success: false,
+      errorCode: "MISSING_STUDENT_ID",
+      errorMessage: "학번 정보를 확인하지 못했어요. 다시 로그인한 뒤 시도해 주세요.",
+    };
+  }
+
+  let targetUserNm = (params?.userNm || "").trim();
+  if (!targetUserNm) {
+    try {
+      targetUserNm = String(useUserStore.getState()?.userInfo?.name || "").trim();
+    } catch {
+      targetUserNm = "";
+    }
+  }
+
+  const RS = String.fromCharCode(30);
+  const US = String.fromCharCode(31);
+  const NULL_CHAR = String.fromCharCode(3);
+
+  const passCondBody =
+    `Dataset:DS_COND${RS}_RowType_${US}persNo:STRING(256)${US}userNm:STRING(256)${US}yy:STRING(256)${US}tmGbn:STRING(256)${US}dormGbn:STRING(256)${RS}` +
+    `N${US}${targetStuno}${US}${targetUserNm || NULL_CHAR}${US}${currentYy}${US}${currentTmGbn}${US}01${RS}${RS}`;
+
+  const commonCodeBody =
+    `rpstCd=BE018|BE016|BE002|UF013|BE004${RS}` +
+    `useYn=1|1|1|1|1${RS}` +
+    `textMode=N|N|N|N|N${RS}` +
+    `dataSet=DS_APLY_DORM_ROOM_TYPE_GBN|DS_DORM_HY_SEQ_GBN|DS_DORM_GBN|DS_DORM_PAY_GBN|DS_APLY_DORM_MVIN_TERM_GBN${RS}`;
+
+  const instruction = {
+    actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
+    authDomain: "PORTAL",
+    request: {
+      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsl0030Ctr/findDmty101List.do?menuId=M001035&pgmId=P000886",
+      method: "POST",
+      datasetName: "DS_COND",
+      params: {
+        menuId: "M001035",
+        pgmId: "P000886",
+        yy: currentYy,
+        tmGbn: currentTmGbn,
+        persNo: targetStuno,
+      },
+      data: {
+        yy: currentYy,
+        tmGbn: currentTmGbn,
+        persNo: targetStuno,
+      },
+      batchRequests: [
+        {
+          key: "basiYyTm",
+          url: "/uni/cmmn/UnivCtr/findBasiYyTmComboList.do",
+          menuId: "M001035",
+          pgmId: "P000886",
+          body: `deptClsfCd=0000587${RS}`,
+        },
+        {
+          key: "termAuth",
+          url: "/uni/cmmn/UnivCtr/findCourTermAuthOne.do",
+          menuId: "M001035",
+          pgmId: "P000886",
+          body: `deptClsfCd=0000587${RS}yy=${currentYy}${RS}tmGbn=${currentTmGbn}${RS}`,
+        },
+        {
+          key: "passResult",
+          url: "/aff/dmty/Dmsl0030Ctr/findDmty101List.do",
+          menuId: "M001035",
+          pgmId: "P000886",
+          body: passCondBody,
+        },
+        {
+          key: "commonCodes",
+          url: "/com/CodeCtr/findCodeComboList.do",
+          menuId: "M001035",
+          pgmId: "P000886",
+          body: commonCodeBody,
+        },
+      ],
+    },
+  };
+
+  const res = await sendBridgeAction<unknown>("executeAgentAction", { instruction }, 45000);
+  if (!res.success) {
+    return {
+      success: false,
+      errorCode: res.errorCode,
+      errorMessage: res.errorMessage,
+      retryAfterSec: res.retryAfterSec,
+    };
+  }
+
+  try {
+    const parsed = parseDormitoryPassBatchPayload(res.data, {
+      fallbackYear: currentYy,
+      fallbackTerm: currentTmGbn,
+    });
+    return {
+      success: true,
+      data: parsed,
+      timings: summarizePortalTimings(res.data),
+    };
+  } catch (err: unknown) {
+    const erpErrorMsg = extractErpBatchErrorMessage(res.data);
+    return {
+      success: false,
+      errorCode: "PARSE_ERROR",
+      errorMessage:
+        erpErrorMsg ||
+        (err instanceof Error ? err.message : "합격조회 데이터를 불러오지 못했어요."),
+    };
+  }
 }
 
 export interface PortalExtensionStatus {
