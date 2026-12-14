@@ -103,7 +103,8 @@
     "titleIssue": "Get Mobile Dorm ID",
     "actionIssue": "Issue",
     "quickCard": "Mobile Dorm ID",
-    "quickInfo": "Resident Info"
+    "quickInfo": "Resident Info",
+    "quickPass": "Admission"
   },
   "aiChatButton": {
     "openAria": "Open AI Chatbot",

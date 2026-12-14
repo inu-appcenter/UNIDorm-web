@@ -103,7 +103,8 @@
     "titleIssue": "Cấp Thẻ KTX di động",
     "actionIssue": "Cấp thẻ",
     "quickCard": "Thẻ KTX di động",
-    "quickInfo": "Tra cứu thông tin"
+    "quickInfo": "Tra cứu thông tin",
+    "quickPass": "Kết quả"
   },
   "aiChatButton": {
     "openAria": "Mở Chatbot AI",

@@ -175,6 +175,11 @@ const MyPage = () => {
     navigate(PATHS.DORMITORY_INFO);
   };
 
+  const handleDormitoryPassClick = () => {
+    mixpanelTrack.dormitoryPassEntryClicked("마이페이지_사생증카드");
+    navigate(PATHS.DORMITORY_PASS);
+  };
+
   return (
     <MyPageWrapper>
       <InfoAreaWrapper>
@@ -190,6 +195,7 @@ const MyPage = () => {
               studentName={dormSummary.studentName}
               onClick={handleDormitoryCardClick}
               onInfoClick={handleDormitoryInfoClick}
+              onPassClick={handleDormitoryPassClick}
             />
           </>
         ) : (
