@@ -236,6 +236,28 @@ describe("dormitoryPassParser - 기숙사 합격조회 SSV 파서", () => {
     expect(emptyRes.status).toBe("NO_INFO");
   });
 
+  it("DS_YY_TMGBN에 9999 같은 센티널 연도가 오면 fallbackYear로 폴백한다", () => {
+    const sentinelBasiSsv = makeSsv(
+      ["ErrorCode:int=0"],
+      "DS_YY_TMGBN",
+      ["yy", "detaTmGbn", "tmGbn"],
+      [["9999", "02", "40"]],
+    );
+    const res = parseDormitoryPassBatchPayload(
+      {
+        basiYyTm: sentinelBasiSsv,
+        termAuth: makeSsv(["ErrorCode:int=0", "yn:string=조회 기간이 아닙니다."]),
+        passResult: "",
+        commonCodes: "",
+      },
+      { fallbackYear: "2026", fallbackTerm: "40" },
+    );
+
+    expect(res.baseYear).toBe("2026");
+    expect(res.year).toBe("2026");
+    expect(res.baseTerm).toBe("40");
+  });
+
   it("ERP ErrorCode != 0 응답 시 예외를 던진다", () => {
     const errorSsv = makeSsv(["ErrorCode:int=-1", "ErrorMsg:string=조회 권한이 없습니다."]);
     expect(() =>
