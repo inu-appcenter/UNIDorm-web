@@ -51,6 +51,8 @@ function buildPreviewResult(variant: PreviewPassVariant): DormitoryPassResult | 
     term: "10",
     baseYear: "2026",
     baseTerm: "10",
+    requestedYear: "2026",
+    requestedTerm: "10",
     isTermOpen: variant !== "out_of_term",
     termNoticeMessage:
       variant === "out_of_term"
@@ -255,6 +257,10 @@ export default function DormitoryPassResultPage() {
     setIsFetching(true);
     setErrorMessage("");
     const startTime = Date.now();
+    mixpanelTrack.dormitoryPassSyncStarted({
+      isRefetch: Boolean(passResult),
+      hasCachedResult: Boolean(passResult),
+    });
 
     try {
       const res = await fetchDormitoryPassResultFromApp({
@@ -263,8 +269,12 @@ export default function DormitoryPassResultPage() {
 
       if (!res.success || !res.data) {
         const issue = classifyPortalSyncError(res);
+        const errorMsg = res.errorMessage || t("passResult.errors.fetchFailed");
         mixpanelTrack.dormitoryPassSyncFailed({
+          stage: res.errorCode === "PARSE_ERROR" ? "PARSE" : "FETCH",
+          issueKind: issue?.kind ?? "error",
           errorCode: res.errorCode || "FETCH_FAILED",
+          errorMessage: errorMsg,
           durationMs: Date.now() - startTime,
         });
 
@@ -282,22 +292,47 @@ export default function DormitoryPassResultPage() {
           return;
         }
 
-        setErrorMessage(res.errorMessage || t("passResult.errors.fetchFailed"));
+        setErrorMessage(errorMsg);
         return;
       }
 
       setPassResult(res.data);
-      await secureStorage.setCacheWithTtl(STORAGE_KEY_PASS_RESULT, res.data);
+      try {
+        await secureStorage.setCacheWithTtl(STORAGE_KEY_PASS_RESULT, res.data);
+      } catch (storageErr: unknown) {
+        mixpanelTrack.dormitoryPassSyncFailed({
+          stage: "STORAGE_SAVE",
+          issueKind: "error",
+          errorCode: "STORAGE_SAVE_FAILED",
+          errorMessage:
+            storageErr instanceof Error ? storageErr.message : "캐시 저장 실패",
+          durationMs: Date.now() - startTime,
+        });
+      }
 
       mixpanelTrack.dormitoryPassSyncCompleted({
         status: res.data.status,
         isTermOpen: res.data.isTermOpen,
         year: res.data.year,
         term: res.data.term,
+        baseYear: res.data.baseYear,
+        baseTerm: res.data.baseTerm,
+        requestedYear: res.data.requestedYear,
+        requestedTerm: res.data.requestedTerm,
+        rawPassCode: res.data.rawPassCode,
+        hasRoomAssignment: Boolean(res.data.roomNumber || res.data.studentDormNo),
+        hasPaymentInfo: res.data.totalAmount !== null,
+        termNoticeMessage: res.data.termNoticeMessage,
+        durationMs: Date.now() - startTime,
+        timings: res.timings,
       });
     } catch (err: unknown) {
       mixpanelTrack.dormitoryPassSyncFailed({
+        stage: "UNKNOWN",
+        issueKind: "error",
         errorCode: "UNEXPECTED_ERROR",
+        errorMessage:
+          err instanceof Error ? err.message : t("passResult.errors.fetchFailed"),
         durationMs: Date.now() - startTime,
       });
       setErrorMessage(

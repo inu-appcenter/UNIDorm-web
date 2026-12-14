@@ -191,6 +191,8 @@ describe("dormitoryPassParser - 기숙사 합격조회 SSV 파서", () => {
     expect(result.termNoticeMessage).toContain("합격자 조회 기간이 아닙니다");
     expect(result.baseYear).toBe("2026");
     expect(result.baseTerm).toBe("10");
+    expect(result.requestedYear).toBe("2026");
+    expect(result.requestedTerm).toBe("40");
   });
 
   it("불합격(02/04/06), 입사취소(03), 퇴사(05), 이름 누락(01), 빈 행을 정확히 분기한다", () => {
