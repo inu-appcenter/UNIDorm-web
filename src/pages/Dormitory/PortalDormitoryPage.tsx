@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styled from "styled-components";
@@ -27,6 +27,7 @@ import {
   DormitoryApplyItem,
   DormitoryPaymentItem,
   DormitoryUtilityItem,
+  isPledgeConsented,
   parseDormitoryStudentInfo,
 } from "@/utils/ssvParser";
 import PortalReauthModal from "@/components/portal/PortalReauthModal";
@@ -474,9 +475,23 @@ export default function PortalDormitoryPage() {
   }, []);
 
   const loadDormitoryInfo = useCallback(async () => {
+    const startTime = Date.now();
     if (!guardPortalAgent({ navigate })) {
+      mixpanelTrack.dormitoryInfoSyncFailed({
+        stage: "AGENT_UNAVAILABLE",
+        issueKind: "error",
+        errorCode: "AGENT_UNAVAILABLE",
+        errorMessage: "유니돔 앱 또는 크롬 확장 환경이 아닙니다.",
+        durationMs: 0,
+      });
       return;
     }
+
+    mixpanelTrack.dormitoryInfoSyncStarted({
+      hasCachedData: Boolean(dormInfo),
+      isCacheStale,
+      activeTab,
+    });
 
     try {
       setIsLoading(true);
@@ -485,6 +500,13 @@ export default function PortalDormitoryPage() {
 
       const accountStatus = await checkPortalAccountLinked();
       if (!accountStatus.linked) {
+        mixpanelTrack.dormitoryInfoSyncFailed({
+          stage: "CHECK_ACCOUNT",
+          issueKind: "reauth",
+          errorCode: "PORTAL_ACCOUNT_MISSING",
+          errorMessage: "포털 계정이 기기에 등록되어 있지 않습니다.",
+          durationMs: Date.now() - startTime,
+        });
         setReauthReason("missing");
         setIsLoading(false);
         return;
@@ -508,6 +530,13 @@ export default function PortalDormitoryPage() {
         const returnedId = res.data.profile?.studentId || res.data.studentId || "";
 
         if (myStudentId && returnedId && returnedId !== myStudentId) {
+          mixpanelTrack.dormitoryInfoSyncFailed({
+            stage: "ID_MISMATCH",
+            issueKind: "error",
+            errorCode: "ID_MISMATCH",
+            errorMessage: "조회된 학번이 로그인된 계정과 일치하지 않습니다.",
+            durationMs: Date.now() - startTime,
+          });
           setFeedbackError(t("portalDormitoryExtra.idMismatchAlert"));
           return;
         }
@@ -547,7 +576,33 @@ export default function PortalDormitoryPage() {
           localStorage.setItem(STORAGE_KEY_DORMITORY_UPDATED, nowIso);
         } catch (storageErr) {
           console.warn("Dormitory cache save error:", storageErr);
+          mixpanelTrack.dormitoryInfoSyncFailed({
+            stage: "STORAGE_SAVE",
+            issueKind: "error",
+            errorCode: "STORAGE_SAVE_FAILED",
+            errorMessage: storageErr instanceof Error ? storageErr.message : "캐시 저장 실패",
+            durationMs: Date.now() - startTime,
+          });
         }
+
+        mixpanelTrack.dormitoryInfoSyncCompleted({
+          durationMs: Date.now() - startTime,
+          hasDormInfo: Boolean(finalDormData.hasData),
+          hasPhoto: Boolean(finalDormData.photoBase64 || finalDormData.profile?.photoBase64),
+          rewardCount: finalDormData.rewardList?.length ?? 0,
+          inoutCount: finalDormData.inOutList?.length ?? 0,
+          applyCount: finalDormData.applyList?.length ?? 0,
+          paymentCount: finalDormData.paymentList?.length ?? 0,
+          utilityCount: finalDormData.utilityList?.length ?? 0,
+          addressCount: finalDormData.addressList?.length ?? 0,
+          hasPledge: Boolean(finalDormData.pledge),
+          pledgeConsented: Boolean(
+            finalDormData.pledge && isPledgeConsented(finalDormData.pledge.consentStatus),
+          ),
+          year: finalDormData.profile?.year || finalDormData.appliedYear || undefined,
+          term: finalDormData.profile?.term || finalDormData.appliedSemester || undefined,
+          timings: res.timings,
+        });
 
         // 학적 조회는 포털 로그인을 한 번 더 하므로 사진이 비었을 때만 한다.
         // (학적 캐시만 채우려고 학교 서버에 다시 로그인하지 않는다)
@@ -578,24 +633,53 @@ export default function PortalDormitoryPage() {
               void err;
             });
         }
-      } else if (!handlePortalIssue(res)) {
-        setFeedbackError(res.errorMessage || t("portalDormitoryExtra.fetchError"));
+      } else {
+        const issue = classifyPortalSyncError(res);
+        const errorMsg = res.errorMessage || t("portalDormitoryExtra.fetchError");
+        mixpanelTrack.dormitoryInfoSyncFailed({
+          stage: "DORM_FETCH",
+          issueKind: issue?.kind ?? "error",
+          errorCode: res.errorCode || "FETCH_FAILED",
+          errorMessage: errorMsg,
+          durationMs: Date.now() - startTime,
+        });
+        if (!handlePortalIssue(res)) {
+          setFeedbackError(errorMsg);
+        }
       }
     } catch (e: unknown) {
-      setFeedbackError(e instanceof Error ? e.message : t("portalDormitoryExtra.fetchFailed"));
+      const errorMsg = e instanceof Error ? e.message : t("portalDormitoryExtra.fetchFailed");
+      mixpanelTrack.dormitoryInfoSyncFailed({
+        stage: "UNKNOWN",
+        issueKind: "error",
+        errorCode: "UNEXPECTED_ERROR",
+        errorMessage: errorMsg,
+        durationMs: Date.now() - startTime,
+      });
+      setFeedbackError(errorMsg);
     } finally {
       setIsLoading(false);
       setLoadingMessage("");
     }
-  }, [handlePortalIssue, navigate, t]);
+  }, [activeTab, dormInfo, handlePortalIssue, isCacheStale, navigate, t]);
 
   const [tabLoading, setTabLoading] = useState<string | null>(null);
   const handleFetchTabSpecific = useCallback(
     async (tabType: "utility" | "pledge") => {
+      const startTime = Date.now();
       if (!guardPortalAgent({ navigate })) {
+        mixpanelTrack.dormitoryTabFetchFailed({
+          tab: tabType,
+          stage: "AGENT_UNAVAILABLE",
+          issueKind: "error",
+          errorCode: "AGENT_UNAVAILABLE",
+          errorMessage: "유니돔 앱 또는 크롬 확장 환경이 아닙니다.",
+          durationMs: 0,
+        });
         return;
       }
 
+      mixpanelTrack.dormitoryTabFetchStarted({ tab: tabType });
       setTabLoading(tabType);
       setFeedbackError(null);
       try {
@@ -615,14 +699,58 @@ export default function PortalDormitoryPage() {
                 ? { pledge: res.data.pledge }
                 : {}),
             };
-            void secureStorage.setCacheWithTtl(STORAGE_KEY_DORMITORY_DATA, updated);
+            void secureStorage.setCacheWithTtl(STORAGE_KEY_DORMITORY_DATA, updated).catch((storageErr) => {
+              mixpanelTrack.dormitoryTabFetchFailed({
+                tab: tabType,
+                stage: "STORAGE_SAVE",
+                issueKind: "error",
+                errorCode: "STORAGE_SAVE_FAILED",
+                errorMessage: storageErr instanceof Error ? storageErr.message : "캐시 저장 실패",
+                durationMs: Date.now() - startTime,
+              });
+            });
             return updated;
           });
-        } else if (!handlePortalIssue(res)) {
-          setFeedbackError(res.errorMessage || t("portalDormitoryExtra.tabFetchError"));
+
+          mixpanelTrack.dormitoryTabFetchCompleted({
+            tab: tabType,
+            durationMs: Date.now() - startTime,
+            ...(tabType === "utility"
+              ? { itemCount: res.data.utilityList?.length ?? 0 }
+              : {
+                  hasPledge: Boolean(res.data.pledge),
+                  pledgeConsented: Boolean(
+                    res.data.pledge && isPledgeConsented(res.data.pledge.consentStatus),
+                  ),
+                }),
+            timings: res.timings,
+          });
+        } else {
+          const issue = classifyPortalSyncError(res);
+          const errorMsg = res.errorMessage || t("portalDormitoryExtra.tabFetchError");
+          mixpanelTrack.dormitoryTabFetchFailed({
+            tab: tabType,
+            stage: res.errorCode === "PARSE_ERROR" ? "PARSE" : "FETCH",
+            issueKind: issue?.kind ?? "error",
+            errorCode: res.errorCode || "TAB_FETCH_FAILED",
+            errorMessage: errorMsg,
+            durationMs: Date.now() - startTime,
+          });
+          if (!handlePortalIssue(res)) {
+            setFeedbackError(errorMsg);
+          }
         }
       } catch (e: unknown) {
-        setFeedbackError(e instanceof Error ? e.message : t("portalDormitoryExtra.tabFetchFailed"));
+        const errorMsg = e instanceof Error ? e.message : t("portalDormitoryExtra.tabFetchFailed");
+        mixpanelTrack.dormitoryTabFetchFailed({
+          tab: tabType,
+          stage: "UNKNOWN",
+          issueKind: "error",
+          errorCode: "UNEXPECTED_ERROR",
+          errorMessage: errorMsg,
+          durationMs: Date.now() - startTime,
+        });
+        setFeedbackError(errorMsg);
       } finally {
         setTabLoading(null);
       }
@@ -631,9 +759,22 @@ export default function PortalDormitoryPage() {
   );
 
   const handleSubmitPledge = useCallback(async () => {
+    const startTime = Date.now();
     if (!guardPortalAgent({ navigate })) {
+      mixpanelTrack.dormitoryPledgeSubmitFailed({
+        stage: "AGENT_UNAVAILABLE",
+        issueKind: "error",
+        errorCode: "AGENT_UNAVAILABLE",
+        errorMessage: "유니돔 앱 또는 크롬 확장 환경이 아닙니다.",
+        durationMs: 0,
+      });
       return;
     }
+
+    mixpanelTrack.dormitoryPledgeSubmitStarted({
+      hasYear: Boolean(dormInfo?.profile?.year),
+      hasTerm: Boolean(dormInfo?.profile?.term),
+    });
 
     setIsSubmittingPledge(true);
     setPledgeSubmitError(null);
@@ -656,25 +797,66 @@ export default function PortalDormitoryPage() {
             rawDatasets: {},
             pledge: res.data!,
           };
-          void secureStorage.setCacheWithTtl(
-            STORAGE_KEY_DORMITORY_DATA,
-            updated,
-            24 * 60 * 60 * 1000,
-          );
+          void secureStorage
+            .setCacheWithTtl(STORAGE_KEY_DORMITORY_DATA, updated, 24 * 60 * 60 * 1000)
+            .catch((storageErr) => {
+              mixpanelTrack.dormitoryPledgeSubmitFailed({
+                stage: "STORAGE_SAVE",
+                issueKind: "error",
+                errorCode: "STORAGE_SAVE_FAILED",
+                errorMessage: storageErr instanceof Error ? storageErr.message : "캐시 저장 실패",
+                durationMs: Date.now() - startTime,
+              });
+            });
           return updated;
+        });
+        mixpanelTrack.dormitoryPledgeSubmitCompleted({
+          durationMs: Date.now() - startTime,
+          isConsented: isPledgeConsented(res.data.consentStatus),
+          hasConsentDate: Boolean(res.data.consentDate),
+          timings: res.timings,
         });
         setPledgeSubmitSuccess(t("portalDormitoryExtra.pledgeSubmitSuccess"));
       } else {
-        setPledgeSubmitError(res.errorMessage || t("portalDormitoryExtra.pledgeSubmitError"));
+        const issue = classifyPortalSyncError(res);
+        const stage =
+          res.errorCode === "MISSING_STUDENT_ID"
+            ? "MISSING_STUDENT_ID"
+            : res.errorCode === "PLEDGE_SAVE_FAILED"
+              ? "SAVE_TX_ERROR"
+              : res.errorCode === "PLEDGE_VERIFY_FETCH_FAILED"
+                ? "VERIFY_FETCH"
+                : res.errorCode === "PLEDGE_VERIFY_NOT_CONSENTED" ||
+                    res.errorCode === "PLEDGE_VERIFY_FAILED"
+                  ? "VERIFY_NOT_CONSENTED"
+                  : "SAVE_REQUEST";
+        const errorMsg = res.errorMessage || t("portalDormitoryExtra.pledgeSubmitError");
+        mixpanelTrack.dormitoryPledgeSubmitFailed({
+          stage,
+          issueKind: issue?.kind ?? "error",
+          errorCode: res.errorCode || "PLEDGE_SUBMIT_FAILED",
+          errorMessage: errorMsg,
+          durationMs: Date.now() - startTime,
+          timings: res.timings,
+        });
+        handlePortalIssue(res);
+        setPledgeSubmitError(errorMsg);
       }
     } catch (e: unknown) {
-      setPledgeSubmitError(
-        e instanceof Error ? e.message : t("portalDormitoryExtra.pledgeSubmitException"),
-      );
+      const errorMsg =
+        e instanceof Error ? e.message : t("portalDormitoryExtra.pledgeSubmitException");
+      mixpanelTrack.dormitoryPledgeSubmitFailed({
+        stage: "UNKNOWN",
+        issueKind: "error",
+        errorCode: "UNEXPECTED_ERROR",
+        errorMessage: errorMsg,
+        durationMs: Date.now() - startTime,
+      });
+      setPledgeSubmitError(errorMsg);
     } finally {
       setIsSubmittingPledge(false);
     }
-  }, [dormInfo?.profile?.term, dormInfo?.profile?.year, navigate, t]);
+  }, [dormInfo?.profile?.term, dormInfo?.profile?.year, handlePortalIssue, navigate, t]);
 
   const profile = dormInfo?.profile;
 
@@ -854,6 +1036,42 @@ export default function PortalDormitoryPage() {
 
   const hasLoadedData = Boolean(
     dormInfo && (dormInfo.hasData || studentName || studentId || studentDormNo),
+  );
+
+  const lastPledgeTrackKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (activeTab !== "pledge") {
+      lastPledgeTrackKeyRef.current = null;
+      return;
+    }
+    const hasPledge = Boolean(pledge);
+    const isConsented = Boolean(pledge && isPledgeConsented(pledge.consentStatus));
+    const hasDocument = Boolean(pledge?.documentContent);
+    const hasConsentDate = Boolean(pledge?.consentDate);
+    const key = `${hasPledge}_${isConsented}_${hasDocument}_${hasConsentDate}`;
+    if (lastPledgeTrackKeyRef.current === key) return;
+    lastPledgeTrackKeyRef.current = key;
+    mixpanelTrack.dormitoryPledgeViewed({
+      hasPledge,
+      isConsented,
+      hasDocument,
+      hasConsentDate,
+    });
+  }, [activeTab, pledge]);
+
+  const handleTabChange = useCallback(
+    (tab: ActiveTab) => {
+      setActiveTab((prev) => {
+        if (prev !== tab) {
+          mixpanelTrack.dormitoryInfoTabChanged({
+            tab,
+            hasData: hasLoadedData,
+          });
+        }
+        return tab;
+      });
+    },
+    [hasLoadedData],
   );
   const shortUpdatedTime = formatShortDateTime(lastUpdated);
   const relativeUpdatedTime = lastUpdated ? formatTimeAgo(lastUpdated) : "";
@@ -1077,7 +1295,7 @@ export default function PortalDormitoryPage() {
               role="tab"
               aria-selected={activeTab === "reward"}
               $active={activeTab === "reward"}
-              onClick={() => setActiveTab("reward")}
+              onClick={() => handleTabChange("reward")}
             >
               {t("portalInfo.pointsCount", { count: rewardList.length })}
             </TabChip>
@@ -1085,7 +1303,7 @@ export default function PortalDormitoryPage() {
               role="tab"
               aria-selected={activeTab === "inout"}
               $active={activeTab === "inout"}
-              onClick={() => setActiveTab("inout")}
+              onClick={() => handleTabChange("inout")}
             >
               {t("portalInfo.tabs.stay")} ({inOutList.length})
             </TabChip>
@@ -1093,7 +1311,7 @@ export default function PortalDormitoryPage() {
               role="tab"
               aria-selected={activeTab === "pledge"}
               $active={activeTab === "pledge"}
-              onClick={() => setActiveTab("pledge")}
+              onClick={() => handleTabChange("pledge")}
             >
               {t("portalInfo.tabs.pledge")} {pledge ? "(1)" : "(0)"}
             </TabChip>
@@ -1101,7 +1319,7 @@ export default function PortalDormitoryPage() {
               role="tab"
               aria-selected={activeTab === "utility"}
               $active={activeTab === "utility"}
-              onClick={() => setActiveTab("utility")}
+              onClick={() => handleTabChange("utility")}
             >
               {t("portalInfo.tabs.fee")} ({utilityList.length})
             </TabChip>
@@ -1109,7 +1327,7 @@ export default function PortalDormitoryPage() {
               role="tab"
               aria-selected={activeTab === "apply"}
               $active={activeTab === "apply"}
-              onClick={() => setActiveTab("apply")}
+              onClick={() => handleTabChange("apply")}
             >
               {t("portalInfo.tabs.apply")} ({applyList.length})
             </TabChip>
@@ -1117,7 +1335,7 @@ export default function PortalDormitoryPage() {
               role="tab"
               aria-selected={activeTab === "payment"}
               $active={activeTab === "payment"}
-              onClick={() => setActiveTab("payment")}
+              onClick={() => handleTabChange("payment")}
             >
               {t("portalInfo.tabs.payment")} ({paymentList.length})
             </TabChip>
@@ -1125,7 +1343,7 @@ export default function PortalDormitoryPage() {
               role="tab"
               aria-selected={activeTab === "academic"}
               $active={activeTab === "academic"}
-              onClick={() => setActiveTab("academic")}
+              onClick={() => handleTabChange("academic")}
             >
               {t("portalInfo.tabs.academic")}
             </TabChip>
@@ -1133,7 +1351,7 @@ export default function PortalDormitoryPage() {
               role="tab"
               aria-selected={activeTab === "address"}
               $active={activeTab === "address"}
-              onClick={() => setActiveTab("address")}
+              onClick={() => handleTabChange("address")}
             >
               {t("portalInfo.tabs.address")} ({addressList.length})
             </TabChip>
@@ -1465,6 +1683,8 @@ export default function PortalDormitoryPage() {
                 submitSuccessMessage={pledgeSubmitSuccess}
                 onRefreshPledge={() => handleFetchTabSpecific("pledge")}
                 onSubmitPledge={handleSubmitPledge}
+                onSubmitClick={() => mixpanelTrack.dormitoryPledgeSubmitClicked()}
+                onConfirmCancel={() => mixpanelTrack.dormitoryPledgeConfirmCancelled()}
                 formatConsentDate={formatPortalTimestamp}
               />
             )}

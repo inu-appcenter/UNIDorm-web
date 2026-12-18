@@ -595,6 +595,199 @@ export const mixpanelTrack = {
     });
   },
 
+  // --- 9-1. 사생정보 조회 및 입사서약서 (Dormitory Info & Pledge) ---
+  dormitoryInfoSyncStarted: (params: {
+    hasCachedData: boolean;
+    isCacheStale: boolean;
+    activeTab: string;
+  }) => {
+    trackEvent("사생정보 조회 시작", {
+      has_cached_data: params.hasCachedData,
+      is_cache_stale: params.isCacheStale,
+      active_tab: params.activeTab,
+    });
+  },
+
+  dormitoryInfoSyncCompleted: (params: {
+    durationMs: number;
+    hasDormInfo: boolean;
+    hasPhoto: boolean;
+    rewardCount: number;
+    inoutCount: number;
+    applyCount: number;
+    paymentCount: number;
+    utilityCount: number;
+    addressCount: number;
+    hasPledge: boolean;
+    pledgeConsented: boolean;
+    year?: string;
+    term?: string;
+    timings?: PortalTimingSummary;
+  }) => {
+    trackEvent("사생정보 조회 완료", {
+      duration_ms: params.durationMs,
+      has_dorm_info: params.hasDormInfo,
+      has_photo: params.hasPhoto,
+      reward_count: params.rewardCount,
+      inout_count: params.inoutCount,
+      apply_count: params.applyCount,
+      payment_count: params.paymentCount,
+      utility_count: params.utilityCount,
+      address_count: params.addressCount,
+      has_pledge: params.hasPledge,
+      pledge_consented: params.pledgeConsented,
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...portalTimingProps(params.timings),
+    });
+  },
+
+  dormitoryInfoSyncFailed: (params: {
+    stage:
+      | "AGENT_UNAVAILABLE"
+      | "CHECK_ACCOUNT"
+      | "DORM_FETCH"
+      | "ID_MISMATCH"
+      | "STORAGE_SAVE"
+      | "UNKNOWN";
+    issueKind: "reauth" | "cooldown" | "busy" | "error";
+    errorCode: string;
+    errorMessage: string;
+    durationMs: number;
+  }) => {
+    trackEvent("사생정보 조회 실패", {
+      stage: params.stage,
+      issue_kind: params.issueKind,
+      error_code: params.errorCode || "UNKNOWN",
+      error_message: (params.errorMessage || "알 수 없는 오류").slice(0, 200),
+      duration_ms: params.durationMs,
+    });
+  },
+
+  dormitoryInfoTabChanged: (params: {
+    tab: string;
+    hasData: boolean;
+  }) => {
+    trackEvent("사생정보 탭 전환", {
+      tab: params.tab,
+      has_data: params.hasData,
+    });
+  },
+
+  dormitoryTabFetchStarted: (params: { tab: "utility" | "pledge" }) => {
+    trackEvent("사생정보 탭 조회 시작", {
+      tab: params.tab,
+    });
+  },
+
+  dormitoryTabFetchCompleted: (params: {
+    tab: "utility" | "pledge";
+    durationMs: number;
+    itemCount?: number;
+    hasPledge?: boolean;
+    pledgeConsented?: boolean;
+    timings?: PortalTimingSummary;
+  }) => {
+    trackEvent("사생정보 탭 조회 완료", {
+      tab: params.tab,
+      duration_ms: params.durationMs,
+      ...(params.itemCount !== undefined && { item_count: params.itemCount }),
+      ...(params.hasPledge !== undefined && { has_pledge: params.hasPledge }),
+      ...(params.pledgeConsented !== undefined && { pledge_consented: params.pledgeConsented }),
+      ...portalTimingProps(params.timings),
+    });
+  },
+
+  dormitoryTabFetchFailed: (params: {
+    tab: "utility" | "pledge";
+    stage: "AGENT_UNAVAILABLE" | "FETCH" | "PARSE" | "STORAGE_SAVE" | "UNKNOWN";
+    issueKind: "reauth" | "cooldown" | "busy" | "error";
+    errorCode: string;
+    errorMessage: string;
+    durationMs: number;
+  }) => {
+    trackEvent("사생정보 탭 조회 실패", {
+      tab: params.tab,
+      stage: params.stage,
+      issue_kind: params.issueKind,
+      error_code: params.errorCode || "UNKNOWN",
+      error_message: (params.errorMessage || "알 수 없는 오류").slice(0, 200),
+      duration_ms: params.durationMs,
+    });
+  },
+
+  dormitoryPledgeViewed: (params: {
+    hasPledge: boolean;
+    isConsented: boolean;
+    hasDocument: boolean;
+    hasConsentDate: boolean;
+  }) => {
+    trackEvent("입사서약서 조회 노출", {
+      has_pledge: params.hasPledge,
+      is_consented: params.isConsented,
+      has_document: params.hasDocument,
+      has_consent_date: params.hasConsentDate,
+    });
+  },
+
+  dormitoryPledgeSubmitClicked: () => {
+    trackEvent("입사서약서 제출 클릭");
+  },
+
+  dormitoryPledgeConfirmCancelled: () => {
+    trackEvent("입사서약서 제출 취소");
+  },
+
+  dormitoryPledgeSubmitStarted: (params: {
+    hasYear: boolean;
+    hasTerm: boolean;
+  }) => {
+    trackEvent("입사서약서 제출 시작", {
+      has_year: params.hasYear,
+      has_term: params.hasTerm,
+    });
+  },
+
+  dormitoryPledgeSubmitCompleted: (params: {
+    durationMs: number;
+    isConsented: boolean;
+    hasConsentDate: boolean;
+    timings?: PortalTimingSummary;
+  }) => {
+    trackEvent("입사서약서 제출 완료", {
+      duration_ms: params.durationMs,
+      is_consented: params.isConsented,
+      has_consent_date: params.hasConsentDate,
+      ...portalTimingProps(params.timings),
+    });
+  },
+
+  dormitoryPledgeSubmitFailed: (params: {
+    stage:
+      | "AGENT_UNAVAILABLE"
+      | "MISSING_STUDENT_ID"
+      | "SAVE_REQUEST"
+      | "SAVE_TX_ERROR"
+      | "VERIFY_FETCH"
+      | "VERIFY_NOT_CONSENTED"
+      | "STORAGE_SAVE"
+      | "UNKNOWN";
+    issueKind: "reauth" | "cooldown" | "busy" | "error";
+    errorCode: string;
+    errorMessage: string;
+    durationMs: number;
+    timings?: PortalTimingSummary;
+  }) => {
+    trackEvent("입사서약서 제출 실패", {
+      stage: params.stage,
+      issue_kind: params.issueKind,
+      error_code: params.errorCode || "UNKNOWN",
+      error_message: (params.errorMessage || "알 수 없는 오류").slice(0, 200),
+      duration_ms: params.durationMs,
+      ...portalTimingProps(params.timings),
+    });
+  },
+
   nativeBridgeError: (params: {
     actionType: string;
     errorCode: string;

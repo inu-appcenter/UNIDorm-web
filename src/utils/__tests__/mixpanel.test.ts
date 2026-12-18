@@ -351,4 +351,161 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
       native_is_embedded_launch: false,
     });
   });
+
+  it("사생정보 조회 시작/완료/실패, 탭 전환 및 단건 조회 이벤트가 PII 없이 전송되어야 한다", () => {
+    mixpanelTrack.dormitoryInfoSyncStarted({
+      hasCachedData: true,
+      isCacheStale: false,
+      activeTab: "reward",
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("사생정보 조회 시작", {
+      has_cached_data: true,
+      is_cache_stale: false,
+      active_tab: "reward",
+    });
+
+    mixpanelTrack.dormitoryInfoSyncCompleted({
+      durationMs: 1840,
+      hasDormInfo: true,
+      hasPhoto: true,
+      rewardCount: 3,
+      inoutCount: 2,
+      applyCount: 1,
+      paymentCount: 1,
+      utilityCount: 0,
+      addressCount: 1,
+      hasPledge: true,
+      pledgeConsented: false,
+      year: "2026",
+      term: "20",
+      timings: {
+        loginSsoMs: 600,
+        erpTotalMs: 1200,
+        erpRequestCount: 5,
+        slowestRequestKey: "tab01Addr",
+        slowestRequestMs: 450,
+        stoppedEarly: false,
+      },
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("사생정보 조회 완료", {
+      duration_ms: 1840,
+      has_dorm_info: true,
+      has_photo: true,
+      reward_count: 3,
+      inout_count: 2,
+      apply_count: 1,
+      payment_count: 1,
+      utility_count: 0,
+      address_count: 1,
+      has_pledge: true,
+      pledge_consented: false,
+      year: "2026",
+      term: "20",
+      login_sso_ms: 600,
+      erp_total_ms: 1200,
+      erp_request_count: 5,
+      erp_slowest_request: "tab01Addr",
+      erp_slowest_ms: 450,
+    });
+
+    const longMessage = "오류".repeat(150);
+    mixpanelTrack.dormitoryInfoSyncFailed({
+      stage: "DORM_FETCH",
+      issueKind: "error",
+      errorCode: "EMPTY_ERP_RESPONSE",
+      errorMessage: longMessage,
+      durationMs: 910,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("사생정보 조회 실패", {
+      stage: "DORM_FETCH",
+      issue_kind: "error",
+      error_code: "EMPTY_ERP_RESPONSE",
+      error_message: longMessage.slice(0, 200),
+      duration_ms: 910,
+    });
+
+    mixpanelTrack.dormitoryInfoTabChanged({ tab: "pledge", hasData: true });
+    expect(mixpanel.track).toHaveBeenCalledWith("사생정보 탭 전환", {
+      tab: "pledge",
+      has_data: true,
+    });
+
+    mixpanelTrack.dormitoryTabFetchStarted({ tab: "utility" });
+    mixpanelTrack.dormitoryTabFetchCompleted({
+      tab: "utility",
+      durationMs: 510,
+      itemCount: 4,
+    });
+    mixpanelTrack.dormitoryTabFetchFailed({
+      tab: "pledge",
+      stage: "FETCH",
+      issueKind: "cooldown",
+      errorCode: "PORTAL_COOLDOWN",
+      errorMessage: "잠시 후 다시 시도해 주세요",
+      durationMs: 120,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("사생정보 탭 조회 시작", { tab: "utility" });
+    expect(mixpanel.track).toHaveBeenCalledWith("사생정보 탭 조회 완료", {
+      tab: "utility",
+      duration_ms: 510,
+      item_count: 4,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("사생정보 탭 조회 실패", {
+      tab: "pledge",
+      stage: "FETCH",
+      issue_kind: "cooldown",
+      error_code: "PORTAL_COOLDOWN",
+      error_message: "잠시 후 다시 시도해 주세요",
+      duration_ms: 120,
+    });
+  });
+
+  it("입사서약서 노출 및 제출 퍼널 이벤트가 단계별 원인과 함께 전송되어야 한다", () => {
+    mixpanelTrack.dormitoryPledgeViewed({
+      hasPledge: true,
+      isConsented: false,
+      hasDocument: true,
+      hasConsentDate: false,
+    });
+    mixpanelTrack.dormitoryPledgeSubmitClicked();
+    mixpanelTrack.dormitoryPledgeConfirmCancelled();
+    mixpanelTrack.dormitoryPledgeSubmitStarted({ hasYear: true, hasTerm: true });
+    mixpanelTrack.dormitoryPledgeSubmitCompleted({
+      durationMs: 1400,
+      isConsented: true,
+      hasConsentDate: true,
+    });
+    mixpanelTrack.dormitoryPledgeSubmitFailed({
+      stage: "VERIFY_NOT_CONSENTED",
+      issueKind: "error",
+      errorCode: "PLEDGE_VERIFY_NOT_CONSENTED",
+      errorMessage: "반영 여부를 확인하지 못했어요.",
+      durationMs: 1900,
+    });
+
+    expect(mixpanel.track).toHaveBeenCalledWith("입사서약서 조회 노출", {
+      has_pledge: true,
+      is_consented: false,
+      has_document: true,
+      has_consent_date: false,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("입사서약서 제출 클릭", undefined);
+    expect(mixpanel.track).toHaveBeenCalledWith("입사서약서 제출 취소", undefined);
+    expect(mixpanel.track).toHaveBeenCalledWith("입사서약서 제출 시작", {
+      has_year: true,
+      has_term: true,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("입사서약서 제출 완료", {
+      duration_ms: 1400,
+      is_consented: true,
+      has_consent_date: true,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("입사서약서 제출 실패", {
+      stage: "VERIFY_NOT_CONSENTED",
+      issue_kind: "error",
+      error_code: "PLEDGE_VERIFY_NOT_CONSENTED",
+      error_message: "반영 여부를 확인하지 못했어요.",
+      duration_ms: 1900,
+    });
+  });
 });

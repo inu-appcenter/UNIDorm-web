@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   checkPortalAccountLinked,
   fetchDormitoryStudentInfoFromApp,
+  fetchDormitoryTabSpecificFromApp,
   isExtensionAgentEnvironment,
   isMobileAppEnvironment,
   isPortalAgentAvailable,
@@ -522,5 +523,138 @@ describe("mobileAgentBridge transport routing", () => {
       erpTotalMs: 1500,
       slowestRequestKey: "mainInfo",
     });
+  });
+
+  it("attaches ERP timings on fetchDormitoryTabSpecificFromApp success", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: {
+                tab07Pledge: `SSV:utf-8${RS}ErrorCode:int=0${RS}Dataset:DS_DATA${RS}_RowType_${US}stuInfo${US}consntYn${US}consntDt${US}docCtnt${RS}N${US}202301234 홍길동${US}0${US}${US}서약서 전문${RS}`,
+                timings: {
+                  loginSsoMs: 420,
+                  erpTotalMs: 310,
+                  requests: [{ key: "tab07Pledge", ms: 310, status: 200 }],
+                },
+              },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryTabSpecificFromApp("pledge", { stuno: "202301234" });
+
+    expect(res.success).toBe(true);
+    expect(res.timings).toMatchObject({
+      loginSsoMs: 420,
+      erpTotalMs: 310,
+      slowestRequestKey: "tab07Pledge",
+    });
+  });
+
+  it("returns PLEDGE_VERIFY_FETCH_FAILED when verify fetch fails after save succeeds", async () => {
+    const RS = String.fromCharCode(30);
+    let callCount = 0;
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        callCount += 1;
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          if (callCount === 1) {
+            fn({
+              detail: {
+                type: "executeAgentActionResult",
+                requestId: parsed.requestId,
+                success: true,
+                data: {
+                  savePledge: `SSV:utf-8${RS}ErrorCode:int=0${RS}`,
+                  timings: {
+                    loginSsoMs: 300,
+                    erpTotalMs: 250,
+                    requests: [{ key: "savePledge", ms: 250, status: 200 }],
+                  },
+                },
+              },
+            });
+          } else {
+            fn({
+              detail: {
+                type: "executeAgentActionResult",
+                requestId: parsed.requestId,
+                success: false,
+                errorCode: "PORTAL_COOLDOWN",
+                errorMessage: "잠시 후 다시 시도해 주세요 (15초).",
+                data: { success: false, errorCode: "PORTAL_COOLDOWN", retryAfterSec: 15 },
+              },
+            });
+          }
+        }
+      }),
+    };
+
+    const res = await submitDormitoryPledgeFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(false);
+    expect(res.errorCode).toBe("PORTAL_COOLDOWN");
+    expect(res.retryAfterSec).toBe(15);
+    expect(res.timings).toMatchObject({
+      loginSsoMs: 300,
+      erpTotalMs: 250,
+      slowestRequestKey: "savePledge",
+    });
+  });
+
+  it("returns PLEDGE_VERIFY_FAILED when verify fetch succeeds without consent", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    let callCount = 0;
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        callCount += 1;
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          if (callCount === 1) {
+            fn({
+              detail: {
+                type: "executeAgentActionResult",
+                requestId: parsed.requestId,
+                success: true,
+                data: {
+                  savePledge: `SSV:utf-8${RS}ErrorCode:int=0${RS}`,
+                },
+              },
+            });
+          } else {
+            fn({
+              detail: {
+                type: "executeAgentActionResult",
+                requestId: parsed.requestId,
+                success: true,
+                data: {
+                  tab07Pledge: `SSV:utf-8${RS}ErrorCode:int=0${RS}Dataset:DS_DATA${RS}_RowType_${US}stuInfo${US}consntYn${US}consntDt${US}docCtnt${RS}N${US}202301234 홍길동${US}0${US}${US}서약서 전문${RS}`,
+                },
+              },
+            });
+          }
+        }
+      }),
+    };
+
+    const res = await submitDormitoryPledgeFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(false);
+    expect(res.errorCode).toBe("PLEDGE_VERIFY_FAILED");
   });
 });

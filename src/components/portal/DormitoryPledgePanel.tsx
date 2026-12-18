@@ -14,6 +14,8 @@ export interface DormitoryPledgePanelProps {
   submitSuccessMessage: string | null;
   onRefreshPledge: () => void;
   onSubmitPledge: () => Promise<void>;
+  onSubmitClick?: () => void;
+  onConfirmCancel?: () => void;
   formatConsentDate: (raw?: string) => string;
 }
 
@@ -25,6 +27,8 @@ export default function DormitoryPledgePanel({
   submitSuccessMessage,
   onRefreshPledge,
   onSubmitPledge,
+  onSubmitClick,
+  onConfirmCancel,
   formatConsentDate,
 }: DormitoryPledgePanelProps) {
   const { t } = useTranslation("dormitory");
@@ -113,7 +117,10 @@ export default function DormitoryPledgePanel({
               fullWidth
               disabled={!agreed || isSubmitting}
               loading={isSubmitting}
-              onClick={() => setConfirmOpen(true)}
+              onClick={() => {
+                onSubmitClick?.();
+                setConfirmOpen(true);
+              }}
             >
               {isSubmitting ? t("pledge.submittingBtn") : t("pledge.submitBtn")}
             </CapsuleButton>
@@ -124,14 +131,20 @@ export default function DormitoryPledgePanel({
       <PortalConfirmModal
         isOpen={confirmOpen}
         onClose={() => {
-          if (!isSubmitting) setConfirmOpen(false);
+          if (!isSubmitting) {
+            setConfirmOpen(false);
+            onConfirmCancel?.();
+          }
         }}
         closeOnOverlayClick={!isSubmitting}
         title={t("pledge.confirmTitle")}
         description={t("pledge.confirmDesc")}
         secondaryButton={{
           text: t("pledge.cancel"),
-          onClick: () => setConfirmOpen(false),
+          onClick: () => {
+            setConfirmOpen(false);
+            onConfirmCancel?.();
+          },
           disabled: isSubmitting,
         }}
         primaryButton={{
