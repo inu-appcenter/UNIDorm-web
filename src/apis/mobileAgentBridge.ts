@@ -675,6 +675,7 @@ export async function fetchDormitoryTabSpecificFromApp(
     return {
       success: true,
       data: parsed,
+      timings: summarizePortalTimings(rawPayload),
     };
   } catch (err: any) {
     return {
@@ -754,11 +755,14 @@ export async function submitDormitoryPledgeFromApp(params?: {
   };
 
   const saveRes = await sendBridgeAction<any>("executeAgentAction", { instruction }, 45000);
+  const saveTimings = summarizePortalTimings(saveRes.data);
   if (!saveRes.success) {
     return {
       success: false,
       errorCode: saveRes.errorCode,
       errorMessage: saveRes.errorMessage || "입사서약서 제출에 실패했어요.",
+      retryAfterSec: saveRes.retryAfterSec,
+      timings: saveTimings,
     };
   }
 
@@ -772,6 +776,7 @@ export async function submitDormitoryPledgeFromApp(params?: {
       success: false,
       errorCode: "PLEDGE_SAVE_FAILED",
       errorMessage: txResult.errorMessage,
+      timings: saveTimings,
     };
   }
 
@@ -780,19 +785,34 @@ export async function submitDormitoryPledgeFromApp(params?: {
     tmGbn: currentTmGbn,
     stuno: targetStuno,
   });
+  const combinedTimings = verifyRes.timings ?? saveTimings;
+  if (!verifyRes.success) {
+    return {
+      success: false,
+      errorCode: verifyRes.errorCode || "PLEDGE_VERIFY_FETCH_FAILED",
+      errorMessage:
+        verifyRes.errorMessage ||
+        "제출 요청은 전달됐지만 포털 반영 여부를 다시 조회하지 못했어요. 잠시 후 서약서를 다시 불러와 확인해 주세요.",
+      retryAfterSec: verifyRes.retryAfterSec,
+      timings: combinedTimings,
+    };
+  }
+
   const verifiedPledge = verifyRes.data?.pledge;
-  if (!verifyRes.success || !verifiedPledge || !isPledgeConsented(verifiedPledge.consentStatus)) {
+  if (!verifiedPledge || !isPledgeConsented(verifiedPledge.consentStatus)) {
     return {
       success: false,
       errorCode: "PLEDGE_VERIFY_FAILED",
       errorMessage:
         "제출 요청은 전달됐지만 포털 반영 여부를 확인하지 못했어요. 잠시 후 서약서를 다시 불러와 확인해 주세요.",
+      timings: combinedTimings,
     };
   }
 
   return {
     success: true,
     data: verifiedPledge,
+    timings: combinedTimings,
   };
 }
 
