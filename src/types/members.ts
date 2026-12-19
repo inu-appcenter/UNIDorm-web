@@ -1,14 +1,19 @@
 import { GetGroupPurchaseListParams } from "./grouporder.ts";
 
+export type AccountType = "PORTAL" | "FRESHMAN" | "KOREAN_ACADEMY";
+
 export interface TokenInfo {
   accessToken: string;
   refreshToken: string;
   role: string;
+  accountType?: AccountType;
+  mustChangePassword?: boolean;
 }
 
 export interface UserInfo {
   id: number;
   name: string;
+  nickname?: string;
   studentNumber: string;
   dormType: string;
   college: string;
@@ -21,6 +26,8 @@ export interface UserInfo {
   /** 개인정보 처리 방침 동의 여부 */
   privacyAgreed: boolean;
   roommateCheckList: boolean;
+  accountType?: AccountType;
+  mustChangePassword?: boolean;
   // isAdmin: boolean; // JSON 객체에 없으므로 삭제됨
 }
 

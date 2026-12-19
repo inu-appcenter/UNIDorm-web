@@ -1,4 +1,4 @@
-import { TokenInfo, UserInfo } from "@/types/members";
+import { AccountType, TokenInfo, UserInfo } from "@/types/members";
 import { create } from "zustand";
 import { identifyUser } from "@/utils/mixpanel";
 import { appBridge } from "@/utils/appBridgeAdapter";
@@ -11,6 +11,7 @@ interface UserState {
   userInfo: UserInfo;
   setTokenInfo: (tokenInfo: TokenInfo, options?: { fromNative?: boolean }) => void;
   setUserInfo: (userInfo: UserInfo) => void;
+  setMustChangePassword: (required: boolean) => void;
   clearUnreadNotifications: () => void;
   setLoading: (isLoading: boolean) => void;
   isLoading: boolean;
@@ -18,10 +19,16 @@ interface UserState {
 
 // localStorage에서 tokenInfo 불러오기
 const getTokenInfoFromStorage = (): TokenInfo => {
+  const storedAccountType = safeLocalStorage.getItem("accountType") as AccountType | "";
+  const storedMustChange = safeLocalStorage.getItem("mustChangePassword");
   return {
     accessToken: safeLocalStorage.getItem("accessToken") || "",
     refreshToken: safeLocalStorage.getItem("refreshToken") || "",
     role: safeLocalStorage.getItem("role") || "",
+    ...(storedAccountType ? { accountType: storedAccountType } : {}),
+    ...(storedMustChange !== null
+      ? { mustChangePassword: storedMustChange === "true" }
+      : {}),
   };
 };
 
@@ -65,6 +72,19 @@ const useUserStore = create<UserState>()(
         safeLocalStorage.setItem("accessToken", partial.tokenInfo.accessToken || "");
         safeLocalStorage.setItem("refreshToken", partial.tokenInfo.refreshToken || "");
         safeLocalStorage.setItem("role", partial.tokenInfo.role || "");
+        if (partial.tokenInfo.accountType) {
+          safeLocalStorage.setItem("accountType", partial.tokenInfo.accountType);
+        } else if (!partial.tokenInfo.accessToken) {
+          safeLocalStorage.removeItem("accountType");
+        }
+        if (typeof partial.tokenInfo.mustChangePassword === "boolean") {
+          safeLocalStorage.setItem(
+            "mustChangePassword",
+            String(partial.tokenInfo.mustChangePassword),
+          );
+        } else if (!partial.tokenInfo.accessToken) {
+          safeLocalStorage.removeItem("mustChangePassword");
+        }
         // 원격 웹뷰에서 로그아웃된 경우에도 사생/학적 캐시 일괄 소거
         if (!partial.tokenInfo.accessToken) {
           secureStorage.clearAllPortalCaches();
@@ -93,6 +113,19 @@ const useUserStore = create<UserState>()(
       safeLocalStorage.setItem("accessToken", tokenInfo.accessToken);
       safeLocalStorage.setItem("refreshToken", tokenInfo.refreshToken);
       safeLocalStorage.setItem("role", tokenInfo.role);
+      if (tokenInfo.accountType) {
+        safeLocalStorage.setItem("accountType", tokenInfo.accountType);
+      } else if (!tokenInfo.accessToken) {
+        safeLocalStorage.removeItem("accountType");
+      }
+      if (typeof tokenInfo.mustChangePassword === "boolean") {
+        safeLocalStorage.setItem(
+          "mustChangePassword",
+          String(tokenInfo.mustChangePassword),
+        );
+      } else if (!tokenInfo.accessToken) {
+        safeLocalStorage.removeItem("mustChangePassword");
+      }
 
       // 토큰이 비어있으면 (로그아웃 신호) 사생/학적 온디바이스 캐시 일괄 소거
       if (!tokenInfo.accessToken) {
@@ -108,6 +141,21 @@ const useUserStore = create<UserState>()(
           appBridge.syncTokenInfo(tokenInfo);
         }
       }
+    },
+    setMustChangePassword: (required: boolean) => {
+      set((state) => {
+        const nextTokenInfo: TokenInfo = {
+          ...state.tokenInfo,
+          mustChangePassword: required,
+        };
+        const nextUserInfo: UserInfo = {
+          ...state.userInfo,
+          mustChangePassword: required,
+        };
+        safeLocalStorage.setItem("mustChangePassword", String(required));
+        safeLocalStorage.setItem("userInfo", JSON.stringify(nextUserInfo));
+        return { tokenInfo: nextTokenInfo, userInfo: nextUserInfo };
+      });
     },
     setUserInfo: (userInfo: UserInfo) => {
       set({ userInfo, isLoading: false });

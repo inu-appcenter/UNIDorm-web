@@ -9,6 +9,8 @@ import useUserStore from "@/stores/useUserStore";
 import { useNavigate } from "react-router-dom";
 import i18n from "@/i18n";
 
+import { isKoreanAcademyUser } from "@/utils/koreanAcademyUtils";
+
 const STUDENT_NUMBER_PATTERN = /^[0-9]{8,10}$/;
 const PORTAL_MIGRATION_GUIDE_MESSAGE = () =>
   i18n.t("common:hooks.migrationConfirm");
@@ -26,13 +28,20 @@ export const useFreshmanMigrationBanner = () => {
   const { tokenInfo, userInfo, isLoading } = useUserStore();
 
   const isLoggedIn = Boolean(tokenInfo.accessToken);
+  const isAcademy = isKoreanAcademyUser(userInfo, tokenInfo);
   const studentNumber = userInfo.studentNumber.trim();
 
-  // isLoading이 false일 때만 정확한 상태를 판별
+  // isLoading이 false일 때만 정확한 상태를 판별 (한국어학당 계정은 신입생으로 오판하지 않음)
   const isFreshman =
-    !isLoading && isLoggedIn && !STUDENT_NUMBER_PATTERN.test(studentNumber);
+    !isLoading &&
+    isLoggedIn &&
+    !isAcademy &&
+    !STUDENT_NUMBER_PATTERN.test(studentNumber);
   const isPortalAccount =
-    !isLoading && isLoggedIn && STUDENT_NUMBER_PATTERN.test(studentNumber);
+    !isLoading &&
+    isLoggedIn &&
+    !isAcademy &&
+    STUDENT_NUMBER_PATTERN.test(studentNumber);
 
   const bannerVariant: MigrationBannerVariant = isFreshman
     ? "freshman"

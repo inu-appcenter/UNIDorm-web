@@ -40,13 +40,39 @@ export const useAppInit = () => {
       try {
         const memberResponse = await getMemberInfo();
         const isNotificationPath = window.location.pathname.startsWith(PATHS.NOTIFICATION);
-        const resolvedData = isNotificationPath
-          ? { ...memberResponse.data, hasUnreadNotifications: false }
-          : memberResponse.data;
+        const currentTokenInfo = useUserStore.getState().tokenInfo;
+        const resolvedData = {
+          ...memberResponse.data,
+          accountType:
+            memberResponse.data.accountType ?? currentTokenInfo.accountType,
+          mustChangePassword:
+            memberResponse.data.mustChangePassword ??
+            currentTokenInfo.mustChangePassword,
+          hasUnreadNotifications: isNotificationPath
+            ? false
+            : memberResponse.data.hasUnreadNotifications,
+        };
         setUserInfo(resolvedData);
 
-        // 첫 방문 유도
-        if (tokenInfo.accessToken && memberResponse.data.name === "") {
+        const isAcademy = resolvedData.accountType === "KOREAN_ACADEMY";
+
+        // 초기/재발급 임시 비밀번호 상태면 비밀번호 설정 화면으로 강제 이동
+        if (
+          tokenInfo.accessToken &&
+          resolvedData.mustChangePassword &&
+          window.location.pathname !== PATHS.PASSWORD_SETUP &&
+          window.location.pathname !== PATHS.LOGOUT
+        ) {
+          navigate(PATHS.PASSWORD_SETUP, { replace: true });
+          return;
+        }
+
+        // 첫 방문 유도 (한국어학당 계정은 관리자가 실명을 등록하므로 제외)
+        if (
+          tokenInfo.accessToken &&
+          !isAcademy &&
+          memberResponse.data.name === ""
+        ) {
           alert(i18n.t("common:hooks.firstLoginAlert"));
           navigate(`${PATHS.MYINFO_EDIT}?firstvisit=true`, { replace: true });
           return;
