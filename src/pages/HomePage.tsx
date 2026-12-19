@@ -48,6 +48,8 @@ import {
 import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/DormitoryCardPage";
 import { secureStorage } from "@/utils/secureStorage";
 import dormitoryGuideSvg from "@/assets/home/dormitory-guide-widget.svg";
+import AcademyPledgeEntryCard from "@/components/portal/AcademyPledgeEntryCard";
+import { isKoreanAcademyUser } from "@/utils/koreanAcademyUtils";
 
 const GUIDE_KEYWORDS = [
   { key: "laundry", query: "세탁" },
@@ -93,8 +95,9 @@ export default function HomePage() {
     useActivePopupNotifications();
 
   const navigate = useNavigate();
-  const { tokenInfo } = useUserStore();
+  const { tokenInfo, userInfo } = useUserStore();
   const isLoggedIn = Boolean(tokenInfo?.accessToken);
+  const isAcademy = isKoreanAcademyUser(userInfo, tokenInfo);
   const {
     isFreshman,
     bannerVariant,
@@ -106,7 +109,7 @@ export default function HomePage() {
   const [dormPromptMode, setDormPromptMode] = useState<"issue" | "renew">("issue");
 
   useEffect(() => {
-    if (!isLoggedIn) return;
+    if (!isLoggedIn || isAcademy) return;
 
     // 사생증 발급은 유니돔 앱 전용 기능이므로 일반 웹 브라우저에서는 노출 제외
     const isPreview =
@@ -433,6 +436,12 @@ export default function HomePage() {
       )}
 
       <ContentWrapper>
+        {isLoggedIn && isAcademy && (
+          <WidgetContainer>
+            <AcademyPledgeEntryCard enabled={true} />
+          </WidgetContainer>
+        )}
+
         {isMatchingOpen && (
             <WidgetContainer>
               <TitleContentArea

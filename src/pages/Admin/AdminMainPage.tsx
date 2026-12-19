@@ -114,6 +114,12 @@ export default function AdminMainPage() {
       category: "운영 및 시스템",
     },
     {
+      label: "한국어학당 학생 관리",
+      path: "/admin/korean-academy",
+      description: "한국어학당 학생 계정, 입사 정보, 입사서약서 운영을 관리해요.",
+      category: "운영 및 시스템",
+    },
+    {
       label: "사생증 시뮬레이션 (정상)",
       path: "/dormitory/card?preview=true",
       description: "모바일 사생증 카드와 동기화 동작을 확인해요.",

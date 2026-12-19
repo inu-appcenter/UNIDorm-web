@@ -39,6 +39,12 @@ import {
   AutoFillStatus,
   getAutoFillNoticeMessage,
 } from "@/utils/complainDormitoryAdapter";
+import { useAcademyDormitoryCard } from "@/queries/koreanAcademy";
+import useUserStore from "@/stores/useUserStore";
+import {
+  extractAcademyDormitoryAutoFill,
+  isKoreanAcademyUser,
+} from "@/utils/koreanAcademyUtils";
 
 // 프론트 표시용 민원 유형 (가짜 선택지 '시설(고장 등)' 포함)
 const DISPLAY_COMPLAIN_TYPES = [...ComplainType, "시설(고장 등)"];
@@ -173,9 +179,43 @@ export default function ComplainWritePage() {
     }
   }, [floorOptions, roomOptions, bedOptions, selectedFloor, selectedRoom, selectedBed]);
 
+  const { tokenInfo, userInfo } = useUserStore();
+  const isAcademy = isKoreanAcademyUser(userInfo, tokenInfo);
+  const { data: academyDormCard } = useAcademyDormitoryCard(
+    Boolean(tokenInfo.accessToken) && isAcademy && !isEditMode && !editId && !stateComplain,
+  );
+
   // --- 신규 민원 작성 시 모바일 사생증 정보 기반 기본값 자동 선택 ---
   useEffect(() => {
     if (isEditMode || editId || stateComplain) return;
+
+    if (isAcademy) {
+      if (!academyDormCard) {
+        setAutoFillStatus("not_found");
+        return;
+      }
+      const autoFill = extractAcademyDormitoryAutoFill(academyDormCard);
+      const hasAppliedValues =
+        autoFill.dormitoryIndex !== null ||
+        Boolean(autoFill.floor) ||
+        Boolean(autoFill.room);
+
+      if (!hasAppliedValues) {
+        setAutoFillStatus("not_found");
+        return;
+      }
+      if (autoFill.dormitoryIndex !== null) {
+        setSelectedDormitoryIndex(autoFill.dormitoryIndex);
+      }
+      if (autoFill.floor) {
+        setSelectedFloor(autoFill.floor);
+      }
+      if (autoFill.room) {
+        setSelectedRoom(autoFill.room);
+      }
+      setAutoFillStatus("success");
+      return;
+    }
 
     let isMounted = true;
     (async () => {
@@ -229,7 +269,7 @@ export default function ComplainWritePage() {
     return () => {
       isMounted = false;
     };
-  }, [isEditMode, editId, stateComplain]);
+  }, [isEditMode, editId, stateComplain, isAcademy, academyDormCard]);
 
   const autoFillNotice = useMemo(
     () =>

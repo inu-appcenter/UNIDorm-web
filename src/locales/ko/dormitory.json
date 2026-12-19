@@ -674,5 +674,113 @@
       "cardPendingAssignment": "호실 배정과 생활원 입사 처리가 끝나면 모바일 사생증을 발급받을 수 있어요.",
       "cardSyncDelay": "모바일 사생증은 생활원 입사 처리가 끝난 뒤 발급할 수 있어요. 합격 직후에는 사생증에 아직 반영되지 않았을 수 있어요."
     }
+  },
+  "academyCard": {
+    "headerTitle": "모바일 사생증",
+    "universitySub": "인천대학교 생활원",
+    "cardTitle": "모바일 사생증",
+    "activeBadge": "입사 중",
+    "loadErrorTitle": "사생증 정보를 불러오지 못했어요",
+    "loadErrorDesc": "연결 상태를 확인한 뒤 다시 불러와 주세요.",
+    "retryBtn": "다시 불러오기",
+    "refreshBtn": "새로고침",
+    "refreshingBtn": "불러오는 중...",
+    "refreshError": "정보를 새로 불러오지 못했어요. 이전 정보를 유지합니다.",
+    "lastFetchedAt": "최근 조회 {{time}}",
+    "goPledgeHistory": "입사서약서 제출 내역 보기",
+    "fields": {
+      "name": "이름",
+      "personalNumber": "개인번호",
+      "department": "부서",
+      "dormitory": "기숙사",
+      "room": "호실",
+      "period": "입사 기간",
+      "status": "상태",
+      "endDate": "입사 종료일"
+    },
+    "expired": {
+      "badge": "이용 종료",
+      "title": "사생증 이용이 종료됐어요",
+      "desc": "입사 정보 확인이 필요하면 생활원에 문의해 주세요.",
+      "reasonWithdrawn": "퇴사 처리",
+      "reasonPeriod": "입사 기간 종료",
+      "goHome": "홈으로 이동"
+    }
+  },
+  "academyPledge": {
+    "entry": {
+      "title": "기숙사 입사서약서",
+      "defaultDesc": "등록된 입사서약서를 확인하고 제출해 주세요.",
+      "loadError": "서약서 정보를 불러오지 못했어요.",
+      "retry": "다시 불러오기",
+      "retrying": "불러오는 중...",
+      "statusSubmitted": "제출 완료",
+      "statusNotSubmitted": "미제출",
+      "statusOutOfPeriod": "기간 외",
+      "statusNotTarget": "대상 아님",
+      "statusNotRegistered": "미등록",
+      "writeNow": "작성하기",
+      "viewHistory": "내역 보기"
+    },
+    "write": {
+      "headerTitle": "입사서약서 작성",
+      "loadErrorTitle": "서약서를 불러오지 못했어요",
+      "loadErrorDesc": "잠시 후 다시 시도해 주세요.",
+      "periodLabel": "제출 기간 {{start}} ~ {{end}}",
+      "studentName": "이름",
+      "personalNumber": "개인번호",
+      "assignment": "배정 호실",
+      "documentAria": "입사서약서 공식 본문",
+      "agreeCheckbox": "위 서약서 내용을 모두 확인했고 동의합니다.",
+      "submitBtn": "동의하고 제출하기",
+      "submittingBtn": "제출 중...",
+      "errors": {
+        "alreadySubmitted": "이미 제출된 서약서예요.",
+        "outOfPeriod": "현재 제출 기간이 아니에요.",
+        "submitFailed": "서약서를 제출하지 못했어요. 다시 시도해 주세요."
+      }
+    },
+    "done": {
+      "title": "입사서약서 제출을 마쳤어요",
+      "submittedAt": "제출 일시: {{date}}",
+      "viewHistory": "제출 내역 확인"
+    },
+    "uncertain": {
+      "title": "제출 결과를 확인하지 못했어요",
+      "desc": "중복 제출을 막기 위해 먼저 제출 상태를 다시 확인해 주세요.",
+      "checkStatus": "제출 상태 확인",
+      "backToForm": "작성 화면으로"
+    },
+    "alreadySubmitted": {
+      "title": "이미 입사서약서를 제출했어요",
+      "desc": "제출한 서약서 내용은 제출 내역에서 확인할 수 있어요."
+    },
+    "unavailable": {
+      "outOfPeriodTitle": "지금은 제출 기간이 아니에요",
+      "outOfPeriodDesc": "제출 기간 내에만 서약서를 작성하고 제출할 수 있어요.",
+      "notTargetTitle": "이번 서약서 제출 대상이 아니에요",
+      "notTargetDesc": "입사 기간이 맞는지 생활원에 문의해 주세요.",
+      "notRegisteredTitle": "등록된 서약서가 아직 없어요",
+      "notRegisteredDesc": "생활원에서 서약서를 등록하면 확인할 수 있어요."
+    },
+    "history": {
+      "headerTitle": "입사서약서 제출 내역",
+      "loadErrorTitle": "제출 내역을 불러오지 못했어요",
+      "loadErrorDesc": "잠시 후 다시 시도해 주세요.",
+      "empty": "아직 입사서약서 제출 내역이 없어요.",
+      "submittedAtLabel": "제출 일시",
+      "viewDetailBtn": "내역 보기"
+    },
+    "detail": {
+      "headerTitle": "제출 내역 상세",
+      "forbiddenTitle": "열람 권한이 없어요",
+      "forbiddenDesc": "본인의 서약서 내역만 확인할 수 있어요.",
+      "notFoundTitle": "제출 내역을 찾을 수 없어요",
+      "notFoundDesc": "목록으로 돌아가 다시 확인해 주세요.",
+      "loadErrorTitle": "상세 내역을 불러오지 못했어요",
+      "loadErrorDesc": "잠시 후 다시 시도해 주세요.",
+      "backToHistory": "제출 내역 목록으로",
+      "agreedRecord": "필수 동의 완료"
+    }
   }
 }

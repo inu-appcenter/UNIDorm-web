@@ -674,5 +674,113 @@
       "cardPendingAssignment": "Bạn có thể cấp thẻ nội trú di động sau khi hoàn tất xếp phòng và thủ tục nhập trú.",
       "cardSyncDelay": "Thẻ nội trú chỉ hiển thị sau khi hoàn tất thủ tục nhập trú. Ngay sau khi trúng tuyển có thể chưa được cập nhật."
     }
+  },
+  "academyCard": {
+    "headerTitle": "Thẻ nội trú điện tử",
+    "universitySub": "KTX Đại học Incheon",
+    "cardTitle": "Thẻ nội trú điện tử",
+    "activeBadge": "Đang ở",
+    "loadErrorTitle": "Không thể tải thẻ nội trú",
+    "loadErrorDesc": "Vui lòng kiểm tra kết nối và thử lại.",
+    "retryBtn": "Tải lại",
+    "refreshBtn": "Làm mới",
+    "refreshingBtn": "Đang tải...",
+    "refreshError": "Không thể làm mới. Giữ nguyên thông tin trước đó.",
+    "lastFetchedAt": "Cập nhật {{time}}",
+    "goPledgeHistory": "Xem lịch sử bản cam kết",
+    "fields": {
+      "name": "Họ tên",
+      "personalNumber": "Mã cá nhân",
+      "department": "Đơn vị",
+      "dormitory": "Ký túc xá",
+      "room": "Phòng",
+      "period": "Thời gian ở",
+      "status": "Trạng thái",
+      "endDate": "Ngày kết thúc"
+    },
+    "expired": {
+      "badge": "Hết hạn",
+      "title": "Thẻ nội trú đã hết hiệu lực",
+      "desc": "Vui lòng liên hệ văn phòng KTX nếu cần kiểm tra thông tin.",
+      "reasonWithdrawn": "Đã trả phòng",
+      "reasonPeriod": "Hết thời hạn ở",
+      "goHome": "Về trang chủ"
+    }
+  },
+  "academyPledge": {
+    "entry": {
+      "title": "Bản cam kết nội trú",
+      "defaultDesc": "Vui lòng xem và nộp bản cam kết nội trú.",
+      "loadError": "Không thể tải thông tin bản cam kết.",
+      "retry": "Tải lại",
+      "retrying": "Đang tải...",
+      "statusSubmitted": "Đã nộp",
+      "statusNotSubmitted": "Chưa nộp",
+      "statusOutOfPeriod": "Hết hạn",
+      "statusNotTarget": "Không thuộc đối tượng",
+      "statusNotRegistered": "Chưa đăng ký",
+      "writeNow": "Viết ngay",
+      "viewHistory": "Xem lịch sử"
+    },
+    "write": {
+      "headerTitle": "Viết bản cam kết",
+      "loadErrorTitle": "Không thể tải bản cam kết",
+      "loadErrorDesc": "Vui lòng thử lại sau.",
+      "periodLabel": "Thời gian nộp {{start}} ~ {{end}}",
+      "studentName": "Họ tên",
+      "personalNumber": "Mã cá nhân",
+      "assignment": "Phòng ở",
+      "documentAria": "Nội dung chính thức bản cam kết",
+      "agreeCheckbox": "Tôi đã đọc và đồng ý với nội dung trên.",
+      "submitBtn": "Đồng ý và nộp",
+      "submittingBtn": "Đang nộp...",
+      "errors": {
+        "alreadySubmitted": "Bạn đã nộp bản cam kết này rồi.",
+        "outOfPeriod": "Không nằm trong thời gian nộp.",
+        "submitFailed": "Không thể nộp bản cam kết. Vui lòng thử lại."
+      }
+    },
+    "done": {
+      "title": "Đã nộp bản cam kết",
+      "submittedAt": "Thời gian nộp: {{date}}",
+      "viewHistory": "Xem lịch sử nộp"
+    },
+    "uncertain": {
+      "title": "Chưa xác nhận được kết quả",
+      "desc": "Vui lòng kiểm tra lại trạng thái để tránh nộp trùng.",
+      "checkStatus": "Kiểm tra trạng thái",
+      "backToForm": "Về biểu mẫu"
+    },
+    "alreadySubmitted": {
+      "title": "Bạn đã nộp bản cam kết rồi",
+      "desc": "Bạn có thể xem lại nội dung trong Lịch sử."
+    },
+    "unavailable": {
+      "outOfPeriodTitle": "Ngoài thời gian nộp",
+      "outOfPeriodDesc": "Chỉ có thể nộp trong thời gian quy định.",
+      "notTargetTitle": "Không thuộc đối tượng nộp",
+      "notTargetDesc": "Vui lòng liên hệ văn phòng KTX nếu cần.",
+      "notRegisteredTitle": "Chưa có bản cam kết",
+      "notRegisteredDesc": "Vui lòng quay lại sau."
+    },
+    "history": {
+      "headerTitle": "Lịch sử nộp bản cam kết",
+      "loadErrorTitle": "Không thể tải lịch sử",
+      "loadErrorDesc": "Vui lòng thử lại sau.",
+      "empty": "Chưa có lịch sử nộp bản cam kết.",
+      "submittedAtLabel": "Thời gian nộp",
+      "viewDetailBtn": "Xem chi tiết"
+    },
+    "detail": {
+      "headerTitle": "Chi tiết bản cam kết",
+      "forbiddenTitle": "Không có quyền truy cập",
+      "forbiddenDesc": "Bạn chỉ có thể xem bản cam kết của chính mình.",
+      "notFoundTitle": "Không tìm thấy bản ghi",
+      "notFoundDesc": "Vui lòng quay lại danh sách.",
+      "loadErrorTitle": "Không thể tải chi tiết",
+      "loadErrorDesc": "Vui lòng thử lại sau.",
+      "backToHistory": "Quay lại danh sách",
+      "agreedRecord": "Đã xác nhận đồng ý bắt buộc"
+    }
   }
 }

@@ -13,7 +13,9 @@
       "editInfo": "Edit Profile",
       "checklist": "Roommate Checklist",
       "portalAccount": "Portal Account",
-      "dormitoryPass": "Dormitory Admission Result"
+      "dormitoryPass": "Dormitory Admission Result",
+      "changePassword": "Change Password",
+      "pledgeHistory": "Pledge History"
     },
     "community": {
       "title": "Community",
@@ -75,7 +77,10 @@
       "wrongPassword": "Incorrect password.",
       "notFoundWithFreshman": "Account not found. Please check if you have signed up.",
       "invalidCredentials": "Please check your ID or password.",
-      "failed": "Failed to sign in. Please try again shortly."
+      "failed": "Failed to sign in. Please try again shortly.",
+      "emptyId": "Please enter your ID.",
+      "emptyPassword": "Please enter your password.",
+      "networkRetry": "Connection is unstable. Please try again."
     },
     "reauthDescription": "If you changed your portal password, sign in again with the new one. You will return to the previous screen."
   },
@@ -224,7 +229,16 @@
     "dormitoryTitle": "Dormitory",
     "collegeTitle": "College",
     "saveButton": "Save",
-    "editButton": "Update"
+    "editButton": "Update",
+    "personalNumberTitle": "Personal ID (Login ID)",
+    "academyResidencyTitle": "Dormitory Registration Info",
+    "academyResidencyGuide": "Please contact the Dormitory Office if your residency info is incorrect.",
+    "academyResidencyLoadError": "Could not load residency information.",
+    "retry": "Retry",
+    "academyNameLabel": "Name",
+    "academyDormLabel": "Dormitory",
+    "academyRoomLabel": "Room",
+    "academyPeriodLabel": "Stay Period"
   },
   "portalAccount": {
     "title": "Portal Account",
@@ -295,5 +309,35 @@
   "agreementExtra": {
     "termsRequired": "(Required) UNIDorm Terms of Service",
     "privacyRequired": "(Required) UNIDorm Privacy Policy & Consent"
+  },
+  "academyPassword": {
+    "firstTitle": "Set Initial Password",
+    "firstHeading": "Set your new password",
+    "firstDesc": "Enter a new password between 12 and 64 characters. Letters, numbers, and symbols are allowed.",
+    "changeTitle": "Change Password",
+    "changeDesc": "Enter your current password and a new 12-64 character password.",
+    "currentPasswordLabel": "Current Password",
+    "currentPasswordPlaceholder": "Enter current password",
+    "newPasswordLabel": "New Password",
+    "newPasswordPlaceholder": "Enter 12-64 character password",
+    "confirmPasswordLabel": "Confirm New Password",
+    "confirmPasswordPlaceholder": "Re-enter new password",
+    "firstSubmit": "Save Password & Start",
+    "changeSubmit": "Change Password",
+    "saving": "Saving password...",
+    "savingButton": "Saving...",
+    "changedTitle": "Password Changed",
+    "changedDesc": "Use your new password next time you log in.",
+    "goMypage": "Go to My Page",
+    "errors": {
+      "currentRequired": "Please enter your current password.",
+      "newPasswordRequired": "Please enter a new password.",
+      "passwordLength": "Password must be between 12 and 64 characters.",
+      "confirmRequired": "Please confirm your new password.",
+      "mismatch": "New passwords do not match.",
+      "wrongCurrent": "Current password is incorrect.",
+      "saveFailed": "Could not change password. Please try again.",
+      "networkFailed": "Connection is unstable. Please try again."
+    }
   }
 }

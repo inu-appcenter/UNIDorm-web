@@ -22,6 +22,7 @@ import OutPage from "@/pages/layouts/OutPage";
 
 /* 페이지 - 인증/온보딩 */
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
+const FirstPasswordSetupPage = lazy(() => import("@/pages/Auth/FirstPasswordSetupPage"));
 const LogoutPage = lazy(() => import("@/pages/LogoutPage"));
 const OnboardingPage = lazy(() => import("@/pages/OnboardingPage"));
 const FreshmanLoginPage = lazy(() => import("@/pages/FreshmanLoginPage"));
@@ -37,6 +38,7 @@ const MyPage = lazy(() => import("@/pages/MyPage"));
 
 /* 페이지 - 서브 상세 (SubPage 하위) */
 const MyInfoEditPage = lazy(() => import("@/pages/MyPage/MyInfoEditPage"));
+const PasswordChangePage = lazy(() => import("@/pages/MyPage/PasswordChangePage"));
 const FreshmanMigrationPage = lazy(() => import("@/pages/MyPage/FreshmanMigrationPage"));
 const AgreementPage = lazy(() => import("@/pages/MyPage/AgreementPage"));
 const NotificationSettingPage = lazy(() => import("@/pages/MyPage/NotificationSettingPage"));
@@ -51,6 +53,9 @@ const DormitoryPassResultPage = lazy(
 );
 const DormitoryGuidePage = lazy(() => import("@/pages/Dormitory/DormitoryGuidePage"));
 const DormitoryWebViewerPage = lazy(() => import("@/pages/Dormitory/DormitoryWebViewerPage"));
+const AcademyPledgeWritePage = lazy(() => import("@/pages/Dormitory/AcademyPledgeWritePage"));
+const AcademyPledgeHistoryPage = lazy(() => import("@/pages/Dormitory/AcademyPledgeHistoryPage"));
+const AcademyPledgeDetailPage = lazy(() => import("@/pages/Dormitory/AcademyPledgeDetailPage"));
 const PortalAccountPage = lazy(() => import("@/pages/MyPage/PortalAccountPage"));
 
 const MyRoomMatePage = lazy(() => import("@/pages/RoomMate/MyRoomMatePage"));
@@ -104,6 +109,13 @@ const OpenChatReportAdminPage = lazy(() => import("@/pages/Admin/OpenChatReportA
 const OpenChatBotPage = lazy(() => import("@/pages/Admin/OpenChatBotPage"));
 const OpenChatAdminPage = lazy(() => import("@/pages/Admin/OpenChatAdminPage"));
 const DormitoryResidentAdminPage = lazy(() => import("@/pages/Admin/DormitoryResidentAdminPage"));
+const KoreanAcademyAdminListPage = lazy(() => import("@/pages/Admin/KoreanAcademyAdminListPage"));
+const KoreanAcademyStudentRegisterPage = lazy(() => import("@/pages/Admin/KoreanAcademyStudentRegisterPage"));
+const KoreanAcademyStudentBulkRegisterPage = lazy(
+  () => import("@/pages/Admin/KoreanAcademyStudentBulkRegisterPage"),
+);
+const KoreanAcademyStudentDetailPage = lazy(() => import("@/pages/Admin/KoreanAcademyStudentDetailPage"));
+const KoreanAcademyPledgeAdminPage = lazy(() => import("@/pages/Admin/KoreanAcademyPledgeAdminPage"));
 
 function ChattingPageRoute() {
   const { chatType, id } = useParams();
@@ -182,6 +194,16 @@ export const router = createBrowserRouter([
                 handle: { bg: "white" },
               },
             ],
+          },
+          {
+            path: "password/setup",
+            element: <FirstPasswordSetupPage />,
+            handle: { bg: "white" },
+          },
+          {
+            path: "mypage/password",
+            element: <PasswordChangePage />,
+            handle: { bg: "white" },
           },
           {
             path: "agreement",
@@ -340,6 +362,9 @@ export const router = createBrowserRouter([
               { path: "pass", element: <DormitoryPassResultPage />, handle: { bg: "gray" } },
               { path: "guide", element: <DormitoryGuidePage />, handle: { bg: "white" } },
               { path: "viewer", element: <DormitoryWebViewerPage />, handle: { bg: "white" } },
+              { path: "pledge/write", element: <AcademyPledgeWritePage />, handle: { bg: "gray" } },
+              { path: "pledge/history", element: <AcademyPledgeHistoryPage />, handle: { bg: "gray" } },
+              { path: "pledge/history/:submissionId", element: <AcademyPledgeDetailPage />, handle: { bg: "gray" } },
             ],
           },
 
@@ -387,6 +412,31 @@ export const router = createBrowserRouter([
               {
                 path: "dormitory-residents",
                 element: <DormitoryResidentAdminPage />,
+                handle: { bg: "gray" },
+              },
+              {
+                path: "korean-academy",
+                element: <KoreanAcademyAdminListPage />,
+                handle: { bg: "gray" },
+              },
+              {
+                path: "korean-academy/register",
+                element: <KoreanAcademyStudentRegisterPage />,
+                handle: { bg: "gray" },
+              },
+              {
+                path: "korean-academy/register/bulk",
+                element: <KoreanAcademyStudentBulkRegisterPage />,
+                handle: { bg: "gray" },
+              },
+              {
+                path: "korean-academy/students/:studentId",
+                element: <KoreanAcademyStudentDetailPage />,
+                handle: { bg: "gray" },
+              },
+              {
+                path: "korean-academy/pledges",
+                element: <KoreanAcademyPledgeAdminPage />,
                 handle: { bg: "gray" },
               },
             ],

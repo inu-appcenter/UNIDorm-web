@@ -21,10 +21,13 @@ import { sanitizeReturnTo } from "@/utils/portalSyncErrors";
 import {
   AuthButtonWrapper,
   AuthDescription,
+  AuthErrorMessage,
   AuthFormWrapper,
   AuthInputGroup,
   AuthLinkRow,
 } from "@/styles/auth";
+import styled from "styled-components";
+import { colors, typography } from "@/styles/tokens";
 
 export default function LoginPage() {
   const { t } = useTranslation("mypage");
@@ -53,26 +56,45 @@ export default function LoginPage() {
     }
   });
   const [password, setPassword] = useState("");
+  const [idError, setIdError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-
-  const isFilled = studentNumber.trim() !== "" && password.trim() !== "";
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!isFilled) return;
+    if (isLoading) return;
+
+    const loginId = studentNumber.trim();
+    const loginPassword = password.trim();
+
+    let hasEmpty = false;
+    setIdError("");
+    setPasswordError("");
+    setSubmitError("");
+
+    if (!loginId) {
+      setIdError(t("login.errors.emptyId"));
+      hasEmpty = true;
+    }
+    if (!loginPassword) {
+      setPasswordError(t("login.errors.emptyPassword"));
+      hasEmpty = true;
+    }
+    if (hasEmpty) return;
 
     setIsLoading(true);
     try {
       let portalError: unknown;
-      // 서버 로그인(포털 검증)과 기기 저장에 같은 값을 쓴다. 앱은 저장할 때 앞뒤 공백을 지운다.
-      const loginId = studentNumber.trim();
-      const loginPassword = password.trim();
 
       try {
         const response = await login(loginId, loginPassword);
         setTokenInfo(response.data);
-        // 포털 계정은 여기서만 저장한다. 서버가 포털로 확인한 비밀번호만 기기에 남는다.
-        if (isPortalAgentAvailable()) {
+        const isAcademyAccount =
+          response.data.accountType === "KOREAN_ACADEMY";
+
+        // 한국어학당 계정은 학교 포털 계정을 저장/호출하지 않는다.
+        if (!isAcademyAccount && isPortalAgentAvailable()) {
           try {
             await savePortalAccount(loginId, loginPassword);
             localStorage.setItem("portal_student_id", loginId);
@@ -80,10 +102,14 @@ export default function LoginPage() {
             console.error("포털 계정 자동 연동 실패", e);
           }
         }
-        //mixpanelTrack.loginCompleted("포털 계정");
+
+        if (isAcademyAccount && response.data.mustChangePassword) {
+          navigate(PATHS.PASSWORD_SETUP, { replace: true });
+          return;
+        }
+
         if (isPortalReauth) {
           mixpanelTrack.portalReauthCompleted();
-          // 앱에서는 이 로그인 화면이 사생증 화면 위에 새 웹뷰로 열려 있으므로 닫아서 돌아간다.
           if (supportsMultiWebView()) {
             appBridge.goBack();
           } else {
@@ -104,23 +130,25 @@ export default function LoginPage() {
 
       const freshmanResponse = await loginFreshman(loginId, loginPassword);
       setTokenInfo(freshmanResponse.data);
-      //mixpanelTrack.loginCompleted("신입생 임시 계정");
       navigate(PATHS.HOME, { replace: true });
     } catch (error) {
-      const status = isAxiosError(error) ? error.response?.status : undefined;
-
-      if (status === 401) {
-        alert(t("login.errors.wrongPassword"));
-      } else if (status === 404) {
-        alert(
-          isFreshmanLoginEnabled
-            ? t("login.errors.notFoundWithFreshman")
-            : t("login.errors.invalidCredentials"),
-        );
-      } else if (status === 400) {
-        alert(t("login.errors.invalidCredentials"));
+      if (isAxiosError(error) && error.response) {
+        const status = error.response.status;
+        if (status === 401) {
+          setSubmitError(t("login.errors.wrongPassword"));
+        } else if (status === 404) {
+          setSubmitError(
+            isFreshmanLoginEnabled
+              ? t("login.errors.notFoundWithFreshman")
+              : t("login.errors.invalidCredentials"),
+          );
+        } else if (status === 400) {
+          setSubmitError(t("login.errors.invalidCredentials"));
+        } else {
+          setSubmitError(t("login.errors.networkRetry"));
+        }
       } else {
-        alert(t("login.errors.failed"));
+        setSubmitError(t("login.errors.networkRetry"));
       }
 
       console.error(error);
@@ -132,7 +160,7 @@ export default function LoginPage() {
   useSetHeader({ title: t("login.title") });
 
   return (
-    <AuthFormWrapper onSubmit={handleLogin}>
+    <AuthFormWrapper onSubmit={handleLogin} noValidate>
       {isLoading && <LoadingSpinner overlay message={t("login.loading")} />}
 
       <div>
@@ -146,9 +174,13 @@ export default function LoginPage() {
           <h3>{t("login.idLabel")}</h3>
           <StyledInput
             value={studentNumber}
-            onChange={(e) => setStudentNumber(e.target.value)}
+            onChange={(e) => {
+              setStudentNumber(e.target.value);
+              if (idError) setIdError("");
+            }}
             autoComplete="username"
           />
+          {idError && <AuthErrorMessage role="alert">{idError}</AuthErrorMessage>}
         </AuthInputGroup>
 
         <AuthInputGroup data-mp-mask="true">
@@ -156,17 +188,27 @@ export default function LoginPage() {
           <StyledInput
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (passwordError) setPasswordError("");
+            }}
             autoComplete="current-password"
           />
+          {passwordError && (
+            <AuthErrorMessage role="alert">{passwordError}</AuthErrorMessage>
+          )}
         </AuthInputGroup>
+
+        {submitError && (
+          <LoginErrorBanner role="alert">{submitError}</LoginErrorBanner>
+        )}
       </div>
 
       <AuthButtonWrapper>
         <SquareButton
           text={t("login.submit")}
           type="submit"
-          disabled={!isFilled || isLoading}
+          disabled={isLoading}
         />
 
         {/*{isFreshmanLoginEnabled && (*/}
@@ -196,3 +238,14 @@ export default function LoginPage() {
     </AuthFormWrapper>
   );
 }
+
+const LoginErrorBanner = styled.div`
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+  color: ${colors.status.destructive};
+  ${typography.label2};
+  word-break: keep-all;
+`;

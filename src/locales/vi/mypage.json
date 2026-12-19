@@ -13,7 +13,9 @@
       "editInfo": "Chỉnh sửa thông tin",
       "checklist": "Bảng khảo sát bạn phòng",
       "portalAccount": "Quản lý tài khoản Portal",
-      "dormitoryPass": "Tra cứu kết quả KTX"
+      "dormitoryPass": "Tra cứu kết quả KTX",
+      "changePassword": "Đổi mật khẩu",
+      "pledgeHistory": "Lịch sử bản cam kết"
     },
     "community": {
       "title": "Cộng đồng",
@@ -75,7 +77,10 @@
       "wrongPassword": "Mật khẩu không đúng.",
       "notFoundWithFreshman": "Không tìm thấy tài khoản Portal hoặc tài khoản tạm thời. Vui lòng kiểm tra lại.",
       "invalidCredentials": "Vui lòng kiểm tra lại ID hoặc mật khẩu.",
-      "failed": "Đăng nhập thất bại. Vui lòng thử lại sau."
+      "failed": "Đăng nhập thất bại. Vui lòng thử lại sau.",
+      "emptyId": "Vui lòng nhập mã số.",
+      "emptyPassword": "Vui lòng nhập mật khẩu.",
+      "networkRetry": "Kết nối không ổn định. Vui lòng thử lại."
     },
     "reauthDescription": "Nếu bạn đã đổi mật khẩu cổng thông tin, hãy đăng nhập lại bằng mật khẩu mới. Sau đó bạn sẽ quay lại màn hình trước."
   },
@@ -224,7 +229,16 @@
     "dormitoryTitle": "Loại ký túc xá",
     "collegeTitle": "Khoa",
     "saveButton": "Lưu",
-    "editButton": "Cập nhật"
+    "editButton": "Cập nhật",
+    "personalNumberTitle": "Mã cá nhân (ID đăng nhập)",
+    "academyResidencyTitle": "Thông tin đăng ký ký túc xá",
+    "academyResidencyGuide": "Vui lòng liên hệ văn phòng ký túc xá nếu thông tin chưa đúng.",
+    "academyResidencyLoadError": "Không thể tải thông tin nội trú.",
+    "retry": "Thử lại",
+    "academyNameLabel": "Họ tên",
+    "academyDormLabel": "Ký túc xá",
+    "academyRoomLabel": "Phòng",
+    "academyPeriodLabel": "Thời gian ở"
   },
   "portalAccount": {
     "title": "Quản lý tài khoản Portal",
@@ -295,5 +309,35 @@
   "agreementExtra": {
     "termsRequired": "(Bắt buộc) Điều khoản dịch vụ UNIDorm",
     "privacyRequired": "(Bắt buộc) Đồng ý thu thập & sử dụng thông tin cá nhân"
+  },
+  "academyPassword": {
+    "firstTitle": "Thiết lập mật khẩu đầu tiên",
+    "firstHeading": "Hãy đặt mật khẩu mới",
+    "firstDesc": "Nhập mật khẩu mới từ 12 đến 64 ký tự (chữ cái, số, ký tự đặc biệt).",
+    "changeTitle": "Đổi mật khẩu",
+    "changeDesc": "Nhập mật khẩu hiện tại và mật khẩu mới từ 12 đến 64 ký tự.",
+    "currentPasswordLabel": "Mật khẩu hiện tại",
+    "currentPasswordPlaceholder": "Nhập mật khẩu hiện tại",
+    "newPasswordLabel": "Mật khẩu mới",
+    "newPasswordPlaceholder": "Nhập mật khẩu 12-64 ký tự",
+    "confirmPasswordLabel": "Xác nhận mật khẩu mới",
+    "confirmPasswordPlaceholder": "Nhập lại mật khẩu mới",
+    "firstSubmit": "Lưu mật khẩu và bắt đầu",
+    "changeSubmit": "Đổi mật khẩu",
+    "saving": "Đang lưu mật khẩu...",
+    "savingButton": "Đang lưu...",
+    "changedTitle": "Đã đổi mật khẩu",
+    "changedDesc": "Hãy dùng mật khẩu mới cho lần đăng nhập tiếp theo.",
+    "goMypage": "Về Trang cá nhân",
+    "errors": {
+      "currentRequired": "Vui lòng nhập mật khẩu hiện tại.",
+      "newPasswordRequired": "Vui lòng nhập mật khẩu mới.",
+      "passwordLength": "Mật khẩu phải từ 12 đến 64 ký tự.",
+      "confirmRequired": "Vui lòng xác nhận mật khẩu mới.",
+      "mismatch": "Mật khẩu mới không khớp.",
+      "wrongCurrent": "Mật khẩu hiện tại không đúng.",
+      "saveFailed": "Không thể đổi mật khẩu. Vui lòng thử lại.",
+      "networkFailed": "Kết nối không ổn định. Vui lòng thử lại."
+    }
   }
 }

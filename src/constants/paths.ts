@@ -1,12 +1,14 @@
 export const PATHS = {
   ROOT: "/",
   LOGIN: "/login",
+  PASSWORD_SETUP: "/password/setup",
   FRESHMAN_LOGIN: "/login/freshman",
   FRESHMAN_SIGNUP: "/login/freshman/signup",
   LOGOUT: "/logout",
   ONBOARDING: "/onboarding",
   HOME: "/home",
   MYPAGE: "/mypage",
+  MYPAGE_PASSWORD: "/mypage/password",
   SETTINGS: "/settings",
   SETTINGS_LOGS: "/settings/logs",
   MYINFO_EDIT: "/myinfoedit",
@@ -20,6 +22,10 @@ export const PATHS = {
   DORMITORY_PASS: "/dormitory/pass",
   DORMITORY_GUIDE: "/dormitory/guide",
   DORMITORY_VIEWER: "/dormitory/viewer",
+  DORMITORY_PLEDGE_WRITE: "/dormitory/pledge/write",
+  DORMITORY_PLEDGE_HISTORY: "/dormitory/pledge/history",
+  DORMITORY_PLEDGE_DETAIL: (id: string | number = ":submissionId") =>
+    `/dormitory/pledge/history/${id}`,
   PORTAL_ACCOUNT: "/mypage/portal",
   ROOMMATE: {
     ROOT: "/roommate",
@@ -83,6 +89,12 @@ export const PATHS = {
     OPEN_CHAT_ROOMS: "/admin/open-chat-rooms",
     OPEN_CHAT_BOT: "/admin/open-chat-bot",
     DORMITORY_RESIDENTS: "/admin/dormitory-residents",
+    KOREAN_ACADEMY: "/admin/korean-academy",
+    KOREAN_ACADEMY_REGISTER: "/admin/korean-academy/register",
+    KOREAN_ACADEMY_BULK_REGISTER: "/admin/korean-academy/register/bulk",
+    KOREAN_ACADEMY_STUDENT: (id: string | number = ":studentId") =>
+      `/admin/korean-academy/students/${id}`,
+    KOREAN_ACADEMY_PLEDGES: "/admin/korean-academy/pledges",
   },
 } as const;
 

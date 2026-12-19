@@ -35,6 +35,9 @@ import CapsuleButton from "@/components/common/CapsuleButton";
 import Skeleton from "@/components/common/Skeleton";
 import DormitoryBadge from "@/components/common/DormitoryBadge";
 import { guardPortalAgent } from "@/utils/guard";
+import AcademyDormitoryCardView from "@/components/portal/AcademyDormitoryCardView";
+import useUserStore from "@/stores/useUserStore";
+import { isKoreanAcademyUser } from "@/utils/koreanAcademyUtils";
 
 const STORAGE_KEY_DORMITORY_DATA = "portal_dormitory_student_info";
 
@@ -414,6 +417,15 @@ export function resolveNonResidentReasonDetail(
 }
 
 export default function MobileDormitoryCardPage() {
+  const { tokenInfo, userInfo } = useUserStore();
+  const isAcademy = isKoreanAcademyUser(userInfo, tokenInfo);
+  if (isAcademy) {
+    return <AcademyDormitoryCardView />;
+  }
+  return <PortalDormitoryCardContent />;
+}
+
+function PortalDormitoryCardContent() {
   const { t } = useTranslation("dormitory");
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();

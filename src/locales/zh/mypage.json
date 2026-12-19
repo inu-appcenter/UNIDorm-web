@@ -13,7 +13,9 @@
       "editInfo": "修改个人资料",
       "checklist": "室友习惯问卷登记/修改",
       "portalAccount": "门户账号管理",
-      "dormitoryPass": "宿舍录取查询"
+      "dormitoryPass": "宿舍录取查询",
+      "changePassword": "修改密码",
+      "pledgeHistory": "入住承诺书提交记录"
     },
     "community": {
       "title": "社区",
@@ -75,7 +77,10 @@
       "wrongPassword": "密码不正确。",
       "notFoundWithFreshman": "未找到门户账号或新生临时账号，请确认是否已注册。",
       "invalidCredentials": "请检查账号或密码。",
-      "failed": "登录失败，请稍后重试。"
+      "failed": "登录失败，请稍后重试。",
+      "emptyId": "请输入账号。",
+      "emptyPassword": "请输入密码。",
+      "networkRetry": "网络连接不稳定，请稍后重试。"
     },
     "reauthDescription": "如果你修改过门户密码，请用新密码重新登录。登录后会回到之前的页面。"
   },
@@ -224,7 +229,16 @@
     "dormitoryTitle": "宿舍类型",
     "collegeTitle": "学院",
     "saveButton": "保存",
-    "editButton": "修改"
+    "editButton": "修改",
+    "personalNumberTitle": "个人编号（登录账号）",
+    "academyResidencyTitle": "生活院登记信息",
+    "academyResidencyGuide": "如入住信息有误，请联系宿舍生活院。",
+    "academyResidencyLoadError": "无法加载入住信息。",
+    "retry": "重试",
+    "academyNameLabel": "姓名",
+    "academyDormLabel": "宿舍",
+    "academyRoomLabel": "房间号",
+    "academyPeriodLabel": "入住期间"
   },
   "portalAccount": {
     "title": "门户账号管理",
@@ -295,5 +309,35 @@
   "agreementExtra": {
     "termsRequired": "（必填）UNIDorm服务条款",
     "privacyRequired": "（必填）UNIDorm个人信息收集及使用同意"
+  },
+  "academyPassword": {
+    "firstTitle": "设置初始密码",
+    "firstHeading": "请设置您的新密码",
+    "firstDesc": "请输入12~64位新密码，可自由使用字母、数字和特殊字符。",
+    "changeTitle": "修改密码",
+    "changeDesc": "请输入当前密码以及12~64位的新密码。",
+    "currentPasswordLabel": "当前密码",
+    "currentPasswordPlaceholder": "请输入当前密码",
+    "newPasswordLabel": "新密码",
+    "newPasswordPlaceholder": "请输入12~64位新密码",
+    "confirmPasswordLabel": "确认新密码",
+    "confirmPasswordPlaceholder": "请再次输入新密码",
+    "firstSubmit": "保存密码并开始",
+    "changeSubmit": "修改密码",
+    "saving": "正在保存密码...",
+    "savingButton": "保存中...",
+    "changedTitle": "密码已修改",
+    "changedDesc": "下次登录请使用新密码。",
+    "goMypage": "返回我的页面",
+    "errors": {
+      "currentRequired": "请输入当前密码。",
+      "newPasswordRequired": "请输入新密码。",
+      "passwordLength": "密码长度需为12至64位。",
+      "confirmRequired": "请再次输入新密码。",
+      "mismatch": "两次输入的新密码不一致。",
+      "wrongCurrent": "当前密码不正确，请重新确认。",
+      "saveFailed": "无法修改密码，请重试。",
+      "networkFailed": "网络连接不稳定，请稍后重试。"
+    }
   }
 }

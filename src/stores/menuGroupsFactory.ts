@@ -9,6 +9,7 @@ export const createMyPageMenuGroups = (
   isLoggedIn: boolean,
   navigate: (path: string) => void,
   t: TFunction<["mypage", "common"]>,
+  isKoreanAcademy = false,
 ): MenuGroup[] => [
   {
     title: t("mypage:menuGroups.account.title"),
@@ -21,17 +22,30 @@ export const createMyPageMenuGroups = (
         label: t("mypage:menuGroups.account.checklist"),
         onClick: () => navigate(PATHS.ROOMMATE.CHECKLIST),
       },
-      {
-        label: t("mypage:menuGroups.account.portalAccount"),
-        onClick: () => navigate(PATHS.PORTAL_ACCOUNT),
-      },
-      {
-        label: t("mypage:menuGroups.account.dormitoryPass"),
-        onClick: () => {
-          mixpanelTrack.dormitoryPassEntryClicked("마이페이지");
-          navigate(PATHS.DORMITORY_PASS);
-        },
-      },
+      ...(isKoreanAcademy
+        ? [
+            {
+              label: t("mypage:menuGroups.account.changePassword"),
+              onClick: () => navigate(PATHS.MYPAGE_PASSWORD),
+            },
+            {
+              label: t("mypage:menuGroups.account.pledgeHistory"),
+              onClick: () => navigate(PATHS.DORMITORY_PLEDGE_HISTORY),
+            },
+          ]
+        : [
+            {
+              label: t("mypage:menuGroups.account.portalAccount"),
+              onClick: () => navigate(PATHS.PORTAL_ACCOUNT),
+            },
+            {
+              label: t("mypage:menuGroups.account.dormitoryPass"),
+              onClick: () => {
+                mixpanelTrack.dormitoryPassEntryClicked("마이페이지");
+                navigate(PATHS.DORMITORY_PASS);
+              },
+            },
+          ]),
     ],
   },
   {

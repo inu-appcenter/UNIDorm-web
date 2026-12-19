@@ -674,5 +674,113 @@
       "cardPendingAssignment": "You can issue your Mobile Dorm ID once room assignment and check-in processing are completed.",
       "cardSyncDelay": "Mobile Dorm ID is available after dormitory check-in processing. Right after admission, it may not appear yet."
     }
+  },
+  "academyCard": {
+    "headerTitle": "Mobile Dormitory Card",
+    "universitySub": "INU Dormitory",
+    "cardTitle": "Mobile Dormitory Card",
+    "activeBadge": "Active",
+    "loadErrorTitle": "Could not load dormitory card",
+    "loadErrorDesc": "Check your connection and try again.",
+    "retryBtn": "Retry",
+    "refreshBtn": "Refresh",
+    "refreshingBtn": "Refreshing...",
+    "refreshError": "Could not refresh. Keeping previous information.",
+    "lastFetchedAt": "Last updated {{time}}",
+    "goPledgeHistory": "View Pledge History",
+    "fields": {
+      "name": "Name",
+      "personalNumber": "Personal ID",
+      "department": "Department",
+      "dormitory": "Dormitory",
+      "room": "Room",
+      "period": "Stay Period",
+      "status": "Status",
+      "endDate": "Check-out Date"
+    },
+    "expired": {
+      "badge": "Expired",
+      "title": "Dormitory card access has ended",
+      "desc": "Please contact the Dormitory Office if you need assistance.",
+      "reasonWithdrawn": "Checked out",
+      "reasonPeriod": "Stay period ended",
+      "goHome": "Go Home"
+    }
+  },
+  "academyPledge": {
+    "entry": {
+      "title": "Dormitory Pledge",
+      "defaultDesc": "Review and submit your dormitory pledge.",
+      "loadError": "Could not load pledge information.",
+      "retry": "Retry",
+      "retrying": "Loading...",
+      "statusSubmitted": "Submitted",
+      "statusNotSubmitted": "Not Submitted",
+      "statusOutOfPeriod": "Closed",
+      "statusNotTarget": "Not Eligible",
+      "statusNotRegistered": "Not Ready",
+      "writeNow": "Write",
+      "viewHistory": "History"
+    },
+    "write": {
+      "headerTitle": "Submit Dormitory Pledge",
+      "loadErrorTitle": "Could not load pledge",
+      "loadErrorDesc": "Please try again in a moment.",
+      "periodLabel": "Period {{start}} ~ {{end}}",
+      "studentName": "Name",
+      "personalNumber": "Personal ID",
+      "assignment": "Room",
+      "documentAria": "Official Dormitory Pledge Text",
+      "agreeCheckbox": "I have read and agree to the pledge above.",
+      "submitBtn": "Agree & Submit",
+      "submittingBtn": "Submitting...",
+      "errors": {
+        "alreadySubmitted": "This pledge has already been submitted.",
+        "outOfPeriod": "Outside the submission period.",
+        "submitFailed": "Could not submit pledge. Please try again."
+      }
+    },
+    "done": {
+      "title": "Pledge Submitted",
+      "submittedAt": "Submitted at: {{date}}",
+      "viewHistory": "View History"
+    },
+    "uncertain": {
+      "title": "Could not confirm submission",
+      "desc": "Check your submission status first to avoid duplicates.",
+      "checkStatus": "Check Status",
+      "backToForm": "Back to Form"
+    },
+    "alreadySubmitted": {
+      "title": "Pledge already submitted",
+      "desc": "You can review your submitted pledge in History."
+    },
+    "unavailable": {
+      "outOfPeriodTitle": "Submission period has ended",
+      "outOfPeriodDesc": "Pledges can only be submitted during the designated period.",
+      "notTargetTitle": "Not eligible for this pledge",
+      "notTargetDesc": "Please contact the Dormitory Office if needed.",
+      "notRegisteredTitle": "No pledge registered yet",
+      "notRegisteredDesc": "Please check back later."
+    },
+    "history": {
+      "headerTitle": "Pledge Submission History",
+      "loadErrorTitle": "Could not load history",
+      "loadErrorDesc": "Please try again in a moment.",
+      "empty": "No pledge submission records yet.",
+      "submittedAtLabel": "Submitted",
+      "viewDetailBtn": "View"
+    },
+    "detail": {
+      "headerTitle": "Pledge Detail",
+      "forbiddenTitle": "Access Denied",
+      "forbiddenDesc": "You can only view your own pledge records.",
+      "notFoundTitle": "Record Not Found",
+      "notFoundDesc": "Return to the list and check again.",
+      "loadErrorTitle": "Could not load detail",
+      "loadErrorDesc": "Please try again in a moment.",
+      "backToHistory": "Back to History",
+      "agreedRecord": "Required consent completed"
+    }
   }
 }

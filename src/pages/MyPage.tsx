@@ -10,6 +10,7 @@ import MenuGroup from "../components/mypage/MenuGroup.tsx";
 import MyInfoArea from "../components/mypage/MyInfoArea.tsx";
 import RoomMateInfoArea from "../components/roommate/RoomMateInfoArea.tsx";
 import HomeDormitoryCardButton from "@/components/home/HomeDormitoryCardButton";
+import AcademyPledgeEntryCard from "@/components/portal/AcademyPledgeEntryCard";
 import { PATHS } from "@/constants/paths";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import useUserStore from "../stores/useUserStore.ts";
@@ -20,6 +21,11 @@ import { parseDormitoryStudentInfo } from "@/utils/ssvParser";
 import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/DormitoryCardPage";
 import { isDormitorySemesterExpired } from "@/utils/semesterGuard";
 import { parseDormRoomAndBed } from "@/components/portal/MobileDormitoryCard";
+import { useAcademyDormitoryCard } from "@/queries/koreanAcademy";
+import {
+  evaluateAcademyCardValidity,
+  isKoreanAcademyUser,
+} from "@/utils/koreanAcademyUtils";
 
 interface DormitoryCardSummary {
   isIssued: boolean;
@@ -42,17 +48,26 @@ const MyPage = () => {
   const overlayText = t("mypage:loginRequiredOverlay");
   const { tokenInfo, userInfo } = useUserStore();
   const isLoggedIn = Boolean(tokenInfo?.accessToken ?? "");
+  const isAcademy = isKoreanAcademyUser(userInfo, tokenInfo);
   const navigate = useNavigate();
   const { data: roommateInfo = null, isSuccess } = useMyRoommateInfo({
     enabled: isLoggedIn,
   });
+  const { data: academyDormCard } = useAcademyDormitoryCard(
+    isLoggedIn && isAcademy,
+  );
   const notFound = Boolean(isLoggedIn && isSuccess && !roommateInfo);
   const hasTrackedRoommate = useRef(false);
   const [dormSummary, setDormSummary] = useState<DormitoryCardSummary>(
     EMPTY_DORM_SUMMARY,
   );
 
-  const menuGroups = createMyPageMenuGroups(isLoggedIn, navigate, t);
+  const menuGroups = createMyPageMenuGroups(
+    isLoggedIn,
+    navigate,
+    t,
+    isAcademy,
+  );
 
   //마이페이지 진입 (믹스패널)
   useEffect(() => {
@@ -62,6 +77,22 @@ const MyPage = () => {
   useEffect(() => {
     if (!isLoggedIn) {
       setDormSummary(EMPTY_DORM_SUMMARY);
+      return;
+    }
+
+    if (isAcademy) {
+      if (!academyDormCard) {
+        setDormSummary(EMPTY_DORM_SUMMARY);
+        return;
+      }
+      const validity = evaluateAcademyCardValidity(academyDormCard);
+      setDormSummary({
+        isIssued: validity.isValid,
+        isExpired: !validity.isValid,
+        buildingName: academyDormCard.dormitoryType || null,
+        roomNumber: academyDormCard.roomNumber || null,
+        studentName: academyDormCard.name || userInfo.name || null,
+      });
       return;
     }
 
@@ -135,7 +166,7 @@ const MyPage = () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("storage", handleStorage);
     };
-  }, [isLoggedIn, userInfo.name]);
+  }, [isLoggedIn, isAcademy, academyDormCard, userInfo.name]);
 
   useEffect(() => {
     if (!isLoggedIn || hasTrackedRoommate.current) return;
@@ -194,9 +225,10 @@ const MyPage = () => {
               roomNumber={dormSummary.roomNumber}
               studentName={dormSummary.studentName}
               onClick={handleDormitoryCardClick}
-              onInfoClick={handleDormitoryInfoClick}
-              onPassClick={handleDormitoryPassClick}
+              onInfoClick={isAcademy ? undefined : handleDormitoryInfoClick}
+              onPassClick={isAcademy ? undefined : handleDormitoryPassClick}
             />
+            {isAcademy && <AcademyPledgeEntryCard enabled={isLoggedIn} />}
           </>
         ) : (
           <LoginButton

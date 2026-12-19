@@ -674,5 +674,113 @@
       "cardPendingAssignment": "完成房间分配和入住手续后即可签发手机住宿证。",
       "cardSyncDelay": "手机住宿证需在生活院完成入住手续后方可签发，刚录取时可能尚未同步。"
     }
+  },
+  "academyCard": {
+    "headerTitle": "电子宿舍证",
+    "universitySub": "仁川大学生活院",
+    "cardTitle": "电子宿舍证",
+    "activeBadge": "入住中",
+    "loadErrorTitle": "无法加载宿舍证信息",
+    "loadErrorDesc": "请检查网络后重试。",
+    "retryBtn": "重新加载",
+    "refreshBtn": "刷新",
+    "refreshingBtn": "加载中...",
+    "refreshError": "刷新失败，保留此前信息。",
+    "lastFetchedAt": "最近查询 {{time}}",
+    "goPledgeHistory": "查看入住承诺书提交记录",
+    "fields": {
+      "name": "姓名",
+      "personalNumber": "个人编号",
+      "department": "部门",
+      "dormitory": "宿舍",
+      "room": "房间号",
+      "period": "入住期间",
+      "status": "状态",
+      "endDate": "退宿日期"
+    },
+    "expired": {
+      "badge": "已结束",
+      "title": "宿舍证使用已结束",
+      "desc": "如需确认入住信息，请联系宿舍生活院。",
+      "reasonWithdrawn": "已退宿",
+      "reasonPeriod": "入住期满",
+      "goHome": "返回首页"
+    }
+  },
+  "academyPledge": {
+    "entry": {
+      "title": "宿舍入住承诺书",
+      "defaultDesc": "请确认并提交宿舍入住承诺书。",
+      "loadError": "无法加载承诺书信息。",
+      "retry": "重新加载",
+      "retrying": "加载中...",
+      "statusSubmitted": "已提交",
+      "statusNotSubmitted": "未提交",
+      "statusOutOfPeriod": "非提交期",
+      "statusNotTarget": "非对象",
+      "statusNotRegistered": "未登记",
+      "writeNow": "去填写",
+      "viewHistory": "查看记录"
+    },
+    "write": {
+      "headerTitle": "填写入住承诺书",
+      "loadErrorTitle": "无法加载承诺书",
+      "loadErrorDesc": "请稍后重试。",
+      "periodLabel": "提交期间 {{start}} ~ {{end}}",
+      "studentName": "姓名",
+      "personalNumber": "个人编号",
+      "assignment": "分配房间",
+      "documentAria": "入住承诺书正文",
+      "agreeCheckbox": "我已阅读并同意以上承诺书内容。",
+      "submitBtn": "同意并提交",
+      "submittingBtn": "提交中...",
+      "errors": {
+        "alreadySubmitted": "您已提交过该承诺书。",
+        "outOfPeriod": "当前不在提交期间内。",
+        "submitFailed": "提交失败，请重试。"
+      }
+    },
+    "done": {
+      "title": "入住承诺书提交完成",
+      "submittedAt": "提交时间：{{date}}",
+      "viewHistory": "查看提交记录"
+    },
+    "uncertain": {
+      "title": "未能确认提交结果",
+      "desc": "为防止重复提交，请先重新确认提交状态。",
+      "checkStatus": "确认提交状态",
+      "backToForm": "返回填写页"
+    },
+    "alreadySubmitted": {
+      "title": "您已提交过入住承诺书",
+      "desc": "可在提交记录中查看详情。"
+    },
+    "unavailable": {
+      "outOfPeriodTitle": "当前不在提交期间",
+      "outOfPeriodDesc": "仅可在规定期间内填写并提交承诺书。",
+      "notTargetTitle": "非本次承诺书提交对象",
+      "notTargetDesc": "如有疑问请联系宿舍生活院。",
+      "notRegisteredTitle": "尚未登记承诺书",
+      "notRegisteredDesc": "生活院登记后即可查看。"
+    },
+    "history": {
+      "headerTitle": "入住承诺书提交记录",
+      "loadErrorTitle": "无法加载提交记录",
+      "loadErrorDesc": "请稍后重试。",
+      "empty": "暂无入住承诺书提交记录。",
+      "submittedAtLabel": "提交时间",
+      "viewDetailBtn": "查看详情"
+    },
+    "detail": {
+      "headerTitle": "提交详情",
+      "forbiddenTitle": "无权查看",
+      "forbiddenDesc": "仅可查看本人的承诺书记录。",
+      "notFoundTitle": "未找到提交记录",
+      "notFoundDesc": "请返回列表重新确认。",
+      "loadErrorTitle": "无法加载详情",
+      "loadErrorDesc": "请稍后重试。",
+      "backToHistory": "返回提交记录",
+      "agreedRecord": "已完成必选同意"
+    }
   }
 }
