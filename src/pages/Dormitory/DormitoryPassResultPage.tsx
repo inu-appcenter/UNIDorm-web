@@ -13,6 +13,7 @@ import { mixpanelTrack } from "@/utils/mixpanel";
 import { openUnidormAppOrStore } from "@/utils/portalAppLauncher";
 import {
   classifyPortalSyncError,
+  extractCooldownSeconds,
   type PortalReauthReason,
 } from "@/utils/portalSyncErrors";
 import {
@@ -292,6 +293,8 @@ export default function DormitoryPassResultPage() {
           return;
         }
 
+        const cooldownSec = extractCooldownSeconds(res);
+        if (cooldownSec) startCooldown(cooldownSec);
         setErrorMessage(errorMsg);
         return;
       }

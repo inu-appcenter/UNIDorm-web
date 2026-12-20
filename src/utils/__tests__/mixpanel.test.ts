@@ -508,4 +508,35 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
       duration_ms: 1900,
     });
   });
+
+  it("resetMixpanel 이후에도 기본 공통 속성과 native_update_id가 다시 등록되어야 한다", async () => {
+    const { resetMixpanel } = await import("../mixpanel");
+    registerAppBuildInfo({
+      appVersion: "4.0.1",
+      updateId: "ota-bundle-999",
+      channel: "production",
+      runtimeVersion: "4.0.1",
+      isEmbeddedLaunch: false,
+    });
+    vi.mocked(mixpanel.register).mockClear();
+    vi.mocked(mixpanel.reset).mockClear();
+
+    resetMixpanel();
+
+    expect(mixpanel.reset).toHaveBeenCalledTimes(1);
+    expect(mixpanel.register).toHaveBeenCalledWith(
+      expect.objectContaining({
+        platform: "Web",
+        service_name: "unidorm-web",
+        web_version: expect.any(String),
+      }),
+    );
+    expect(mixpanel.register).toHaveBeenCalledWith({
+      native_app_version: "4.0.1",
+      native_update_id: "ota-bundle-999",
+      native_update_channel: "production",
+      native_runtime_version: "4.0.1",
+      native_is_embedded_launch: false,
+    });
+  });
 });

@@ -23,6 +23,16 @@ const REAUTH_REASON_BY_CODE: Record<string, PortalReauthReason> = {
 /** 오래된 앱이 retryAfterSec 없이 PORTAL_COOLDOWN을 보낼 때 쓰는 대기 시간. */
 const FALLBACK_COOLDOWN_SEC = 30;
 
+/**
+ * 실패 응답에 담긴 쿨다운 대기 시간(초)을 꺼낸다.
+ * 일반 오류(ERP_SCRAPE_ERROR 등) 응답에도 앱이 retryAfterSec를 함께 내려줄 수 있다.
+ */
+export function extractCooldownSeconds(res: { retryAfterSec?: number }): number | null {
+  const sec = Number(res.retryAfterSec);
+  if (!Number.isFinite(sec) || sec <= 0) return null;
+  return Math.ceil(sec);
+}
+
 export function classifyPortalSyncError(res: {
   errorCode?: string;
   retryAfterSec?: number;
@@ -31,10 +41,9 @@ export function classifyPortalSyncError(res: {
   const reason = REAUTH_REASON_BY_CODE[code];
   if (reason) return { kind: "reauth", reason };
   if (code === "PORTAL_COOLDOWN") {
-    const sec = Number(res.retryAfterSec);
     return {
       kind: "cooldown",
-      retryAfterSec: Number.isFinite(sec) && sec > 0 ? Math.ceil(sec) : FALLBACK_COOLDOWN_SEC,
+      retryAfterSec: extractCooldownSeconds(res) ?? FALLBACK_COOLDOWN_SEC,
     };
   }
   if (code === "PORTAL_BUSY") return { kind: "busy" };

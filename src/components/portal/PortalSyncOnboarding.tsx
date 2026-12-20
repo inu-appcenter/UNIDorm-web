@@ -15,6 +15,7 @@ import { openUnidormAppOrStore } from "@/utils/portalAppLauncher";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import {
   classifyPortalSyncError,
+  extractCooldownSeconds,
   getPortalReauthCopy,
   type PortalReauthReason,
 } from "@/utils/portalSyncErrors";
@@ -99,7 +100,11 @@ export default function PortalSyncOnboarding({
   /** 앱이 조회를 거절한 이유가 재로그인·대기·진행 중이면 화면 상태를 바꾸고 true를 돌려준다. */
   const applyPortalIssue = (res: Pick<AgentActionResult, "errorCode" | "retryAfterSec">) => {
     const issue = classifyPortalSyncError(res);
-    if (!issue) return false;
+    if (!issue) {
+      const cooldownSec = extractCooldownSeconds(res);
+      if (cooldownSec) startCooldown(cooldownSec);
+      return false;
+    }
     if (issue.kind === "reauth") {
       setReauthReason(issue.reason);
       setIsLinked(false);
