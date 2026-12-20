@@ -657,4 +657,65 @@ describe("mobileAgentBridge transport routing", () => {
     expect(res.success).toBe(false);
     expect(res.errorCode).toBe("PLEDGE_VERIFY_FAILED");
   });
+
+  it("returns background interruption guidance when TIMEOUT happens after document becomes hidden", async () => {
+    const originalDocument = (globalThis as { document?: unknown }).document;
+    const docListeners = new Map<string, Set<() => void>>();
+    const mockDocument = {
+      visibilityState: "visible",
+      addEventListener: vi.fn((type: string, fn: () => void) => {
+        if (!docListeners.has(type)) docListeners.set(type, new Set());
+        docListeners.get(type)!.add(fn);
+      }),
+      removeEventListener: vi.fn((type: string, fn: () => void) => {
+        docListeners.get(type)?.delete(fn);
+      }),
+    };
+    Object.defineProperty(globalThis, "document", {
+      value: mockDocument,
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+        postMessage: vi.fn((raw: string) => {
+          mockDocument.visibilityState = "hidden";
+          docListeners.get("visibilitychange")?.forEach((fn) => fn());
+
+          const parsed = JSON.parse(raw) as { requestId?: string };
+          const listenersSet = listeners.get("unidormAgentResult") || new Set();
+          for (const fn of listenersSet) {
+            fn({
+              detail: {
+                type: "executeAgentActionResult",
+                requestId: parsed.requestId,
+                success: false,
+                errorCode: "TIMEOUT",
+                errorMessage: "모바일 앱 응답 시간이 초과되었습니다.",
+              },
+            });
+          }
+        }),
+      };
+
+      const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+      expect(res.success).toBe(false);
+      expect(res.errorCode).toBe("TIMEOUT");
+      expect(res.errorMessage).toBe(
+        "화면을 벗어나 조회가 중단되었습니다. 화면을 유지한 채 다시 시도해 주세요.",
+      );
+      expect(mockDocument.removeEventListener).toHaveBeenCalledWith(
+        "visibilitychange",
+        expect.any(Function),
+      );
+    } finally {
+      Object.defineProperty(globalThis, "document", {
+        value: originalDocument,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
 });

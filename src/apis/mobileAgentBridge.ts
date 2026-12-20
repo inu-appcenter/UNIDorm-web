@@ -163,16 +163,49 @@ const unidormWebBridge = createWebBridgeClient({
   },
 });
 
+const BACKGROUND_TIMEOUT_MESSAGE =
+  "화면을 벗어나 조회가 중단되었습니다. 화면을 유지한 채 다시 시도해 주세요.";
+
 async function sendBridgeAction<T = any>(
   type: string,
   payload?: any,
   timeoutMs = 15000
 ): Promise<AgentActionResult<T>> {
-  const res: AgentActionResult<T> = await unidormWebBridge.sendAction<T>(type, payload, timeoutMs);
+  const canListenVisibility =
+    typeof document !== "undefined" &&
+    typeof document.addEventListener === "function" &&
+    typeof document.removeEventListener === "function";
+  let wasHidden =
+    typeof document !== "undefined" && document.visibilityState === "hidden";
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === "hidden") {
+      wasHidden = true;
+    }
+  };
+  if (canListenVisibility) {
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+  }
+
+  let res: AgentActionResult<T>;
+  try {
+    res = await unidormWebBridge.sendAction<T>(type, payload, timeoutMs);
+  } finally {
+    if (canListenVisibility) {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    }
+  }
+
   if (res.success) return res;
   // 앱은 대기 시간을 응답 data(executeAgentAction은 결과 전체)에 담아 보낸다.
   const retryAfterSec = Number((res.data as { retryAfterSec?: unknown } | undefined)?.retryAfterSec);
-  return Number.isFinite(retryAfterSec) && retryAfterSec > 0 ? { ...res, retryAfterSec } : res;
+  const withCooldown = Number.isFinite(retryAfterSec) && retryAfterSec > 0 ? { ...res, retryAfterSec } : res;
+  if (withCooldown.errorCode === "TIMEOUT" && wasHidden) {
+    return {
+      ...withCooldown,
+      errorMessage: BACKGROUND_TIMEOUT_MESSAGE,
+    };
+  }
+  return withCooldown;
 }
 
 /**
