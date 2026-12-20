@@ -24,6 +24,7 @@ import { usePortalReauth, useRecheckOnPageFocus } from "@/hooks/usePortalReauth"
 import { usePortalCooldown } from "@/hooks/usePortalCooldown";
 import {
   classifyPortalSyncError,
+  extractCooldownSeconds,
   getPortalReauthCopy,
   type PortalReauthReason,
 } from "@/utils/portalSyncErrors";
@@ -140,7 +141,12 @@ export default function MobilePortalAccountPage() {
           setIsLinked(false);
           return;
         }
-        if (issue?.kind === "cooldown") startCooldown(issue.retryAfterSec);
+        if (issue?.kind === "cooldown") {
+          startCooldown(issue.retryAfterSec);
+        } else {
+          const cooldownSec = extractCooldownSeconds(academicRes);
+          if (cooldownSec) startCooldown(cooldownSec);
+        }
         setConnectionStatus("error");
         const errMsg =
           issue?.kind === "cooldown"

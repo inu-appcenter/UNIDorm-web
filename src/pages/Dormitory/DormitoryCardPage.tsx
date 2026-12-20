@@ -22,7 +22,11 @@ import PortalSyncOnboarding from "@/components/portal/PortalSyncOnboarding";
 import PortalReauthModal from "@/components/portal/PortalReauthModal";
 import { usePortalReauth } from "@/hooks/usePortalReauth";
 import { usePortalCooldown } from "@/hooks/usePortalCooldown";
-import { classifyPortalSyncError, type PortalReauthReason } from "@/utils/portalSyncErrors";
+import {
+  classifyPortalSyncError,
+  extractCooldownSeconds,
+  type PortalReauthReason,
+} from "@/utils/portalSyncErrors";
 import { preserveHeavyTabsOnRefresh } from "@/components/portal/portalSyncHelper";
 import {
   setScreenCapturePrevented,
@@ -709,6 +713,8 @@ export default function MobileDormitoryCardPage() {
         } else if (issue?.kind === "busy") {
           setRefreshError(t("portalReauth.busy"));
         } else {
+          const cooldownSec = extractCooldownSeconds(res);
+          if (cooldownSec) startCooldown(cooldownSec);
           setRefreshError(res.errorMessage || t("card.refreshFailed"));
         }
       }
