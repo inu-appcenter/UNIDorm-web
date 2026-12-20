@@ -30,6 +30,33 @@ const RECORD_SESSIONS_PERCENT =
     ? rawRecordPercent
     : 10;
 
+let lastAppBuildInfo: AppBuildInfoPayload | null = null;
+
+function registerBaseSuperProperties() {
+  const mobilePlatform = getMobilePlatform();
+  const isWebView = isOfficialApp();
+  mixpanel.register({
+    platform: "Web",
+    service_name: "unidorm-web",
+    execution_env: isWebView ? "app_webview" : "web_browser",
+    is_app_webview: isWebView,
+    os: getOsHeaderValue(),
+    mobile_platform: mobilePlatform,
+    web_version: APP_VERSION,
+  });
+}
+
+function registerStoredAppBuildInfo() {
+  if (!lastAppBuildInfo) return;
+  mixpanel.register({
+    native_app_version: lastAppBuildInfo.appVersion,
+    native_update_id: lastAppBuildInfo.updateId,
+    native_update_channel: lastAppBuildInfo.channel,
+    native_runtime_version: lastAppBuildInfo.runtimeVersion,
+    native_is_embedded_launch: lastAppBuildInfo.isEmbeddedLaunch,
+  });
+}
+
 /**
  * Mixpanel 초기화
  */
@@ -45,17 +72,8 @@ export const initMixpanel = () => {
     });
 
     // 모든 이벤트에 공통으로 포함될 전역 속성 등록
-    const mobilePlatform = getMobilePlatform();
-    const isWebView = isOfficialApp();
-    mixpanel.register({
-      platform: "Web",
-      service_name: "unidorm-web",
-      execution_env: isWebView ? "app_webview" : "web_browser",
-      is_app_webview: isWebView,
-      os: getOsHeaderValue(),
-      mobile_platform: mobilePlatform,
-      web_version: APP_VERSION,
-    });
+    registerBaseSuperProperties();
+    registerStoredAppBuildInfo();
   } else {
     if (import.meta.env.DEV) {
       console.warn(
@@ -876,14 +894,9 @@ export const trackAppUpdateEvent = ({ type, properties }: AppUpdateEventPayload)
  * 모든 이벤트를 OTA 번들(`native_update_id`)별로 나눠 볼 수 있습니다.
  */
 export const registerAppBuildInfo = (info: AppBuildInfoPayload) => {
+  lastAppBuildInfo = info;
   if (!MIXPANEL_TOKEN) return;
-  mixpanel.register({
-    native_app_version: info.appVersion,
-    native_update_id: info.updateId,
-    native_update_channel: info.channel,
-    native_runtime_version: info.runtimeVersion,
-    native_is_embedded_launch: info.isEmbeddedLaunch,
-  });
+  registerStoredAppBuildInfo();
 };
 
 /**
@@ -904,5 +917,7 @@ export const identifyUser = (userId: string, traits?: Record<string, any>) => {
 export const resetMixpanel = () => {
   if (MIXPANEL_TOKEN) {
     mixpanel.reset();
+    registerBaseSuperProperties();
+    registerStoredAppBuildInfo();
   }
 };

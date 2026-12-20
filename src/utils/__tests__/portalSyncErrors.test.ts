@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildPortalReauthPath,
   classifyPortalSyncError,
+  extractCooldownSeconds,
   getPortalReauthCopy,
   isFreshmanStudentNumber,
   sanitizeReturnTo,
@@ -38,6 +39,17 @@ describe("classifyPortalSyncError", () => {
     expect(classifyPortalSyncError({ errorCode: "PORTAL_BUSY" })).toEqual({ kind: "busy" });
     expect(classifyPortalSyncError({ errorCode: "ERP_SCRAPE_ERROR" })).toBeNull();
     expect(classifyPortalSyncError({})).toBeNull();
+  });
+});
+
+describe("extractCooldownSeconds", () => {
+  it("양수 대기 시간은 올림해 돌려주고, 유효하지 않으면 null을 돌려준다", () => {
+    expect(extractCooldownSeconds({ retryAfterSec: 41.2 })).toBe(42);
+    expect(extractCooldownSeconds({ retryAfterSec: 60 })).toBe(60);
+    expect(extractCooldownSeconds({ retryAfterSec: 0 })).toBeNull();
+    expect(extractCooldownSeconds({ retryAfterSec: -5 })).toBeNull();
+    expect(extractCooldownSeconds({ retryAfterSec: Number.NaN })).toBeNull();
+    expect(extractCooldownSeconds({})).toBeNull();
   });
 });
 
