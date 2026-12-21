@@ -1181,6 +1181,19 @@ export interface DormitoryStudentInfo {
 }
 
 /**
+ * 생활원 학기 코드 최신순 정렬 가중치 (겨울(40) > 2학기(20) > 여름(30) > 1학기(10))
+ */
+export function getDormitoryTermWeight(termStr?: string): number {
+  if (!termStr) return 0;
+  const clean = termStr.trim();
+  if (clean === "40" || clean === "4" || clean.includes("겨울")) return 4;
+  if (clean === "20" || clean === "2" || clean.includes("2학기")) return 3;
+  if (clean === "30" || clean === "3" || clean.includes("여름")) return 2;
+  if (clean === "10" || clean === "1" || clean.includes("1학기")) return 1;
+  return parseInt(clean, 10) || 0;
+}
+
+/**
  * 입퇴사 이력 최신순(연도 내림차순, 학기 내림차순, 퇴사/입사일 내림차순) 정렬 헬퍼
  */
 export function compareInOutHistoryDesc(a: DormitoryInOutItem, b: DormitoryInOutItem): number {
@@ -1192,18 +1205,8 @@ export function compareInOutHistoryDesc(a: DormitoryInOutItem, b: DormitoryInOut
   }
 
   // 2. 학기 가중치 비교 (겨울(40) > 2학기(20) > 여름(30) > 1학기(10))
-  const termWeight = (termStr?: string): number => {
-    if (!termStr) return 0;
-    const clean = termStr.trim();
-    if (clean === "40" || clean === "4" || clean.includes("겨울")) return 4;
-    if (clean === "20" || clean === "2" || clean.includes("2학기")) return 3;
-    if (clean === "30" || clean === "3" || clean.includes("여름")) return 2;
-    if (clean === "10" || clean === "1" || clean.includes("1학기")) return 1;
-    return parseInt(clean, 10) || 0;
-  };
-
-  const weightA = termWeight(a.term);
-  const weightB = termWeight(b.term);
+  const weightA = getDormitoryTermWeight(a.term);
+  const weightB = getDormitoryTermWeight(b.term);
   if (weightA !== weightB) {
     return weightB - weightA;
   }
@@ -1415,6 +1418,16 @@ export function parseDormitoryStudentInfo(
         break;
       }
     }
+  }
+
+  // 다중 행(yy=9999 조회 등)이 내려온 경우 항상 최신 연도·학기 행을 우선 선택
+  if (mainRows.length > 1) {
+    mainRows = mainRows.slice().sort((a, b) => {
+      const yearA = parseInt(a["yy"] || "", 10) || 0;
+      const yearB = parseInt(b["yy"] || "", 10) || 0;
+      if (yearA !== yearB) return yearB - yearA;
+      return getDormitoryTermWeight(b["tmGbn"]) - getDormitoryTermWeight(a["tmGbn"]);
+    });
   }
 
   let profile: DormitoryStudentProfile | null = null;

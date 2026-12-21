@@ -496,6 +496,18 @@ function extractErpBatchErrorMessage(rawPayload: unknown): string | null {
 }
 
 /**
+ * 현재 월 기준 생활원 기본 학기 코드(tmGbn) 계산.
+ * 합격조회(fetchDormitoryPassResultFromApp)와 동일하게 12~1월은 겨울학기("40")로 통일한다.
+ */
+export function resolveDefaultDormitoryTerm(date: Date = new Date()): string {
+  const month = date.getMonth() + 1;
+  if (month >= 2 && month <= 6) return "10";
+  if (month === 7) return "30";
+  if (month >= 8 && month <= 11) return "20";
+  return "40";
+}
+
+/**
  * 모바일 앱 백그라운드 브릿지를 통해 포털 ERP에서 생활원 사생정보조회(학생) 및 파싱
  * (부속행정 > 생활원 > 사생관리 > 사생정보조회)
  *
@@ -511,17 +523,9 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
   includeHeavyTabs?: boolean;
 }): Promise<AgentActionResult<DormitoryStudentInfo>> {
   const now = new Date();
+  const hasExplicitTerm = Boolean(params?.yy || params?.tmGbn);
   const currentYy = params?.yy || String(now.getFullYear());
-  const currentMonth = now.getMonth() + 1;
-  const defaultTm =
-    currentMonth >= 2 && currentMonth <= 6
-      ? "10"
-      : currentMonth >= 8 && currentMonth <= 12
-      ? "20"
-      : currentMonth === 7
-      ? "30"
-      : "40";
-  const currentTmGbn = params?.tmGbn || defaultTm;
+  const currentTmGbn = params?.tmGbn || resolveDefaultDormitoryTerm(now);
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
@@ -534,6 +538,10 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
 
   const RS = String.fromCharCode(30);
   const US = String.fromCharCode(31);
+  // ERP 원본 dmsm0120.xfdl.js(findBasiYyTmComboList.do 결과)와 동일하게 기본 조회는 yy=9999, tmGbn=""로 최신 사생 행을 가져온다.
+  const mainCondBody = hasExplicitTerm
+    ? `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${currentYy}${US}${currentTmGbn}${RS}`
+    : `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}9999${US}${RS}`;
   const dormCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${currentYy}${US}${currentTmGbn}${RS}`;
   const academicCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}korNm${US}gbn${US}colgGrscCd${US}colgCd${US}earnMintStom${RS}U${US}${targetStuno}${US}\x03${US}\x03${US}\x03${US}\x03${US}1${RS}`;
 
@@ -543,7 +551,7 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
       url: "/aff/dmty/Dmsm0120Ctr/findDmty209List.do",
       menuId: "M001035",
       pgmId: "P000886",
-      body: dormCondBody,
+      body: mainCondBody,
     },
     {
       key: "academicInfo",
@@ -676,16 +684,7 @@ export async function fetchDormitoryTabSpecificFromApp(
 ): Promise<AgentActionResult<Partial<DormitoryStudentInfo>>> {
   const now = new Date();
   const currentYy = params?.yy || String(now.getFullYear());
-  const currentMonth = now.getMonth() + 1;
-  const defaultTm =
-    currentMonth >= 2 && currentMonth <= 6
-      ? "10"
-      : currentMonth >= 8 && currentMonth <= 12
-      ? "20"
-      : currentMonth === 7
-      ? "30"
-      : "40";
-  const currentTmGbn = params?.tmGbn || defaultTm;
+  const currentTmGbn = params?.tmGbn || resolveDefaultDormitoryTerm(now);
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
@@ -823,16 +822,7 @@ export async function submitDormitoryPledgeFromApp(params?: {
 }): Promise<AgentActionResult<DormitoryPledgeItem>> {
   const now = new Date();
   const currentYy = params?.yy || String(now.getFullYear());
-  const currentMonth = now.getMonth() + 1;
-  const defaultTm =
-    currentMonth >= 2 && currentMonth <= 6
-      ? "10"
-      : currentMonth >= 8 && currentMonth <= 12
-      ? "20"
-      : currentMonth === 7
-      ? "30"
-      : "40";
-  const currentTmGbn = params?.tmGbn || defaultTm;
+  const currentTmGbn = params?.tmGbn || resolveDefaultDormitoryTerm(now);
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
   const pledgeSaveMenuId = "M001069";
   const pledgeSavePgmId = "P000886";
@@ -998,17 +988,8 @@ export async function fetchDormitoryPassResultFromApp(params?: {
   userNm?: string;
 }): Promise<AgentActionResult<DormitoryPassResult>> {
   const now = new Date();
-  const currentMonth = now.getMonth() + 1;
-  const defaultTm =
-    currentMonth >= 2 && currentMonth <= 6
-      ? "10"
-      : currentMonth >= 8 && currentMonth <= 11
-      ? "20"
-      : currentMonth === 7
-      ? "30"
-      : "40";
   const currentYy = params?.yy || String(now.getFullYear());
-  const currentTmGbn = params?.tmGbn || defaultTm;
+  const currentTmGbn = params?.tmGbn || resolveDefaultDormitoryTerm(now);
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {

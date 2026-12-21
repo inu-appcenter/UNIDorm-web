@@ -524,6 +524,22 @@ describe("Academic SSV Parser (Web Centralized)", () => {
       expect(restored.status).toBe("01");
       expect(restored.studentDormNo).toBe("03205052");
     });
+
+    it("DS_DMTY209에 여러 학기 행이 오름차순으로 내려와도 최신 학기(겨울 40)를 profile로 선택해야 한다", () => {
+      const multiRowSsv = [
+        "ErrorCode:int=0",
+        "Dataset:DS_DMTY209",
+        `_RowType_${UNIT_SEPARATOR}yy${UNIT_SEPARATOR}tmGbn${UNIT_SEPARATOR}persNo${UNIT_SEPARATOR}nm${UNIT_SEPARATOR}domstuNo${UNIT_SEPARATOR}dormGbn`,
+        `N${UNIT_SEPARATOR}2026${UNIT_SEPARATOR}20${UNIT_SEPARATOR}202301234${UNIT_SEPARATOR}홍길동${UNIT_SEPARATOR}02201111${UNIT_SEPARATOR}02`,
+        `N${UNIT_SEPARATOR}2026${UNIT_SEPARATOR}40${UNIT_SEPARATOR}202301234${UNIT_SEPARATOR}홍길동${UNIT_SEPARATOR}03402222${UNIT_SEPARATOR}03`,
+      ].join(RECORD_SEPARATOR);
+
+      const parsed = parseDormitoryStudentInfo(multiRowSsv);
+      expect(parsed.profile?.year).toBe("2026");
+      expect(parsed.profile?.term).toBe("40");
+      expect(parsed.profile?.studentDormNo).toBe("03402222");
+      expect(parsed.appliedSemester).toBe("40");
+    });
   });
 
   describe("입사서약서 동의 판별 및 트랜잭션 응답 파서", () => {

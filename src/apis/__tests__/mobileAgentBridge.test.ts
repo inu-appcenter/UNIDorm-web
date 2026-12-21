@@ -6,6 +6,7 @@ import {
   isExtensionAgentEnvironment,
   isMobileAppEnvironment,
   isPortalAgentAvailable,
+  resolveDefaultDormitoryTerm,
   submitDormitoryPledgeFromApp,
 } from "../mobileAgentBridge";
 
@@ -775,5 +776,66 @@ describe("mobileAgentBridge transport routing", () => {
         writable: true,
       });
     }
+  });
+
+  it("resolveDefaultDormitoryTerm returns winter term 40 in December and January", () => {
+    expect(resolveDefaultDormitoryTerm(new Date("2026-01-15T12:00:00Z"))).toBe("40");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-03-10T12:00:00Z"))).toBe("10");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-07-10T12:00:00Z"))).toBe("30");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-09-10T12:00:00Z"))).toBe("20");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-11-10T12:00:00Z"))).toBe("20");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-12-21T12:00:00Z"))).toBe("40");
+  });
+
+  it("requests latest resident row with yy=9999 and empty tmGbn when term is omitted", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    let capturedMainBody = "";
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as {
+          requestId?: string;
+          payload?: {
+            instruction?: {
+              request?: {
+                batchRequests?: Array<{ key: string; body?: string }>;
+              };
+            };
+          };
+        };
+        const mainReq = parsed.payload?.instruction?.request?.batchRequests?.find(
+          (item) => item.key === "mainInfo",
+        );
+        capturedMainBody = mainReq?.body || "";
+
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: {
+                mainInfo: [
+                  "ErrorCode:int=0",
+                  "Dataset:DS_DMTY209",
+                  `_RowType_${US}yy${US}tmGbn${US}persNo${US}nm${US}domstuNo`,
+                  `N${US}2026${US}40${US}202301234${US}홍길동${US}03402222`,
+                ].join(RS),
+              },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(true);
+    expect(capturedMainBody).toBe(
+      `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}202301234${US}202301234${US}9999${US}${RS}`,
+    );
+    expect(res.data?.profile?.term).toBe("40");
   });
 });
