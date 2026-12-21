@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import CapsuleButton from "@/components/common/CapsuleButton";
 import PortalConfirmModal from "@/components/portal/PortalConfirmModal";
+import { resolveDormitoryPledgeDocument } from "@/constants/dormitoryPledgeDocument";
 import { typography } from "@/styles/unidormTypography";
 import { DormitoryPledgeItem, isPledgeConsented } from "@/utils/ssvParser";
 
@@ -31,11 +32,17 @@ export default function DormitoryPledgePanel({
   onConfirmCancel,
   formatConsentDate,
 }: DormitoryPledgePanelProps) {
-  const { t } = useTranslation("dormitory");
+  const { t, i18n } = useTranslation("dormitory");
   const [agreed, setAgreed] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const isConsented = Boolean(pledge && isPledgeConsented(pledge.consentStatus));
+  const resolvedDocument = pledge
+    ? resolveDormitoryPledgeDocument(
+        pledge.documentContent,
+        i18n.resolvedLanguage || i18n.language,
+      )
+    : null;
 
   useEffect(() => {
     setAgreed(false);
@@ -84,9 +91,9 @@ export default function DormitoryPledgePanel({
           </MetaRow>
         ) : null}
 
-        {pledge.documentContent ? (
+        {resolvedDocument?.content ? (
           <DocumentBox tabIndex={0} aria-label={t("pledge.documentAriaLabel")}>
-            {pledge.documentContent}
+            {resolvedDocument.content}
           </DocumentBox>
         ) : (
           <MissingDocNotice>{t("pledge.missingDoc")}</MissingDocNotice>

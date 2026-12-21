@@ -40,6 +40,7 @@ import {
 } from "@/utils/portalSyncErrors";
 import PortalSyncProgressModal from "@/components/portal/PortalSyncProgressModal";
 import DormitoryPledgePanel from "@/components/portal/DormitoryPledgePanel";
+import { resolveDormitoryPledgeDocument } from "@/constants/dormitoryPledgeDocument";
 import { parseDormRoomAndBed } from "@/components/portal/MobileDormitoryCard";
 import { formatTimeAgo } from "@/utils/portalDateUtils";
 import { openUnidormAppOrStore } from "@/utils/portalAppLauncher";
@@ -354,7 +355,7 @@ interface FallbackAcademicData extends Partial<DormitoryStudentInfo> {
 }
 
 export default function PortalDormitoryPage() {
-  const { t } = useTranslation("dormitory");
+  const { t, i18n } = useTranslation("dormitory");
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -1114,8 +1115,14 @@ export default function PortalDormitoryPage() {
     }
     const hasPledge = Boolean(pledge);
     const isConsented = Boolean(pledge && isPledgeConsented(pledge.consentStatus));
-    const hasDocument = Boolean(pledge?.documentContent);
-    const documentLength = pledge?.documentContent?.length ?? 0;
+    const resolvedDoc = pledge
+      ? resolveDormitoryPledgeDocument(
+          pledge.documentContent,
+          i18n.resolvedLanguage || i18n.language,
+        )
+      : null;
+    const hasDocument = Boolean(resolvedDoc?.content);
+    const documentLength = resolvedDoc?.content.length ?? 0;
     const hasConsentDate = Boolean(pledge?.consentDate);
     const hasStudentInfo = Boolean(pledge?.studentInfo);
     const rawConsentStatus = pledge?.consentStatus ?? "";
@@ -1137,7 +1144,7 @@ export default function PortalDormitoryPage() {
       hasStudentInfo,
       isSubmitButtonVisible,
     });
-  }, [activeTab, dormInfo?.profile?.term, dormInfo?.profile?.year, pledge]);
+  }, [activeTab, dormInfo?.profile?.term, dormInfo?.profile?.year, i18n.language, i18n.resolvedLanguage, pledge]);
 
   const handleTabChange = useCallback(
     (tab: ActiveTab) => {
