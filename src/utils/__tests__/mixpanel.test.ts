@@ -539,4 +539,90 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
       native_is_embedded_launch: false,
     });
   });
+
+  it("입사서약서 진단 속성(학기·응답포맷·오류코드·문서길이)이 개인정보 없이 전송되어야 한다", () => {
+    mixpanelTrack.dormitoryTabFetchCompleted({
+      tab: "pledge",
+      durationMs: 420,
+      hasPledge: true,
+      pledgeConsented: false,
+      year: "2026",
+      term: "20",
+      rawConsentStatus: "0",
+      hasDocument: true,
+      documentLength: 1234,
+      hasConsentDate: false,
+      hasStudentInfo: true,
+    });
+    mixpanelTrack.dormitoryPledgeViewed({
+      hasPledge: true,
+      isConsented: false,
+      hasDocument: true,
+      hasConsentDate: false,
+      year: "2026",
+      term: "20",
+      rawConsentStatus: "0",
+      documentLength: 1234,
+      hasStudentInfo: true,
+      isSubmitButtonVisible: true,
+    });
+    mixpanelTrack.dormitoryPledgeSubmitFailed({
+      stage: "SAVE_TX_ERROR",
+      issueKind: "error",
+      errorCode: "PLEDGE_SAVE_FAILED",
+      errorMessage: "포털 메뉴 권한이 없어 처리하지 못했어요.",
+      durationMs: 520,
+      year: "2026",
+      term: "20",
+      menuId: "M001069",
+      responseFormat: "xml",
+      erpErrorCode: -3,
+      responsePreview: '<Parameter id="ErrorCode" type="int">-3</Parameter>',
+      payloadType: "object",
+      verifyConsentStatus: "0",
+      hasVerifyPledge: true,
+    });
+
+    expect(mixpanel.track).toHaveBeenCalledWith("사생정보 탭 조회 완료", {
+      tab: "pledge",
+      duration_ms: 420,
+      has_pledge: true,
+      pledge_consented: false,
+      year: "2026",
+      term: "20",
+      raw_consent_status: "0",
+      has_document: true,
+      document_length: 1234,
+      has_consent_date: false,
+      has_student_info: true,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("입사서약서 조회 노출", {
+      has_pledge: true,
+      is_consented: false,
+      has_document: true,
+      has_consent_date: false,
+      year: "2026",
+      term: "20",
+      raw_consent_status: "0",
+      document_length: 1234,
+      has_student_info: true,
+      is_submit_button_visible: true,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("입사서약서 제출 실패", {
+      stage: "SAVE_TX_ERROR",
+      issue_kind: "error",
+      error_code: "PLEDGE_SAVE_FAILED",
+      error_message: "포털 메뉴 권한이 없어 처리하지 못했어요.",
+      duration_ms: 520,
+      year: "2026",
+      term: "20",
+      menu_id: "M001069",
+      response_format: "xml",
+      erp_error_code: -3,
+      response_preview: '<Parameter id="ErrorCode" type="int">-3</Parameter>',
+      payload_type: "object",
+      verify_consent_status: "0",
+      has_verify_pledge: true,
+    });
+  });
 });

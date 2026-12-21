@@ -687,12 +687,24 @@ export default function PortalDormitoryPage() {
         return;
       }
 
-      mixpanelTrack.dormitoryTabFetchStarted({ tab: tabType });
+      const profileYear = dormInfo?.profile?.year || undefined;
+      const profileTerm = dormInfo?.profile?.term || undefined;
+      mixpanelTrack.dormitoryTabFetchStarted({
+        tab: tabType,
+        year: profileYear,
+        term: profileTerm,
+        hasProfileYear: Boolean(profileYear),
+        hasProfileTerm: Boolean(profileTerm),
+      });
       setTabLoading(tabType);
       setFeedbackError(null);
       try {
         const myStudentId = resolveCurrentStudentId();
-        const res = await fetchDormitoryTabSpecificFromApp(tabType, { stuno: myStudentId });
+        const res = await fetchDormitoryTabSpecificFromApp(tabType, {
+          yy: profileYear,
+          tmGbn: profileTerm,
+          stuno: myStudentId,
+        });
         if (res.success && res.data) {
           setDormInfo((prev) => {
             if (!prev) return res.data as DormitoryStudentInfo;
@@ -715,21 +727,31 @@ export default function PortalDormitoryPage() {
                 errorCode: "STORAGE_SAVE_FAILED",
                 errorMessage: storageErr instanceof Error ? storageErr.message : "캐시 저장 실패",
                 durationMs: Date.now() - startTime,
+                year: res.diagnostics?.requestedYear ?? profileYear,
+                term: res.diagnostics?.requestedTerm ?? profileTerm,
               });
             });
             return updated;
           });
 
+          const fetchedPledge = res.data.pledge;
           mixpanelTrack.dormitoryTabFetchCompleted({
             tab: tabType,
             durationMs: Date.now() - startTime,
+            year: res.diagnostics?.requestedYear ?? profileYear,
+            term: res.diagnostics?.requestedTerm ?? profileTerm,
             ...(tabType === "utility"
               ? { itemCount: res.data.utilityList?.length ?? 0 }
               : {
-                  hasPledge: Boolean(res.data.pledge),
+                  hasPledge: Boolean(fetchedPledge),
                   pledgeConsented: Boolean(
-                    res.data.pledge && isPledgeConsented(res.data.pledge.consentStatus),
+                    fetchedPledge && isPledgeConsented(fetchedPledge.consentStatus),
                   ),
+                  rawConsentStatus: fetchedPledge?.consentStatus ?? "",
+                  hasDocument: Boolean(fetchedPledge?.documentContent),
+                  documentLength: fetchedPledge?.documentContent?.length ?? 0,
+                  hasConsentDate: Boolean(fetchedPledge?.consentDate),
+                  hasStudentInfo: Boolean(fetchedPledge?.studentInfo),
                 }),
             timings: res.timings,
           });
@@ -743,6 +765,12 @@ export default function PortalDormitoryPage() {
             errorCode: res.errorCode || "TAB_FETCH_FAILED",
             errorMessage: errorMsg,
             durationMs: Date.now() - startTime,
+            year: res.diagnostics?.requestedYear ?? profileYear,
+            term: res.diagnostics?.requestedTerm ?? profileTerm,
+            responseFormat: res.diagnostics?.responseFormat,
+            erpErrorCode: res.diagnostics?.erpErrorCode,
+            responsePreview: res.diagnostics?.responsePreview,
+            timings: res.timings,
           });
           if (!handlePortalIssue(res)) {
             setFeedbackError(errorMsg);
@@ -757,17 +785,23 @@ export default function PortalDormitoryPage() {
           errorCode: "UNEXPECTED_ERROR",
           errorMessage: errorMsg,
           durationMs: Date.now() - startTime,
+          year: profileYear,
+          term: profileTerm,
         });
         setFeedbackError(errorMsg);
       } finally {
         setTabLoading(null);
       }
     },
-    [handlePortalIssue, navigate, t]
+    [dormInfo?.profile?.term, dormInfo?.profile?.year, handlePortalIssue, navigate, t]
   );
 
   const handleSubmitPledge = useCallback(async () => {
     const startTime = Date.now();
+    const profileYear = dormInfo?.profile?.year || undefined;
+    const profileTerm = dormInfo?.profile?.term || undefined;
+    const currentPledge = dormInfo?.pledge || null;
+
     if (!guardPortalAgent({ navigate })) {
       mixpanelTrack.dormitoryPledgeSubmitFailed({
         stage: "AGENT_UNAVAILABLE",
@@ -775,13 +809,20 @@ export default function PortalDormitoryPage() {
         errorCode: "AGENT_UNAVAILABLE",
         errorMessage: "유니돔 앱 또는 크롬 확장 환경이 아닙니다.",
         durationMs: 0,
+        year: profileYear,
+        term: profileTerm,
       });
       return;
     }
 
     mixpanelTrack.dormitoryPledgeSubmitStarted({
-      hasYear: Boolean(dormInfo?.profile?.year),
-      hasTerm: Boolean(dormInfo?.profile?.term),
+      hasYear: Boolean(profileYear),
+      hasTerm: Boolean(profileTerm),
+      year: profileYear,
+      term: profileTerm,
+      rawConsentStatus: currentPledge?.consentStatus ?? "",
+      hasDocument: Boolean(currentPledge?.documentContent),
+      documentLength: currentPledge?.documentContent?.length ?? 0,
     });
 
     setIsSubmittingPledge(true);
@@ -791,8 +832,8 @@ export default function PortalDormitoryPage() {
     try {
       const myStudentId = resolveCurrentStudentId();
       const res = await submitDormitoryPledgeFromApp({
-        yy: dormInfo?.profile?.year || undefined,
-        tmGbn: dormInfo?.profile?.term || undefined,
+        yy: profileYear,
+        tmGbn: profileTerm,
         stuno: myStudentId,
       });
 
@@ -814,6 +855,9 @@ export default function PortalDormitoryPage() {
                 errorCode: "STORAGE_SAVE_FAILED",
                 errorMessage: storageErr instanceof Error ? storageErr.message : "캐시 저장 실패",
                 durationMs: Date.now() - startTime,
+                year: res.diagnostics?.requestedYear ?? profileYear,
+                term: res.diagnostics?.requestedTerm ?? profileTerm,
+                menuId: res.diagnostics?.menuId,
               });
             });
           return updated;
@@ -822,6 +866,11 @@ export default function PortalDormitoryPage() {
           durationMs: Date.now() - startTime,
           isConsented: isPledgeConsented(res.data.consentStatus),
           hasConsentDate: Boolean(res.data.consentDate),
+          year: res.diagnostics?.requestedYear ?? profileYear,
+          term: res.diagnostics?.requestedTerm ?? profileTerm,
+          rawConsentStatus: res.data.consentStatus ?? "",
+          documentLength: res.data.documentContent?.length ?? 0,
+          menuId: res.diagnostics?.menuId,
           timings: res.timings,
         });
         setPledgeSubmitSuccess(t("portalDormitoryExtra.pledgeSubmitSuccess"));
@@ -845,6 +894,15 @@ export default function PortalDormitoryPage() {
           errorCode: res.errorCode || "PLEDGE_SUBMIT_FAILED",
           errorMessage: errorMsg,
           durationMs: Date.now() - startTime,
+          year: res.diagnostics?.requestedYear ?? profileYear,
+          term: res.diagnostics?.requestedTerm ?? profileTerm,
+          menuId: res.diagnostics?.menuId,
+          responseFormat: res.diagnostics?.responseFormat,
+          erpErrorCode: res.diagnostics?.erpErrorCode,
+          responsePreview: res.diagnostics?.responsePreview,
+          payloadType: res.diagnostics?.payloadType,
+          verifyConsentStatus: res.diagnostics?.verifyConsentStatus,
+          hasVerifyPledge: res.diagnostics?.hasVerifyPledge,
           timings: res.timings,
         });
         handlePortalIssue(res);
@@ -859,12 +917,14 @@ export default function PortalDormitoryPage() {
         errorCode: "UNEXPECTED_ERROR",
         errorMessage: errorMsg,
         durationMs: Date.now() - startTime,
+        year: profileYear,
+        term: profileTerm,
       });
       setPledgeSubmitError(errorMsg);
     } finally {
       setIsSubmittingPledge(false);
     }
-  }, [dormInfo?.profile?.term, dormInfo?.profile?.year, handlePortalIssue, navigate, t]);
+  }, [dormInfo?.pledge, dormInfo?.profile?.term, dormInfo?.profile?.year, handlePortalIssue, navigate, t]);
 
   const profile = dormInfo?.profile;
 
@@ -1055,8 +1115,14 @@ export default function PortalDormitoryPage() {
     const hasPledge = Boolean(pledge);
     const isConsented = Boolean(pledge && isPledgeConsented(pledge.consentStatus));
     const hasDocument = Boolean(pledge?.documentContent);
+    const documentLength = pledge?.documentContent?.length ?? 0;
     const hasConsentDate = Boolean(pledge?.consentDate);
-    const key = `${hasPledge}_${isConsented}_${hasDocument}_${hasConsentDate}`;
+    const hasStudentInfo = Boolean(pledge?.studentInfo);
+    const rawConsentStatus = pledge?.consentStatus ?? "";
+    const isSubmitButtonVisible = hasPledge && !isConsented;
+    const profileYear = dormInfo?.profile?.year || undefined;
+    const profileTerm = dormInfo?.profile?.term || undefined;
+    const key = `${hasPledge}_${isConsented}_${hasDocument}_${hasConsentDate}_${rawConsentStatus}_${hasStudentInfo}`;
     if (lastPledgeTrackKeyRef.current === key) return;
     lastPledgeTrackKeyRef.current = key;
     mixpanelTrack.dormitoryPledgeViewed({
@@ -1064,8 +1130,14 @@ export default function PortalDormitoryPage() {
       isConsented,
       hasDocument,
       hasConsentDate,
+      year: profileYear,
+      term: profileTerm,
+      rawConsentStatus,
+      documentLength,
+      hasStudentInfo,
+      isSubmitButtonVisible,
     });
-  }, [activeTab, pledge]);
+  }, [activeTab, dormInfo?.profile?.term, dormInfo?.profile?.year, pledge]);
 
   const handleTabChange = useCallback(
     (tab: ActiveTab) => {

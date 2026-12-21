@@ -692,9 +692,19 @@ export const mixpanelTrack = {
     });
   },
 
-  dormitoryTabFetchStarted: (params: { tab: "utility" | "pledge" }) => {
+  dormitoryTabFetchStarted: (params: {
+    tab: "utility" | "pledge";
+    year?: string;
+    term?: string;
+    hasProfileYear?: boolean;
+    hasProfileTerm?: boolean;
+  }) => {
     trackEvent("사생정보 탭 조회 시작", {
       tab: params.tab,
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.hasProfileYear !== undefined && { has_profile_year: params.hasProfileYear }),
+      ...(params.hasProfileTerm !== undefined && { has_profile_term: params.hasProfileTerm }),
     });
   },
 
@@ -704,6 +714,13 @@ export const mixpanelTrack = {
     itemCount?: number;
     hasPledge?: boolean;
     pledgeConsented?: boolean;
+    year?: string;
+    term?: string;
+    rawConsentStatus?: string;
+    hasDocument?: boolean;
+    documentLength?: number;
+    hasConsentDate?: boolean;
+    hasStudentInfo?: boolean;
     timings?: PortalTimingSummary;
   }) => {
     trackEvent("사생정보 탭 조회 완료", {
@@ -712,6 +729,13 @@ export const mixpanelTrack = {
       ...(params.itemCount !== undefined && { item_count: params.itemCount }),
       ...(params.hasPledge !== undefined && { has_pledge: params.hasPledge }),
       ...(params.pledgeConsented !== undefined && { pledge_consented: params.pledgeConsented }),
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.rawConsentStatus !== undefined && { raw_consent_status: params.rawConsentStatus }),
+      ...(params.hasDocument !== undefined && { has_document: params.hasDocument }),
+      ...(params.documentLength !== undefined && { document_length: params.documentLength }),
+      ...(params.hasConsentDate !== undefined && { has_consent_date: params.hasConsentDate }),
+      ...(params.hasStudentInfo !== undefined && { has_student_info: params.hasStudentInfo }),
       ...portalTimingProps(params.timings),
     });
   },
@@ -723,6 +747,12 @@ export const mixpanelTrack = {
     errorCode: string;
     errorMessage: string;
     durationMs: number;
+    year?: string;
+    term?: string;
+    responseFormat?: string;
+    erpErrorCode?: number | null;
+    responsePreview?: string;
+    timings?: PortalTimingSummary;
   }) => {
     trackEvent("사생정보 탭 조회 실패", {
       tab: params.tab,
@@ -731,6 +761,14 @@ export const mixpanelTrack = {
       error_code: params.errorCode || "UNKNOWN",
       error_message: (params.errorMessage || "알 수 없는 오류").slice(0, 200),
       duration_ms: params.durationMs,
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.responseFormat ? { response_format: params.responseFormat } : {}),
+      ...(params.erpErrorCode !== undefined && params.erpErrorCode !== null && {
+        erp_error_code: params.erpErrorCode,
+      }),
+      ...(params.responsePreview ? { response_preview: params.responsePreview.slice(0, 120) } : {}),
+      ...portalTimingProps(params.timings),
     });
   },
 
@@ -739,12 +777,26 @@ export const mixpanelTrack = {
     isConsented: boolean;
     hasDocument: boolean;
     hasConsentDate: boolean;
+    year?: string;
+    term?: string;
+    rawConsentStatus?: string;
+    documentLength?: number;
+    hasStudentInfo?: boolean;
+    isSubmitButtonVisible?: boolean;
   }) => {
     trackEvent("입사서약서 조회 노출", {
       has_pledge: params.hasPledge,
       is_consented: params.isConsented,
       has_document: params.hasDocument,
       has_consent_date: params.hasConsentDate,
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.rawConsentStatus !== undefined && { raw_consent_status: params.rawConsentStatus }),
+      ...(params.documentLength !== undefined && { document_length: params.documentLength }),
+      ...(params.hasStudentInfo !== undefined && { has_student_info: params.hasStudentInfo }),
+      ...(params.isSubmitButtonVisible !== undefined && {
+        is_submit_button_visible: params.isSubmitButtonVisible,
+      }),
     });
   },
 
@@ -759,10 +811,20 @@ export const mixpanelTrack = {
   dormitoryPledgeSubmitStarted: (params: {
     hasYear: boolean;
     hasTerm: boolean;
+    year?: string;
+    term?: string;
+    rawConsentStatus?: string;
+    hasDocument?: boolean;
+    documentLength?: number;
   }) => {
     trackEvent("입사서약서 제출 시작", {
       has_year: params.hasYear,
       has_term: params.hasTerm,
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.rawConsentStatus !== undefined && { raw_consent_status: params.rawConsentStatus }),
+      ...(params.hasDocument !== undefined && { has_document: params.hasDocument }),
+      ...(params.documentLength !== undefined && { document_length: params.documentLength }),
     });
   },
 
@@ -770,12 +832,22 @@ export const mixpanelTrack = {
     durationMs: number;
     isConsented: boolean;
     hasConsentDate: boolean;
+    year?: string;
+    term?: string;
+    rawConsentStatus?: string;
+    documentLength?: number;
+    menuId?: string;
     timings?: PortalTimingSummary;
   }) => {
     trackEvent("입사서약서 제출 완료", {
       duration_ms: params.durationMs,
       is_consented: params.isConsented,
       has_consent_date: params.hasConsentDate,
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.rawConsentStatus !== undefined && { raw_consent_status: params.rawConsentStatus }),
+      ...(params.documentLength !== undefined && { document_length: params.documentLength }),
+      ...(params.menuId ? { menu_id: params.menuId } : {}),
       ...portalTimingProps(params.timings),
     });
   },
@@ -794,6 +866,15 @@ export const mixpanelTrack = {
     errorCode: string;
     errorMessage: string;
     durationMs: number;
+    year?: string;
+    term?: string;
+    menuId?: string;
+    responseFormat?: string;
+    erpErrorCode?: number | null;
+    responsePreview?: string;
+    payloadType?: string;
+    verifyConsentStatus?: string;
+    hasVerifyPledge?: boolean;
     timings?: PortalTimingSummary;
   }) => {
     trackEvent("입사서약서 제출 실패", {
@@ -802,6 +883,19 @@ export const mixpanelTrack = {
       error_code: params.errorCode || "UNKNOWN",
       error_message: (params.errorMessage || "알 수 없는 오류").slice(0, 200),
       duration_ms: params.durationMs,
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.menuId ? { menu_id: params.menuId } : {}),
+      ...(params.responseFormat ? { response_format: params.responseFormat } : {}),
+      ...(params.erpErrorCode !== undefined && params.erpErrorCode !== null && {
+        erp_error_code: params.erpErrorCode,
+      }),
+      ...(params.responsePreview ? { response_preview: params.responsePreview.slice(0, 120) } : {}),
+      ...(params.payloadType ? { payload_type: params.payloadType } : {}),
+      ...(params.verifyConsentStatus !== undefined && {
+        verify_consent_status: params.verifyConsentStatus,
+      }),
+      ...(params.hasVerifyPledge !== undefined && { has_verify_pledge: params.hasVerifyPledge }),
       ...portalTimingProps(params.timings),
     });
   },
