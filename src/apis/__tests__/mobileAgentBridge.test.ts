@@ -6,6 +6,8 @@ import {
   isExtensionAgentEnvironment,
   isMobileAppEnvironment,
   isPortalAgentAvailable,
+  resolveDefaultDormitoryTerm,
+  resolveDefaultDormitoryYearTerm,
   submitDormitoryPledgeFromApp,
 } from "../mobileAgentBridge";
 
@@ -141,15 +143,30 @@ describe("mobileAgentBridge transport routing", () => {
     const RS = String.fromCharCode(30);
     const US = String.fromCharCode(31);
     let callCount = 0;
+    const sentMenuIds: string[] = [];
 
     (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
       postMessage: vi.fn((raw: string) => {
         const parsed = JSON.parse(raw) as {
           requestId?: string;
-          payload?: { instruction?: { request?: { batchRequests?: Array<{ key: string }> } } };
+          payload?: {
+            instruction?: {
+              request?: {
+                params?: { menuId?: string; pgmId?: string };
+                batchRequests?: Array<{ key: string; menuId?: string; pgmId?: string }>;
+              };
+            };
+          };
         };
         callCount += 1;
-        const batchKey = parsed.payload?.instruction?.request?.batchRequests?.[0]?.key;
+        const batchItem = parsed.payload?.instruction?.request?.batchRequests?.[0];
+        const batchKey = batchItem?.key;
+        if (batchKey === "savePledge") {
+          sentMenuIds.push(batchItem?.menuId || "");
+          expect(parsed.payload?.instruction?.request?.params?.menuId).toBe("M001069");
+          expect(parsed.payload?.instruction?.request?.params?.pgmId).toBe("P000886");
+          expect(batchItem?.pgmId).toBe("P000886");
+        }
         const listenersSet = listeners.get("unidormAgentResult") || new Set();
 
         const responseData =
@@ -186,9 +203,52 @@ describe("mobileAgentBridge transport routing", () => {
     });
 
     expect(callCount).toBe(2);
+    expect(sentMenuIds).toEqual(["M001069"]);
     expect(res.success).toBe(true);
     expect(res.data?.consentStatus).toBe("1");
     expect(res.data?.consentDate).toBe("2026-11-30");
+    expect(res.diagnostics?.menuId).toBe("M001069");
+    expect(res.diagnostics?.responseFormat).toBe("ssv");
+  });
+
+  it("handles JSON string save payload and XML ErrorCode=-3 permission error diagnostics", async () => {
+    const xmlError =
+      `<?xml version="1.0" encoding="utf-8"?>` +
+      `<Root><Parameters><Parameter id="ErrorCode" type="int">-3</Parameter></Parameters></Root>`;
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: JSON.stringify({ savePledge: xmlError }),
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await submitDormitoryPledgeFromApp({
+      yy: "2026",
+      tmGbn: "20",
+      stuno: "202001518",
+    });
+
+    expect(res.success).toBe(false);
+    expect(res.errorCode).toBe("PLEDGE_SAVE_FAILED");
+    expect(res.errorMessage).toContain("권한");
+    expect(res.diagnostics).toMatchObject({
+      menuId: "M001069",
+      pgmId: "P000886",
+      payloadType: "string",
+      responseFormat: "xml",
+      erpErrorCode: -3,
+    });
   });
 
   it("returns PLEDGE_SAVE_FAILED when Nexacro SSV returns non-zero ErrorCode", async () => {
@@ -717,5 +777,83 @@ describe("mobileAgentBridge transport routing", () => {
         writable: true,
       });
     }
+  });
+
+  it("resolveDefaultDormitoryTerm returns seasonal terms symmetrically (Jun-Jul=30, Dec-Jan=40)", () => {
+    expect(resolveDefaultDormitoryTerm(new Date("2026-01-15T12:00:00Z"))).toBe("40");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-03-10T12:00:00Z"))).toBe("10");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-05-15T12:00:00Z"))).toBe("10");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-06-15T12:00:00Z"))).toBe("30");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-07-10T12:00:00Z"))).toBe("30");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-09-10T12:00:00Z"))).toBe("20");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-11-10T12:00:00Z"))).toBe("20");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-12-21T12:00:00Z"))).toBe("40");
+  });
+
+  it("resolveDefaultDormitoryYearTerm uses previous year for winter term in January", () => {
+    expect(resolveDefaultDormitoryYearTerm(new Date("2027-01-15T12:00:00Z"))).toEqual({
+      yy: "2026",
+      tmGbn: "40",
+    });
+    expect(resolveDefaultDormitoryYearTerm(new Date("2027-02-01T12:00:00Z"))).toEqual({
+      yy: "2027",
+      tmGbn: "10",
+    });
+    expect(resolveDefaultDormitoryYearTerm(new Date("2026-12-21T12:00:00Z"))).toEqual({
+      yy: "2026",
+      tmGbn: "40",
+    });
+  });
+
+  it("requests latest resident row with yy=9999 and empty tmGbn when term is omitted", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    let capturedMainBody = "";
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as {
+          requestId?: string;
+          payload?: {
+            instruction?: {
+              request?: {
+                batchRequests?: Array<{ key: string; body?: string }>;
+              };
+            };
+          };
+        };
+        const mainReq = parsed.payload?.instruction?.request?.batchRequests?.find(
+          (item) => item.key === "mainInfo",
+        );
+        capturedMainBody = mainReq?.body || "";
+
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: {
+                mainInfo: [
+                  "ErrorCode:int=0",
+                  "Dataset:DS_DMTY209",
+                  `_RowType_${US}yy${US}tmGbn${US}persNo${US}nm${US}domstuNo`,
+                  `N${US}2026${US}40${US}202301234${US}홍길동${US}03402222`,
+                ].join(RS),
+              },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(true);
+    expect(capturedMainBody).toBe(
+      `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}202301234${US}202301234${US}9999${US}${RS}`,
+    );
+    expect(res.data?.profile?.term).toBe("40");
   });
 });

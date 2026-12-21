@@ -1181,6 +1181,19 @@ export interface DormitoryStudentInfo {
 }
 
 /**
+ * 생활원 학기 코드 최신순 정렬 가중치 (겨울(40) > 2학기(20) > 여름(30) > 1학기(10))
+ */
+export function getDormitoryTermWeight(termStr?: string): number {
+  if (!termStr) return 0;
+  const clean = termStr.trim();
+  if (clean === "40" || clean === "4" || clean.includes("겨울")) return 4;
+  if (clean === "20" || clean === "2" || clean.includes("2학기")) return 3;
+  if (clean === "30" || clean === "3" || clean.includes("여름")) return 2;
+  if (clean === "10" || clean === "1" || clean.includes("1학기")) return 1;
+  return parseInt(clean, 10) || 0;
+}
+
+/**
  * 입퇴사 이력 최신순(연도 내림차순, 학기 내림차순, 퇴사/입사일 내림차순) 정렬 헬퍼
  */
 export function compareInOutHistoryDesc(a: DormitoryInOutItem, b: DormitoryInOutItem): number {
@@ -1192,18 +1205,8 @@ export function compareInOutHistoryDesc(a: DormitoryInOutItem, b: DormitoryInOut
   }
 
   // 2. 학기 가중치 비교 (겨울(40) > 2학기(20) > 여름(30) > 1학기(10))
-  const termWeight = (termStr?: string): number => {
-    if (!termStr) return 0;
-    const clean = termStr.trim();
-    if (clean === "40" || clean === "4" || clean.includes("겨울")) return 4;
-    if (clean === "20" || clean === "2" || clean.includes("2학기")) return 3;
-    if (clean === "30" || clean === "3" || clean.includes("여름")) return 2;
-    if (clean === "10" || clean === "1" || clean.includes("1학기")) return 1;
-    return parseInt(clean, 10) || 0;
-  };
-
-  const weightA = termWeight(a.term);
-  const weightB = termWeight(b.term);
+  const weightA = getDormitoryTermWeight(a.term);
+  const weightB = getDormitoryTermWeight(b.term);
   if (weightA !== weightB) {
     return weightB - weightA;
   }
@@ -1415,6 +1418,16 @@ export function parseDormitoryStudentInfo(
         break;
       }
     }
+  }
+
+  // 다중 행(yy=9999 조회 등)이 내려온 경우 항상 최신 연도·학기 행을 우선 선택
+  if (mainRows.length > 1) {
+    mainRows = mainRows.slice().sort((a, b) => {
+      const yearA = parseInt(a["yy"] || "", 10) || 0;
+      const yearB = parseInt(b["yy"] || "", 10) || 0;
+      if (yearA !== yearB) return yearB - yearA;
+      return getDormitoryTermWeight(b["tmGbn"]) - getDormitoryTermWeight(a["tmGbn"]);
+    });
   }
 
   let profile: DormitoryStudentProfile | null = null;
@@ -1733,15 +1746,78 @@ export function isPledgeConsented(status?: string): boolean {
   );
 }
 
+export type ErpResponseFormat = "ssv" | "xml" | "html" | "json" | "text" | "empty";
+
 export interface SsvTransactionResult {
   ok: boolean;
   errorCode: number;
   errorMessage: string;
+  responseFormat?: ErpResponseFormat;
+  rawErrorCode?: number | null;
+  responsePreview?: string;
 }
 
 /**
- * Nexacro SSV 트랜잭션 응답 헤더에서 ErrorCode / ErrorMsg를 추출해 성공 여부를 판별합니다.
- * HTTP 200이어도 본문에 ErrorCode:int=-1 등이 포함될 수 있으므로 반드시 이 함수로 검증합니다.
+ * ERP 응답 원문에서 제어문자와 학번 등 긴 숫자열을 정제한 진단용 미리보기를 반환합니다.
+ */
+export function sanitizeErpResponsePreview(raw: string, maxLen = 120): string {
+  if (typeof raw !== "string") return "";
+  let cleaned = "";
+  for (let i = 0; i < raw.length; i += 1) {
+    const code = raw.charCodeAt(i);
+    cleaned += code <= 31 ? " " : raw[i];
+  }
+  return cleaned
+    .replace(/\s+/g, " ")
+    .replace(/\b\d{8,10}\b/g, "[ID]")
+    .trim()
+    .slice(0, maxLen);
+}
+
+function detectErpResponseFormat(raw: string): ErpResponseFormat {
+  const trimmed = raw.trim();
+  if (!trimmed) return "empty";
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith("<?xml") || lower.startsWith("<root")) return "xml";
+  if (lower.startsWith("<!doctype") || lower.startsWith("<html")) return "html";
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) return "json";
+  if (trimmed.startsWith("SSV:") || raw.includes(String.fromCharCode(30))) return "ssv";
+  return "text";
+}
+
+function mapDefaultErpErrorMessage(code: number): string {
+  switch (code) {
+    case -3:
+      return "포털 메뉴 권한이 없어 처리하지 못했어요.";
+    case -5:
+      return "승인되지 않은 포털 요청이에요.";
+    case -600:
+      return "포털 로그인 세션이 만료됐어요. 다시 시도해 주세요.";
+    case -2:
+      return "포털 서버 처리 중 오류가 발생했어요.";
+    default:
+      return "포털 처리 중 오류가 발생했어요.";
+  }
+}
+
+function extractXmlParameterValue(xml: string, id: string): string | null {
+  const regex = new RegExp(
+    `<Parameter\\b[^>]*\\bid=["']${id}["'][^>]*>([\\s\\S]*?)<\\/Parameter>`,
+    "i"
+  );
+  const match = xml.match(regex);
+  if (!match) return null;
+  let value = match[1].trim();
+  const cdataMatch = value.match(/^<!\[CDATA\[([\s\S]*?)\]\]>$/);
+  if (cdataMatch) {
+    value = cdataMatch[1].trim();
+  }
+  return value;
+}
+
+/**
+ * Nexacro SSV 및 XML 트랜잭션 응답에서 ErrorCode / ErrorMsg를 추출해 성공 여부를 판별합니다.
+ * HTTP 200이어도 본문에 ErrorCode:int=-1 또는 XML ErrorCode=-3 등이 포함될 수 있으므로 반드시 이 함수로 검증합니다.
  */
 export function parseSsvTransactionResult(rawSsv: string): SsvTransactionResult {
   if (typeof rawSsv !== "string" || !rawSsv.trim()) {
@@ -1749,32 +1825,49 @@ export function parseSsvTransactionResult(rawSsv: string): SsvTransactionResult 
       ok: false,
       errorCode: -1,
       errorMessage: "포털 응답을 확인하지 못했어요.",
+      responseFormat: "empty",
+      rawErrorCode: null,
     };
   }
 
-  const recordSep = String.fromCharCode(30);
-  const headerPart = rawSsv.split(`${recordSep}Dataset:`)[0] || rawSsv;
-  const tokens = headerPart.split(recordSep);
-
+  const responseFormat = detectErpResponseFormat(rawSsv);
   let errorCode: number | null = null;
   let errorMessage = "";
 
-  for (const token of tokens) {
-    const trimmed = token.trim();
-    if (!trimmed) continue;
-
-    if (trimmed.startsWith("ErrorCode")) {
-      const eqIdx = trimmed.indexOf("=");
-      if (eqIdx >= 0) {
-        const parsed = parseInt(trimmed.slice(eqIdx + 1).trim(), 10);
-        if (!Number.isNaN(parsed)) {
-          errorCode = parsed;
-        }
+  if (responseFormat === "xml") {
+    const rawCode = extractXmlParameterValue(rawSsv, "ErrorCode");
+    if (rawCode !== null) {
+      const parsed = parseInt(rawCode, 10);
+      if (!Number.isNaN(parsed)) {
+        errorCode = parsed;
       }
-    } else if (trimmed.startsWith("ErrorMsg")) {
-      const eqIdx = trimmed.indexOf("=");
-      if (eqIdx >= 0) {
-        errorMessage = trimmed.slice(eqIdx + 1).trim();
+    }
+    const rawMsg = extractXmlParameterValue(rawSsv, "ErrorMsg");
+    if (rawMsg !== null) {
+      errorMessage = rawMsg;
+    }
+  } else {
+    const recordSep = String.fromCharCode(30);
+    const headerPart = rawSsv.split(`${recordSep}Dataset:`)[0] || rawSsv;
+    const tokens = headerPart.split(recordSep);
+
+    for (const token of tokens) {
+      const trimmed = token.trim();
+      if (!trimmed) continue;
+
+      if (trimmed.startsWith("ErrorCode")) {
+        const eqIdx = trimmed.indexOf("=");
+        if (eqIdx >= 0) {
+          const parsed = parseInt(trimmed.slice(eqIdx + 1).trim(), 10);
+          if (!Number.isNaN(parsed)) {
+            errorCode = parsed;
+          }
+        }
+      } else if (trimmed.startsWith("ErrorMsg")) {
+        const eqIdx = trimmed.indexOf("=");
+        if (eqIdx >= 0) {
+          errorMessage = trimmed.slice(eqIdx + 1).trim();
+        }
       }
     }
   }
@@ -1784,6 +1877,9 @@ export function parseSsvTransactionResult(rawSsv: string): SsvTransactionResult 
       ok: false,
       errorCode: -1,
       errorMessage: "포털 처리 결과 코드를 확인하지 못했어요.",
+      responseFormat,
+      rawErrorCode: null,
+      responsePreview: sanitizeErpResponsePreview(rawSsv),
     };
   }
 
@@ -1792,13 +1888,18 @@ export function parseSsvTransactionResult(rawSsv: string): SsvTransactionResult 
       ok: true,
       errorCode: 0,
       errorMessage: errorMessage || "처리되었습니다.",
+      responseFormat,
+      rawErrorCode: 0,
     };
   }
 
   return {
     ok: false,
     errorCode,
-    errorMessage: errorMessage || "포털 처리 중 오류가 발생했어요.",
+    errorMessage: errorMessage || mapDefaultErpErrorMessage(errorCode),
+    responseFormat,
+    rawErrorCode: errorCode,
+    responsePreview: sanitizeErpResponsePreview(rawSsv),
   };
 }
 

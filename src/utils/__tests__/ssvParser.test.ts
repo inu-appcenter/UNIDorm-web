@@ -524,6 +524,22 @@ describe("Academic SSV Parser (Web Centralized)", () => {
       expect(restored.status).toBe("01");
       expect(restored.studentDormNo).toBe("03205052");
     });
+
+    it("DS_DMTY209에 여러 학기 행이 오름차순으로 내려와도 최신 학기(겨울 40)를 profile로 선택해야 한다", () => {
+      const multiRowSsv = [
+        "ErrorCode:int=0",
+        "Dataset:DS_DMTY209",
+        `_RowType_${UNIT_SEPARATOR}yy${UNIT_SEPARATOR}tmGbn${UNIT_SEPARATOR}persNo${UNIT_SEPARATOR}nm${UNIT_SEPARATOR}domstuNo${UNIT_SEPARATOR}dormGbn`,
+        `N${UNIT_SEPARATOR}2026${UNIT_SEPARATOR}20${UNIT_SEPARATOR}202301234${UNIT_SEPARATOR}홍길동${UNIT_SEPARATOR}02201111${UNIT_SEPARATOR}02`,
+        `N${UNIT_SEPARATOR}2026${UNIT_SEPARATOR}40${UNIT_SEPARATOR}202301234${UNIT_SEPARATOR}홍길동${UNIT_SEPARATOR}03402222${UNIT_SEPARATOR}03`,
+      ].join(RECORD_SEPARATOR);
+
+      const parsed = parseDormitoryStudentInfo(multiRowSsv);
+      expect(parsed.profile?.year).toBe("2026");
+      expect(parsed.profile?.term).toBe("40");
+      expect(parsed.profile?.studentDormNo).toBe("03402222");
+      expect(parsed.appliedSemester).toBe("40");
+    });
   });
 
   describe("입사서약서 동의 판별 및 트랜잭션 응답 파서", () => {
@@ -544,6 +560,8 @@ describe("Academic SSV Parser (Web Centralized)", () => {
         ok: true,
         errorCode: 0,
         errorMessage: "처리되었습니다.",
+        responseFormat: "ssv",
+        rawErrorCode: 0,
       });
     });
 
@@ -553,12 +571,60 @@ describe("Academic SSV Parser (Web Centralized)", () => {
         ok: false,
         errorCode: -1,
         errorMessage: "권한이 없습니다.",
+        responseFormat: "ssv",
+        rawErrorCode: -1,
+        responsePreview: "SSV:utf-8 ErrorCode:int=-1 ErrorMsg:string=권한이 없습니다.",
       });
+    });
+
+    it("parseSsvTransactionResult는 Nexacro XML ErrorCode=-3 권한 오류를 파싱해야 한다", () => {
+      const xml =
+        `<?xml version="1.0" encoding="utf-8"?>\n` +
+        `<Root xmlns="http://www.nexacroplatform.com/platform/dataset">\n` +
+        `\t<Parameters>\n` +
+        `\t\t<Parameter id="ErrorCode" type="int">-3</Parameter>\n` +
+        `\t</Parameters>\n` +
+        `</Root>\n`;
+      const result = parseSsvTransactionResult(xml);
+      expect(result.ok).toBe(false);
+      expect(result.errorCode).toBe(-3);
+      expect(result.rawErrorCode).toBe(-3);
+      expect(result.responseFormat).toBe("xml");
+      expect(result.errorMessage).toContain("권한");
+      expect(result.responsePreview).toContain("<Root xmlns=");
+      expect(result.responsePreview!.length).toBeLessThanOrEqual(120);
+    });
+
+    it("parseSsvTransactionResult는 Nexacro XML ErrorCode=0을 성공으로 파싱해야 한다", () => {
+      const xml =
+        `<?xml version="1.0" encoding="utf-8"?>` +
+        `<Root><Parameters>` +
+        `<Parameter id="ErrorCode" type="int">0</Parameter>` +
+        `<Parameter id="ErrorMsg" type="string"><![CDATA[정상 처리]]></Parameter>` +
+        `</Parameters></Root>`;
+      expect(parseSsvTransactionResult(xml)).toEqual({
+        ok: true,
+        errorCode: 0,
+        errorMessage: "정상 처리",
+        responseFormat: "xml",
+        rawErrorCode: 0,
+      });
+    });
+
+    it("parseSsvTransactionResult의 responsePreview는 학번 등 8~10자리 숫자를 마스킹해야 한다", () => {
+      const raw = `ErrorCode:int=-1${RECORD_SEPARATOR}ErrorMsg:string=학번 202001518 오류`;
+      const result = parseSsvTransactionResult(raw);
+      expect(result.responsePreview).toContain("[ID]");
+      expect(result.responsePreview).not.toContain("202001518");
     });
 
     it("parseSsvTransactionResult는 빈 응답이나 ErrorCode 누락 시 실패를 반환해야 한다", () => {
       expect(parseSsvTransactionResult("").ok).toBe(false);
-      expect(parseSsvTransactionResult("SSV:utf-8").ok).toBe(false);
+      expect(parseSsvTransactionResult("").responseFormat).toBe("empty");
+      const missing = parseSsvTransactionResult("SSV:utf-8");
+      expect(missing.ok).toBe(false);
+      expect(missing.responseFormat).toBe("ssv");
+      expect(missing.rawErrorCode).toBeNull();
     });
   });
 });
