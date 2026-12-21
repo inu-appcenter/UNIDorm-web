@@ -3,11 +3,15 @@ import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import CapsuleButton from "@/components/common/CapsuleButton";
 import PortalConfirmModal from "@/components/portal/PortalConfirmModal";
+import { resolveDormitoryPledgeDocument } from "@/constants/dormitoryPledgeDocument";
 import { typography } from "@/styles/unidormTypography";
+import { normalizeSemesterCode } from "@/utils/semesterGuard";
 import { DormitoryPledgeItem, isPledgeConsented } from "@/utils/ssvParser";
 
 export interface DormitoryPledgePanelProps {
   pledge: DormitoryPledgeItem | null;
+  year?: string;
+  term?: string;
   isLoadingPledge: boolean;
   isSubmitting: boolean;
   submitError: string | null;
@@ -21,6 +25,8 @@ export interface DormitoryPledgePanelProps {
 
 export default function DormitoryPledgePanel({
   pledge,
+  year,
+  term,
   isLoadingPledge,
   isSubmitting,
   submitError,
@@ -31,11 +37,28 @@ export default function DormitoryPledgePanel({
   onConfirmCancel,
   formatConsentDate,
 }: DormitoryPledgePanelProps) {
-  const { t } = useTranslation("dormitory");
+  const { t, i18n } = useTranslation("dormitory");
   const [agreed, setAgreed] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  const effectiveYear = (pledge?.rawFields?.yy || year || "").trim();
+  const effectiveTerm = (pledge?.rawFields?.tmGbn || term || "").trim();
+  const normalizedTerm = normalizeSemesterCode(effectiveTerm);
+  const termLabel =
+    effectiveYear && effectiveTerm
+      ? `${t("card.yearSuffix", { year: effectiveYear })} ${t(
+          `card.semesters.${normalizedTerm || effectiveTerm}`,
+          { defaultValue: effectiveTerm },
+        )}`
+      : "";
+
   const isConsented = Boolean(pledge && isPledgeConsented(pledge.consentStatus));
+  const resolvedDocument = pledge
+    ? resolveDormitoryPledgeDocument(
+        pledge.documentContent,
+        i18n.resolvedLanguage || i18n.language,
+      )
+    : null;
 
   useEffect(() => {
     setAgreed(false);
@@ -44,6 +67,7 @@ export default function DormitoryPledgePanel({
   if (!pledge) {
     return (
       <EmptyCard>
+        {termLabel ? <TermBadge>{termLabel}</TermBadge> : null}
         <EmptyTitle>{t("pledge.emptyTitle")}</EmptyTitle>
         <EmptyDesc>{t("pledge.emptyDesc")}</EmptyDesc>
         <CapsuleButton
@@ -64,6 +88,7 @@ export default function DormitoryPledgePanel({
         <HeaderRow>
           <HeaderLeft>
             <SectionTitle>{t("pledge.sectionTitle")}</SectionTitle>
+            {termLabel ? <TermBadge>{termLabel}</TermBadge> : null}
             <StatusBadge $consented={isConsented}>
               {isConsented ? t("pledge.consented") : t("pledge.notSubmitted")}
             </StatusBadge>
@@ -84,9 +109,9 @@ export default function DormitoryPledgePanel({
           </MetaRow>
         ) : null}
 
-        {pledge.documentContent ? (
+        {resolvedDocument?.content ? (
           <DocumentBox tabIndex={0} aria-label={t("pledge.documentAriaLabel")}>
-            {pledge.documentContent}
+            {resolvedDocument.content}
           </DocumentBox>
         ) : (
           <MissingDocNotice>{t("pledge.missingDoc")}</MissingDocNotice>
@@ -240,6 +265,18 @@ const StatusBadge = styled.span<{ $consented: boolean }>`
   background-color: ${({ $consented }) =>
     $consented ? "rgba(0, 191, 64, 0.12)" : "rgba(255, 146, 0, 0.14)"};
   color: ${({ $consented }) => ($consented ? "#008f30" : "#b86200")};
+`;
+
+const TermBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
 `;
 
 const DateCaption = styled.span`

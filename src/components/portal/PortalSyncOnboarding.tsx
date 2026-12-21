@@ -13,6 +13,7 @@ import {
 import { secureStorage } from "@/utils/secureStorage";
 import { openUnidormAppOrStore } from "@/utils/portalAppLauncher";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { isPledgeConsented } from "@/utils/ssvParser";
 import {
   classifyPortalSyncError,
   extractCooldownSeconds,
@@ -144,6 +145,12 @@ export default function PortalSyncOnboarding({
           errorCode: dormRes.errorCode || "DORM_FETCH_FAILED",
           errorMessage: msg,
           durationMs: Date.now() - startTime,
+          year: dormRes.diagnostics?.requestedYear,
+          term: dormRes.diagnostics?.requestedTerm,
+          responseFormat: dormRes.diagnostics?.responseFormat,
+          erpErrorCode: dormRes.diagnostics?.erpErrorCode,
+          responsePreview: dormRes.diagnostics?.responsePreview,
+          timings: dormRes.timings,
         });
         if (applyPortalIssue(dormRes)) throw new HandledPortalIssueError(msg);
         throw new Error(msg);
@@ -234,6 +241,13 @@ export default function PortalSyncOnboarding({
         hasPhoto: Boolean(finalDormData.photoBase64 || finalDormData.profile?.photoBase64 || hasAttachedPhoto),
         hasDormInfo: Boolean(finalDormData.studentDormNo || finalDormData.dormitoryType),
         usedAcademicFetch,
+        year: finalDormData.profile?.year || finalDormData.appliedYear || undefined,
+        term: finalDormData.profile?.term || finalDormData.appliedSemester || undefined,
+        dormitoryType: finalDormData.dormitoryType || finalDormData.profile?.dormitoryType || undefined,
+        hasPledge: Boolean(finalDormData.pledge),
+        pledgeConsented: Boolean(
+          finalDormData.pledge && isPledgeConsented(finalDormData.pledge.consentStatus),
+        ),
         timings: dormRes.timings,
       });
 

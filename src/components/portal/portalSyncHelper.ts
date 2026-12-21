@@ -1,4 +1,5 @@
 import type { AcademicInfoData } from "@/apis/mobileAgentBridge";
+import { normalizeSemesterCode } from "@/utils/semesterGuard";
 import type { DormitoryStudentInfo } from "@/utils/ssvParser";
 
 export interface AcademicSupplementaryNeeds {
@@ -94,12 +95,34 @@ export function mergeAcademicDataIntoDormInfo(
 
 /**
  * 사생증 새로고침 시 경량 배치 조회에서 제외된 온디맨드 탭(공공요금·서약서) 기존 캐시를 보존합니다.
+ * 단, 연도 또는 학기가 바뀐 경우 이전 학기 서약서·공공요금 캐시가 이월되지 않도록 차단합니다.
  */
 export function preserveHeavyTabsOnRefresh(
   freshData: DormitoryStudentInfo,
   existingCached: Partial<DormitoryStudentInfo> | null | undefined
 ): DormitoryStudentInfo {
   if (!existingCached || typeof existingCached !== "object") {
+    return freshData;
+  }
+
+  const freshYear = (freshData.profile?.year || freshData.appliedYear || "").trim();
+  const cachedYear = (
+    existingCached.profile?.year ||
+    existingCached.appliedYear ||
+    ""
+  ).trim();
+  const freshTermNorm = normalizeSemesterCode(
+    freshData.profile?.term || freshData.appliedSemester
+  );
+  const cachedTermNorm = normalizeSemesterCode(
+    existingCached.profile?.term || existingCached.appliedSemester
+  );
+
+  const isTermChanged =
+    Boolean(freshYear && cachedYear && freshYear !== cachedYear) ||
+    Boolean(freshTermNorm && cachedTermNorm && freshTermNorm !== cachedTermNorm);
+
+  if (isTermChanged) {
     return freshData;
   }
 

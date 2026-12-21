@@ -153,4 +153,49 @@ describe("portalSyncHelper", () => {
     expect(preserved.utilityList[0].amount).toBe("32000");
     expect(preserved.pledge?.consentStatus).toBe("1");
   });
+
+  it("does not carry over previous semester pledge or utilityList when year or term changes", () => {
+    const winterFreshData = createBaseDormInfo({
+      appliedYear: "2026",
+      appliedSemester: "40",
+      profile: {
+        ...createBaseDormInfo().profile!,
+        year: "2026",
+        term: "40",
+      },
+      utilityList: [],
+      pledge: null,
+    });
+    const fallCached: Partial<DormitoryStudentInfo> = {
+      appliedYear: "2026",
+      appliedSemester: "20",
+      profile: {
+        ...createBaseDormInfo().profile!,
+        year: "2026",
+        term: "20",
+      },
+      utilityList: [
+        {
+          year: "2026",
+          term: "20",
+          month: "11",
+          amount: "32000",
+          isPaid: "Y",
+          rawFields: {},
+        },
+      ],
+      pledge: {
+        studentInfo: "202301234 김유니",
+        consentStatus: "1",
+        consentDate: "2026-09-01",
+        documentContent: "입사서약서",
+        rawFields: { yy: "2026", tmGbn: "20" },
+      },
+    };
+
+    const result = preserveHeavyTabsOnRefresh(winterFreshData, fallCached);
+
+    expect(result.utilityList).toHaveLength(0);
+    expect(result.pledge).toBeNull();
+  });
 });

@@ -9,6 +9,7 @@ import {
   parseDormitoryStudentInfo,
   parseSsvTransactionResult,
   isPledgeConsented,
+  type ErpResponseFormat,
   TimetableCourseItem,
   FullAcademicReport,
   DormitoryStudentInfo,
@@ -120,6 +121,21 @@ export function toSanitizedAcademicDisplay(data: any) {
   };
 }
 
+export interface PortalDiagnosticMeta {
+  requestedYear?: string;
+  requestedTerm?: string;
+  menuId?: string;
+  pgmId?: string;
+  responseFormat?: ErpResponseFormat;
+  erpErrorCode?: number | null;
+  responsePreview?: string;
+  payloadType?: string;
+  rawConsentStatus?: string;
+  verifyConsentStatus?: string;
+  hasVerifyPledge?: boolean;
+  documentLength?: number;
+}
+
 export interface AgentActionResult<T = any> {
   success: boolean;
   data?: T;
@@ -129,6 +145,8 @@ export interface AgentActionResult<T = any> {
   retryAfterSec?: number;
   /** 앱이 기록한 포털 로그인·ERP 조회 시간 요약(사생 정보 조회 성공 시) */
   timings?: PortalTimingSummary;
+  /** Mixpanel 진단용 비식별 메타 정보 */
+  diagnostics?: PortalDiagnosticMeta;
 }
 
 declare global {
@@ -412,31 +430,93 @@ export function hasValidDormitorySyncData(
   );
 }
 
-function extractErpBatchErrorMessage(rawPayload: unknown): string | null {
-  const candidates: string[] = [];
+interface ErpBatchErrorDetail {
+  message: string;
+  responseFormat?: ErpResponseFormat;
+  erpErrorCode?: number | null;
+  responsePreview?: string;
+}
+
+function unwrapBridgePayloadObject(rawPayload: unknown): Record<string, unknown> | null {
   if (typeof rawPayload === "string") {
-    candidates.push(rawPayload);
-  } else if (rawPayload && typeof rawPayload === "object") {
-    for (const val of Object.values(rawPayload as Record<string, unknown>)) {
+    const trimmed = rawPayload.trim();
+    if (!trimmed.startsWith("{")) return null;
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : null;
+    } catch {
+      return null;
+    }
+  }
+  if (rawPayload && typeof rawPayload === "object" && !Array.isArray(rawPayload)) {
+    return rawPayload as Record<string, unknown>;
+  }
+  return null;
+}
+
+function extractErpBatchError(rawPayload: unknown): ErpBatchErrorDetail | null {
+  const candidates: string[] = [];
+  const objPayload = unwrapBridgePayloadObject(rawPayload);
+  if (objPayload) {
+    for (const val of Object.values(objPayload)) {
       if (typeof val === "string" && val.trim()) {
         candidates.push(val);
       }
     }
+  } else if (typeof rawPayload === "string" && rawPayload.trim()) {
+    candidates.push(rawPayload);
   }
 
   for (const raw of candidates) {
     if (raw.includes("파라미터 변경이 시도")) {
-      return "ERP 세션이 만료되었거나 파라미터 오류가 발생했습니다. 잠시 후 다시 시도해주세요.";
+      return {
+        message: "ERP 세션이 만료되었거나 파라미터 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
+      };
     }
     if (raw.includes("ErrorCode")) {
       const tx = parseSsvTransactionResult(raw);
       if (!tx.ok && tx.errorMessage) {
-        return tx.errorMessage;
+        return {
+          message: tx.errorMessage,
+          responseFormat: tx.responseFormat,
+          erpErrorCode: tx.rawErrorCode,
+          responsePreview: tx.responsePreview,
+        };
       }
     }
   }
 
   return null;
+}
+
+/**
+ * 현재 월 기준 생활원 기본 학기 코드(tmGbn) 계산.
+ * 종강/입사 시즌 대칭 기준: 2~5월(1학기 "10"), 6~7월(여름 "30"), 8~11월(2학기 "20"), 12~1월(겨울 "40").
+ */
+export function resolveDefaultDormitoryTerm(date: Date = new Date()): string {
+  const month = date.getMonth() + 1;
+  if (month >= 2 && month <= 5) return "10";
+  if (month === 6 || month === 7) return "30";
+  if (month >= 8 && month <= 11) return "20";
+  return "40";
+}
+
+/**
+ * 현재 시점 기준 생활원 기본 연도·학기(yy, tmGbn) 계산.
+ * 1월의 겨울학기("40")는 학사 기준 전년도 겨울학기이므로 year - 1로 보정한다.
+ */
+export function resolveDefaultDormitoryYearTerm(
+  date: Date = new Date(),
+): { yy: string; tmGbn: string } {
+  const month = date.getMonth() + 1;
+  const tmGbn = resolveDefaultDormitoryTerm(date);
+  const year = month === 1 && tmGbn === "40" ? date.getFullYear() - 1 : date.getFullYear();
+  return {
+    yy: String(year),
+    tmGbn,
+  };
 }
 
 /**
@@ -454,18 +534,10 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
   stuno?: string;
   includeHeavyTabs?: boolean;
 }): Promise<AgentActionResult<DormitoryStudentInfo>> {
-  const now = new Date();
-  const currentYy = params?.yy || String(now.getFullYear());
-  const currentMonth = now.getMonth() + 1;
-  const defaultTm =
-    currentMonth >= 2 && currentMonth <= 6
-      ? "10"
-      : currentMonth >= 8 && currentMonth <= 12
-      ? "20"
-      : currentMonth === 7
-      ? "30"
-      : "40";
-  const currentTmGbn = params?.tmGbn || defaultTm;
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
+  const hasExplicitTerm = Boolean(params?.yy || params?.tmGbn);
+  const currentYy = params?.yy || defaultYearTerm.yy;
+  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
@@ -478,6 +550,10 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
 
   const RS = String.fromCharCode(30);
   const US = String.fromCharCode(31);
+  // ERP 원본 dmsm0120.xfdl.js(findBasiYyTmComboList.do 결과)와 동일하게 기본 조회는 yy=9999, tmGbn=""로 최신 사생 행을 가져온다.
+  const mainCondBody = hasExplicitTerm
+    ? `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${currentYy}${US}${currentTmGbn}${RS}`
+    : `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}9999${US}${RS}`;
   const dormCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${currentYy}${US}${currentTmGbn}${RS}`;
   const academicCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}korNm${US}gbn${US}colgGrscCd${US}colgCd${US}earnMintStom${RS}U${US}${targetStuno}${US}\x03${US}\x03${US}\x03${US}\x03${US}1${RS}`;
 
@@ -487,7 +563,7 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
       url: "/aff/dmty/Dmsm0120Ctr/findDmty209List.do",
       menuId: "M001035",
       pgmId: "P000886",
-      body: dormCondBody,
+      body: mainCondBody,
     },
     {
       key: "academicInfo",
@@ -574,13 +650,26 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
     },
   };
 
+  const baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: hasExplicitTerm ? currentYy : "9999",
+    requestedTerm: hasExplicitTerm ? currentTmGbn : "",
+    menuId: "M001035",
+    pgmId: "P000886",
+  };
+
   const res = await sendBridgeAction<any>("executeAgentAction", { instruction }, 50000);
+  const timings = summarizePortalTimings(res.data);
   if (!res.success) {
     return {
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
       retryAfterSec: res.retryAfterSec,
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   }
 
@@ -588,25 +677,42 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
     const rawPayload = res.data;
     const parsed = parseDormitoryStudentInfo(rawPayload);
     if (!hasValidDormitorySyncData(parsed)) {
-      const erpErrorMsg = extractErpBatchErrorMessage(rawPayload);
+      const erpError = extractErpBatchError(rawPayload);
       return {
         success: false,
         errorCode: "EMPTY_ERP_RESPONSE",
         errorMessage:
-          erpErrorMsg ||
+          erpError?.message ||
           "포털 ERP에서 사생 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.",
+        timings,
+        diagnostics: {
+          ...baseDiagnostics,
+          payloadType: typeof rawPayload,
+          responseFormat: erpError?.responseFormat,
+          erpErrorCode: erpError?.erpErrorCode,
+          responsePreview: erpError?.responsePreview,
+        },
       };
     }
     return {
       success: true,
       data: parsed,
-      timings: summarizePortalTimings(rawPayload),
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof rawPayload,
+      },
     };
   } catch (err: any) {
     return {
       success: false,
       errorCode: "PARSE_ERROR",
       errorMessage: err?.message || "생활원 사생정보 데이터 파싱 실패",
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   }
 }
@@ -618,18 +724,9 @@ export async function fetchDormitoryTabSpecificFromApp(
   tabType: "utility" | "pledge",
   params?: { yy?: string; tmGbn?: string; stuno?: string }
 ): Promise<AgentActionResult<Partial<DormitoryStudentInfo>>> {
-  const now = new Date();
-  const currentYy = params?.yy || String(now.getFullYear());
-  const currentMonth = now.getMonth() + 1;
-  const defaultTm =
-    currentMonth >= 2 && currentMonth <= 6
-      ? "10"
-      : currentMonth >= 8 && currentMonth <= 12
-      ? "20"
-      : currentMonth === 7
-      ? "30"
-      : "40";
-  const currentTmGbn = params?.tmGbn || defaultTm;
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
+  const currentYy = params?.yy || defaultYearTerm.yy;
+  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
@@ -684,37 +781,73 @@ export async function fetchDormitoryTabSpecificFromApp(
     },
   };
 
+  const baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: currentYy,
+    requestedTerm: currentTmGbn,
+    menuId: targetRequest.menuId,
+    pgmId: targetRequest.pgmId,
+  };
+
   const res = await sendBridgeAction<any>("executeAgentAction", { instruction }, 45000);
+  const timings = summarizePortalTimings(res.data);
   if (!res.success) {
     return {
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
       retryAfterSec: res.retryAfterSec,
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   }
 
   try {
     const rawPayload = res.data;
-    const erpErrorMsg = extractErpBatchErrorMessage(rawPayload);
-    if (erpErrorMsg) {
+    const erpError = extractErpBatchError(rawPayload);
+    if (erpError) {
       return {
         success: false,
         errorCode: "ERP_ERROR",
-        errorMessage: erpErrorMsg,
+        errorMessage: erpError.message,
+        timings,
+        diagnostics: {
+          ...baseDiagnostics,
+          payloadType: typeof rawPayload,
+          responseFormat: erpError.responseFormat,
+          erpErrorCode: erpError.erpErrorCode,
+          responsePreview: erpError.responsePreview,
+        },
       };
     }
     const parsed = parseDormitoryStudentInfo(rawPayload);
     return {
       success: true,
       data: parsed,
-      timings: summarizePortalTimings(rawPayload),
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof rawPayload,
+        ...(tabType === "pledge"
+          ? {
+              rawConsentStatus: parsed.pledge?.consentStatus ?? "",
+              documentLength: parsed.pledge?.documentContent?.length ?? 0,
+            }
+          : {}),
+      },
     };
   } catch (err: any) {
     return {
       success: false,
       errorCode: "PARSE_ERROR",
       errorMessage: err?.message || "단일 탭 데이터 파싱 실패",
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   }
 }
@@ -722,31 +855,33 @@ export async function fetchDormitoryTabSpecificFromApp(
 /**
  * 포털 ERP 입사서약서 동의(제출) 실행 및 재조회 검증
  * (dmsm0120_tab07.xfdl: saveJoinPledgeData.do -> findJoinPledgeData.do)
+ * 저장 API는 쓰기 권한(permGbn=5)이 있는 menuId=M001069(입사신청, pgmId=P000886)를 사용합니다.
  */
 export async function submitDormitoryPledgeFromApp(params?: {
   yy?: string;
   tmGbn?: string;
   stuno?: string;
 }): Promise<AgentActionResult<DormitoryPledgeItem>> {
-  const now = new Date();
-  const currentYy = params?.yy || String(now.getFullYear());
-  const currentMonth = now.getMonth() + 1;
-  const defaultTm =
-    currentMonth >= 2 && currentMonth <= 6
-      ? "10"
-      : currentMonth >= 8 && currentMonth <= 12
-      ? "20"
-      : currentMonth === 7
-      ? "30"
-      : "40";
-  const currentTmGbn = params?.tmGbn || defaultTm;
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
+  const currentYy = params?.yy || defaultYearTerm.yy;
+  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
+  const pledgeSaveMenuId = "M001069";
+  const pledgeSavePgmId = "P000886";
+
+  const baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: currentYy,
+    requestedTerm: currentTmGbn,
+    menuId: pledgeSaveMenuId,
+    pgmId: pledgeSavePgmId,
+  };
 
   if (!targetStuno) {
     return {
       success: false,
       errorCode: "MISSING_STUDENT_ID",
       errorMessage: "학번 정보를 확인하지 못했어요. 사생 정보를 먼저 불러와 주세요.",
+      diagnostics: baseDiagnostics,
     };
   }
 
@@ -758,12 +893,12 @@ export async function submitDormitoryPledgeFromApp(params?: {
     actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
     authDomain: "PORTAL",
     request: {
-      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsm0120Ctr/saveJoinPledgeData.do?menuId=M001035&pgmId=P000886",
+      url: `https://erp.inu.ac.kr:8443/aff/dmty/Dmsm0120Ctr/saveJoinPledgeData.do?menuId=${pledgeSaveMenuId}&pgmId=${pledgeSavePgmId}`,
       method: "POST",
       datasetName: "DS_COND",
       params: {
-        menuId: "M001035",
-        pgmId: "P000886",
+        menuId: pledgeSaveMenuId,
+        pgmId: pledgeSavePgmId,
         yy: currentYy,
         tmGbn: currentTmGbn,
         stuno: targetStuno,
@@ -779,8 +914,8 @@ export async function submitDormitoryPledgeFromApp(params?: {
         {
           key: "savePledge",
           url: "/aff/dmty/Dmsm0120Ctr/saveJoinPledgeData.do",
-          menuId: "M001035",
-          pgmId: "P000886",
+          menuId: pledgeSaveMenuId,
+          pgmId: pledgeSavePgmId,
           body: pledgeCondBody,
         },
       ],
@@ -789,6 +924,7 @@ export async function submitDormitoryPledgeFromApp(params?: {
 
   const saveRes = await sendBridgeAction<any>("executeAgentAction", { instruction }, 45000);
   const saveTimings = summarizePortalTimings(saveRes.data);
+  const payloadType = typeof saveRes.data;
   if (!saveRes.success) {
     return {
       success: false,
@@ -796,20 +932,34 @@ export async function submitDormitoryPledgeFromApp(params?: {
       errorMessage: saveRes.errorMessage || "입사서약서 제출에 실패했어요.",
       retryAfterSec: saveRes.retryAfterSec,
       timings: saveTimings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType,
+      },
     };
   }
 
-  const rawSaveSsv =
-    typeof saveRes.data === "string"
+  const parsedPayloadObj = unwrapBridgePayloadObject(saveRes.data);
+  const rawSaveSsv = parsedPayloadObj
+    ? String(parsedPayloadObj.savePledge ?? parsedPayloadObj.ssv ?? "")
+    : typeof saveRes.data === "string"
       ? saveRes.data
-      : (saveRes.data?.savePledge ?? saveRes.data?.ssv ?? "");
+      : "";
   const txResult = parseSsvTransactionResult(rawSaveSsv);
+  const txDiagnostics: PortalDiagnosticMeta = {
+    ...baseDiagnostics,
+    payloadType,
+    responseFormat: txResult.responseFormat,
+    erpErrorCode: txResult.rawErrorCode,
+    responsePreview: txResult.responsePreview,
+  };
   if (!txResult.ok) {
     return {
       success: false,
       errorCode: "PLEDGE_SAVE_FAILED",
       errorMessage: txResult.errorMessage,
       timings: saveTimings,
+      diagnostics: txDiagnostics,
     };
   }
 
@@ -828,10 +978,28 @@ export async function submitDormitoryPledgeFromApp(params?: {
         "제출 요청은 전달됐지만 포털 반영 여부를 다시 조회하지 못했어요. 잠시 후 서약서를 다시 불러와 확인해 주세요.",
       retryAfterSec: verifyRes.retryAfterSec,
       timings: combinedTimings,
+      diagnostics: {
+        ...txDiagnostics,
+        ...(verifyRes.diagnostics?.responseFormat !== undefined
+          ? { responseFormat: verifyRes.diagnostics.responseFormat }
+          : {}),
+        ...(verifyRes.diagnostics?.erpErrorCode !== undefined
+          ? { erpErrorCode: verifyRes.diagnostics.erpErrorCode }
+          : {}),
+        ...(verifyRes.diagnostics?.responsePreview !== undefined
+          ? { responsePreview: verifyRes.diagnostics.responsePreview }
+          : {}),
+      },
     };
   }
 
   const verifiedPledge = verifyRes.data?.pledge;
+  const verifyDiagnostics: PortalDiagnosticMeta = {
+    ...txDiagnostics,
+    hasVerifyPledge: Boolean(verifiedPledge),
+    verifyConsentStatus: verifiedPledge?.consentStatus ?? "",
+    documentLength: verifiedPledge?.documentContent?.length ?? 0,
+  };
   if (!verifiedPledge || !isPledgeConsented(verifiedPledge.consentStatus)) {
     return {
       success: false,
@@ -839,6 +1007,7 @@ export async function submitDormitoryPledgeFromApp(params?: {
       errorMessage:
         "제출 요청은 전달됐지만 포털 반영 여부를 확인하지 못했어요. 잠시 후 서약서를 다시 불러와 확인해 주세요.",
       timings: combinedTimings,
+      diagnostics: verifyDiagnostics,
     };
   }
 
@@ -846,6 +1015,7 @@ export async function submitDormitoryPledgeFromApp(params?: {
     success: true,
     data: verifiedPledge,
     timings: combinedTimings,
+    diagnostics: verifyDiagnostics,
   };
 }
 
@@ -859,18 +1029,9 @@ export async function fetchDormitoryPassResultFromApp(params?: {
   stuno?: string;
   userNm?: string;
 }): Promise<AgentActionResult<DormitoryPassResult>> {
-  const now = new Date();
-  const currentMonth = now.getMonth() + 1;
-  const defaultTm =
-    currentMonth >= 2 && currentMonth <= 6
-      ? "10"
-      : currentMonth >= 8 && currentMonth <= 11
-      ? "20"
-      : currentMonth === 7
-      ? "30"
-      : "40";
-  const currentYy = params?.yy || String(now.getFullYear());
-  const currentTmGbn = params?.tmGbn || defaultTm;
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
+  const currentYy = params?.yy || defaultYearTerm.yy;
+  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
@@ -949,13 +1110,26 @@ export async function fetchDormitoryPassResultFromApp(params?: {
     },
   };
 
+  const baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: currentYy,
+    requestedTerm: currentTmGbn,
+    menuId: "M001035",
+    pgmId: "P000886",
+  };
+
   const res = await sendBridgeAction<unknown>("executeAgentAction", { instruction }, 45000);
+  const timings = summarizePortalTimings(res.data);
   if (!res.success) {
     return {
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
       retryAfterSec: res.retryAfterSec,
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   }
 
@@ -967,16 +1141,28 @@ export async function fetchDormitoryPassResultFromApp(params?: {
     return {
       success: true,
       data: parsed,
-      timings: summarizePortalTimings(res.data),
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   } catch (err: unknown) {
-    const erpErrorMsg = extractErpBatchErrorMessage(res.data);
+    const erpError = extractErpBatchError(res.data);
     return {
       success: false,
       errorCode: "PARSE_ERROR",
       errorMessage:
-        erpErrorMsg ||
+        erpError?.message ||
         (err instanceof Error ? err.message : "합격조회 데이터를 불러오지 못했어요."),
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+        responseFormat: erpError?.responseFormat,
+        erpErrorCode: erpError?.erpErrorCode,
+        responsePreview: erpError?.responsePreview,
+      },
     };
   }
 }
