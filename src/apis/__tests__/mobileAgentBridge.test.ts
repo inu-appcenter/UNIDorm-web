@@ -7,6 +7,7 @@ import {
   isMobileAppEnvironment,
   isPortalAgentAvailable,
   resolveDefaultDormitoryTerm,
+  resolveDefaultDormitoryYearTerm,
   submitDormitoryPledgeFromApp,
 } from "../mobileAgentBridge";
 
@@ -787,6 +788,21 @@ describe("mobileAgentBridge transport routing", () => {
     expect(resolveDefaultDormitoryTerm(new Date("2026-09-10T12:00:00Z"))).toBe("20");
     expect(resolveDefaultDormitoryTerm(new Date("2026-11-10T12:00:00Z"))).toBe("20");
     expect(resolveDefaultDormitoryTerm(new Date("2026-12-21T12:00:00Z"))).toBe("40");
+  });
+
+  it("resolveDefaultDormitoryYearTerm uses previous year for winter term in January", () => {
+    expect(resolveDefaultDormitoryYearTerm(new Date("2027-01-15T12:00:00Z"))).toEqual({
+      yy: "2026",
+      tmGbn: "40",
+    });
+    expect(resolveDefaultDormitoryYearTerm(new Date("2027-02-01T12:00:00Z"))).toEqual({
+      yy: "2027",
+      tmGbn: "10",
+    });
+    expect(resolveDefaultDormitoryYearTerm(new Date("2026-12-21T12:00:00Z"))).toEqual({
+      yy: "2026",
+      tmGbn: "40",
+    });
   });
 
   it("requests latest resident row with yy=9999 and empty tmGbn when term is omitted", async () => {

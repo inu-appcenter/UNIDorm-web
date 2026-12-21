@@ -504,6 +504,22 @@ export function resolveDefaultDormitoryTerm(date: Date = new Date()): string {
 }
 
 /**
+ * 현재 시점 기준 생활원 기본 연도·학기(yy, tmGbn) 계산.
+ * 1월의 겨울학기("40")는 학사 기준 전년도 겨울학기이므로 year - 1로 보정한다.
+ */
+export function resolveDefaultDormitoryYearTerm(
+  date: Date = new Date(),
+): { yy: string; tmGbn: string } {
+  const month = date.getMonth() + 1;
+  const tmGbn = resolveDefaultDormitoryTerm(date);
+  const year = month === 1 && tmGbn === "40" ? date.getFullYear() - 1 : date.getFullYear();
+  return {
+    yy: String(year),
+    tmGbn,
+  };
+}
+
+/**
  * 모바일 앱 백그라운드 브릿지를 통해 포털 ERP에서 생활원 사생정보조회(학생) 및 파싱
  * (부속행정 > 생활원 > 사생관리 > 사생정보조회)
  *
@@ -518,10 +534,10 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
   stuno?: string;
   includeHeavyTabs?: boolean;
 }): Promise<AgentActionResult<DormitoryStudentInfo>> {
-  const now = new Date();
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
   const hasExplicitTerm = Boolean(params?.yy || params?.tmGbn);
-  const currentYy = params?.yy || String(now.getFullYear());
-  const currentTmGbn = params?.tmGbn || resolveDefaultDormitoryTerm(now);
+  const currentYy = params?.yy || defaultYearTerm.yy;
+  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
@@ -708,9 +724,9 @@ export async function fetchDormitoryTabSpecificFromApp(
   tabType: "utility" | "pledge",
   params?: { yy?: string; tmGbn?: string; stuno?: string }
 ): Promise<AgentActionResult<Partial<DormitoryStudentInfo>>> {
-  const now = new Date();
-  const currentYy = params?.yy || String(now.getFullYear());
-  const currentTmGbn = params?.tmGbn || resolveDefaultDormitoryTerm(now);
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
+  const currentYy = params?.yy || defaultYearTerm.yy;
+  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
@@ -846,9 +862,9 @@ export async function submitDormitoryPledgeFromApp(params?: {
   tmGbn?: string;
   stuno?: string;
 }): Promise<AgentActionResult<DormitoryPledgeItem>> {
-  const now = new Date();
-  const currentYy = params?.yy || String(now.getFullYear());
-  const currentTmGbn = params?.tmGbn || resolveDefaultDormitoryTerm(now);
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
+  const currentYy = params?.yy || defaultYearTerm.yy;
+  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
   const pledgeSaveMenuId = "M001069";
   const pledgeSavePgmId = "P000886";
@@ -1013,9 +1029,9 @@ export async function fetchDormitoryPassResultFromApp(params?: {
   stuno?: string;
   userNm?: string;
 }): Promise<AgentActionResult<DormitoryPassResult>> {
-  const now = new Date();
-  const currentYy = params?.yy || String(now.getFullYear());
-  const currentTmGbn = params?.tmGbn || resolveDefaultDormitoryTerm(now);
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
+  const currentYy = params?.yy || defaultYearTerm.yy;
+  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
