@@ -7,6 +7,7 @@ import {
   parseTlsnTimetableList,
   parseFullAcademicReport,
   parseDormitoryStudentInfo,
+  parseNexacroDatasets,
   parseSsvTransactionResult,
   isPledgeConsented,
   type ErpResponseFormat,
@@ -492,6 +493,95 @@ function extractErpBatchError(rawPayload: unknown): ErpBatchErrorDetail | null {
 }
 
 /**
+ * 포털 학기 코드/한글명을 표준 학기 코드("10" | "20" | "30" | "40")로 정규화합니다.
+ */
+export function normalizeDormitoryTermCode(
+  rawTerm?: string,
+  rawFields?: Record<string, string>,
+): string {
+  const fromField = (rawFields?.["tmGbn"] || "").trim();
+  if (fromField === "10" || fromField === "20" || fromField === "30" || fromField === "40") {
+    return fromField;
+  }
+
+  const normalized = (rawTerm || "").trim();
+  if (normalized === "10" || normalized === "20" || normalized === "30" || normalized === "40") {
+    return normalized;
+  }
+  switch (normalized) {
+    case "1학기":
+    case "1":
+      return "10";
+    case "2학기":
+    case "2":
+      return "20";
+    case "여름학기":
+    case "여름":
+      return "30";
+    case "겨울학기":
+    case "겨울":
+      return "40";
+    default:
+      return "";
+  }
+}
+
+function extractValidDormitoryYear(raw?: string): string {
+  const trimmed = (raw || "").trim();
+  return /^20\d{2}$/.test(trimmed) ? trimmed : "";
+}
+
+/**
+ * findBasiYyTmComboList.do 응답(DS_YY_TMGBN)에서 유효한 기준 연도·학기를 추출합니다.
+ * yy="9999" 등 전체 조회 센티넬 값은 빈 문자열로 반환합니다.
+ */
+export function extractBaseYearTermFromSsv(rawSsv: string): { yy: string; tmGbn: string } {
+  if (!rawSsv || typeof rawSsv !== "string") {
+    return { yy: "", tmGbn: "" };
+  }
+  try {
+    const datasets = parseNexacroDatasets(rawSsv);
+    const row = datasets["DS_YY_TMGBN"]?.[0];
+    if (!row) return { yy: "", tmGbn: "" };
+    return {
+      yy: extractValidDormitoryYear(row["yy"]),
+      tmGbn: normalizeDormitoryTermCode(row["tmGbnNm"] || row["tmGbn"], row),
+    };
+  } catch {
+    return { yy: "", tmGbn: "" };
+  }
+}
+
+function mergePortalTimings(
+  first?: PortalTimingSummary,
+  second?: PortalTimingSummary,
+): PortalTimingSummary | undefined {
+  if (!first) return second;
+  if (!second) return first;
+
+  const sumOptional = (a?: number, b?: number): number | undefined => {
+    if (a === undefined && b === undefined) return undefined;
+    return (a ?? 0) + (b ?? 0);
+  };
+
+  const firstSlowMs = first.slowestRequestMs;
+  const secondSlowMs = second.slowestRequestMs;
+  const useSecondSlowest =
+    secondSlowMs !== undefined && (firstSlowMs === undefined || secondSlowMs > firstSlowMs);
+
+  return {
+    loginSsoMs: sumOptional(first.loginSsoMs, second.loginSsoMs),
+    erpTotalMs: sumOptional(first.erpTotalMs, second.erpTotalMs),
+    erpRequestCount: sumOptional(first.erpRequestCount, second.erpRequestCount),
+    slowestRequestKey: useSecondSlowest ? second.slowestRequestKey : first.slowestRequestKey,
+    slowestRequestMs: useSecondSlowest ? secondSlowMs : firstSlowMs,
+    ...(second.stoppedEarly || first.stoppedEarly
+      ? { stoppedEarly: second.stoppedEarly || first.stoppedEarly }
+      : {}),
+  };
+}
+
+/**
  * 현재 월 기준 생활원 기본 학기 코드(tmGbn) 계산.
  * 종강/입사 시즌 대칭 기준: 2~5월(1학기 "10"), 6~7월(여름 "30"), 8~11월(2학기 "20"), 12~1월(겨울 "40").
  */
@@ -523,10 +613,9 @@ export function resolveDefaultDormitoryYearTerm(
  * 모바일 앱 백그라운드 브릿지를 통해 포털 ERP에서 생활원 사생정보조회(학생) 및 파싱
  * (부속행정 > 생활원 > 사생관리 > 사생정보조회)
  *
- * 타임아웃 방지 최적화:
- * - 35초 네이티브 제한을 초과하지 않도록 핵심 탭(메인, 학적, 주소, 상벌점, 입퇴사, 신청, 등록금)만 기본 고속 조회(Fast-Path)
- * - 각 요청마다 Dataset:DS_COND를 명시하여 서버 풀스캔(Slow Query) 방지
- * - 무거운 서약서/공공요금은 includeHeavyTabs=true 또는 개별 조회 함수(fetchDormitoryTabSpecificFromApp)로 분리
+ * 포털 원본(dmsm0120.xfdl.js)과 동일하게 순차 2단계로 호출합니다.
+ * - 1차: mainInfo(findDmty209List.do, 기본 yy="9999", tmGbn="") + academicInfo
+ * - 2차: 1차 응답에서 확정된 실제 yy/tmGbn으로 tab01~tab05 (옵션 tab07) 조회
  */
 export async function fetchDormitoryStudentInfoFromApp(params?: {
   yy?: string;
@@ -534,10 +623,9 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
   stuno?: string;
   includeHeavyTabs?: boolean;
 }): Promise<AgentActionResult<DormitoryStudentInfo>> {
-  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
   const hasExplicitTerm = Boolean(params?.yy || params?.tmGbn);
-  const currentYy = params?.yy || defaultYearTerm.yy;
-  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
+  const explicitYy = params?.yy ? params.yy.trim() : "";
+  const explicitTmGbn = params?.tmGbn ? params.tmGbn.trim() : "";
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
@@ -551,13 +639,12 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
   const RS = String.fromCharCode(30);
   const US = String.fromCharCode(31);
   // ERP 원본 dmsm0120.xfdl.js(findBasiYyTmComboList.do 결과)와 동일하게 기본 조회는 yy=9999, tmGbn=""로 최신 사생 행을 가져온다.
-  const mainCondBody = hasExplicitTerm
-    ? `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${currentYy}${US}${currentTmGbn}${RS}`
-    : `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}9999${US}${RS}`;
-  const dormCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${currentYy}${US}${currentTmGbn}${RS}`;
+  const mainYyParam = hasExplicitTerm ? explicitYy : "9999";
+  const mainTmGbnParam = hasExplicitTerm ? explicitTmGbn : "";
+  const mainCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${mainYyParam}${US}${mainTmGbnParam}${RS}`;
   const academicCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}korNm${US}gbn${US}colgGrscCd${US}colgCd${US}earnMintStom${RS}U${US}${targetStuno}${US}\x03${US}\x03${US}\x03${US}\x03${US}1${RS}`;
 
-  const coreBatchRequests = [
+  const stage1BatchRequests = [
     {
       key: "mainInfo",
       url: "/aff/dmty/Dmsm0120Ctr/findDmty209List.do",
@@ -572,6 +659,128 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
       pgmId: "P001878",
       body: academicCondBody,
     },
+  ];
+
+  const stage1Instruction = {
+    actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
+    authDomain: "PORTAL",
+    request: {
+      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsm0120Ctr/findDmty209List.do?menuId=M001035&pgmId=P000886",
+      method: "POST",
+      datasetName: "DS_COND",
+      params: {
+        menuId: "M001035",
+        pgmId: "P000886",
+        yy: mainYyParam,
+        tmGbn: mainTmGbnParam,
+        ...(targetStuno ? { stuno: targetStuno, persNo: targetStuno } : {}),
+      },
+      data: {
+        yy: mainYyParam,
+        tmGbn: mainTmGbnParam,
+        ...(targetStuno ? { stuno: targetStuno, persNo: targetStuno } : {}),
+      },
+      batchRequests: stage1BatchRequests,
+    },
+  };
+
+  const baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: mainYyParam,
+    requestedTerm: mainTmGbnParam,
+    menuId: "M001035",
+    pgmId: "P000886",
+  };
+
+  const stage1Res = await sendBridgeAction<any>("executeAgentAction", { instruction: stage1Instruction }, 50000);
+  const stage1Timings = summarizePortalTimings(stage1Res.data);
+  if (!stage1Res.success) {
+    return {
+      success: false,
+      errorCode: stage1Res.errorCode,
+      errorMessage: stage1Res.errorMessage,
+      retryAfterSec: stage1Res.retryAfterSec,
+      timings: stage1Timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof stage1Res.data,
+      },
+    };
+  }
+
+  let stage1Parsed: DormitoryStudentInfo;
+  try {
+    stage1Parsed = parseDormitoryStudentInfo(stage1Res.data);
+    if (!hasValidDormitorySyncData(stage1Parsed)) {
+      const erpError = extractErpBatchError(stage1Res.data);
+      return {
+        success: false,
+        errorCode: "EMPTY_ERP_RESPONSE",
+        errorMessage:
+          erpError?.message ||
+          "포털 ERP에서 사생 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.",
+        timings: stage1Timings,
+        diagnostics: {
+          ...baseDiagnostics,
+          payloadType: typeof stage1Res.data,
+          responseFormat: erpError?.responseFormat,
+          erpErrorCode: erpError?.erpErrorCode,
+          responsePreview: erpError?.responsePreview,
+        },
+      };
+    }
+  } catch (err: any) {
+    return {
+      success: false,
+      errorCode: "PARSE_ERROR",
+      errorMessage: err?.message || "생활원 사생정보 데이터 파싱 실패",
+      timings: stage1Timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof stage1Res.data,
+      },
+    };
+  }
+
+  const parsedYy = extractValidDormitoryYear(stage1Parsed.profile?.year || stage1Parsed.appliedYear);
+  const parsedTmGbn = normalizeDormitoryTermCode(
+    stage1Parsed.profile?.term || stage1Parsed.appliedSemester,
+    stage1Parsed.profile?.rawFields,
+  );
+  const hasResidentRows = Boolean(stage1Parsed.rawDatasets?.["DS_DMTY209"]?.length);
+  const hasResidentIndicators = Boolean(
+    stage1Parsed.profile?.dormitoryType ||
+      stage1Parsed.profile?.studentDormNo ||
+      stage1Parsed.profile?.dormitoryBuilding ||
+      stage1Parsed.dormitoryType ||
+      stage1Parsed.studentDormNo ||
+      stage1Parsed.dormitoryBuilding,
+  );
+
+  // 비사생(DS_DMTY209 행 및 사생 지표 없음)은 2차 보조 탭 조회를 생략한다.
+  if (!hasResidentRows && !parsedYy && !parsedTmGbn && !hasExplicitTerm && !hasResidentIndicators) {
+    return {
+      success: true,
+      data: stage1Parsed,
+      timings: stage1Timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof stage1Res.data,
+      },
+    };
+  }
+
+  // 사생 행은 있으나 yy/tmGbn 컬럼이 비어 있는 예외 응답에 한해 기본 학기 폴백을 사용한다.
+  const defaultYearTerm = !explicitYy || !explicitTmGbn ? resolveDefaultDormitoryYearTerm() : null;
+  const resolvedYy = explicitYy || parsedYy || defaultYearTerm?.yy || "";
+  const resolvedTmGbn = explicitTmGbn || parsedTmGbn || defaultYearTerm?.tmGbn || "";
+  const tabDiagnostics: PortalDiagnosticMeta = {
+    ...baseDiagnostics,
+    requestedYear: resolvedYy,
+    requestedTerm: resolvedTmGbn,
+  };
+
+  const dormCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${resolvedYy}${US}${resolvedTmGbn}${RS}`;
+  const stage2BatchRequests = [
     {
       key: "tab01Addr",
       url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab01.do",
@@ -627,91 +836,74 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
       : []),
   ];
 
-  const instruction = {
+  const stage2Instruction = {
     actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
     authDomain: "PORTAL",
     request: {
-      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsm0120Ctr/findDmty209List.do?menuId=M001035&pgmId=P000886",
+      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsm0010Ctr/findDmty209ListTab01.do?menuId=M001035&pgmId=P000886",
       method: "POST",
       datasetName: "DS_COND",
       params: {
         menuId: "M001035",
         pgmId: "P000886",
-        yy: currentYy,
-        tmGbn: currentTmGbn,
+        yy: resolvedYy,
+        tmGbn: resolvedTmGbn,
         ...(targetStuno ? { stuno: targetStuno, persNo: targetStuno } : {}),
       },
       data: {
-        yy: currentYy,
-        tmGbn: currentTmGbn,
+        yy: resolvedYy,
+        tmGbn: resolvedTmGbn,
         ...(targetStuno ? { stuno: targetStuno, persNo: targetStuno } : {}),
       },
-      batchRequests: coreBatchRequests,
+      batchRequests: stage2BatchRequests,
     },
   };
 
-  const baseDiagnostics: PortalDiagnosticMeta = {
-    requestedYear: hasExplicitTerm ? currentYy : "9999",
-    requestedTerm: hasExplicitTerm ? currentTmGbn : "",
-    menuId: "M001035",
-    pgmId: "P000886",
-  };
+  const stage2Res = await sendBridgeAction<any>("executeAgentAction", { instruction: stage2Instruction }, 50000);
+  const stage2Timings = summarizePortalTimings(stage2Res.data);
+  const combinedTimings = mergePortalTimings(stage1Timings, stage2Timings);
 
-  const res = await sendBridgeAction<any>("executeAgentAction", { instruction }, 50000);
-  const timings = summarizePortalTimings(res.data);
-  if (!res.success) {
+  if (!stage2Res.success) {
+    // 2차 보조 탭 조회가 실패해도 1차에서 확보한 프로필·사생증 데이터는 보존한다.
     return {
-      success: false,
-      errorCode: res.errorCode,
-      errorMessage: res.errorMessage,
-      retryAfterSec: res.retryAfterSec,
-      timings,
+      success: true,
+      data: stage1Parsed,
+      timings: combinedTimings,
       diagnostics: {
-        ...baseDiagnostics,
-        payloadType: typeof res.data,
+        ...tabDiagnostics,
+        payloadType: typeof stage2Res.data,
+        ...(stage2Res.errorCode ? { responsePreview: `tab_fetch_failed:${stage2Res.errorCode}` } : {}),
       },
     };
   }
 
   try {
-    const rawPayload = res.data;
-    const parsed = parseDormitoryStudentInfo(rawPayload);
-    if (!hasValidDormitorySyncData(parsed)) {
-      const erpError = extractErpBatchError(rawPayload);
-      return {
-        success: false,
-        errorCode: "EMPTY_ERP_RESPONSE",
-        errorMessage:
-          erpError?.message ||
-          "포털 ERP에서 사생 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.",
-        timings,
-        diagnostics: {
-          ...baseDiagnostics,
-          payloadType: typeof rawPayload,
-          responseFormat: erpError?.responseFormat,
-          erpErrorCode: erpError?.erpErrorCode,
-          responsePreview: erpError?.responsePreview,
-        },
-      };
-    }
+    const stage1Obj = unwrapBridgePayloadObject(stage1Res.data) || {};
+    const stage2Obj = unwrapBridgePayloadObject(stage2Res.data) || {};
+    const mergedPayload = {
+      ...stage1Obj,
+      ...stage2Obj,
+    };
+    const mergedParsed = parseDormitoryStudentInfo(
+      Object.keys(mergedPayload).length > 0 ? mergedPayload : stage1Res.data,
+    );
     return {
       success: true,
-      data: parsed,
-      timings,
+      data: hasValidDormitorySyncData(mergedParsed) ? mergedParsed : stage1Parsed,
+      timings: combinedTimings,
       diagnostics: {
-        ...baseDiagnostics,
-        payloadType: typeof rawPayload,
+        ...tabDiagnostics,
+        payloadType: typeof stage2Res.data,
       },
     };
-  } catch (err: any) {
+  } catch {
     return {
-      success: false,
-      errorCode: "PARSE_ERROR",
-      errorMessage: err?.message || "생활원 사생정보 데이터 파싱 실패",
-      timings,
+      success: true,
+      data: stage1Parsed,
+      timings: combinedTimings,
       diagnostics: {
-        ...baseDiagnostics,
-        payloadType: typeof res.data,
+        ...tabDiagnostics,
+        payloadType: typeof stage2Res.data,
       },
     };
   }
@@ -1022,6 +1214,10 @@ export async function submitDormitoryPledgeFromApp(params?: {
 /**
  * 모바일 앱·크롬 확장 브릿지를 통해 포털 ERP 합격조회(dmsl0030) 결과를 조회합니다.
  * 읽기 전용 API만 호출하며 민감정보는 파서 단계에서 제외합니다.
+ *
+ * 포털 원본(dmsl0030.xfdl.js)과 동일하게 연도·학기가 명시되지 않으면 순차 2단계로 호출합니다.
+ * - 1차: basiYyTm(findBasiYyTmComboList.do) + commonCodes
+ * - 2차: 1차에서 받은 기준 학기(유효하지 않으면 월별 폴백)로 termAuth + passResult 조회
  */
 export async function fetchDormitoryPassResultFromApp(params?: {
   yy?: string;
@@ -1029,9 +1225,6 @@ export async function fetchDormitoryPassResultFromApp(params?: {
   stuno?: string;
   userNm?: string;
 }): Promise<AgentActionResult<DormitoryPassResult>> {
-  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
-  const currentYy = params?.yy || defaultYearTerm.yy;
-  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
@@ -1043,14 +1236,13 @@ export async function fetchDormitoryPassResultFromApp(params?: {
   }
 
   const targetUserNm = (params?.userNm || "").trim();
-
   const RS = String.fromCharCode(30);
   const US = String.fromCharCode(31);
   const NULL_CHAR = String.fromCharCode(3);
 
-  const passCondBody =
+  const buildPassCondBody = (yy: string, tmGbn: string) =>
     `Dataset:DS_COND${RS}_RowType_${US}persNo:STRING(256)${US}userNm:STRING(256)${US}yy:STRING(256)${US}tmGbn:STRING(256)${US}dormGbn:STRING(256)${RS}` +
-    `N${US}${targetStuno}${US}${targetUserNm || NULL_CHAR}${US}${currentYy}${US}${currentTmGbn}${US}01${RS}${RS}`;
+    `N${US}${targetStuno}${US}${targetUserNm || NULL_CHAR}${US}${yy}${US}${tmGbn}${US}01${RS}${RS}`;
 
   const commonCodeBody =
     `rpstCd=BE018|BE016|BE002|UF013|BE004${RS}` +
@@ -1058,23 +1250,134 @@ export async function fetchDormitoryPassResultFromApp(params?: {
     `textMode=N|N|N|N|N${RS}` +
     `dataSet=DS_APLY_DORM_ROOM_TYPE_GBN|DS_DORM_HY_SEQ_GBN|DS_DORM_GBN|DS_DORM_PAY_GBN|DS_APLY_DORM_MVIN_TERM_GBN${RS}`;
 
-  const instruction = {
+  const hasExplicitTerm = Boolean(params?.yy && params?.tmGbn);
+
+  if (hasExplicitTerm) {
+    const currentYy = (params?.yy || "").trim();
+    const currentTmGbn = (params?.tmGbn || "").trim();
+    const instruction = {
+      actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
+      authDomain: "PORTAL",
+      request: {
+        url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsl0030Ctr/findDmty101List.do?menuId=M001035&pgmId=P000886",
+        method: "POST",
+        datasetName: "DS_COND",
+        params: {
+          menuId: "M001035",
+          pgmId: "P000886",
+          yy: currentYy,
+          tmGbn: currentTmGbn,
+          persNo: targetStuno,
+        },
+        data: {
+          yy: currentYy,
+          tmGbn: currentTmGbn,
+          persNo: targetStuno,
+        },
+        batchRequests: [
+          {
+            key: "basiYyTm",
+            url: "/uni/cmmn/UnivCtr/findBasiYyTmComboList.do",
+            menuId: "M001035",
+            pgmId: "P000886",
+            body: `deptClsfCd=0000587${RS}`,
+          },
+          {
+            key: "termAuth",
+            url: "/uni/cmmn/UnivCtr/findCourTermAuthOne.do",
+            menuId: "M001035",
+            pgmId: "P000886",
+            body: `deptClsfCd=0000587${RS}yy=${currentYy}${RS}tmGbn=${currentTmGbn}${RS}`,
+          },
+          {
+            key: "passResult",
+            url: "/aff/dmty/Dmsl0030Ctr/findDmty101List.do",
+            menuId: "M001035",
+            pgmId: "P000886",
+            body: buildPassCondBody(currentYy, currentTmGbn),
+          },
+          {
+            key: "commonCodes",
+            url: "/com/CodeCtr/findCodeComboList.do",
+            menuId: "M001035",
+            pgmId: "P000886",
+            body: commonCodeBody,
+          },
+        ],
+      },
+    };
+
+    const baseDiagnostics: PortalDiagnosticMeta = {
+      requestedYear: currentYy,
+      requestedTerm: currentTmGbn,
+      menuId: "M001035",
+      pgmId: "P000886",
+    };
+
+    const res = await sendBridgeAction<unknown>("executeAgentAction", { instruction }, 45000);
+    const timings = summarizePortalTimings(res.data);
+    if (!res.success) {
+      return {
+        success: false,
+        errorCode: res.errorCode,
+        errorMessage: res.errorMessage,
+        retryAfterSec: res.retryAfterSec,
+        timings,
+        diagnostics: {
+          ...baseDiagnostics,
+          payloadType: typeof res.data,
+        },
+      };
+    }
+
+    try {
+      const parsed = parseDormitoryPassBatchPayload(res.data, {
+        fallbackYear: currentYy,
+        fallbackTerm: currentTmGbn,
+      });
+      return {
+        success: true,
+        data: parsed,
+        timings,
+        diagnostics: {
+          ...baseDiagnostics,
+          payloadType: typeof res.data,
+        },
+      };
+    } catch (err: unknown) {
+      const erpError = extractErpBatchError(res.data);
+      return {
+        success: false,
+        errorCode: "PARSE_ERROR",
+        errorMessage:
+          erpError?.message ||
+          (err instanceof Error ? err.message : "합격조회 데이터를 불러오지 못했어요."),
+        timings,
+        diagnostics: {
+          ...baseDiagnostics,
+          payloadType: typeof res.data,
+          responseFormat: erpError?.responseFormat,
+          erpErrorCode: erpError?.erpErrorCode,
+          responsePreview: erpError?.responsePreview,
+        },
+      };
+    }
+  }
+
+  // 1차 호출: 포털 기준 학기 및 공통 코드 조회
+  const stage1Instruction = {
     actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
     authDomain: "PORTAL",
     request: {
-      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsl0030Ctr/findDmty101List.do?menuId=M001035&pgmId=P000886",
+      url: "https://erp.inu.ac.kr:8443/uni/cmmn/UnivCtr/findBasiYyTmComboList.do?menuId=M001035&pgmId=P000886",
       method: "POST",
       datasetName: "DS_COND",
       params: {
         menuId: "M001035",
         pgmId: "P000886",
-        yy: currentYy,
-        tmGbn: currentTmGbn,
         persNo: targetStuno,
       },
       data: {
-        yy: currentYy,
-        tmGbn: currentTmGbn,
         persNo: targetStuno,
       },
       batchRequests: [
@@ -1084,20 +1387,6 @@ export async function fetchDormitoryPassResultFromApp(params?: {
           menuId: "M001035",
           pgmId: "P000886",
           body: `deptClsfCd=0000587${RS}`,
-        },
-        {
-          key: "termAuth",
-          url: "/uni/cmmn/UnivCtr/findCourTermAuthOne.do",
-          menuId: "M001035",
-          pgmId: "P000886",
-          body: `deptClsfCd=0000587${RS}yy=${currentYy}${RS}tmGbn=${currentTmGbn}${RS}`,
-        },
-        {
-          key: "passResult",
-          url: "/aff/dmty/Dmsl0030Ctr/findDmty101List.do",
-          menuId: "M001035",
-          pgmId: "P000886",
-          body: passCondBody,
         },
         {
           key: "commonCodes",
@@ -1110,55 +1399,134 @@ export async function fetchDormitoryPassResultFromApp(params?: {
     },
   };
 
-  const baseDiagnostics: PortalDiagnosticMeta = {
-    requestedYear: currentYy,
-    requestedTerm: currentTmGbn,
-    menuId: "M001035",
-    pgmId: "P000886",
-  };
-
-  const res = await sendBridgeAction<unknown>("executeAgentAction", { instruction }, 45000);
-  const timings = summarizePortalTimings(res.data);
-  if (!res.success) {
+  const stage1Res = await sendBridgeAction<unknown>(
+    "executeAgentAction",
+    { instruction: stage1Instruction },
+    45000,
+  );
+  const stage1Timings = summarizePortalTimings(stage1Res.data);
+  if (!stage1Res.success) {
     return {
       success: false,
-      errorCode: res.errorCode,
-      errorMessage: res.errorMessage,
-      retryAfterSec: res.retryAfterSec,
-      timings,
+      errorCode: stage1Res.errorCode,
+      errorMessage: stage1Res.errorMessage,
+      retryAfterSec: stage1Res.retryAfterSec,
+      timings: stage1Timings,
       diagnostics: {
-        ...baseDiagnostics,
-        payloadType: typeof res.data,
+        menuId: "M001035",
+        pgmId: "P000886",
+        payloadType: typeof stage1Res.data,
       },
     };
   }
 
+  const stage1Obj = unwrapBridgePayloadObject(stage1Res.data) || {};
+  const basiYyTmSsv = typeof stage1Obj.basiYyTm === "string" ? stage1Obj.basiYyTm : "";
+  const extracted = extractBaseYearTermFromSsv(basiYyTmSsv);
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
+  const resolvedYy = (params?.yy || "").trim() || extracted.yy || defaultYearTerm.yy;
+  const resolvedTmGbn = (params?.tmGbn || "").trim() || extracted.tmGbn || defaultYearTerm.tmGbn;
+
+  const baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: resolvedYy,
+    requestedTerm: resolvedTmGbn,
+    menuId: "M001035",
+    pgmId: "P000886",
+  };
+
+  // 2차 호출: 확정된 연도·학기로 조회 기간 권한 확인 및 합격조회 결과 조회
+  const stage2Instruction = {
+    actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
+    authDomain: "PORTAL",
+    request: {
+      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsl0030Ctr/findDmty101List.do?menuId=M001035&pgmId=P000886",
+      method: "POST",
+      datasetName: "DS_COND",
+      params: {
+        menuId: "M001035",
+        pgmId: "P000886",
+        yy: resolvedYy,
+        tmGbn: resolvedTmGbn,
+        persNo: targetStuno,
+      },
+      data: {
+        yy: resolvedYy,
+        tmGbn: resolvedTmGbn,
+        persNo: targetStuno,
+      },
+      batchRequests: [
+        {
+          key: "termAuth",
+          url: "/uni/cmmn/UnivCtr/findCourTermAuthOne.do",
+          menuId: "M001035",
+          pgmId: "P000886",
+          body: `deptClsfCd=0000587${RS}yy=${resolvedYy}${RS}tmGbn=${resolvedTmGbn}${RS}`,
+        },
+        {
+          key: "passResult",
+          url: "/aff/dmty/Dmsl0030Ctr/findDmty101List.do",
+          menuId: "M001035",
+          pgmId: "P000886",
+          body: buildPassCondBody(resolvedYy, resolvedTmGbn),
+        },
+      ],
+    },
+  };
+
+  const stage2Res = await sendBridgeAction<unknown>(
+    "executeAgentAction",
+    { instruction: stage2Instruction },
+    45000,
+  );
+  const stage2Timings = summarizePortalTimings(stage2Res.data);
+  const combinedTimings = mergePortalTimings(stage1Timings, stage2Timings);
+
+  if (!stage2Res.success) {
+    return {
+      success: false,
+      errorCode: stage2Res.errorCode,
+      errorMessage: stage2Res.errorMessage,
+      retryAfterSec: stage2Res.retryAfterSec,
+      timings: combinedTimings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof stage2Res.data,
+      },
+    };
+  }
+
+  const stage2Obj = unwrapBridgePayloadObject(stage2Res.data) || {};
+  const mergedPayload = {
+    ...stage1Obj,
+    ...stage2Obj,
+  };
+
   try {
-    const parsed = parseDormitoryPassBatchPayload(res.data, {
-      fallbackYear: currentYy,
-      fallbackTerm: currentTmGbn,
+    const parsed = parseDormitoryPassBatchPayload(mergedPayload, {
+      fallbackYear: resolvedYy,
+      fallbackTerm: resolvedTmGbn,
     });
     return {
       success: true,
       data: parsed,
-      timings,
+      timings: combinedTimings,
       diagnostics: {
         ...baseDiagnostics,
-        payloadType: typeof res.data,
+        payloadType: typeof stage2Res.data,
       },
     };
   } catch (err: unknown) {
-    const erpError = extractErpBatchError(res.data);
+    const erpError = extractErpBatchError(mergedPayload);
     return {
       success: false,
       errorCode: "PARSE_ERROR",
       errorMessage:
         erpError?.message ||
         (err instanceof Error ? err.message : "합격조회 데이터를 불러오지 못했어요."),
-      timings,
+      timings: combinedTimings,
       diagnostics: {
         ...baseDiagnostics,
-        payloadType: typeof res.data,
+        payloadType: typeof stage2Res.data,
         responseFormat: erpError?.responseFormat,
         erpErrorCode: erpError?.erpErrorCode,
         responsePreview: erpError?.responsePreview,
