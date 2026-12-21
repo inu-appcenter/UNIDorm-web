@@ -496,6 +496,11 @@ export const mixpanelTrack = {
     hasDormInfo: boolean;
     /** 학적 보강 조회(두 번째 포털 로그인)를 했는지 */
     usedAcademicFetch?: boolean;
+    year?: string;
+    term?: string;
+    dormitoryType?: string;
+    hasPledge?: boolean;
+    pledgeConsented?: boolean;
     timings?: PortalTimingSummary;
   }) => {
     trackEvent("모바일 사생증 동기화 성공", {
@@ -505,6 +510,11 @@ export const mixpanelTrack = {
       ...(params.usedAcademicFetch !== undefined && {
         used_academic_fetch: params.usedAcademicFetch,
       }),
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.dormitoryType ? { dormitory_type: params.dormitoryType } : {}),
+      ...(params.hasPledge !== undefined && { has_pledge: params.hasPledge }),
+      ...(params.pledgeConsented !== undefined && { pledge_consented: params.pledgeConsented }),
       ...portalTimingProps(params.timings),
     });
   },
@@ -520,12 +530,26 @@ export const mixpanelTrack = {
     errorCode?: string;
     errorMessage?: string;
     durationMs?: number;
+    year?: string;
+    term?: string;
+    responseFormat?: string;
+    erpErrorCode?: number | null;
+    responsePreview?: string;
+    timings?: PortalTimingSummary;
   }) => {
     trackEvent("모바일 사생증 동기화 실패", {
       stage: params.stage,
       error_code: params.errorCode || "UNKNOWN",
       error_message: params.errorMessage || "알 수 없는 오류",
       ...(params.durationMs !== undefined && { duration_ms: params.durationMs }),
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.responseFormat ? { response_format: params.responseFormat } : {}),
+      ...(params.erpErrorCode !== undefined && params.erpErrorCode !== null && {
+        erp_error_code: params.erpErrorCode,
+      }),
+      ...(params.responsePreview ? { response_preview: params.responsePreview.slice(0, 120) } : {}),
+      ...portalTimingProps(params.timings),
     });
   },
 
@@ -603,6 +627,12 @@ export const mixpanelTrack = {
     errorCode: string;
     errorMessage: string;
     durationMs: number;
+    year?: string;
+    term?: string;
+    responseFormat?: string;
+    erpErrorCode?: number | null;
+    responsePreview?: string;
+    timings?: PortalTimingSummary;
   }) => {
     trackEvent("기숙사 합격조회 실패", {
       stage: params.stage,
@@ -610,6 +640,14 @@ export const mixpanelTrack = {
       error_code: params.errorCode || "UNKNOWN",
       error_message: (params.errorMessage || "알 수 없는 오류").slice(0, 200),
       duration_ms: params.durationMs,
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.responseFormat ? { response_format: params.responseFormat } : {}),
+      ...(params.erpErrorCode !== undefined && params.erpErrorCode !== null && {
+        erp_error_code: params.erpErrorCode,
+      }),
+      ...(params.responsePreview ? { response_preview: params.responsePreview.slice(0, 120) } : {}),
+      ...portalTimingProps(params.timings),
     });
   },
 
@@ -672,6 +710,12 @@ export const mixpanelTrack = {
     errorCode: string;
     errorMessage: string;
     durationMs: number;
+    year?: string;
+    term?: string;
+    responseFormat?: string;
+    erpErrorCode?: number | null;
+    responsePreview?: string;
+    timings?: PortalTimingSummary;
   }) => {
     trackEvent("사생정보 조회 실패", {
       stage: params.stage,
@@ -679,6 +723,14 @@ export const mixpanelTrack = {
       error_code: params.errorCode || "UNKNOWN",
       error_message: (params.errorMessage || "알 수 없는 오류").slice(0, 200),
       duration_ms: params.durationMs,
+      ...(params.year ? { year: params.year } : {}),
+      ...(params.term ? { term: params.term } : {}),
+      ...(params.responseFormat ? { response_format: params.responseFormat } : {}),
+      ...(params.erpErrorCode !== undefined && params.erpErrorCode !== null && {
+        erp_error_code: params.erpErrorCode,
+      }),
+      ...(params.responsePreview ? { response_preview: params.responsePreview.slice(0, 120) } : {}),
+      ...portalTimingProps(params.timings),
     });
   },
 

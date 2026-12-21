@@ -625,4 +625,95 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
       has_verify_pledge: true,
     });
   });
+
+  it("사생증·사생정보·합격조회 동기화 이벤트에 진단 속성(학기·응답포맷·오류코드)이 PII 없이 전송되어야 한다", () => {
+    mixpanelTrack.dormitoryCardSyncSuccess({
+      durationMs: 1100,
+      hasPhoto: true,
+      hasDormInfo: true,
+      year: "2026",
+      term: "40",
+      dormitoryType: "03",
+      hasPledge: true,
+      pledgeConsented: false,
+    });
+    mixpanelTrack.dormitoryCardSyncFailed({
+      stage: "DORM_FETCH",
+      errorCode: "EMPTY_ERP_RESPONSE",
+      errorMessage: "응답 없음",
+      durationMs: 900,
+      year: "9999",
+      term: "",
+      responseFormat: "xml",
+      erpErrorCode: -3,
+      responsePreview: '<Parameter id="ErrorCode">-3</Parameter>',
+    });
+    mixpanelTrack.dormitoryInfoSyncFailed({
+      stage: "DORM_FETCH",
+      issueKind: "error",
+      errorCode: "EMPTY_ERP_RESPONSE",
+      errorMessage: "응답 없음",
+      durationMs: 850,
+      year: "9999",
+      responseFormat: "ssv",
+      erpErrorCode: -1,
+      responsePreview: "SSV:utf-8 ErrorCode:int=-1",
+    });
+    mixpanelTrack.dormitoryPassSyncFailed({
+      stage: "PARSE",
+      issueKind: "error",
+      errorCode: "PARSE_ERROR",
+      errorMessage: "파싱 오류",
+      durationMs: 700,
+      year: "2026",
+      term: "40",
+      responseFormat: "xml",
+      erpErrorCode: -3,
+      responsePreview: '<Parameter id="ErrorCode">-3</Parameter>',
+    });
+
+    expect(mixpanel.track).toHaveBeenCalledWith("모바일 사생증 동기화 성공", {
+      duration_ms: 1100,
+      has_photo: true,
+      has_dorm_info: true,
+      year: "2026",
+      term: "40",
+      dormitory_type: "03",
+      has_pledge: true,
+      pledge_consented: false,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("모바일 사생증 동기화 실패", {
+      stage: "DORM_FETCH",
+      error_code: "EMPTY_ERP_RESPONSE",
+      error_message: "응답 없음",
+      duration_ms: 900,
+      year: "9999",
+      response_format: "xml",
+      erp_error_code: -3,
+      response_preview: '<Parameter id="ErrorCode">-3</Parameter>',
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("사생정보 조회 실패", {
+      stage: "DORM_FETCH",
+      issue_kind: "error",
+      error_code: "EMPTY_ERP_RESPONSE",
+      error_message: "응답 없음",
+      duration_ms: 850,
+      year: "9999",
+      response_format: "ssv",
+      erp_error_code: -1,
+      response_preview: "SSV:utf-8 ErrorCode:int=-1",
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("기숙사 합격조회 실패", {
+      stage: "PARSE",
+      issue_kind: "error",
+      error_code: "PARSE_ERROR",
+      error_message: "파싱 오류",
+      duration_ms: 700,
+      year: "2026",
+      term: "40",
+      response_format: "xml",
+      erp_error_code: -3,
+      response_preview: '<Parameter id="ErrorCode">-3</Parameter>',
+    });
+  });
 });

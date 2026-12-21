@@ -491,10 +491,6 @@ function extractErpBatchError(rawPayload: unknown): ErpBatchErrorDetail | null {
   return null;
 }
 
-function extractErpBatchErrorMessage(rawPayload: unknown): string | null {
-  return extractErpBatchError(rawPayload)?.message ?? null;
-}
-
 /**
  * 현재 월 기준 생활원 기본 학기 코드(tmGbn) 계산.
  * 합격조회(fetchDormitoryPassResultFromApp)와 동일하게 12~1월은 겨울학기("40")로 통일한다.
@@ -638,13 +634,26 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
     },
   };
 
+  const baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: hasExplicitTerm ? currentYy : "9999",
+    requestedTerm: hasExplicitTerm ? currentTmGbn : "",
+    menuId: "M001035",
+    pgmId: "P000886",
+  };
+
   const res = await sendBridgeAction<any>("executeAgentAction", { instruction }, 50000);
+  const timings = summarizePortalTimings(res.data);
   if (!res.success) {
     return {
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
       retryAfterSec: res.retryAfterSec,
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   }
 
@@ -652,25 +661,42 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
     const rawPayload = res.data;
     const parsed = parseDormitoryStudentInfo(rawPayload);
     if (!hasValidDormitorySyncData(parsed)) {
-      const erpErrorMsg = extractErpBatchErrorMessage(rawPayload);
+      const erpError = extractErpBatchError(rawPayload);
       return {
         success: false,
         errorCode: "EMPTY_ERP_RESPONSE",
         errorMessage:
-          erpErrorMsg ||
+          erpError?.message ||
           "포털 ERP에서 사생 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.",
+        timings,
+        diagnostics: {
+          ...baseDiagnostics,
+          payloadType: typeof rawPayload,
+          responseFormat: erpError?.responseFormat,
+          erpErrorCode: erpError?.erpErrorCode,
+          responsePreview: erpError?.responsePreview,
+        },
       };
     }
     return {
       success: true,
       data: parsed,
-      timings: summarizePortalTimings(rawPayload),
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof rawPayload,
+      },
     };
   } catch (err: any) {
     return {
       success: false,
       errorCode: "PARSE_ERROR",
       errorMessage: err?.message || "생활원 사생정보 데이터 파싱 실패",
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   }
 }
@@ -1068,13 +1094,26 @@ export async function fetchDormitoryPassResultFromApp(params?: {
     },
   };
 
+  const baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: currentYy,
+    requestedTerm: currentTmGbn,
+    menuId: "M001035",
+    pgmId: "P000886",
+  };
+
   const res = await sendBridgeAction<unknown>("executeAgentAction", { instruction }, 45000);
+  const timings = summarizePortalTimings(res.data);
   if (!res.success) {
     return {
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
       retryAfterSec: res.retryAfterSec,
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   }
 
@@ -1086,16 +1125,28 @@ export async function fetchDormitoryPassResultFromApp(params?: {
     return {
       success: true,
       data: parsed,
-      timings: summarizePortalTimings(res.data),
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   } catch (err: unknown) {
-    const erpErrorMsg = extractErpBatchErrorMessage(res.data);
+    const erpError = extractErpBatchError(res.data);
     return {
       success: false,
       errorCode: "PARSE_ERROR",
       errorMessage:
-        erpErrorMsg ||
+        erpError?.message ||
         (err instanceof Error ? err.message : "합격조회 데이터를 불러오지 못했어요."),
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+        responseFormat: erpError?.responseFormat,
+        erpErrorCode: erpError?.erpErrorCode,
+        responsePreview: erpError?.responsePreview,
+      },
     };
   }
 }

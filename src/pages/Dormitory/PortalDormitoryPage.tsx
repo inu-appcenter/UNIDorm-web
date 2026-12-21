@@ -651,6 +651,12 @@ export default function PortalDormitoryPage() {
           errorCode: res.errorCode || "FETCH_FAILED",
           errorMessage: errorMsg,
           durationMs: Date.now() - startTime,
+          year: res.diagnostics?.requestedYear,
+          term: res.diagnostics?.requestedTerm,
+          responseFormat: res.diagnostics?.responseFormat,
+          erpErrorCode: res.diagnostics?.erpErrorCode,
+          responsePreview: res.diagnostics?.responsePreview,
+          timings: res.timings,
         });
         if (!handlePortalIssue(res)) {
           setFeedbackError(errorMsg);
@@ -1764,6 +1770,8 @@ export default function PortalDormitoryPage() {
             {activeTab === "pledge" && (
               <DormitoryPledgePanel
                 pledge={pledge}
+                year={year}
+                term={term}
                 isLoadingPledge={tabLoading === "pledge"}
                 isSubmitting={isSubmittingPledge}
                 submitError={pledgeSubmitError}
