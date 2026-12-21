@@ -493,12 +493,12 @@ function extractErpBatchError(rawPayload: unknown): ErpBatchErrorDetail | null {
 
 /**
  * 현재 월 기준 생활원 기본 학기 코드(tmGbn) 계산.
- * 합격조회(fetchDormitoryPassResultFromApp)와 동일하게 12~1월은 겨울학기("40")로 통일한다.
+ * 종강/입사 시즌 대칭 기준: 2~5월(1학기 "10"), 6~7월(여름 "30"), 8~11월(2학기 "20"), 12~1월(겨울 "40").
  */
 export function resolveDefaultDormitoryTerm(date: Date = new Date()): string {
   const month = date.getMonth() + 1;
-  if (month >= 2 && month <= 6) return "10";
-  if (month === 7) return "30";
+  if (month >= 2 && month <= 5) return "10";
+  if (month === 6 || month === 7) return "30";
   if (month >= 8 && month <= 11) return "20";
   return "40";
 }

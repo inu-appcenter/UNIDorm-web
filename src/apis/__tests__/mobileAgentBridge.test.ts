@@ -778,9 +778,11 @@ describe("mobileAgentBridge transport routing", () => {
     }
   });
 
-  it("resolveDefaultDormitoryTerm returns winter term 40 in December and January", () => {
+  it("resolveDefaultDormitoryTerm returns seasonal terms symmetrically (Jun-Jul=30, Dec-Jan=40)", () => {
     expect(resolveDefaultDormitoryTerm(new Date("2026-01-15T12:00:00Z"))).toBe("40");
     expect(resolveDefaultDormitoryTerm(new Date("2026-03-10T12:00:00Z"))).toBe("10");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-05-15T12:00:00Z"))).toBe("10");
+    expect(resolveDefaultDormitoryTerm(new Date("2026-06-15T12:00:00Z"))).toBe("30");
     expect(resolveDefaultDormitoryTerm(new Date("2026-07-10T12:00:00Z"))).toBe("30");
     expect(resolveDefaultDormitoryTerm(new Date("2026-09-10T12:00:00Z"))).toBe("20");
     expect(resolveDefaultDormitoryTerm(new Date("2026-11-10T12:00:00Z"))).toBe("20");
