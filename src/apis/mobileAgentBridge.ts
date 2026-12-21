@@ -9,6 +9,7 @@ import {
   parseDormitoryStudentInfo,
   parseSsvTransactionResult,
   isPledgeConsented,
+  type ErpResponseFormat,
   TimetableCourseItem,
   FullAcademicReport,
   DormitoryStudentInfo,
@@ -120,6 +121,21 @@ export function toSanitizedAcademicDisplay(data: any) {
   };
 }
 
+export interface PortalDiagnosticMeta {
+  requestedYear?: string;
+  requestedTerm?: string;
+  menuId?: string;
+  pgmId?: string;
+  responseFormat?: ErpResponseFormat;
+  erpErrorCode?: number | null;
+  responsePreview?: string;
+  payloadType?: string;
+  rawConsentStatus?: string;
+  verifyConsentStatus?: string;
+  hasVerifyPledge?: boolean;
+  documentLength?: number;
+}
+
 export interface AgentActionResult<T = any> {
   success: boolean;
   data?: T;
@@ -129,6 +145,8 @@ export interface AgentActionResult<T = any> {
   retryAfterSec?: number;
   /** 앱이 기록한 포털 로그인·ERP 조회 시간 요약(사생 정보 조회 성공 시) */
   timings?: PortalTimingSummary;
+  /** Mixpanel 진단용 비식별 메타 정보 */
+  diagnostics?: PortalDiagnosticMeta;
 }
 
 declare global {
@@ -412,31 +430,69 @@ export function hasValidDormitorySyncData(
   );
 }
 
-function extractErpBatchErrorMessage(rawPayload: unknown): string | null {
-  const candidates: string[] = [];
+interface ErpBatchErrorDetail {
+  message: string;
+  responseFormat?: ErpResponseFormat;
+  erpErrorCode?: number | null;
+  responsePreview?: string;
+}
+
+function unwrapBridgePayloadObject(rawPayload: unknown): Record<string, unknown> | null {
   if (typeof rawPayload === "string") {
-    candidates.push(rawPayload);
-  } else if (rawPayload && typeof rawPayload === "object") {
-    for (const val of Object.values(rawPayload as Record<string, unknown>)) {
+    const trimmed = rawPayload.trim();
+    if (!trimmed.startsWith("{")) return null;
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : null;
+    } catch {
+      return null;
+    }
+  }
+  if (rawPayload && typeof rawPayload === "object" && !Array.isArray(rawPayload)) {
+    return rawPayload as Record<string, unknown>;
+  }
+  return null;
+}
+
+function extractErpBatchError(rawPayload: unknown): ErpBatchErrorDetail | null {
+  const candidates: string[] = [];
+  const objPayload = unwrapBridgePayloadObject(rawPayload);
+  if (objPayload) {
+    for (const val of Object.values(objPayload)) {
       if (typeof val === "string" && val.trim()) {
         candidates.push(val);
       }
     }
+  } else if (typeof rawPayload === "string" && rawPayload.trim()) {
+    candidates.push(rawPayload);
   }
 
   for (const raw of candidates) {
     if (raw.includes("파라미터 변경이 시도")) {
-      return "ERP 세션이 만료되었거나 파라미터 오류가 발생했습니다. 잠시 후 다시 시도해주세요.";
+      return {
+        message: "ERP 세션이 만료되었거나 파라미터 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
+      };
     }
     if (raw.includes("ErrorCode")) {
       const tx = parseSsvTransactionResult(raw);
       if (!tx.ok && tx.errorMessage) {
-        return tx.errorMessage;
+        return {
+          message: tx.errorMessage,
+          responseFormat: tx.responseFormat,
+          erpErrorCode: tx.rawErrorCode,
+          responsePreview: tx.responsePreview,
+        };
       }
     }
   }
 
   return null;
+}
+
+function extractErpBatchErrorMessage(rawPayload: unknown): string | null {
+  return extractErpBatchError(rawPayload)?.message ?? null;
 }
 
 /**
@@ -684,37 +740,73 @@ export async function fetchDormitoryTabSpecificFromApp(
     },
   };
 
+  const baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: currentYy,
+    requestedTerm: currentTmGbn,
+    menuId: targetRequest.menuId,
+    pgmId: targetRequest.pgmId,
+  };
+
   const res = await sendBridgeAction<any>("executeAgentAction", { instruction }, 45000);
+  const timings = summarizePortalTimings(res.data);
   if (!res.success) {
     return {
       success: false,
       errorCode: res.errorCode,
       errorMessage: res.errorMessage,
       retryAfterSec: res.retryAfterSec,
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   }
 
   try {
     const rawPayload = res.data;
-    const erpErrorMsg = extractErpBatchErrorMessage(rawPayload);
-    if (erpErrorMsg) {
+    const erpError = extractErpBatchError(rawPayload);
+    if (erpError) {
       return {
         success: false,
         errorCode: "ERP_ERROR",
-        errorMessage: erpErrorMsg,
+        errorMessage: erpError.message,
+        timings,
+        diagnostics: {
+          ...baseDiagnostics,
+          payloadType: typeof rawPayload,
+          responseFormat: erpError.responseFormat,
+          erpErrorCode: erpError.erpErrorCode,
+          responsePreview: erpError.responsePreview,
+        },
       };
     }
     const parsed = parseDormitoryStudentInfo(rawPayload);
     return {
       success: true,
       data: parsed,
-      timings: summarizePortalTimings(rawPayload),
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof rawPayload,
+        ...(tabType === "pledge"
+          ? {
+              rawConsentStatus: parsed.pledge?.consentStatus ?? "",
+              documentLength: parsed.pledge?.documentContent?.length ?? 0,
+            }
+          : {}),
+      },
     };
   } catch (err: any) {
     return {
       success: false,
       errorCode: "PARSE_ERROR",
       errorMessage: err?.message || "단일 탭 데이터 파싱 실패",
+      timings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType: typeof res.data,
+      },
     };
   }
 }
@@ -722,6 +814,7 @@ export async function fetchDormitoryTabSpecificFromApp(
 /**
  * 포털 ERP 입사서약서 동의(제출) 실행 및 재조회 검증
  * (dmsm0120_tab07.xfdl: saveJoinPledgeData.do -> findJoinPledgeData.do)
+ * 저장 API는 쓰기 권한(permGbn=5)이 있는 menuId=M001069(입사신청, pgmId=P000886)를 사용합니다.
  */
 export async function submitDormitoryPledgeFromApp(params?: {
   yy?: string;
@@ -741,12 +834,22 @@ export async function submitDormitoryPledgeFromApp(params?: {
       : "40";
   const currentTmGbn = params?.tmGbn || defaultTm;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
+  const pledgeSaveMenuId = "M001069";
+  const pledgeSavePgmId = "P000886";
+
+  const baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: currentYy,
+    requestedTerm: currentTmGbn,
+    menuId: pledgeSaveMenuId,
+    pgmId: pledgeSavePgmId,
+  };
 
   if (!targetStuno) {
     return {
       success: false,
       errorCode: "MISSING_STUDENT_ID",
       errorMessage: "학번 정보를 확인하지 못했어요. 사생 정보를 먼저 불러와 주세요.",
+      diagnostics: baseDiagnostics,
     };
   }
 
@@ -758,12 +861,12 @@ export async function submitDormitoryPledgeFromApp(params?: {
     actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
     authDomain: "PORTAL",
     request: {
-      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsm0120Ctr/saveJoinPledgeData.do?menuId=M001035&pgmId=P000886",
+      url: `https://erp.inu.ac.kr:8443/aff/dmty/Dmsm0120Ctr/saveJoinPledgeData.do?menuId=${pledgeSaveMenuId}&pgmId=${pledgeSavePgmId}`,
       method: "POST",
       datasetName: "DS_COND",
       params: {
-        menuId: "M001035",
-        pgmId: "P000886",
+        menuId: pledgeSaveMenuId,
+        pgmId: pledgeSavePgmId,
         yy: currentYy,
         tmGbn: currentTmGbn,
         stuno: targetStuno,
@@ -779,8 +882,8 @@ export async function submitDormitoryPledgeFromApp(params?: {
         {
           key: "savePledge",
           url: "/aff/dmty/Dmsm0120Ctr/saveJoinPledgeData.do",
-          menuId: "M001035",
-          pgmId: "P000886",
+          menuId: pledgeSaveMenuId,
+          pgmId: pledgeSavePgmId,
           body: pledgeCondBody,
         },
       ],
@@ -789,6 +892,7 @@ export async function submitDormitoryPledgeFromApp(params?: {
 
   const saveRes = await sendBridgeAction<any>("executeAgentAction", { instruction }, 45000);
   const saveTimings = summarizePortalTimings(saveRes.data);
+  const payloadType = typeof saveRes.data;
   if (!saveRes.success) {
     return {
       success: false,
@@ -796,20 +900,34 @@ export async function submitDormitoryPledgeFromApp(params?: {
       errorMessage: saveRes.errorMessage || "입사서약서 제출에 실패했어요.",
       retryAfterSec: saveRes.retryAfterSec,
       timings: saveTimings,
+      diagnostics: {
+        ...baseDiagnostics,
+        payloadType,
+      },
     };
   }
 
-  const rawSaveSsv =
-    typeof saveRes.data === "string"
+  const parsedPayloadObj = unwrapBridgePayloadObject(saveRes.data);
+  const rawSaveSsv = parsedPayloadObj
+    ? String(parsedPayloadObj.savePledge ?? parsedPayloadObj.ssv ?? "")
+    : typeof saveRes.data === "string"
       ? saveRes.data
-      : (saveRes.data?.savePledge ?? saveRes.data?.ssv ?? "");
+      : "";
   const txResult = parseSsvTransactionResult(rawSaveSsv);
+  const txDiagnostics: PortalDiagnosticMeta = {
+    ...baseDiagnostics,
+    payloadType,
+    responseFormat: txResult.responseFormat,
+    erpErrorCode: txResult.rawErrorCode,
+    responsePreview: txResult.responsePreview,
+  };
   if (!txResult.ok) {
     return {
       success: false,
       errorCode: "PLEDGE_SAVE_FAILED",
       errorMessage: txResult.errorMessage,
       timings: saveTimings,
+      diagnostics: txDiagnostics,
     };
   }
 
@@ -828,10 +946,28 @@ export async function submitDormitoryPledgeFromApp(params?: {
         "제출 요청은 전달됐지만 포털 반영 여부를 다시 조회하지 못했어요. 잠시 후 서약서를 다시 불러와 확인해 주세요.",
       retryAfterSec: verifyRes.retryAfterSec,
       timings: combinedTimings,
+      diagnostics: {
+        ...txDiagnostics,
+        ...(verifyRes.diagnostics?.responseFormat !== undefined
+          ? { responseFormat: verifyRes.diagnostics.responseFormat }
+          : {}),
+        ...(verifyRes.diagnostics?.erpErrorCode !== undefined
+          ? { erpErrorCode: verifyRes.diagnostics.erpErrorCode }
+          : {}),
+        ...(verifyRes.diagnostics?.responsePreview !== undefined
+          ? { responsePreview: verifyRes.diagnostics.responsePreview }
+          : {}),
+      },
     };
   }
 
   const verifiedPledge = verifyRes.data?.pledge;
+  const verifyDiagnostics: PortalDiagnosticMeta = {
+    ...txDiagnostics,
+    hasVerifyPledge: Boolean(verifiedPledge),
+    verifyConsentStatus: verifiedPledge?.consentStatus ?? "",
+    documentLength: verifiedPledge?.documentContent?.length ?? 0,
+  };
   if (!verifiedPledge || !isPledgeConsented(verifiedPledge.consentStatus)) {
     return {
       success: false,
@@ -839,6 +975,7 @@ export async function submitDormitoryPledgeFromApp(params?: {
       errorMessage:
         "제출 요청은 전달됐지만 포털 반영 여부를 확인하지 못했어요. 잠시 후 서약서를 다시 불러와 확인해 주세요.",
       timings: combinedTimings,
+      diagnostics: verifyDiagnostics,
     };
   }
 
@@ -846,6 +983,7 @@ export async function submitDormitoryPledgeFromApp(params?: {
     success: true,
     data: verifiedPledge,
     timings: combinedTimings,
+    diagnostics: verifyDiagnostics,
   };
 }
 
