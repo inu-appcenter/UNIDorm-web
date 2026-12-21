@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   checkPortalAccountLinked,
+  extractBaseYearTermFromSsv,
+  fetchDormitoryPassResultFromApp,
   fetchDormitoryStudentInfoFromApp,
   fetchDormitoryTabSpecificFromApp,
   isExtensionAgentEnvironment,
   isMobileAppEnvironment,
   isPortalAgentAvailable,
+  normalizeDormitoryTermCode,
   resolveDefaultDormitoryTerm,
   resolveDefaultDormitoryYearTerm,
   submitDormitoryPledgeFromApp,
@@ -339,7 +342,7 @@ describe("mobileAgentBridge transport routing", () => {
   it("omits heavy utility and pledge tabs by default in fetchDormitoryStudentInfoFromApp", async () => {
     const RS = String.fromCharCode(30);
     const US = String.fromCharCode(31);
-    let capturedKeys: string[] = [];
+    const calls: string[][] = [];
 
     (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
       postMessage: vi.fn((raw: string) => {
@@ -347,7 +350,9 @@ describe("mobileAgentBridge transport routing", () => {
           requestId?: string;
           payload?: { instruction?: { request?: { batchRequests?: Array<{ key: string }> } } };
         };
-        capturedKeys = (parsed.payload?.instruction?.request?.batchRequests || []).map((b) => b.key);
+        const keys = (parsed.payload?.instruction?.request?.batchRequests || []).map((b) => b.key);
+        calls.push(keys);
+        const isStage1 = keys.includes("mainInfo");
         const listenersSet = listeners.get("unidormAgentResult") || new Set();
         for (const fn of listenersSet) {
           fn({
@@ -355,15 +360,17 @@ describe("mobileAgentBridge transport routing", () => {
               type: "executeAgentActionResult",
               requestId: parsed.requestId,
               success: true,
-              data: {
-                mainInfo: [
-                  "SSV:utf-8",
-                  "ErrorCode:int=0",
-                  "Dataset:DS_DMTY209",
-                  `_RowType_${US}stuno${US}korNm${US}dormGbn`,
-                  `N${US}202301234${US}김유니${US}02`,
-                ].join(RS),
-              },
+              data: isStage1
+                ? {
+                    mainInfo: [
+                      "SSV:utf-8",
+                      "ErrorCode:int=0",
+                      "Dataset:DS_DMTY209",
+                      `_RowType_${US}yy${US}tmGbn${US}stuno${US}korNm${US}dormGbn`,
+                      `N${US}2026${US}20${US}202301234${US}김유니${US}02`,
+                    ].join(RS),
+                  }
+                : { tab02Reward: "" },
             },
           });
         }
@@ -373,15 +380,17 @@ describe("mobileAgentBridge transport routing", () => {
     const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
 
     expect(res.success).toBe(true);
-    expect(capturedKeys).toHaveLength(7);
-    expect(capturedKeys).not.toContain("tab07Utility");
-    expect(capturedKeys).not.toContain("tab07Pledge");
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toEqual(["mainInfo", "academicInfo"]);
+    expect(calls[1]).toHaveLength(5);
+    expect(calls[1]).not.toContain("tab07Utility");
+    expect(calls[1]).not.toContain("tab07Pledge");
   });
 
   it("includes heavy utility and pledge tabs when includeHeavyTabs is true", async () => {
     const RS = String.fromCharCode(30);
     const US = String.fromCharCode(31);
-    let capturedKeys: string[] = [];
+    const calls: string[][] = [];
 
     (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
       postMessage: vi.fn((raw: string) => {
@@ -389,7 +398,9 @@ describe("mobileAgentBridge transport routing", () => {
           requestId?: string;
           payload?: { instruction?: { request?: { batchRequests?: Array<{ key: string }> } } };
         };
-        capturedKeys = (parsed.payload?.instruction?.request?.batchRequests || []).map((b) => b.key);
+        const keys = (parsed.payload?.instruction?.request?.batchRequests || []).map((b) => b.key);
+        calls.push(keys);
+        const isStage1 = keys.includes("mainInfo");
         const listenersSet = listeners.get("unidormAgentResult") || new Set();
         for (const fn of listenersSet) {
           fn({
@@ -397,15 +408,17 @@ describe("mobileAgentBridge transport routing", () => {
               type: "executeAgentActionResult",
               requestId: parsed.requestId,
               success: true,
-              data: {
-                mainInfo: [
-                  "SSV:utf-8",
-                  "ErrorCode:int=0",
-                  "Dataset:DS_DMTY209",
-                  `_RowType_${US}stuno${US}korNm${US}dormGbn`,
-                  `N${US}202301234${US}김유니${US}02`,
-                ].join(RS),
-              },
+              data: isStage1
+                ? {
+                    mainInfo: [
+                      "SSV:utf-8",
+                      "ErrorCode:int=0",
+                      "Dataset:DS_DMTY209",
+                      `_RowType_${US}yy${US}tmGbn${US}stuno${US}korNm${US}dormGbn`,
+                      `N${US}2026${US}20${US}202301234${US}김유니${US}02`,
+                    ].join(RS),
+                  }
+                : { tab07Utility: "", tab07Pledge: "" },
             },
           });
         }
@@ -418,9 +431,11 @@ describe("mobileAgentBridge transport routing", () => {
     });
 
     expect(res.success).toBe(true);
-    expect(capturedKeys).toHaveLength(9);
-    expect(capturedKeys).toContain("tab07Utility");
-    expect(capturedKeys).toContain("tab07Pledge");
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toEqual(["mainInfo", "academicInfo"]);
+    expect(calls[1]).toHaveLength(7);
+    expect(calls[1]).toContain("tab07Utility");
+    expect(calls[1]).toContain("tab07Pledge");
   });
 
   it("returns EMPTY_ERP_RESPONSE instead of success when all batch responses are empty", async () => {
@@ -548,11 +563,13 @@ describe("mobileAgentBridge transport routing", () => {
     expect(res.retryAfterSec).toBe(42);
   });
 
-  it("attaches the app's ERP timings to a successful dormitory result", async () => {
+  it("attaches and merges the app's ERP timings across sequential dormitory stages", async () => {
     const RS = String.fromCharCode(30);
     const US = String.fromCharCode(31);
+    let callCount = 0;
     (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
       postMessage: vi.fn((raw: string) => {
+        callCount += 1;
         const parsed = JSON.parse(raw) as { requestId?: string };
         const listenersSet = listeners.get("unidormAgentResult") || new Set();
         for (const fn of listenersSet) {
@@ -561,14 +578,24 @@ describe("mobileAgentBridge transport routing", () => {
               type: "executeAgentActionResult",
               requestId: parsed.requestId,
               success: true,
-              data: JSON.stringify({
-                mainInfo: `SSV:utf-8${RS}ErrorCode:int=0${RS}Dataset:DS_DMTY209${RS}_RowType_${US}stuno${US}korNm${RS}N${US}202301234${US}홍길동${RS}`,
-                timings: {
-                  loginSsoMs: 3000,
-                  erpTotalMs: 1500,
-                  requests: [{ key: "mainInfo", ms: 700, status: 200 }],
-                },
-              }),
+              data:
+                callCount === 1
+                  ? JSON.stringify({
+                      mainInfo: `SSV:utf-8${RS}ErrorCode:int=0${RS}Dataset:DS_DMTY209${RS}_RowType_${US}yy${US}tmGbn${US}stuno${US}korNm${RS}N${US}2026${US}20${US}202301234${US}홍길동${RS}`,
+                      timings: {
+                        loginSsoMs: 3000,
+                        erpTotalMs: 700,
+                        requests: [{ key: "mainInfo", ms: 700, status: 200 }],
+                      },
+                    })
+                  : JSON.stringify({
+                      tab02Reward: "",
+                      timings: {
+                        loginSsoMs: 0,
+                        erpTotalMs: 800,
+                        requests: [{ key: "tab02Reward", ms: 800, status: 200 }],
+                      },
+                    }),
             },
           });
         }
@@ -578,10 +605,13 @@ describe("mobileAgentBridge transport routing", () => {
     const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
 
     expect(res.success).toBe(true);
+    expect(callCount).toBe(2);
     expect(res.timings).toMatchObject({
       loginSsoMs: 3000,
       erpTotalMs: 1500,
-      slowestRequestKey: "mainInfo",
+      erpRequestCount: 2,
+      slowestRequestKey: "tab02Reward",
+      slowestRequestMs: 800,
     });
   });
 
@@ -805,10 +835,11 @@ describe("mobileAgentBridge transport routing", () => {
     });
   });
 
-  it("requests latest resident row with yy=9999 and empty tmGbn when term is omitted", async () => {
+  it("requests latest resident row with yy=9999 and empty tmGbn in stage 1, then passes resolved term to stage 2", async () => {
     const RS = String.fromCharCode(30);
     const US = String.fromCharCode(31);
     let capturedMainBody = "";
+    let capturedTabBody = "";
 
     (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
       postMessage: vi.fn((raw: string) => {
@@ -822,10 +853,11 @@ describe("mobileAgentBridge transport routing", () => {
             };
           };
         };
-        const mainReq = parsed.payload?.instruction?.request?.batchRequests?.find(
-          (item) => item.key === "mainInfo",
-        );
-        capturedMainBody = mainReq?.body || "";
+        const batch = parsed.payload?.instruction?.request?.batchRequests || [];
+        const mainReq = batch.find((item) => item.key === "mainInfo");
+        const tabReq = batch.find((item) => item.key === "tab02Reward");
+        if (mainReq) capturedMainBody = mainReq.body || "";
+        if (tabReq) capturedTabBody = tabReq.body || "";
 
         const listenersSet = listeners.get("unidormAgentResult") || new Set();
         for (const fn of listenersSet) {
@@ -834,14 +866,16 @@ describe("mobileAgentBridge transport routing", () => {
               type: "executeAgentActionResult",
               requestId: parsed.requestId,
               success: true,
-              data: {
-                mainInfo: [
-                  "ErrorCode:int=0",
-                  "Dataset:DS_DMTY209",
-                  `_RowType_${US}yy${US}tmGbn${US}persNo${US}nm${US}domstuNo`,
-                  `N${US}2026${US}40${US}202301234${US}홍길동${US}03402222`,
-                ].join(RS),
-              },
+              data: mainReq
+                ? {
+                    mainInfo: [
+                      "ErrorCode:int=0",
+                      "Dataset:DS_DMTY209",
+                      `_RowType_${US}yy${US}tmGbn${US}persNo${US}nm${US}domstuNo`,
+                      `N${US}2026${US}40${US}202301234${US}홍길동${US}03402222`,
+                    ].join(RS),
+                  }
+                : { tab02Reward: "" },
             },
           });
         }
@@ -854,6 +888,456 @@ describe("mobileAgentBridge transport routing", () => {
     expect(capturedMainBody).toBe(
       `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}202301234${US}202301234${US}9999${US}${RS}`,
     );
+    expect(capturedTabBody).toBe(
+      `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}202301234${US}202301234${US}2026${US}40${RS}`,
+    );
     expect(res.data?.profile?.term).toBe("40");
+  });
+
+  it("uses stage 1 resident year/term (2026/20) for stage 2 tabs even in December and merges tab data", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    const tabBodies: string[] = [];
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as {
+          requestId?: string;
+          payload?: {
+            instruction?: {
+              request?: {
+                batchRequests?: Array<{ key: string; body?: string }>;
+              };
+            };
+          };
+        };
+        const batch = parsed.payload?.instruction?.request?.batchRequests || [];
+        const isStage1 = batch.some((b) => b.key === "mainInfo");
+        if (!isStage1) {
+          tabBodies.push(...batch.map((b) => b.body || ""));
+        }
+
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: isStage1
+                ? {
+                    mainInfo: [
+                      "ErrorCode:int=0",
+                      "Dataset:DS_DMTY209",
+                      `_RowType_${US}yy${US}tmGbn${US}persNo${US}nm${US}domstuNo`,
+                      `N${US}2026${US}20${US}202301234${US}홍길동${US}03401111`,
+                    ].join(RS),
+                  }
+                : {
+                    tab02Reward: [
+                      "ErrorCode:int=0",
+                      "Dataset:DS_DMTY209_TAB02",
+                      `_RowType_${US}dormArdGbn${US}ardNm${US}ardScr${US}impsDttm`,
+                      `N${US}01${US}환경미화${US}2${US}2026-10-12`,
+                    ].join(RS),
+                  },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(true);
+    expect(tabBodies).toHaveLength(5);
+    for (const body of tabBodies) {
+      expect(body).toContain(`${US}2026${US}20${RS}`);
+    }
+    expect(res.data?.rewardList).toHaveLength(1);
+    expect(res.data?.rewardList?.[0]?.name).toBe("환경미화");
+    expect(res.diagnostics?.requestedYear).toBe("2026");
+    expect(res.diagnostics?.requestedTerm).toBe("20");
+  });
+
+  it("normalizes Korean term name (tmGbnNm=겨울학기) to code 40 for stage 2 requests", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    let capturedTabBody = "";
+
+    expect(normalizeDormitoryTermCode("겨울학기")).toBe("40");
+    expect(normalizeDormitoryTermCode("1학기")).toBe("10");
+    expect(normalizeDormitoryTermCode("2학기")).toBe("20");
+    expect(normalizeDormitoryTermCode("여름학기")).toBe("30");
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as {
+          requestId?: string;
+          payload?: {
+            instruction?: {
+              request?: {
+                batchRequests?: Array<{ key: string; body?: string }>;
+              };
+            };
+          };
+        };
+        const batch = parsed.payload?.instruction?.request?.batchRequests || [];
+        const isStage1 = batch.some((b) => b.key === "mainInfo");
+        if (!isStage1) {
+          capturedTabBody = batch[0]?.body || "";
+        }
+
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: isStage1
+                ? {
+                    mainInfo: [
+                      "ErrorCode:int=0",
+                      "Dataset:DS_DMTY209",
+                      `_RowType_${US}yy${US}tmGbnNm${US}persNo${US}nm`,
+                      `N${US}2026${US}겨울학기${US}202301234${US}홍길동`,
+                    ].join(RS),
+                  }
+                : { tab01Addr: "" },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(true);
+    expect(capturedTabBody).toContain(`${US}2026${US}40${RS}`);
+  });
+
+  it("skips stage 2 tab fetch for non-resident students with only academicInfo", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    let callCount = 0;
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        callCount += 1;
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: {
+                mainInfo: `SSV:utf-8${RS}ErrorCode:int=0${RS}Dataset:DS_DMTY209${RS}_RowType_${US}stuno${US}korNm${RS}`,
+                academicInfo: [
+                  "SSV:utf-8",
+                  "ErrorCode:int=0",
+                  "Dataset:DS_BASE_SCHREG_INFO",
+                  `_RowType_${US}stuno${US}korNm${US}deptNm`,
+                  `N${US}202309999${US}비사생${US}컴퓨터공학부`,
+                ].join(RS),
+              },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202309999" });
+
+    expect(res.success).toBe(true);
+    expect(callCount).toBe(1);
+    expect(res.data?.studentId).toBe("202309999");
+  });
+
+  it("preserves stage 1 profile data when stage 2 tab fetch fails", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    let callCount = 0;
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        callCount += 1;
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: callCount === 1,
+              errorCode: callCount === 1 ? undefined : "TIMEOUT",
+              errorMessage: callCount === 1 ? undefined : "보조 탭 조회 시간 초과",
+              data:
+                callCount === 1
+                  ? {
+                      mainInfo: [
+                        "ErrorCode:int=0",
+                        "Dataset:DS_DMTY209",
+                        `_RowType_${US}yy${US}tmGbn${US}persNo${US}nm${US}domstuNo`,
+                        `N${US}2026${US}20${US}202301234${US}홍길동${US}03401111`,
+                      ].join(RS),
+                    }
+                  : undefined,
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryStudentInfoFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(true);
+    expect(callCount).toBe(2);
+    expect(res.data?.profile?.name).toBe("홍길동");
+    expect(res.data?.profile?.year).toBe("2026");
+    expect(res.data?.profile?.term).toBe("20");
+    expect(res.diagnostics?.responsePreview).toBe("tab_fetch_failed:TIMEOUT");
+  });
+
+  it("extracts base year/term from DS_YY_TMGBN and ignores sentinel yy=9999", () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    const validSsv = [
+      "SSV:utf-8",
+      "ErrorCode:int=0",
+      "Dataset:DS_YY_TMGBN",
+      `_RowType_${US}yy${US}tmGbn`,
+      `N${US}2027${US}10`,
+    ].join(RS);
+    const sentinelSsv = [
+      "SSV:utf-8",
+      "ErrorCode:int=0",
+      "Dataset:DS_YY_TMGBN",
+      `_RowType_${US}yy${US}tmGbn`,
+      `N${US}9999${US}`,
+    ].join(RS);
+
+    expect(extractBaseYearTermFromSsv(validSsv)).toEqual({ yy: "2027", tmGbn: "10" });
+    expect(extractBaseYearTermFromSsv(sentinelSsv)).toEqual({ yy: "", tmGbn: "" });
+  });
+
+  it("fetchDormitoryPassResultFromApp uses portal base year/term from stage 1 for stage 2", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    const calls: Array<{ keys: string[]; passBody?: string; termAuthBody?: string }> = [];
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as {
+          requestId?: string;
+          payload?: {
+            instruction?: {
+              request?: {
+                batchRequests?: Array<{ key: string; body?: string }>;
+              };
+            };
+          };
+        };
+        const batch = parsed.payload?.instruction?.request?.batchRequests || [];
+        const keys = batch.map((b) => b.key);
+        const passReq = batch.find((b) => b.key === "passResult");
+        const termAuthReq = batch.find((b) => b.key === "termAuth");
+        calls.push({ keys, passBody: passReq?.body, termAuthBody: termAuthReq?.body });
+
+        const isStage1 = keys.includes("basiYyTm");
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: isStage1
+                ? {
+                    basiYyTm: [
+                      "SSV:utf-8",
+                      "ErrorCode:int=0",
+                      "Dataset:DS_YY_TMGBN",
+                      `_RowType_${US}yy${US}tmGbn`,
+                      `N${US}2027${US}10`,
+                    ].join(RS),
+                    commonCodes: "",
+                  }
+                : {
+                    termAuth: `SSV:utf-8${RS}ErrorCode:int=0${RS}yn=1${RS}`,
+                    passResult: [
+                      "SSV:utf-8",
+                      "ErrorCode:int=0",
+                      "Dataset:DS_DMTY101",
+                      `_RowType_${US}yy${US}tmGbn${US}dormPassGbn${US}nm${US}persNo`,
+                      `N${US}2027${US}10${US}01${US}홍길동${US}202301234`,
+                    ].join(RS),
+                  },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryPassResultFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(true);
+    expect(calls).toHaveLength(2);
+    expect(calls[0].keys).toEqual(["basiYyTm", "commonCodes"]);
+    expect(calls[1].keys).toEqual(["termAuth", "passResult"]);
+    expect(calls[1].termAuthBody).toContain(`yy=2027${RS}tmGbn=10`);
+    expect(calls[1].passBody).toContain(`${US}2027${US}10${US}01`);
+    expect(res.data?.baseYear).toBe("2027");
+    expect(res.data?.baseTerm).toBe("10");
+    expect(res.data?.status).toBe("PASSED");
+  });
+
+  it("fetchDormitoryPassResultFromApp falls back to resolveDefaultDormitoryYearTerm when stage 1 returns 9999", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    const expectedFallback = resolveDefaultDormitoryYearTerm();
+    let capturedTermAuthBody = "";
+    let capturedPassBody = "";
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        const parsed = JSON.parse(raw) as {
+          requestId?: string;
+          payload?: {
+            instruction?: {
+              request?: {
+                batchRequests?: Array<{ key: string; body?: string }>;
+              };
+            };
+          };
+        };
+        const batch = parsed.payload?.instruction?.request?.batchRequests || [];
+        const isStage1 = batch.some((b) => b.key === "basiYyTm");
+        if (!isStage1) {
+          capturedTermAuthBody = batch.find((b) => b.key === "termAuth")?.body || "";
+          capturedPassBody = batch.find((b) => b.key === "passResult")?.body || "";
+        }
+
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: isStage1
+                ? {
+                    basiYyTm: [
+                      "SSV:utf-8",
+                      "ErrorCode:int=0",
+                      "Dataset:DS_YY_TMGBN",
+                      `_RowType_${US}yy${US}tmGbn`,
+                      `N${US}9999${US}`,
+                    ].join(RS),
+                    commonCodes: "",
+                  }
+                : {
+                    termAuth: `SSV:utf-8${RS}ErrorCode:int=0${RS}yn=1${RS}`,
+                    passResult: `SSV:utf-8${RS}ErrorCode:int=0${RS}Dataset:DS_DMTY101${RS}_RowType_${US}yy${US}tmGbn${RS}`,
+                  },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryPassResultFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(true);
+    expect(capturedTermAuthBody).toContain(
+      `yy=${expectedFallback.yy}${RS}tmGbn=${expectedFallback.tmGbn}`,
+    );
+    expect(capturedPassBody).toContain(`${US}${expectedFallback.yy}${US}${expectedFallback.tmGbn}${US}01`);
+    expect(res.diagnostics?.requestedYear).toBe(expectedFallback.yy);
+    expect(res.diagnostics?.requestedTerm).toBe(expectedFallback.tmGbn);
+  });
+
+  it("fetchDormitoryPassResultFromApp runs single batch when yy and tmGbn are explicitly provided", async () => {
+    const RS = String.fromCharCode(30);
+    const US = String.fromCharCode(31);
+    let callCount = 0;
+    let capturedKeys: string[] = [];
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        callCount += 1;
+        const parsed = JSON.parse(raw) as {
+          requestId?: string;
+          payload?: {
+            instruction?: {
+              request?: {
+                batchRequests?: Array<{ key: string }>;
+              };
+            };
+          };
+        };
+        capturedKeys = (parsed.payload?.instruction?.request?.batchRequests || []).map((b) => b.key);
+
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: true,
+              data: {
+                basiYyTm: "",
+                termAuth: `SSV:utf-8${RS}ErrorCode:int=0${RS}yn=1${RS}`,
+                passResult: `SSV:utf-8${RS}ErrorCode:int=0${RS}Dataset:DS_DMTY101${RS}_RowType_${US}yy${US}tmGbn${RS}`,
+                commonCodes: "",
+              },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryPassResultFromApp({
+      stuno: "202301234",
+      yy: "2026",
+      tmGbn: "40",
+    });
+
+    expect(res.success).toBe(true);
+    expect(callCount).toBe(1);
+    expect(capturedKeys).toEqual(["basiYyTm", "termAuth", "passResult", "commonCodes"]);
+  });
+
+  it("fetchDormitoryPassResultFromApp stops immediately when stage 1 fails with PORTAL_COOLDOWN", async () => {
+    let callCount = 0;
+
+    (globalThis.window as unknown as MockWindowWithWebView).ReactNativeWebView = {
+      postMessage: vi.fn((raw: string) => {
+        callCount += 1;
+        const parsed = JSON.parse(raw) as { requestId?: string };
+        const listenersSet = listeners.get("unidormAgentResult") || new Set();
+        for (const fn of listenersSet) {
+          fn({
+            detail: {
+              type: "executeAgentActionResult",
+              requestId: parsed.requestId,
+              success: false,
+              errorCode: "PORTAL_COOLDOWN",
+              errorMessage: "잠시 후 다시 시도해 주세요 (30초).",
+              data: { success: false, errorCode: "PORTAL_COOLDOWN", retryAfterSec: 30 },
+            },
+          });
+        }
+      }),
+    };
+
+    const res = await fetchDormitoryPassResultFromApp({ stuno: "202301234" });
+
+    expect(res.success).toBe(false);
+    expect(callCount).toBe(1);
+    expect(res.errorCode).toBe("PORTAL_COOLDOWN");
+    expect(res.retryAfterSec).toBe(30);
   });
 });
