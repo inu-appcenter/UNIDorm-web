@@ -38,7 +38,9 @@ export function resolveCurrentStudentId(): string {
     if ((userStoreState?.userInfo as any)?.studentId) {
       return String((userStoreState.userInfo as any).studentId).trim();
     }
-  } catch {}
+  } catch (err) {
+    console.debug("[mobileAgentBridge] Failed to read studentId from userStore:", err);
+  }
   try {
     const portalSaved = secureStorage.getItemSync<any>("portal_student_info") || localStorage.getItem("portal_student_info");
     if (portalSaved) {
@@ -46,7 +48,9 @@ export function resolveCurrentStudentId(): string {
       const sid = parsed.studentId || parsed.stuno || "";
       if (sid) return String(sid).trim();
     }
-  } catch {}
+  } catch (err) {
+    console.debug("[mobileAgentBridge] Failed to read studentId from portal_student_info:", err);
+  }
   try {
     const dormSaved = secureStorage.getItemSync<any>("portal_dormitory_student_info") || localStorage.getItem("portal_dormitory_student_info");
     if (dormSaved) {
@@ -54,11 +58,15 @@ export function resolveCurrentStudentId(): string {
       const sid = parsed.studentId || parsed.profile?.studentId || "";
       if (sid) return String(sid).trim();
     }
-  } catch {}
+  } catch (err) {
+    console.debug("[mobileAgentBridge] Failed to read studentId from portal_dormitory_student_info:", err);
+  }
   try {
     const portalSid = localStorage.getItem("portal_student_id");
     if (portalSid && portalSid.trim()) return portalSid.trim();
-  } catch {}
+  } catch (err) {
+    console.debug("[mobileAgentBridge] Failed to read portal_student_id from localStorage:", err);
+  }
   return "";
 }
 
@@ -252,7 +260,9 @@ export async function checkPortalAccountLinked(): Promise<{ linked: boolean; stu
   if (res.success && res.data?.studentId) {
     try {
       localStorage.setItem('portal_student_id', res.data.studentId);
-    } catch {}
+    } catch (err) {
+      console.debug("[mobileAgentBridge] Failed to cache portal_student_id:", err);
+    }
   }
   return {
     linked: Boolean(res.success && res.data?.linked),
@@ -2019,7 +2029,9 @@ export async function resolveClientContext(): Promise<Record<string, any>> {
                 };
                 void secureStorage.setItem("portal_student_info", cachedData);
                 localStorage.setItem("portal_info_last_updated", new Date().toISOString());
-              } catch {}
+              } catch (err) {
+                console.debug("[mobileAgentBridge] Failed to cache portal_student_info:", err);
+              }
             }
             context.portal = {
               linked: true,

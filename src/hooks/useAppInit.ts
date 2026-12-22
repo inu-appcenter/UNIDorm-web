@@ -58,7 +58,7 @@ export const useAppInit = () => {
         ) {
           navigate(PATHS.AGREEMENT, { replace: true });
         }
-      } catch (error) {
+      } catch {
         // 회원 정보 로드 실패
         setLoading(false);
       }
@@ -209,7 +209,7 @@ export const useAppInit = () => {
       if (storedToken && isLoggedIn) {
         try {
           await tokenInstance.post("/fcm/token", { fcmToken: storedToken });
-        } catch (error) {
+        } catch {
           // FCM 등록 실패
         }
       }

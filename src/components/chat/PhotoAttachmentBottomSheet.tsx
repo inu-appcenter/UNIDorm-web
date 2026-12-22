@@ -46,7 +46,9 @@ export default function PhotoAttachmentBottomSheet({
         // 이미 설치된 구버전 앱. 사용자 기기의 앱이 모두 새 버전으로 바뀐 뒤 지운다.
         cameraWindow.__intipRequestCameraPermission();
       }
-    } catch {}
+    } catch (err) {
+      console.debug("[PhotoAttachmentBottomSheet] Failed to request native camera permission:", err);
+    }
   };
 
   const triggerCamera = () => {

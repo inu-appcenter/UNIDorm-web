@@ -108,7 +108,7 @@ export default function FeatureFlagManagePage() {
       const updated = { ...item, flag: !item.flag };
       await updateFeatureFlag(updated);
       refetch();
-    } catch (error) {
+    } catch {
       alert("Feature Flag 상태를 변경하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setPendingKey(null);
@@ -146,7 +146,7 @@ export default function FeatureFlagManagePage() {
       alert("새 Feature Flag를 등록했어요.");
       closeCreator();
       refetch();
-    } catch (error) {
+    } catch {
       alert("Feature Flag를 만들지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsCreating(false);

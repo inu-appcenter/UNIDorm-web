@@ -318,7 +318,15 @@ export function parseAcademicBasicInfo(responseBody: string): AcademicBasicInfo 
   }
 
   if (!responseBody || !responseBody.includes("ErrorCode:int=0")) {
-    const preview = responseBody ? responseBody.substring(0, 200).replace(/[\r\n\x1e\x1f]/g, " ") : "EMPTY_RESPONSE";
+    const preview = responseBody
+      ? responseBody
+          .substring(0, 200)
+          .replace(/[\r\n]/g, " ")
+          .split(String.fromCharCode(0x1e))
+          .join(" ")
+          .split(String.fromCharCode(0x1f))
+          .join(" ")
+      : "EMPTY_RESPONSE";
     throw new Error(`인천대 학사 시스템(ERP) 응답 오류 또는 세션 만료 (${preview})`);
   }
 
@@ -570,14 +578,22 @@ export function parseTimetableList(responseBody: string): TimetableCourseItem[] 
   }
 
   if (!ssv || !ssv.includes("ErrorCode:int=0")) {
-    const preview = ssv ? ssv.substring(0, 200).replace(/[\r\n\x1e\x1f]/g, " ") : "EMPTY_RESPONSE";
+    const preview = ssv
+      ? ssv
+          .substring(0, 200)
+          .replace(/[\r\n]/g, " ")
+          .split(String.fromCharCode(0x1e))
+          .join(" ")
+          .split(String.fromCharCode(0x1f))
+          .join(" ")
+      : "EMPTY_RESPONSE";
     throw new Error(`인천대 학사 시스템(ERP) 시간표 응답 오류 또는 세션 만료 (${preview})`);
   }
 
   let rows: Record<string, string>[] = [];
   try {
     rows = parseRows(ssv, "DS_LIST");
-  } catch (err: any) {
+  } catch {
     // Empty timetable or dataset missing
     return [];
   }
@@ -760,7 +776,9 @@ export function parseTlsnTimetableList(responseBody: string): TimetableCourseIte
       const envelope = JSON.parse(responseBody);
       if (envelope.timetableSsv) ssv = envelope.timetableSsv;
       else if (envelope.ssv) ssv = envelope.ssv;
-    } catch {}
+    } catch (err) {
+      console.debug("[ssvParser] Timetable response is not a JSON envelope:", err);
+    }
   }
 
   if (!ssv || !ssv.includes("ErrorCode:int=0")) {
@@ -771,7 +789,7 @@ export function parseTlsnTimetableList(responseBody: string): TimetableCourseIte
   try {
     // 개인학적조회 수강탭 데이터셋은 DS_COUR760V2
     rows = parseRows(ssv, "DS_COUR760V2");
-  } catch (err: any) {
+  } catch {
     // Fallback: 기존 DS_LIST
     try {
       rows = parseRows(ssv, "DS_LIST");
@@ -867,7 +885,7 @@ export function parseFullAcademicReport(payload: any): FullAcademicReport {
         const tm = r["tmGbn"] || "";
         const cptn = (r["cptnGbn"] || "").trim();
         const grade = (r["mrksGrdGbn"] || "").trim();
-        const score = (r["mrks"] || "").trim().replace(/\x03/g, "");
+        const score = (r["mrks"] || "").trim().split(String.fromCharCode(0x03)).join("");
         return {
           year: yy,
           semester: tm,
@@ -890,7 +908,7 @@ export function parseFullAcademicReport(payload: any): FullAcademicReport {
   }
 
   // 4. 이수구분별 취득학점 (DS_SCOR300V2 & DS_TMCNT)
-  let creditSummary: CreditSummary = {
+  const creditSummary: CreditSummary = {
     totalCredits: "0",
     standardTotalCredits: "0",
     majorCredits: "0",

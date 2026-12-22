@@ -103,7 +103,7 @@ export const getAdminComplaints = async (
           { params: normalized },
         );
         return normalizeComplaintListResponse(searchRes);
-      } catch (searchError) {
+      } catch {
         throw unifiedError;
       }
     }

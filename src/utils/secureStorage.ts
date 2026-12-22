@@ -304,7 +304,9 @@ export const secureStorage = {
         if (typeof window !== "undefined" && window.localStorage) {
           window.localStorage.removeItem(key);
         }
-      } catch {}
+      } catch (err) {
+        console.debug("[secureStorage] Failed to clear portal localStorage key:", key, err);
+      }
     });
   },
 };

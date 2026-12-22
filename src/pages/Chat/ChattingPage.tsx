@@ -764,7 +764,7 @@ export default function ChattingPage() {
           (currentRoom as any).recruitmentClosed === true;
         setCurrentRoomRecruitmentStatus(isClosed ? "CLOSED" : "OPEN");
       }
-    } catch (e) {
+    } catch {
       // ignore
     }
   }, [chatType, roomId]);
@@ -2928,7 +2928,7 @@ export default function ChattingPage() {
     setInputValue(val);
   };
 
-  const handleSelectCommand = (_cmd?: "챗불이") => {
+  const handleSelectCommand = () => {
     setIsChatBuliActive(true);
     setIsSlashMenuOpen(false);
     setInputValue("");
@@ -2980,7 +2980,7 @@ export default function ChattingPage() {
       if (isSlashMenuOpen && !isChatBuliActive) {
         if (CHATBULI_TYPING_REGEX.test(inputValue.trim())) {
           e.preventDefault();
-          handleSelectCommand("챗불이");
+          handleSelectCommand();
           return;
         }
       }
@@ -4030,7 +4030,7 @@ export default function ChattingPage() {
                       }
                       onAskHere={
                         isChatBuli
-                          ? () => handleSelectCommand("챗불이")
+                          ? () => handleSelectCommand()
                           : undefined
                       }
                       unreadCount={
@@ -4663,7 +4663,7 @@ export default function ChattingPage() {
             <S.FloatingMenuItem
               onClick={() => {
                 setMenuOpen(false);
-                handleSelectCommand("챗불이");
+                handleSelectCommand();
               }}
             >
               <S.FloatingMenuIcon src={ChatBuliLogo} alt="" />
@@ -4699,7 +4699,7 @@ export default function ChattingPage() {
             <S.SlashMenuHeader>{t("roomExtra.slashHeader")}</S.SlashMenuHeader>
             <S.SlashMenuItem
               type="button"
-              onClick={() => handleSelectCommand("챗불이")}
+              onClick={() => handleSelectCommand()}
             >
               <S.SlashIconWrapper>
                 <img src={ChatBuliLogo} alt={t("message.chatbuliName")} />

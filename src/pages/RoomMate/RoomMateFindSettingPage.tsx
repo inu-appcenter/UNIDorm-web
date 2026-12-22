@@ -139,7 +139,7 @@ export default function RoomMateFilterPage() {
       if (!silent) {
         alert(t("roommate:findSettingExtra.resetSuccess"));
       }
-    } catch (err) {
+    } catch {
       if (!silent) alert(t("roommate:findSettingExtra.actionFailed"));
     } finally {
       setIsLoading(false);
@@ -197,7 +197,7 @@ export default function RoomMateFilterPage() {
         pathname: PATHS.ROOMMATE.ROOT,
         search: `?tab=${encodeURIComponent(CATEGORY_LIST[0])}`,
       });
-    } catch (err) {
+    } catch {
       alert(t("roommate:findSettingExtra.saveFailed"));
     } finally {
       setIsLoading(false);

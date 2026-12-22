@@ -148,9 +148,7 @@ export default function ComplainWritePage() {
     let rooms: string[] = [];
     let beds: string[] = [];
 
-    // @ts-ignore
     if (dormName && blockName && dormStructure[dormName]?.[blockName]) {
-      // @ts-ignore
       const rules = dormStructure[dormName][blockName];
       floors = generateOptions(rules.floors.min, rules.floors.max, "층");
       rooms = generateOptions(1, rules.rooms, "호");

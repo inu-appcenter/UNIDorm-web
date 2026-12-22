@@ -161,7 +161,6 @@ export function extractDormitoryFormAutoFill(
   const dormName = detectedDormIdx !== null ? complainDormitory[detectedDormIdx] : null;
   const blockName = detectedBlockIdx !== null ? dormitoryBlocks[detectedBlockIdx] : null;
 
-  // @ts-ignore
   const structureRules = dormName && blockName ? dormStructure[dormName]?.[blockName] : null;
 
   if (structureRules) {
