@@ -172,6 +172,16 @@ export default function DormitoryPassResultPage() {
   useSetAIChat({ isVisible: false });
 
   const previewParam = (searchParams.get("preview_pass") || "") as PreviewPassVariant | "";
+  const rawYyParam = (searchParams.get("yy") || "").trim();
+  const rawTmGbnParam = (searchParams.get("tmGbn") || "").trim();
+  const explicitQueryYear = /^20\d{2}$/.test(rawYyParam) ? rawYyParam : undefined;
+  const explicitQueryTerm =
+    rawTmGbnParam === "10" ||
+    rawTmGbnParam === "20" ||
+    rawTmGbnParam === "30" ||
+    rawTmGbnParam === "40"
+      ? rawTmGbnParam
+      : undefined;
   const isPreviewMode = Boolean(previewParam);
 
   const [isInitialLoading, setIsInitialLoading] = useState(!isPreviewMode);
@@ -266,6 +276,9 @@ export default function DormitoryPassResultPage() {
     try {
       const res = await fetchDormitoryPassResultFromApp({
         stuno: linkedStudentId || resolveCurrentStudentId(),
+        ...(explicitQueryYear && explicitQueryTerm
+          ? { yy: explicitQueryYear, tmGbn: explicitQueryTerm }
+          : {}),
       });
 
       if (!res.success || !res.data) {

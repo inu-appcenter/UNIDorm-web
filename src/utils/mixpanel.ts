@@ -410,6 +410,42 @@ export const mixpanelTrack = {
   },
 
   // --- 9. 모바일 사생증 (Mobile Dormitory Card) ---
+  dormitorySeasonPromptClicked: (params: {
+    stage: "pass" | "pledge" | "card";
+    year: string;
+    term: string;
+    source: string;
+    announcementId?: number;
+  }) => {
+    trackEvent("홈 시즌 포털 유도 클릭", {
+      stage: params.stage,
+      year: params.year,
+      term: params.term,
+      source: params.source,
+      ...(params.announcementId !== undefined
+        ? { announcement_id: params.announcementId }
+        : {}),
+    });
+  },
+
+  dormitorySeasonPromptDismissed: (params: {
+    stage: "pass" | "pledge" | "card";
+    year: string;
+    term: string;
+    source: string;
+    announcementId?: number;
+  }) => {
+    trackEvent("홈 시즌 포털 유도 닫기", {
+      stage: params.stage,
+      year: params.year,
+      term: params.term,
+      source: params.source,
+      ...(params.announcementId !== undefined
+        ? { announcement_id: params.announcementId }
+        : {}),
+    });
+  },
+
   dormitoryCardEntryClicked: (location: "홈" | "사생정보조회" | "마이페이지" | string) => {
     trackEvent("모바일 사생증 진입 클릭", {
       location,

@@ -716,4 +716,34 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
       response_preview: '<Parameter id="ErrorCode">-3</Parameter>',
     });
   });
+
+  it("홈 시즌 포털 유도 클릭/닫기 이벤트가 비식별 속성으로 전송되어야 한다", () => {
+    mixpanelTrack.dormitorySeasonPromptClicked({
+      stage: "pledge",
+      year: "2026",
+      term: "40",
+      source: "move_in_notice",
+      announcementId: 368,
+    });
+    mixpanelTrack.dormitorySeasonPromptDismissed({
+      stage: "pass",
+      year: "2027",
+      term: "10",
+      source: "pass_notice",
+    });
+
+    expect(mixpanel.track).toHaveBeenCalledWith("홈 시즌 포털 유도 클릭", {
+      stage: "pledge",
+      year: "2026",
+      term: "40",
+      source: "move_in_notice",
+      announcement_id: 368,
+    });
+    expect(mixpanel.track).toHaveBeenCalledWith("홈 시즌 포털 유도 닫기", {
+      stage: "pass",
+      year: "2027",
+      term: "10",
+      source: "pass_notice",
+    });
+  });
 });

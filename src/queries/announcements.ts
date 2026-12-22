@@ -51,6 +51,16 @@ export const useLatestAnnouncements = (size = 10) =>
     queryFn: () => getAnnouncementScrollList("ALL", "ALL", "", undefined, size),
   });
 
+/** 생활원 입·퇴사 공지 최신 10건 (홈 시즌 액션 카드 자동 판별용). */
+export const useDormitoryMoveInOutAnnouncements = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...announcementKeys.all, "dormitory-move-in-out", 10],
+    queryFn: () =>
+      getAnnouncementScrollList("DORMITORY", "MOVE_IN_OUT", "", undefined, 10),
+    enabled,
+    staleTime: 1000 * 60 * 30,
+  });
+
 /**
  * 공지 상세 + 첨부. 상세 조회 API 는 호출할 때마다 조회수를 올리므로 같은 화면의
  * 쓰기로는 다시 조회하지 않습니다 (`sync: "otherWebViews"`).
