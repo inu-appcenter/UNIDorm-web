@@ -3,7 +3,12 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import styled from "styled-components";
-import i18n from "@/i18n";
+import {
+  translateCollege,
+  translateDay,
+  translateDormitory,
+  translateRoommateOption,
+} from "@/utils/i18nMappings";
 
 import { deleteRoommatePost } from "@/apis/roommate";
 import {
@@ -37,14 +42,6 @@ interface DetailSection {
   color: string;
   rows: DetailRow[];
 }
-
-const getDisplayValue = (value?: string | null) => {
-  if (!value) return i18n.t("roommate:detailExtra.noInfo");
-  if (value === "안골아요") return "안 골아요";
-  if (value === "안갈아요") return "안 갈아요";
-  if (value === "안피워요") return "안 피워요";
-  return value;
-};
 
 export default function RoomMateBoardDetailPage() {
   const { t } = useTranslation("roommate");
@@ -168,6 +165,8 @@ export default function RoomMateBoardDetailPage() {
   const sections = useMemo<DetailSection[]>(() => {
     if (!boardData) return [];
 
+    const noInfo = t("detailExtra.noInfo");
+
     return [
       {
         title: t("detailExtra.basicSection"),
@@ -183,22 +182,29 @@ export default function RoomMateBoardDetailPage() {
             : []),
           {
             label: t("detailExtra.dormLabel"),
-            value: getDisplayValue(boardData.dormType),
+            value: boardData.dormType
+              ? translateDormitory(boardData.dormType)
+              : noInfo,
             fieldKey: "dormType",
           },
           {
             label: t("detailExtra.periodLabel"),
-            value: boardData.dormPeriod?.join(", ") || t("detailExtra.noInfo"),
+            value:
+              boardData.dormPeriod && boardData.dormPeriod.length > 0
+                ? boardData.dormPeriod.map((day) => translateDay(day)).join(", ")
+                : noInfo,
             fieldKey: "dormPeriodDays",
           },
           {
             label: t("detailExtra.collegeLabel"),
-            value: getDisplayValue(boardData.college),
+            value: boardData.college
+              ? translateCollege(boardData.college)
+              : noInfo,
             fieldKey: "colleges",
           },
           {
             label: t("detailExtra.mbtiLabel"),
-            value: getDisplayValue(boardData.mbti),
+            value: boardData.mbti || noInfo,
             fieldKey: "mbti",
           },
         ],
@@ -209,7 +215,9 @@ export default function RoomMateBoardDetailPage() {
         rows: [
           {
             label: t("detailExtra.bedTimeLabel"),
-            value: getDisplayValue(boardData.bedTime),
+            value: boardData.bedTime
+              ? translateRoommateOption(boardData.bedTime)
+              : noInfo,
             fieldKey: "bedTime",
           },
           {
@@ -217,12 +225,15 @@ export default function RoomMateBoardDetailPage() {
             value:
               [boardData.showerHour, boardData.showerTime]
                 .filter(Boolean)
-                .join(" · ") || t("detailExtra.noInfo"),
+                .map((v) => translateRoommateOption(v))
+                .join(" · ") || noInfo,
             fieldKey: ["showerHour", "showerTime"],
           },
           {
             label: t("detailExtra.sleeperLabel"),
-            value: getDisplayValue(boardData.sleeper),
+            value: boardData.sleeper
+              ? translateRoommateOption(boardData.sleeper)
+              : noInfo,
             fieldKey: "sleeper",
           },
         ],
@@ -233,27 +244,37 @@ export default function RoomMateBoardDetailPage() {
         rows: [
           {
             label: t("detailExtra.smokingLabel"),
-            value: getDisplayValue(boardData.smoking),
+            value: boardData.smoking
+              ? translateRoommateOption(boardData.smoking)
+              : noInfo,
             fieldKey: "smoking",
           },
           {
             label: t("detailExtra.snoringLabel"),
-            value: getDisplayValue(boardData.snoring),
+            value: boardData.snoring
+              ? translateRoommateOption(boardData.snoring)
+              : noInfo,
             fieldKey: "snoring",
           },
           {
             label: t("detailExtra.toothGrindLabel"),
-            value: getDisplayValue(boardData.toothGrind),
+            value: boardData.toothGrind
+              ? translateRoommateOption(boardData.toothGrind)
+              : noInfo,
             fieldKey: "toothGrind",
           },
           {
             label: t("detailExtra.arrangementLabel"),
-            value: getDisplayValue(boardData.arrangement),
+            value: boardData.arrangement
+              ? translateRoommateOption(boardData.arrangement)
+              : noInfo,
             fieldKey: "arrangement",
           },
           {
             label: t("detailExtra.religionLabel"),
-            value: getDisplayValue(boardData.religion),
+            value: boardData.religion
+              ? translateRoommateOption(boardData.religion)
+              : noInfo,
             fieldKey: "religions",
           },
         ],
