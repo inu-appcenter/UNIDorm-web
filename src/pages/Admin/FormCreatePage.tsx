@@ -38,8 +38,12 @@ export default function FormCreatePage() {
 
   const queryId = searchParams.get("id");
   const editId = queryId ? Number(queryId) : undefined;
-  const { form: stateForm } = location.state || {};
-  const [form, setForm] = useState<any>(stateForm ?? null);
+  const { form: stateForm } = (location.state as {
+    form?: (NonNullable<typeof detailData> & { recruitmentCount?: number | null }) | null;
+  } | null) || {};
+  const [form, setForm] = useState<
+    (NonNullable<typeof detailData> & { recruitmentCount?: number | null }) | null
+  >(stateForm ?? null);
   const isEditMode = !!form;
 
   useSetHeader({
@@ -59,7 +63,7 @@ export default function FormCreatePage() {
 
   useInitFromQuery(
     detailData,
-    (fetched: any) => {
+    (fetched: typeof detailData) => {
       if (!stateForm && fetched) {
         setForm(fetched);
       }
@@ -101,7 +105,7 @@ export default function FormCreatePage() {
       );
 
       if (Array.isArray(form.questions) && form.questions.length > 0) {
-        setFormFields(form.questions);
+        setFormFields(form.questions as unknown as FormFieldState[]);
       }
     }
   }, [form]);

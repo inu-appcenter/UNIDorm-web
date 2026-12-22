@@ -45,7 +45,7 @@ import {
   buildDormitoryInfoPreviewData,
   parseDormitoryInfoPreviewVariant,
 } from "@/utils/dormitoryInfoPreview";
-import { parseDormRoomAndBed } from "@/components/portal/MobileDormitoryCard";
+import { parseDormRoomAndBed } from "@/components/portal/mobileDormitoryCardUtils";
 import { formatTimeAgo } from "@/utils/portalDateUtils";
 import { openUnidormAppOrStore } from "@/utils/portalAppLauncher";
 import { secureStorage } from "@/utils/secureStorage";

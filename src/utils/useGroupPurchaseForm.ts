@@ -91,7 +91,7 @@ export function useGroupPurchaseForm(post: CreateGroupOrderRequest | null) {
     if (!days.includes(deadline.day)) {
       setDeadline((prev) => ({ ...prev, day: days[0] }));
     }
-  }, [deadline.year, deadline.month]);
+  }, [deadline.year, deadline.month, deadline.day]);
 
   const getDeadlineString = () => {
     const year = deadline.year.replace("년", "");

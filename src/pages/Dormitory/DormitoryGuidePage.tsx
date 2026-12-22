@@ -27,10 +27,11 @@ import metaclubLogo from "@/assets/dormitory-guide/metaclub-logo.webp";
 import unidormLogo from "@/assets/unidorm-logo.webp";
 import DormitoryBadge from "@/components/common/DormitoryBadge";
 import EmptyState from "@/components/common/EmptyState";
-import FloatingSearchBar, {
+import FloatingSearchBar from "@/components/common/FloatingSearchBar";
+import {
   FLOATING_SEARCH_BAR_CLEARANCE,
   normalizeSearchQuery,
-} from "@/components/common/FloatingSearchBar";
+} from "@/components/common/floatingSearchBarUtils";
 import SquareButton from "@/components/common/SquareButton";
 import TitleContentArea from "@/components/common/TitleContentArea";
 import CommonBottomSheet from "@/components/modal/CommonBottomSheet";
@@ -217,7 +218,7 @@ export default function DormitoryGuidePage() {
         },
       ],
     };
-  }, [t, i18n.language, selectedFilter, selectedDormLabel]);
+  }, [t, selectedFilter, selectedDormLabel]);
   useSetHeader(headerConfig);
 
   const normalizedQuery = normalizeSearchQuery(searchQuery);

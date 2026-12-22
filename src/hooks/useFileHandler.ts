@@ -70,13 +70,17 @@ export const useFileHandler = ({
     .filter(Boolean)
     .join(",");
 
+  const initialFilesRef = useRef(initialFiles);
+  initialFilesRef.current = initialFiles;
+
   useEffect(() => {
+    const currentInitialFiles = initialFilesRef.current;
     // 이미 사용자가 파일을 조작(추가/삭제)했거나 이미 초기화 완료되었으면 재로드하지 않음
     if (hasUserModifiedRef.current || isInitializedRef.current) {
       return;
     }
 
-    if (!initialFiles || initialFiles.length === 0) {
+    if (!currentInitialFiles || currentInitialFiles.length === 0) {
       return;
     }
 
@@ -86,7 +90,7 @@ export const useFileHandler = ({
       setIsFileLoading(true);
 
       try {
-        const filePromises = initialFiles.map((initialFile) => {
+        const filePromises = currentInitialFiles.map((initialFile) => {
           const url = initialFile.imageUrl || initialFile.filePath;
           const name =
             initialFile.imageName ||

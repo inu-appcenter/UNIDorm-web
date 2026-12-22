@@ -5,7 +5,8 @@ import { RefreshCw, Trash2, ExternalLink, Search, ChevronLeft, ChevronRight } fr
 import useUserStore from "@/stores/useUserStore";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useSetHeader } from "@/hooks/useSetHeader";
-import DormitoryBadge, { parseDormitoryKind } from "@/components/common/DormitoryBadge";
+import DormitoryBadge from "@/components/common/DormitoryBadge";
+import { parseDormitoryKind } from "@/components/common/dormitoryBadgeUtils";
 import PortalConfirmModal from "@/components/portal/PortalConfirmModal";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import {

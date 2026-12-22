@@ -15,23 +15,24 @@ declare global {
             onRouteChange: (path: string) => void;
             requestAppUpdate: () => void;
             onAppReady?: () => void;
+            requestCameraPermission?: () => void;
         };
 
         // ✅ iOS WebKit 브릿지 정의
         webkit?: {
             messageHandlers: {
-                [key: string]: any;
+                [key: string]: { postMessage?: (message: unknown) => void } | undefined;
                 requestAppUpdate?: {
-                    postMessage: (message: any) => void;
+                    postMessage: (message: unknown) => void;
                 };
                 enterDetailView?: {
                     postMessage: (message: { type: "CHAT" | "NOTICE"; id: string }) => void;
                 };
                 onAppReady?: {
-                    postMessage: (message: any) => void;
+                    postMessage: (message: unknown) => void;
                 };
                 routeChange?: {
-                    postMessage: (message: any) => void;
+                    postMessage: (message: unknown) => void;
                 };
             };
         };

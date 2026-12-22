@@ -1,8 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
+import { parseDormitoryKind, type DormitoryTypeKind } from "./dormitoryBadgeUtils";
 
-export type DormitoryTypeKind = "1기숙사" | "2기숙사" | "3기숙사" | "other";
+export type { DormitoryTypeKind };
 
 export interface DormitoryBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** 기숙사 명칭 (예: "1기숙사", "제2기숙사 A동", "제3기숙사(BTL)" 등) */
@@ -12,34 +13,6 @@ export interface DormitoryBadgeProps extends React.HTMLAttributes<HTMLSpanElemen
   /** 크기: "sm" (12px, 룸메이트 카드 등) | "md" (13px, 사생증 등) */
   size?: "sm" | "md";
   children?: React.ReactNode;
-}
-
-/**
- * 기숙사 문자열을 1기숙사 / 2기숙사 / 3기숙사 분류로 정규화
- */
-export function parseDormitoryKind(rawType?: string): DormitoryTypeKind {
-  if (!rawType) return "other";
-  const str = rawType.replace(/\s/g, "");
-  if (str.includes("1기숙사") || str.includes("제1")) return "1기숙사";
-  if (
-    str.includes("2기숙사") ||
-    str.includes("제2") ||
-    str.includes("A동") ||
-    str.includes("B동") ||
-    str.includes("02") ||
-    str.includes("03")
-  ) {
-    return "2기숙사";
-  }
-  if (
-    str.includes("3기숙사") ||
-    str.includes("제3") ||
-    str.includes("04") ||
-    str.includes("05")
-  ) {
-    return "3기숙사";
-  }
-  return "other";
 }
 
 export const DormitoryBadge: React.FC<DormitoryBadgeProps> = ({

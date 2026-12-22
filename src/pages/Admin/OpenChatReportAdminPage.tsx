@@ -58,7 +58,7 @@ export default function OpenChatReportAdminPage() {
     enabled: !isUserLoading && isMainAdmin,
   });
 
-  const rawReports = reportsData?.content ?? [];
+  const rawReports = useMemo(() => reportsData?.content ?? [], [reportsData?.content]);
   const totalPages = reportsData?.totalPages ?? 0;
   const totalElements = reportsData?.totalElements ?? 0;
 

@@ -1,12 +1,12 @@
 import styled, { css } from "styled-components";
 import { SOFT_PILL_SHADOW } from "@/styles/shadows";
-import { ButtonHTMLAttributes } from "react";
+import { ButtonHTMLAttributes, ElementType } from "react";
 
 import Ripple from "./Ripple";
 
 interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   disabled?: boolean;
-  as?: any;
+  as?: ElementType;
   href?: string;
   target?: string;
   rel?: string;

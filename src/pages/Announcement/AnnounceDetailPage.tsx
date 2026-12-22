@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { deleteAnnouncement } from "@/apis/announcements";
@@ -33,7 +33,7 @@ export default function AnnounceDetailPage() {
   );
   const announce = data?.announce ?? null;
   const attachments = data?.attachments ?? [];
-  const images = data?.images ?? [];
+  const images = useMemo(() => data?.images ?? [], [data?.images]);
 
   const navigate = useNavigate();
   const { isAdmin } = useUserRole();
@@ -72,7 +72,7 @@ export default function AnnounceDetailPage() {
     mixpanelTrack.postViewed("공지사항", announce.id, announce.title);
   }, [announce]);
 
-  const handleDelete = async () => {
+  const handleDelete = useCallback(async () => {
     if (!boardId) return;
     if (!window.confirm(t("announcement.deleteConfirm"))) return;
 
@@ -83,7 +83,7 @@ export default function AnnounceDetailPage() {
     } catch {
       alert(t("announcement.deleteFailed"));
     }
-  };
+  }, [boardId, navigate, t]);
 
   const headerConfig = useMemo(() => {
     // 기본 메뉴 (수정/삭제)

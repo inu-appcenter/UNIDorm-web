@@ -151,7 +151,9 @@ export function installServerDataSync(queryClient: QueryClient): void {
       try {
         currentWindow.removeEventListener("focus", handleRefocus);
         currentDoc?.removeEventListener("visibilitychange", onVisibilityChange);
-      } catch {}
+      } catch (err) {
+        console.debug("[serverDataSync] Failed to detach refocus listeners:", err);
+      }
     };
   }
 

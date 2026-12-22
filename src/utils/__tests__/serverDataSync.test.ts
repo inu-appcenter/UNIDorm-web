@@ -60,7 +60,7 @@ describe("serverDataSync", () => {
       installServerDataSync(mockQueryClient as unknown as QueryClient);
       trackServerWrites(instance);
 
-      const responseInterceptor = (instance.interceptors.response as any).handlers[0].fulfilled;
+      const responseInterceptor = (instance.interceptors.response as unknown as { handlers: Array<{ fulfilled: (res: unknown) => unknown }> }).handlers[0].fulfilled;
       responseInterceptor({
         config: { method: "post", url: "/roommates/rules" },
         data: {},
@@ -85,7 +85,7 @@ describe("serverDataSync", () => {
       installServerDataSync(mockQueryClient as unknown as QueryClient);
       trackServerWrites(instance);
 
-      const responseInterceptor = (instance.interceptors.response as any).handlers[0].fulfilled;
+      const responseInterceptor = (instance.interceptors.response as unknown as { handlers: Array<{ fulfilled: (res: unknown) => unknown }> }).handlers[0].fulfilled;
 
       responseInterceptor({
         config: { method: "delete", url: "/roommates/1" },
@@ -103,7 +103,7 @@ describe("serverDataSync", () => {
       installServerDataSync(mockQueryClient as unknown as QueryClient);
       trackServerWrites(instance);
 
-      const responseInterceptor = (instance.interceptors.response as any).handlers[0].fulfilled;
+      const responseInterceptor = (instance.interceptors.response as unknown as { handlers: Array<{ fulfilled: (res: unknown) => unknown }> }).handlers[0].fulfilled;
       responseInterceptor({
         config: { method: "get", url: "/roommates" },
         data: [],
@@ -121,7 +121,7 @@ describe("serverDataSync", () => {
       installServerDataSync(mockQueryClient as unknown as QueryClient);
       trackServerWrites(instance);
 
-      const responseInterceptor = (instance.interceptors.response as any).handlers[0].fulfilled;
+      const responseInterceptor = (instance.interceptors.response as unknown as { handlers: Array<{ fulfilled: (res: unknown) => unknown }> }).handlers[0].fulfilled;
 
       responseInterceptor({
         config: { method: "post", url: "/users/refreshToken" },
@@ -146,7 +146,7 @@ describe("serverDataSync", () => {
       installServerDataSync(mockQueryClient as unknown as QueryClient);
       trackServerWrites(instance);
 
-      const responseInterceptor = (instance.interceptors.response as any).handlers[0].fulfilled;
+      const responseInterceptor = (instance.interceptors.response as unknown as { handlers: Array<{ fulfilled: (res: unknown) => unknown }> }).handlers[0].fulfilled;
 
       responseInterceptor({
         config: { method: "post", url: "/roommates" },
@@ -261,7 +261,7 @@ describe("serverDataSync", () => {
       installServerDataSync(mockQueryClient as unknown as QueryClient);
       trackServerWrites(instance);
 
-      const responseInterceptor = (instance.interceptors.response as any).handlers[0].fulfilled;
+      const responseInterceptor = (instance.interceptors.response as unknown as { handlers: Array<{ fulfilled: (res: unknown) => unknown }> }).handlers[0].fulfilled;
       responseInterceptor({
         config: { method: "post", url: "/roommates" },
         data: {},

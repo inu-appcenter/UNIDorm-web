@@ -11,22 +11,27 @@ describe("스토어 URL 및 앱 버전 판별 테스트", () => {
   const originalUserAgent = typeof navigator !== "undefined" ? navigator.userAgent : "";
 
   beforeEach(() => {
+    const g = globalThis as unknown as {
+      window?: Partial<Window>;
+      navigator?: Partial<Navigator>;
+    };
     if (typeof globalThis.window === "undefined") {
-      (globalThis as any).window = {
+      g.window = {
         open: vi.fn(),
         confirm: vi.fn(),
       };
     }
     if (typeof globalThis.navigator === "undefined") {
-      (globalThis as any).navigator = { userAgent: "" };
+      g.navigator = { userAgent: "" };
     }
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
-    delete (globalThis.window as any).ReactNativeWebView;
-    delete (globalThis.window as any).AndroidBridge;
-    delete (globalThis.window as any).webkit;
+    const win = globalThis.window as unknown as Record<string, unknown>;
+    delete win.ReactNativeWebView;
+    delete win.AndroidBridge;
+    delete win.webkit;
     Object.defineProperty(globalThis.navigator, "userAgent", {
       value: originalUserAgent,
       configurable: true,
@@ -61,19 +66,19 @@ describe("스토어 URL 및 앱 버전 판별 테스트", () => {
 
   describe("isLatestUnidormApp vs isLegacyUnidormApp", () => {
     it("ReactNativeWebView가 존재하면 최신 앱으로 판별한다", () => {
-      (globalThis.window as any).ReactNativeWebView = { postMessage: vi.fn() };
+      (globalThis.window as unknown as Record<string, unknown>).ReactNativeWebView = { postMessage: vi.fn() };
       expect(isLatestUnidormApp()).toBe(true);
       expect(isLegacyUnidormApp()).toBe(false);
     });
 
     it("AndroidBridge만 존재하고 ReactNativeWebView가 없으면 구버전 앱으로 판별한다", () => {
-      (globalThis.window as any).AndroidBridge = {};
+      (globalThis.window as unknown as Record<string, unknown>).AndroidBridge = {};
       expect(isLatestUnidormApp()).toBe(false);
       expect(isLegacyUnidormApp()).toBe(true);
     });
 
     it("webkit messageHandlers만 존재하고 ReactNativeWebView가 없으면 구버전 앱으로 판별한다", () => {
-      (globalThis.window as any).webkit = {
+      (globalThis.window as unknown as Record<string, unknown>).webkit = {
         messageHandlers: { onAppReady: { postMessage: vi.fn() } },
       };
       expect(isLatestUnidormApp()).toBe(false);
@@ -91,19 +96,24 @@ describe("guardAppOnly 가드 테스트", () => {
   const originalUserAgent = typeof navigator !== "undefined" ? navigator.userAgent : "";
 
   beforeEach(() => {
+    const g = globalThis as unknown as {
+      window?: Partial<Window>;
+      navigator?: Partial<Navigator>;
+    };
     if (typeof globalThis.window === "undefined") {
-      (globalThis as any).window = {
+      g.window = {
         open: vi.fn(),
         confirm: vi.fn(),
       };
     }
     if (typeof globalThis.navigator === "undefined") {
-      (globalThis as any).navigator = { userAgent: "" };
+      g.navigator = { userAgent: "" };
     }
     vi.restoreAllMocks();
-    delete (globalThis.window as any).ReactNativeWebView;
-    delete (globalThis.window as any).AndroidBridge;
-    delete (globalThis.window as any).webkit;
+    const win = globalThis.window as unknown as Record<string, unknown>;
+    delete win.ReactNativeWebView;
+    delete win.AndroidBridge;
+    delete win.webkit;
   });
 
   afterEach(() => {
@@ -114,7 +124,7 @@ describe("guardAppOnly 가드 테스트", () => {
   });
 
   it("최신 앱 환경에서는 confirm 없이 바로 true를 반환하고 통과한다", () => {
-    (globalThis.window as any).ReactNativeWebView = { postMessage: vi.fn() };
+    (globalThis.window as unknown as Record<string, unknown>).ReactNativeWebView = { postMessage: vi.fn() };
     const confirmSpy = vi.spyOn(globalThis.window, "confirm");
 
     const result = guardAppOnly();
@@ -123,7 +133,7 @@ describe("guardAppOnly 가드 테스트", () => {
   });
 
   it("구버전 앱 환경에서 confirm 확인 시 최신 버전 업데이트 스토어로 이동한다", () => {
-    (globalThis.window as any).AndroidBridge = {};
+    (globalThis.window as unknown as Record<string, unknown>).AndroidBridge = {};
     const confirmSpy = vi.spyOn(globalThis.window, "confirm").mockReturnValue(true);
     const openSpy = vi.spyOn(globalThis.window, "open").mockImplementation(() => null);
 
@@ -136,7 +146,7 @@ describe("guardAppOnly 가드 테스트", () => {
   });
 
   it("구버전 앱 환경에서 confirm 취소 시 onCancelNavigateBack 옵션이 있으면 navigate(-1)이 호출된다", () => {
-    (globalThis.window as any).AndroidBridge = {};
+    (globalThis.window as unknown as Record<string, unknown>).AndroidBridge = {};
     vi.spyOn(globalThis.window, "confirm").mockReturnValue(false);
     const navigateSpy = vi.fn();
 

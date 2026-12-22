@@ -105,7 +105,7 @@ export default function MobilePortalAccountPage() {
       // 포털 전체 스크래핑을 대기하지 않고 즉시 화면 표시
       setIsLoading(false);
     }
-  }, [userInfo]);
+  }, [userInfo, t]);
 
   useEffect(() => {
     loadStatus();
@@ -157,9 +157,9 @@ export default function MobilePortalAccountPage() {
         setConnectionError(errMsg);
         showToast(t("mypage:portalAccount.testFail", { message: errMsg }));
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setConnectionStatus("error");
-      const errMsg = err?.message || t("mypage:portalAccount.networkError");
+      const errMsg = err instanceof Error ? err.message : t("mypage:portalAccount.networkError");
       setConnectionError(errMsg);
       showToast(errMsg);
     }
@@ -175,8 +175,8 @@ export default function MobilePortalAccountPage() {
       setStudentInfo(null);
       setIsLinked(false);
       showToast(t("mypage:portalAccount.unlinkSuccess"));
-    } catch (e: any) {
-      alert(e?.message || t("mypage:portalAccount.unlinkError"));
+    } catch (e: unknown) {
+      alert(e instanceof Error ? e.message : t("mypage:portalAccount.unlinkError"));
     }
   };
 

@@ -58,7 +58,7 @@ export default function OpenChatEditPage() {
       setIsLoading(false);
       return;
     }
-  }, [applyRoom, navigate, roomId, routeState?.room]);
+  }, [applyRoom, navigate, roomId, routeState?.room, t]);
 
   const { data: myRoomsData } = useOpenChatRoomsInfinite("MY", undefined, undefined, {
     enabled: !routeState?.room,

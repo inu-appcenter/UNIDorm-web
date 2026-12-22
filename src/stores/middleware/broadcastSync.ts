@@ -76,7 +76,7 @@ export function broadcastSync<T extends object>(options: BroadcastSyncOptions<T>
       });
 
       const broadcastingSet: typeof set = (...args) => {
-        (set as any)(...args);
+        (set as (...params: unknown[]) => void)(...args);
 
         // Microtask 병합: 한 틱에 연속된 set() 호출을 1회의 브로드캐스트로 병합
         if (!pendingBroadcastTimer) {

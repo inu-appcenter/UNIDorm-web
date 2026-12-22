@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseDormitoryKind } from "../DormitoryBadge";
+import { parseDormitoryKind } from "../dormitoryBadgeUtils";
 
 describe("parseDormitoryKind", () => {
   it("1기숙사 계열 문자열을 올바르게 분류한다", () => {

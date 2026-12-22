@@ -58,7 +58,7 @@ import {
   isDormitorySemesterExpired,
   getCurrentAcademicCycleKey,
 } from "@/utils/semesterGuard";
-import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/DormitoryCardPage";
+import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/dormitoryCardUtils";
 import { secureStorage } from "@/utils/secureStorage";
 import dormitoryGuideSvg from "@/assets/home/dormitory-guide-widget.svg";
 
@@ -263,7 +263,7 @@ export default function HomePage() {
       let isResident = false;
 
       try {
-        const cached = await secureStorage.getCacheWithTtl<any>("portal_dormitory_student_info");
+        const cached = await secureStorage.getCacheWithTtl<Parameters<typeof evaluateDormitoryResidentStatus>[0]>("portal_dormitory_student_info");
         const dormData = cached?.data;
         if (dormData) {
           const evalResult = evaluateDormitoryResidentStatus(dormData);
@@ -372,10 +372,14 @@ export default function HomePage() {
     };
 
     if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const handle = (window as any).requestIdleCallback(preloadRoutes, {
+      const idleWin = window as Window & {
+        requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback: (id: number) => void;
+      };
+      const handle = idleWin.requestIdleCallback(preloadRoutes, {
         timeout: 2000,
       });
-      return () => (window as any).cancelIdleCallback(handle);
+      return () => idleWin.cancelIdleCallback(handle);
     }
 
     const timer = setTimeout(preloadRoutes, 1200);
@@ -394,7 +398,7 @@ export default function HomePage() {
       // navigate(PATHS.FRESHMAN_MIGRATION); //강제이동은 안하기..
       return;
     }
-  }, [isFreshman, navigate]);
+  }, [isFreshman, navigate, shouldShowMigrationBanner, t]);
 
   const [modalOpenStates, setModalOpenStates] = useState<
     Record<number, boolean>
@@ -493,7 +497,7 @@ export default function HomePage() {
     } else {
       setNotification(null);
     }
-  }, [isNetworkError]);
+  }, [isNetworkError, t]);
 
   const handleCloseNotification = () => {
     setNotification(null);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import {
@@ -189,7 +189,7 @@ export default function GroupPurchaseMainPage() {
     setSubmittedSearch(undefined);
   }, [selectedCategory, selectedSortOptionIndex]);
 
-  const handleKeywordSettingButton = () => {
+  const handleKeywordSettingButton = useCallback(() => {
     const platform = getMobilePlatform();
     if (platform === "android_browser" || platform === "ios_browser") {
       alert(t("groupPurchase.appRequired"));
@@ -202,7 +202,7 @@ export default function GroupPurchaseMainPage() {
     }
 
     navigate("/groupPurchase/keywordSetting");
-  };
+  }, [isLoggedIn, navigate, t]);
 
   // 1. 알림 데이터를 관리할 state.
   const [notification, setNotification] = useState<NotificationData | null>(
@@ -267,7 +267,7 @@ export default function GroupPurchaseMainPage() {
       settingOnClick: handleKeywordSettingButton,
       showAlarm: true,
     }),
-    [selectedCategory, navigate, t],
+    [selectedCategory, handleKeywordSettingButton, t],
   ); // selectedCategory 필수 포함
 
   /* 안정된 config 전달 */

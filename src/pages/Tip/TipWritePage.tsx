@@ -23,8 +23,11 @@ export default function TipWritePage() {
   const queryId = searchParams.get("id");
   const editId = queryId ? Number(queryId) : undefined;
 
-  const { tip: stateTip, tipImages: stateImages } = location.state || {};
-  const [tip, setTip] = useState<any>(stateTip ?? null);
+  const { tip: stateTip, tipImages: stateImages } = (location.state as {
+    tip?: { id?: number | string; title?: string; content?: string };
+    tipImages?: NonNullable<typeof detailData>["images"];
+  } | null) || {};
+  const [tip, setTip] = useState<{ id?: number | string; title?: string; content?: string } | null>(stateTip ?? null);
 
   const [tipid, setTipid] = useState(stateTip?.id || "");
   const [title, setTitle] = useState(stateTip?.title || "");
@@ -56,11 +59,11 @@ export default function TipWritePage() {
 
   useInitFromQuery(
     detailData,
-    (fetched: any) => {
+    (fetched: typeof detailData) => {
       if (!stateTip && fetched) {
-        const item = fetched.tip || fetched;
+        const item = fetched.tip;
         setTip(item);
-        setTipid(item.id);
+        setTipid(item.boardId);
         setTitle(item.title);
         setContent(item.content);
         setIsEditMode(true);
@@ -72,9 +75,9 @@ export default function TipWritePage() {
   // 수정 모드 데이터 설정 (state로 넘어온 경우)
   useEffect(() => {
     if (tip) {
-      setTipid(tip.id);
-      setTitle(tip.title);
-      setContent(tip.content);
+      setTipid(tip.id ?? "");
+      setTitle(tip.title ?? "");
+      setContent(tip.content ?? "");
       setIsEditMode(true);
     }
   }, [tip]);
@@ -120,10 +123,10 @@ export default function TipWritePage() {
         alert(t("tip.createdAlert"));
       }
       navigate(-1);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Submit failed:", err);
-      const message =
-        err.response?.data?.message || t("tip.processError");
+      const axiosMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const message = axiosMsg || t("tip.processError");
       alert(message);
     } finally {
       setIsLoading(false);

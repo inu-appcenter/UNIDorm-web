@@ -8,7 +8,8 @@ export function createSafeBroadcastChannel(name: string): BroadcastChannel | nul
     return null;
   }
   try {
-    return new (globalObj as any).BroadcastChannel(name);
+    const ChannelCtor = (globalObj as typeof globalThis & { BroadcastChannel: typeof BroadcastChannel }).BroadcastChannel;
+    return new ChannelCtor(name);
   } catch (error) {
     console.warn(`[broadcastChannel] BroadcastChannel(${name}) 생성 실패:`, error);
     return null;

@@ -15,7 +15,10 @@ export function getMobilePlatform(): MobilePlatform {
   if (typeof window === "undefined") return "other";
 
   const userAgent =
-    navigator.userAgent || navigator.vendor || (window as any).opera || "";
+    navigator.userAgent ||
+    navigator.vendor ||
+    (window as Window & { opera?: string }).opera ||
+    "";
 
   // ✅ iOS 판별
   const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
@@ -36,7 +39,7 @@ export function getMobilePlatform(): MobilePlatform {
   if (isAndroid) {
     // 유니돔 Android 앱 판별 (주입된 AndroidBridge, ReactNativeWebView 또는 Custom UserAgent 확인)
     const isUnidormAndroidApp =
-      Boolean((window as any).AndroidBridge) ||
+      Boolean(window.AndroidBridge) ||
       Boolean(window.ReactNativeWebView) ||
       hasUnidormAppUserAgent();
 
@@ -66,7 +69,7 @@ export function isLegacyUnidormApp(): boolean {
   if (hasReactNativeWebView()) return false;
   if (typeof window === "undefined") return false;
 
-  const hasLegacyAndroid = Boolean((window as any).AndroidBridge);
+  const hasLegacyAndroid = Boolean(window.AndroidBridge);
   const hasLegacyIOS =
     Boolean(window.webkit?.messageHandlers?.onAppReady) ||
     Boolean(window.webkit?.messageHandlers?.routeChange) ||

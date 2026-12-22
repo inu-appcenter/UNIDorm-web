@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { evaluateDormitoryResidentStatus } from "../DormitoryCardPage";
+import { evaluateDormitoryResidentStatus } from "../dormitoryCardUtils";
 import { DormitoryStudentInfo } from "@/utils/ssvParser";
 
 describe("기존 및 신규 사용자 페르소나별 회귀 및 무영향 철저 검증", () => {
