@@ -121,12 +121,6 @@ export default function AdminMainPage() {
       category: "개발 지원",
     },
     {
-      label: "사생정보조회 ERP 연동",
-      path: PATHS.DORMITORY_INFO,
-      description: "기숙사 사생 배정 정보, 상벌점, 공공요금을 점검해요.",
-      category: "개발 지원",
-    },
-    {
       label: "유니돔 테스트 웹",
       path: "https://unidorm-test.pages.dev",
       description: "개발 중인 유니돔 웹 테스트 배포 환경으로 이동해요.",
