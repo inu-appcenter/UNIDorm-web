@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import FormContent from "../../components/form/FormContent.tsx";
 import FormField from "../../components/complain/FormField.tsx";
 import SelectableChipGroup from "../../components/roommate/checklist/SelectableChipGroup.tsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import arrowright from "../../assets/arrow-right.svg";
 import { formatDeadlineDate } from "@/utils/dateUtils";
 import { SurveyDetail } from "@/types/formTypes";
@@ -202,7 +202,7 @@ const FormDetailPage = () => {
     }
   };
 
-  const handleFormClose = async () => {
+  const handleFormClose = useCallback(async () => {
     if (!formId) return;
     if (
       !window.confirm(
@@ -222,9 +222,9 @@ const FormDetailPage = () => {
         alert(t("formDetailExtra.closeFail"));
       }
     }
-  };
+  }, [formId, t]);
 
-  const handleDelete = async () => {
+  const handleDelete = useCallback(async () => {
     if (!formId) return;
     if (!window.confirm(t("formDetailExtra.deleteConfirm")))
       return;
@@ -240,7 +240,7 @@ const FormDetailPage = () => {
         alert(t("formDetailExtra.deleteFail"));
       }
     }
-  };
+  }, [formId, navigate, t]);
 
   const isBlockSubmit = () => {
     if (!form) {
@@ -286,7 +286,7 @@ const FormDetailPage = () => {
           ]
         : [],
     }),
-    [isAdmin, form, formId, handleDelete, handleFormClose, navigate],
+    [isAdmin, form, formId, handleDelete, handleFormClose, navigate, t],
   );
   useSetHeader(headerConfig);
 

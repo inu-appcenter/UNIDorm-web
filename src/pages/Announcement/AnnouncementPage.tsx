@@ -317,7 +317,7 @@ export default function AnnouncementPage() {
       });
 
     return () => controller.abort();
-  }, [submittedSearch, searchRequestId, isAIOverviewVisible, userInfo?.id]);
+  }, [submittedSearch, searchRequestId, isAIOverviewVisible, userInfo?.id, t]);
 
   const handleSearchSubmit = () => {
     const trimmedTerm = searchDraft.trim();

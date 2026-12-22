@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import styled from "styled-components";
 import {
   createCalendar,
@@ -64,11 +64,14 @@ const CalendarAdminPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // 상태 판별 헬퍼
-  const getItemStatus = (item: CalendarItem): "ACTIVE" | "UPCOMING" | "PAST" => {
-    if (item.endDate < today) return "PAST";
-    if (item.startDate > today) return "UPCOMING";
-    return "ACTIVE";
-  };
+  const getItemStatus = useCallback(
+    (item: CalendarItem): "ACTIVE" | "UPCOMING" | "PAST" => {
+      if (item.endDate < today) return "PAST";
+      if (item.startDate > today) return "UPCOMING";
+      return "ACTIVE";
+    },
+    [today],
+  );
 
   // 등록된 일정들의 고유 연-월 목록 추출 (예: 2026-03, 2026-04 등)
   const availableYearMonths = useMemo(() => {
@@ -127,7 +130,7 @@ const CalendarAdminPage: React.FC = () => {
     });
 
     return filtered;
-  }, [rawCalendarList, searchKeyword, statusFilter, yearMonthFilter, sortOption, today]);
+  }, [rawCalendarList, searchKeyword, statusFilter, yearMonthFilter, sortOption, getItemStatus]);
 
   // 상태별 개수 통계
   const counts = useMemo(() => {
@@ -143,7 +146,7 @@ const CalendarAdminPage: React.FC = () => {
     });
 
     return { all: rawCalendarList.length, active, upcoming, past };
-  }, [rawCalendarList, today]);
+  }, [rawCalendarList, getItemStatus]);
 
   // 페이지네이션 계산
   const totalPages = Math.max(1, Math.ceil(filteredAndSortedList.length / ITEMS_PER_PAGE));

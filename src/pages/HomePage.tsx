@@ -58,7 +58,7 @@ import {
   isDormitorySemesterExpired,
   getCurrentAcademicCycleKey,
 } from "@/utils/semesterGuard";
-import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/DormitoryCardPage";
+import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/dormitoryCardUtils";
 import { secureStorage } from "@/utils/secureStorage";
 import dormitoryGuideSvg from "@/assets/home/dormitory-guide-widget.svg";
 
@@ -398,7 +398,7 @@ export default function HomePage() {
       // navigate(PATHS.FRESHMAN_MIGRATION); //강제이동은 안하기..
       return;
     }
-  }, [isFreshman, navigate]);
+  }, [isFreshman, navigate, shouldShowMigrationBanner, t]);
 
   const [modalOpenStates, setModalOpenStates] = useState<
     Record<number, boolean>
@@ -497,7 +497,7 @@ export default function HomePage() {
     } else {
       setNotification(null);
     }
-  }, [isNetworkError]);
+  }, [isNetworkError, t]);
 
   const handleCloseNotification = () => {
     setNotification(null);

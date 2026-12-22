@@ -4,7 +4,7 @@ import {
   FLOATING_SEARCH_BAR_Z_INDEX,
   normalizeSearchQuery,
   resolveFloatingSearchBarBottomOffset,
-} from "../FloatingSearchBar";
+} from "../floatingSearchBarUtils";
 
 describe("FloatingSearchBar - 하단 플로팅 검색바 유틸리티 검증", () => {
   it("FLOATING_SEARCH_BAR_Z_INDEX는 BottomBar(1000) 아래에 위치한다", () => {

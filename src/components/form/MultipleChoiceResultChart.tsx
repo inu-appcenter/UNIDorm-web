@@ -4,7 +4,7 @@ import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { OptionResult } from "@/types/formTypes";
 
 // --- 차트 색상 ---
-export const COLORS = [
+const COLORS = [
   "#1F78B4", // 요청
   "#A6CEE3", // 요청
   "#B2DF8A", // 요청

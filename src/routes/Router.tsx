@@ -1,5 +1,6 @@
 import { lazy } from "react";
-import { createBrowserRouter, Navigate, useParams, type To, type RouterNavigateOptions } from "react-router-dom";
+import { createBrowserRouter, Navigate, type To, type RouterNavigateOptions } from "react-router-dom";
+import { ChattingPageRoute, RootIndexRedirect } from "./RouteHelpers";
 import { resolveNavigationTarget } from "@/utils/navigation";
 import FeatureFlagGate from "@/components/common/FeatureFlagGate";
 import {
@@ -10,7 +11,6 @@ import {
 
 /* 상수/경로 */
 import { PATHS, isMainTabPath } from "@/constants/paths";
-import { ONBOARDING_STORAGE_KEY } from "@/constants/onboarding";
 import { appBridge, supportsMultiWebView } from "@/utils/appBridgeAdapter";
 
 
@@ -63,7 +63,6 @@ const RoomMateAddPage = lazy(() => import("@/pages/RoomMate/RoomMateAddPage"));
 /*OpenCHAT*/
 const OpenChatCreatePage = lazy(() => import("@/pages/Chat/OpenChatCreatePage"));
 const OpenChatEditPage = lazy(() => import("@/pages/Chat/OpenChatEditPage"));
-const ChattingPage = lazy(() => import("@/pages/Chat/ChattingPage"));
 const ChatMembersPage = lazy(() => import("@/pages/Chat/ChatMembersPage"));
 const ChatNotificationSettingsPage = lazy(() => import("@/pages/Chat/ChatNotificationSettingsPage"));
 const BlockListPage = lazy(() => import("@/pages/Chat/BlockListPage"));
@@ -105,24 +104,6 @@ const OpenChatBotPage = lazy(() => import("@/pages/Admin/OpenChatBotPage"));
 const OpenChatAdminPage = lazy(() => import("@/pages/Admin/OpenChatAdminPage"));
 const DormitoryResidentAdminPage = lazy(() => import("@/pages/Admin/DormitoryResidentAdminPage"));
 const PortalPreviewAdminPage = lazy(() => import("@/pages/Admin/PortalPreviewAdminPage"));
-
-function ChattingPageRoute() {
-  const { chatType, id } = useParams();
-  return <ChattingPage key={`${chatType}-${id}`} />;
-}
-
-function RootIndexRedirect() {
-  const firstVisit =
-    typeof window !== "undefined"
-      ? localStorage.getItem(ONBOARDING_STORAGE_KEY)
-      : "false";
-
-  if (firstVisit === null) {
-    return <Navigate to={PATHS.ONBOARDING} replace />;
-  }
-
-  return <Navigate to={PATHS.HOME} replace />;
-}
 
 export const router = createBrowserRouter([
   {

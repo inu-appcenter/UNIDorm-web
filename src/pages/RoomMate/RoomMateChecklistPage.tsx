@@ -108,7 +108,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
         .sort(() => 0.5 - Math.random())
         .slice(0, 6),
     );
-  }, []);
+  }, [t]);
 
   const { data: myChecklistData } = useMyChecklist({ enabled: isEditMode });
 

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import StepFlow from "../../components/complain/StepFlow.tsx";
 import ComplainCard from "../../components/complain/ComplainCard.tsx";
 import ComplainAnswerCard from "../../components/complain/ComplainAnswerCard.tsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { deleteComplaint } from "@/apis/complain";
 import { useComplaintDetail } from "@/queries/complaints";
@@ -44,7 +44,7 @@ const ComplainDetailPage = () => {
           imageName: t("complainDetailExtra.imageAlt", { index: index + 1 }),
         }),
       ),
-    [complaint],
+    [complaint, t],
   );
   const [showModal, setShowModal] = useState(false);
 
@@ -100,7 +100,7 @@ const ComplainDetailPage = () => {
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = useCallback(async () => {
     try {
       if (!window.confirm(t("complain.detail.deleteConfirm"))) return;
 
@@ -116,7 +116,7 @@ const ComplainDetailPage = () => {
     } catch (err) {
       console.log(err);
     }
-  };
+  }, [complaint?.id, navigate, t]);
 
   const headerConfig = useMemo(
     () => ({
@@ -142,7 +142,7 @@ const ComplainDetailPage = () => {
             ]
           : null,
     }),
-    [complainImages, complaint, handleDelete, navigate],
+    [complainImages, complaint, complainId, handleDelete, navigate, t],
   );
 
   useSetHeader(headerConfig);

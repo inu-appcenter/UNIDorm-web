@@ -17,9 +17,9 @@ import { createMyPageMenuGroups } from "@/stores/menuGroupsFactory";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import { secureStorage } from "@/utils/secureStorage";
 import { parseDormitoryStudentInfo } from "@/utils/ssvParser";
-import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/DormitoryCardPage";
+import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/dormitoryCardUtils";
 import { isDormitorySemesterExpired } from "@/utils/semesterGuard";
-import { parseDormRoomAndBed } from "@/components/portal/MobileDormitoryCard";
+import { parseDormRoomAndBed } from "@/components/portal/mobileDormitoryCardUtils";
 
 interface DormitoryCardSummary {
   isIssued: boolean;

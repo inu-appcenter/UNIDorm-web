@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@/constants/paths";
@@ -46,11 +46,14 @@ const PopupNotiListPage: React.FC = () => {
   const [isDeleting, setIsDeleting] = useState(false);
 
   // 팝업 상태 계산 헬퍼
-  const getPopupStatus = (noti: PopupNotification): "ACTIVE" | "UPCOMING" | "PAST" => {
-    if (noti.deadline < today) return "PAST";
-    if (noti.startDate > today) return "UPCOMING";
-    return "ACTIVE";
-  };
+  const getPopupStatus = useCallback(
+    (noti: PopupNotification): "ACTIVE" | "UPCOMING" | "PAST" => {
+      if (noti.deadline < today) return "PAST";
+      if (noti.startDate > today) return "UPCOMING";
+      return "ACTIVE";
+    },
+    [today],
+  );
 
   // 등록된 공지 타입 고유 목록 추출
   const availableTypes = useMemo(() => {
@@ -110,7 +113,7 @@ const PopupNotiListPage: React.FC = () => {
     });
 
     return filtered;
-  }, [notifications, searchKeyword, statusFilter, typeFilter, sortOption, today]);
+  }, [notifications, searchKeyword, statusFilter, typeFilter, sortOption, getPopupStatus]);
 
   // 상태별 개수 집계
   const counts = useMemo(() => {
@@ -126,7 +129,7 @@ const PopupNotiListPage: React.FC = () => {
     });
 
     return { all: notifications.length, active, upcoming, past };
-  }, [notifications, today]);
+  }, [notifications, getPopupStatus]);
 
   // 페이지네이션 계산
   const totalPages = Math.max(1, Math.ceil(filteredAndSortedList.length / ITEMS_PER_PAGE));

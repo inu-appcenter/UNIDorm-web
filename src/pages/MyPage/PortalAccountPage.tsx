@@ -105,7 +105,7 @@ export default function MobilePortalAccountPage() {
       // 포털 전체 스크래핑을 대기하지 않고 즉시 화면 표시
       setIsLoading(false);
     }
-  }, [userInfo]);
+  }, [userInfo, t]);
 
   useEffect(() => {
     loadStatus();
