@@ -38,8 +38,8 @@ export default function PhotoAttachmentBottomSheet({
       __intipRequestCameraPermission?: () => void;
     };
     try {
-      if ((window as any).AndroidBridge?.requestCameraPermission) {
-        (window as any).AndroidBridge.requestCameraPermission();
+      if (window.AndroidBridge?.requestCameraPermission) {
+        window.AndroidBridge.requestCameraPermission();
       } else if (typeof cameraWindow.__unidormRequestCameraPermission === "function") {
         cameraWindow.__unidormRequestCameraPermission();
       } else if (typeof cameraWindow.__intipRequestCameraPermission === "function") {

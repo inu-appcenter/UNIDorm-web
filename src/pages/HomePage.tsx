@@ -263,7 +263,7 @@ export default function HomePage() {
       let isResident = false;
 
       try {
-        const cached = await secureStorage.getCacheWithTtl<any>("portal_dormitory_student_info");
+        const cached = await secureStorage.getCacheWithTtl<Parameters<typeof evaluateDormitoryResidentStatus>[0]>("portal_dormitory_student_info");
         const dormData = cached?.data;
         if (dormData) {
           const evalResult = evaluateDormitoryResidentStatus(dormData);
@@ -372,10 +372,14 @@ export default function HomePage() {
     };
 
     if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const handle = (window as any).requestIdleCallback(preloadRoutes, {
+      const idleWin = window as Window & {
+        requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback: (id: number) => void;
+      };
+      const handle = idleWin.requestIdleCallback(preloadRoutes, {
         timeout: 2000,
       });
-      return () => (window as any).cancelIdleCallback(handle);
+      return () => idleWin.cancelIdleCallback(handle);
     }
 
     const timer = setTimeout(preloadRoutes, 1200);

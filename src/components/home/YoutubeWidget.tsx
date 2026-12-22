@@ -42,7 +42,7 @@ const fetchYoutubeVideos = async (sort: string): Promise<VideoData[]> => {
 
     const targetItems = playlistData.items.slice(0, 3);
     videoIds = targetItems
-      .map((item: any) => item.snippet.resourceId.videoId)
+      .map((item: { snippet: { resourceId: { videoId: string } } }) => item.snippet.resourceId.videoId)
       .join(",");
   } else {
     // 조회수순 조회
@@ -60,7 +60,7 @@ const fetchYoutubeVideos = async (sort: string): Promise<VideoData[]> => {
     }
 
     const targetItems = searchData.items.slice(0, 3);
-    videoIds = targetItems.map((item: any) => item.id.videoId).join(",");
+    videoIds = targetItems.map((item: { id: { videoId: string } }) => item.id.videoId).join(",");
   }
 
   // 영상 통계 데이터 조회
@@ -73,13 +73,23 @@ const fetchYoutubeVideos = async (sort: string): Promise<VideoData[]> => {
 
   const videosData = await videosResponse.json();
 
-  const formattedVideos = videosData.items.map((item: any) => ({
-    id: item.id,
-    title: item.snippet.title,
-    thumbnailUrl: item.snippet.thumbnails.medium.url,
-    publishedAt: item.snippet.publishedAt,
-    viewCount: item.statistics.viewCount,
-  }));
+  const formattedVideos = videosData.items.map(
+    (item: {
+      id: string;
+      snippet: {
+        title: string;
+        thumbnails: { medium: { url: string } };
+        publishedAt: string;
+      };
+      statistics: { viewCount: string };
+    }) => ({
+      id: item.id,
+      title: item.snippet.title,
+      thumbnailUrl: item.snippet.thumbnails.medium.url,
+      publishedAt: item.snippet.publishedAt,
+      viewCount: item.statistics.viewCount,
+    }),
+  );
 
   return formattedVideos.slice(0, 3);
 };

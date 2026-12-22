@@ -15,6 +15,7 @@ declare global {
             onRouteChange: (path: string) => void;
             requestAppUpdate: () => void;
             onAppReady?: () => void;
+            requestCameraPermission?: () => void;
         };
 
         // ✅ iOS WebKit 브릿지 정의

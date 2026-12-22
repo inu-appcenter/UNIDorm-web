@@ -144,7 +144,7 @@ export const useOpenChat = ({
           ) {
             onMessageRef.current?.({
               eventType: "RECRUITMENT_STATUS_UPDATED",
-              ...(parsed as any),
+              ...(parsed as Record<string, unknown>),
             } as OpenChatMessage);
           } else if (destination === `/sub/openchat/${roomId}/read`) {
             onReadRef.current?.(parsed as OpenChatReadEvent);

@@ -441,7 +441,7 @@ export default function MobileDormitoryCardPage() {
   const { remainingSec: refreshCooldownSec, isCoolingDown: isRefreshCoolingDown, startCooldown } =
     usePortalCooldown();
   const [dormInfo, setDormInfo] = useState<DormitoryStudentInfo | null>(null);
-  const [fallbackAcademic, setFallbackAcademic] = useState<any | null>(null);
+  const [fallbackAcademic, setFallbackAcademic] = useState<DormitoryStudentInfo | null>(null);
   const [lastSyncTimeText, setLastSyncTimeText] = useState<string>("");
 
   const updateLastSyncTime = useCallback((timestamp?: number | string | null) => {
@@ -556,7 +556,7 @@ export default function MobileDormitoryCardPage() {
       const cachedResult = await secureStorage.getCacheWithTtl<unknown>(STORAGE_KEY_DORMITORY_DATA);
       const cached = cachedResult?.data;
       const academicCached = await secureStorage.getItem<unknown>("portal_student_info");
-      let academicParsed: any = null;
+      let academicParsed: DormitoryStudentInfo | null = null;
       if (academicCached) {
         try {
           academicParsed = parseDormitoryStudentInfo(academicCached);
@@ -591,7 +591,7 @@ export default function MobileDormitoryCardPage() {
             studentId: restored.studentId || academicParsed.studentId,
             department: restored.department || academicDept,
             departmentName: restored.departmentName || academicDept,
-            profile: mergedProfile,
+            profile: mergedProfile as DormitoryStudentInfo["profile"],
             rawFields: hasValidRf ? restored.rawFields : academicParsed.rawFields,
           });
         } else {
@@ -856,7 +856,6 @@ export default function MobileDormitoryCardPage() {
     profile?.grade ||
     rawFields?.hySeqGbn ||
     fallbackAcademic?.profile?.grade ||
-    fallbackAcademic?.grade ||
     fallbackAcademic?.rawFields?.hySeqGbn ||
     "";
   const grade = mapGrade(rawGrade) || "-";

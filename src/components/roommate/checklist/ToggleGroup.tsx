@@ -7,7 +7,7 @@ import { translateRoommateOption } from "@/utils/i18nMappings";
 interface ToggleGroupProps {
   Groups: string[];
   selectedIndex: number | null;
-  onSelect: (index: any) => void;
+  onSelect: (index: number | null) => void;
   disabled?: boolean; // 추가
 }
 

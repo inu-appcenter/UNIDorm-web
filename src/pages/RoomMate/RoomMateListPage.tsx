@@ -14,7 +14,7 @@ import { useRoommateScroll } from "@/queries/roommates";
 import { useRoommateMatchingStatus } from "@/hooks/useRoommateMatchingStatus";
 import { formatSemesterName } from "@/utils/semester";
 
-function FilterTags({ filters }: { filters: Record<string, any> }) {
+function FilterTags({ filters }: { filters: Record<string, unknown> }) {
   const { t } = useTranslation("roommate");
   const filteredTags = Object.values(filters).filter((value) => {
     if (value == null) return false;
@@ -29,7 +29,7 @@ function FilterTags({ filters }: { filters: Record<string, any> }) {
     <TagsWrapper>
       <div className="filtertitle">{t("listExtra.appliedFilters")}</div>
       {filteredTags.map((value, idx) => {
-        const displayValue = Array.isArray(value) ? value.join(", ") : value;
+        const displayValue = Array.isArray(value) ? value.join(", ") : String(value);
         return <Tag key={idx}>#{displayValue}</Tag>;
       })}
     </TagsWrapper>

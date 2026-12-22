@@ -375,16 +375,16 @@ const mapOpenChatMessageToMessageType = (
     linkedRoomMaxParticipants: chat.linkedRoomMaxParticipants,
     linkedRoomRecruitmentStatus:
       chat.linkedRoomRecruitmentStatus ??
-      (chat as any).recruitmentStatus ??
-      (chat as any).status,
+      (chat as { recruitmentStatus?: "OPEN" | "CLOSED" }).recruitmentStatus ??
+      (chat as { status?: "OPEN" | "CLOSED" }).status,
     linkedRoomRecruitmentClosed:
       chat.linkedRoomRecruitmentClosed !== undefined
         ? chat.linkedRoomRecruitmentClosed
-        : (chat as any).recruitmentClosed !== undefined
-          ? (chat as any).recruitmentClosed
+        : (chat as { recruitmentClosed?: boolean }).recruitmentClosed !== undefined
+          ? (chat as { recruitmentClosed?: boolean }).recruitmentClosed
           : chat.linkedRoomRecruitmentStatus === "CLOSED" ||
-            (chat as any).recruitmentStatus === "CLOSED" ||
-            (chat as any).status === "CLOSED",
+            (chat as { recruitmentStatus?: string }).recruitmentStatus === "CLOSED" ||
+            (chat as { status?: string }).status === "CLOSED",
     unreadCount: chat.unreadCount,
     time: new Date(chat.createdAt).toLocaleTimeString("ko-KR", {
       hour: "2-digit",
@@ -614,7 +614,7 @@ export default function ChattingPage() {
         const isClosed =
           routeRoom.recruitmentStatus === "CLOSED" ||
           routeRoom.isJoinable === false ||
-          (routeRoom as any).recruitmentClosed === true;
+          (routeRoom as { recruitmentClosed?: boolean }).recruitmentClosed === true;
         return isClosed ? "CLOSED" : "OPEN";
       }
       return "OPEN";
@@ -623,7 +623,7 @@ export default function ChattingPage() {
   const [isDerivedRoom, setIsDerivedRoom] = useState<boolean>(() => {
     return (
       routeRoom?.roomType === "DERIVED" ||
-      Boolean((routeRoom as any)?.originRoomId) ||
+      Boolean((routeRoom as { originRoomId?: unknown } | undefined)?.originRoomId) ||
       Boolean(location.state?.isDerived)
     );
   });
@@ -633,11 +633,11 @@ export default function ChattingPage() {
       const isClosed =
         routeRoom.recruitmentStatus === "CLOSED" ||
         routeRoom.isJoinable === false ||
-        (routeRoom as any).recruitmentClosed === true;
+        (routeRoom as { recruitmentClosed?: boolean }).recruitmentClosed === true;
       setCurrentRoomRecruitmentStatus(isClosed ? "CLOSED" : "OPEN");
       if (
         routeRoom.roomType === "DERIVED" ||
-        Boolean((routeRoom as any)?.originRoomId)
+        Boolean((routeRoom as { originRoomId?: unknown } | undefined)?.originRoomId)
       ) {
         setIsDerivedRoom(true);
       }
@@ -754,14 +754,14 @@ export default function ChattingPage() {
       if (currentRoom) {
         if (
           currentRoom.roomType === "DERIVED" ||
-          Boolean((currentRoom as any).originRoomId)
+          Boolean((currentRoom as { originRoomId?: unknown }).originRoomId)
         ) {
           setIsDerivedRoom(true);
         }
         const isClosed =
           currentRoom.recruitmentStatus === "CLOSED" ||
           currentRoom.isJoinable === false ||
-          (currentRoom as any).recruitmentClosed === true;
+          (currentRoom as { recruitmentClosed?: boolean }).recruitmentClosed === true;
         setCurrentRoomRecruitmentStatus(isClosed ? "CLOSED" : "OPEN");
       }
     } catch {
@@ -1723,7 +1723,7 @@ export default function ChattingPage() {
 
       if (
         msg.isDeleted ||
-        (msg as any).eventType === "MESSAGE_DELETED" ||
+        (msg as { eventType?: string }).eventType === "MESSAGE_DELETED" ||
         msg.content === "삭제된 메시지입니다."
       ) {
         const deleteTargetId = msg.roommateChatId || msg.messageId;
@@ -1768,8 +1768,9 @@ export default function ChattingPage() {
         const { content, isBot, isBotQuestion, nickname } =
           parseChatBuliPayload(msg.content);
 
-        const imageUrls = (msg as any).imageUrls ?? (
-          (msg as any).type === "IMAGE" && msg.content?.startsWith("http")
+        const msgExt = msg as { imageUrls?: string[]; type?: MessageType["type"] };
+        const imageUrls = msgExt.imageUrls ?? (
+          msgExt.type === "IMAGE" && msg.content?.startsWith("http")
             ? [msg.content]
             : []
         );
@@ -1807,7 +1808,7 @@ export default function ChattingPage() {
           }),
           createdAt: msg.createdDate || now.toISOString(),
           imageUrls,
-          type: (msg as any).type,
+          type: (msg as { type?: MessageType["type"] }).type,
         };
 
         // 1. 내 질문 메시지가 소켓으로 돌아왔을 때, 이미 로컬에 추가된 질문 메시지를 찾아 in-place로 ID/정보 업데이트 (순서 역전 방지)
@@ -1945,11 +1946,19 @@ export default function ChattingPage() {
       }
 
       // 실시간 파생 톡방 모집 상태 변경 이벤트 수신 처리
+      const msgRecruitExt = msg as {
+        recruitmentStatusChanged?: boolean;
+        derivedRoomId?: number | string;
+        roomId?: number | string;
+        recruitmentStatus?: string;
+        status?: string;
+        recruitmentClosed?: boolean;
+      };
       const isRecruitmentEvent =
         msg.eventType === "RECRUITMENT_STATUS_UPDATED" ||
         msg.eventType === "RECRUITMENT_STATUS_CHANGED" ||
         Boolean(msg.eventType?.includes("RECRUITMENT")) ||
-        Boolean((msg as any).recruitmentStatusChanged) ||
+        Boolean(msgRecruitExt.recruitmentStatusChanged) ||
         (msg.type as string) === "RECRUITMENT_CLOSED" ||
         msg.type === "REOPEN_CARD" ||
         (msg.linkedRoomRecruitmentStatus !== undefined && !msg.type);
@@ -1957,17 +1966,17 @@ export default function ChattingPage() {
       if (isRecruitmentEvent) {
         const rawTargetId =
           msg.linkedRoomId ??
-          (msg as any).derivedRoomId ??
-          (msg as any).roomId;
+          msgRecruitExt.derivedRoomId ??
+          msgRecruitExt.roomId;
         const targetDerivedRoomId =
           rawTargetId != null ? Number(rawTargetId) : null;
 
         const isClosed =
           msg.linkedRoomRecruitmentStatus === "CLOSED" ||
-          (msg as any).recruitmentStatus === "CLOSED" ||
-          (msg as any).status === "CLOSED" ||
+          msgRecruitExt.recruitmentStatus === "CLOSED" ||
+          msgRecruitExt.status === "CLOSED" ||
           msg.linkedRoomRecruitmentClosed === true ||
-          (msg as any).recruitmentClosed === true ||
+          msgRecruitExt.recruitmentClosed === true ||
           (msg.type as string) === "RECRUITMENT_CLOSED" ||
           msg.eventType === "RECRUITMENT_CLOSED";
 
@@ -2199,10 +2208,17 @@ export default function ChattingPage() {
         }
 
         // 3. 파생 톡방 카드(ROOM_LINK, REOPEN_CARD 등)인 경우
+        const cardMsgExt = msg as {
+          derivedRoomId?: number | string;
+          roomId?: number | string;
+          recruitmentStatus?: string;
+          status?: string;
+          recruitmentClosed?: boolean;
+        };
         const rawLinkedId =
           nextMessage.linkedRoomId ??
-          (msg as any).derivedRoomId ??
-          (msg as any).roomId;
+          cardMsgExt.derivedRoomId ??
+          cardMsgExt.roomId;
         const targetLinkedRoomId =
           rawLinkedId != null ? Number(rawLinkedId) : null;
         if (
@@ -2211,7 +2227,7 @@ export default function ChattingPage() {
             nextMessage.type === "ROOM_LINK" ||
             Boolean(nextMessage.linkedRoomRecruitmentStatus) ||
             nextMessage.linkedRoomRecruitmentClosed !== undefined ||
-            (msg as any).recruitmentStatus !== undefined)
+            cardMsgExt.recruitmentStatus !== undefined)
         ) {
           const hasMatchingCard = prev.some(
             (m) =>
@@ -2223,10 +2239,10 @@ export default function ChattingPage() {
           if (hasMatchingCard) {
             const isMsgClosed =
               nextMessage.linkedRoomRecruitmentStatus === "CLOSED" ||
-              (msg as any).recruitmentStatus === "CLOSED" ||
-              (msg as any).status === "CLOSED" ||
+              cardMsgExt.recruitmentStatus === "CLOSED" ||
+              cardMsgExt.status === "CLOSED" ||
               nextMessage.linkedRoomRecruitmentClosed === true ||
-              (msg as any).recruitmentClosed === true ||
+              cardMsgExt.recruitmentClosed === true ||
               (nextMessage.type as string) === "RECRUITMENT_CLOSED";
 
             if (targetLinkedRoomId === roomId) {
@@ -2376,7 +2392,7 @@ export default function ChattingPage() {
               setIsBlockedByPartner(
                 Boolean(
                   currentRoom.isBlockedByPartner ??
-                    (currentRoom as any).blockedByPartner,
+                    (currentRoom as { blockedByPartner?: boolean }).blockedByPartner,
                 ),
               );
               void refreshBlockedPartnerStatus(oppId);
@@ -2469,7 +2485,7 @@ export default function ChattingPage() {
               const isDeleted =
                 Boolean(chat.isDeleted) ||
                 chat.content === "삭제된 메시지입니다." ||
-                (chat as any).eventType === "MESSAGE_DELETED";
+                (chat as { eventType?: string }).eventType === "MESSAGE_DELETED";
               const { content, isBot, isBotQuestion, nickname } =
                 parseChatBuliPayload(chat.content);
               const imageUrls =
@@ -2602,7 +2618,7 @@ export default function ChattingPage() {
           chatType === "personal"
             ? "PERSONAL"
             : routeRoom?.roomType === "DERIVED" ||
-                Boolean((routeRoom as any)?.originRoomId) ||
+                Boolean((routeRoom as { originRoomId?: unknown } | undefined)?.originRoomId) ||
                 Boolean(location.state?.isDerived)
               ? "DERIVED"
               : "OPEN";
@@ -2624,7 +2640,7 @@ export default function ChattingPage() {
                 resolvedRoomType = "PERSONAL";
               } else if (
                 currentRoom.roomType === "DERIVED" ||
-                Boolean((currentRoom as any).originRoomId)
+                Boolean((currentRoom as { originRoomId?: unknown }).originRoomId)
               ) {
                 setIsDerivedRoom(true);
                 resolvedRoomType = "DERIVED";
@@ -2635,7 +2651,7 @@ export default function ChattingPage() {
                 const isClosed =
                   currentRoom.recruitmentStatus === "CLOSED" ||
                   currentRoom.isJoinable === false ||
-                  (currentRoom as any).recruitmentClosed === true;
+                  (currentRoom as { recruitmentClosed?: boolean }).recruitmentClosed === true;
                 setCurrentRoomRecruitmentStatus(isClosed ? "CLOSED" : "OPEN");
               }
             }
@@ -3281,7 +3297,7 @@ export default function ChattingPage() {
               .map((chat) => {
                 const messageId =
                   chat.roommateChatId ||
-                  (chat as any).messageId ||
+                  (chat as { messageId?: number }).messageId ||
                   Date.now();
                 const imageUrls =
                   chat.imageUrls ??

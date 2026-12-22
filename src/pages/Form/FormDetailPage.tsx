@@ -190,9 +190,10 @@ const FormDetailPage = () => {
       navigate(-1);
     } catch (e) {
       console.error("폼 제출 실패", e);
-      if ((e as any).status === 409) {
+      const httpErr = e as { status?: number; response?: { data?: { message?: string } } };
+      if (httpErr.status === 409) {
         //이미 제출한 폼이거나, 마감된 경우
-        alert((e as any).response.data.message);
+        alert(httpErr.response?.data?.message || t("form.detail.submitFailed"));
         return;
       }
       alert(t("form.detail.submitFailed"));

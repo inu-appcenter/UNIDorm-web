@@ -96,7 +96,7 @@ const NotificationPage = () => {
       alert(t("home:notification.acceptSuccess"));
       alert(t("home:notification.acceptPortalNotice"));
       refetch();
-    } catch (e: any) {
+    } catch (e: unknown) {
       handleError(e);
     } finally {
       setIsMatchModalOpen(false);
@@ -113,7 +113,7 @@ const NotificationPage = () => {
       await rejectRoommateMatching(selectedMatching.id);
       alert(t("home:notification.rejectSuccess"));
       refetch();
-    } catch (e: any) {
+    } catch (e: unknown) {
       handleError(e);
     } finally {
       setIsMatchModalOpen(false);
@@ -121,7 +121,7 @@ const NotificationPage = () => {
   };
 
   // 에러 처리 핸들러
-  const handleError = (e: any) => {
+  const handleError = (e: unknown) => {
     if (isAxiosError(e) && e.response?.status === 409) {
       alert(t("home:notification.alreadyProcessed"));
       refetch();

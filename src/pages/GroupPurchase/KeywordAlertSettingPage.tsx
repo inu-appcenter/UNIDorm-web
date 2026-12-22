@@ -197,7 +197,7 @@ const KeywordAlertSettingPage = () => {
       setRecentSearches(updatedSearches);
       localStorage.setItem("recentSearches", JSON.stringify(updatedSearches));
     } catch (error) {
-      const err = error as any;
+      const err = error as { response?: { status?: number } };
 
       if (err.response && err.response.status === 406) {
         alert(t("groupPurchase.keyword.duplicateAlert"));

@@ -234,7 +234,7 @@ interface CapsuleButtonComponent extends React.FC<CapsuleButtonProps> {
   Group: React.FC<ButtonGroupProps>;
 }
 
-const CapsuleButton: CapsuleButtonComponent = function CapsuleButton({
+const CapsuleButtonBase: React.FC<CapsuleButtonProps> = function CapsuleButton({
   variant = "primary",
   fullWidth = false,
   loading = false,
@@ -264,9 +264,11 @@ const CapsuleButton: CapsuleButtonComponent = function CapsuleButton({
       </ContentWrapper>
     </StyledButton>
   );
-} as any;
+};
 
 // Compound Component 바인딩
-CapsuleButton.Group = ButtonGroup;
+const CapsuleButton: CapsuleButtonComponent = Object.assign(CapsuleButtonBase, {
+  Group: ButtonGroup,
+});
 
 export default CapsuleButton;

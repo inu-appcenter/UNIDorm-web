@@ -1,6 +1,6 @@
 // global이 없으면 window로 설정
 if (typeof global === "undefined") {
-  (window as any).global = window;
+  (window as unknown as { global?: typeof window }).global = window;
 }
 
 // 신규 버전 배포 시 이전 해시 청크 404(Failed to fetch dynamically imported module) 자동 복구

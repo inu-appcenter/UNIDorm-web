@@ -178,7 +178,7 @@ export default function ComplainWritePage() {
     let isMounted = true;
     (async () => {
       try {
-        const cached = await secureStorage.getCacheWithTtl<any>("portal_dormitory_student_info");
+        const cached = await secureStorage.getCacheWithTtl<Record<string, unknown>>("portal_dormitory_student_info");
         const dormData = cached?.data;
         if (!dormData) {
           if (isMounted) setAutoFillStatus("not_found");
@@ -357,10 +357,10 @@ export default function ComplainWritePage() {
       }
 
       console.log("API 응답:", res.data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("API 요청 실패:", err);
-      const errorMessage =
-        err.response?.data?.message || t("complainWriteExtra.submitError");
+      const axiosMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const errorMessage = axiosMsg || t("complainWriteExtra.submitError");
       alert(errorMessage);
     } finally {
       setIsLoading(false);
