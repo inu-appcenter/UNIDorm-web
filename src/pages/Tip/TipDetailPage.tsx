@@ -258,7 +258,6 @@ const Wrapper = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
-  background: white;
   box-sizing: border-box;
 
   flex: 1;
