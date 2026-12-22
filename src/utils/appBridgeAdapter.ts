@@ -47,18 +47,19 @@ type ValueOf<E extends BridgeEvent> = Extract<WebToNative, { event: E }>["value"
 /** 구버전 네이티브 셸(AndroidBridge / webkit.messageHandlers)로 보냅니다. */
 function postLegacyMessage(event: BridgeEvent, value?: unknown): void {
   // 1. 구버전 네이티브 안드로이드 브릿지 폴백
-  if (typeof window !== "undefined" && typeof (window as any).AndroidBridge !== "undefined") {
+  if (typeof window !== "undefined" && typeof window.AndroidBridge !== "undefined") {
     try {
-      if (event === "requestAppUpdate" && typeof (window as any).AndroidBridge.requestAppUpdate === "function") {
-        (window as any).AndroidBridge.requestAppUpdate();
+      const bridge = window.AndroidBridge;
+      if (event === "requestAppUpdate" && typeof bridge.requestAppUpdate === "function") {
+        bridge.requestAppUpdate();
         return;
       }
-      if (event === "onAppReady" && typeof (window as any).AndroidBridge.onAppReady === "function") {
-        (window as any).AndroidBridge.onAppReady();
+      if (event === "onAppReady" && typeof bridge.onAppReady === "function") {
+        bridge.onAppReady();
         return;
       }
-      if (event === "routeChange" && typeof (window as any).AndroidBridge.onRouteChange === "function") {
-        (window as any).AndroidBridge.onRouteChange(String(value));
+      if (event === "routeChange" && typeof bridge.onRouteChange === "function") {
+        bridge.onRouteChange(String(value));
         return;
       }
     } catch (e) {
@@ -67,9 +68,13 @@ function postLegacyMessage(event: BridgeEvent, value?: unknown): void {
   }
 
   // 2. 구버전 iOS WebKit 브릿지 폴백
-  if (typeof window !== "undefined" && typeof (window as any).webkit?.messageHandlers !== "undefined") {
+  if (typeof window !== "undefined" && typeof window.webkit?.messageHandlers !== "undefined") {
     try {
-      const handler = ((window as any).webkit.messageHandlers as any)[event];
+      const handlers = window.webkit.messageHandlers as Record<
+        string,
+        { postMessage?: (message: unknown) => void } | undefined
+      >;
+      const handler = handlers[event];
       if (handler && typeof handler.postMessage === "function") {
         handler.postMessage(value ?? null);
         return;
@@ -176,7 +181,7 @@ export const appBridge = {
   },
 
   /** 토큰 동기화 */
-  syncTokenInfo(tokenInfo: any): void {
+  syncTokenInfo(tokenInfo: Parameters<typeof withTokenExpiry>[0]): void {
     postBridgeMessage("syncTokenInfo", withTokenExpiry(tokenInfo));
   },
 

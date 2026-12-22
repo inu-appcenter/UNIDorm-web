@@ -62,7 +62,7 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
     });
 
     // PII 배제 단언 (개인식별정보 키가 절대 포함되지 않아야 함)
-    const trackedProps = (mixpanel.track as any).mock.calls[0][1];
+    const trackedProps = vi.mocked(mixpanel.track).mock.calls[0][1];
     expect(trackedProps).not.toHaveProperty("studentId");
     expect(trackedProps).not.toHaveProperty("student_id");
     expect(trackedProps).not.toHaveProperty("studentName");
@@ -84,7 +84,7 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
       reason: "미배정",
     });
 
-    const trackedProps = (mixpanel.track as any).mock.calls[0][1];
+    const trackedProps = vi.mocked(mixpanel.track).mock.calls[0][1];
     expect(trackedProps).not.toHaveProperty("studentId");
     expect(trackedProps).not.toHaveProperty("name");
   });
@@ -183,8 +183,8 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
 
     expect(mixpanel.track).toHaveBeenCalledWith("Logout", undefined);
     expect(mixpanel.reset).toHaveBeenCalledTimes(1);
-    const trackOrder = (mixpanel.track as any).mock.invocationCallOrder[0];
-    const resetOrder = (mixpanel.reset as any).mock.invocationCallOrder[0];
+    const trackOrder = vi.mocked(mixpanel.track).mock.invocationCallOrder[0];
+    const resetOrder = vi.mocked(mixpanel.reset).mock.invocationCallOrder[0];
     expect(trackOrder).toBeLessThan(resetOrder);
   });
 
@@ -210,7 +210,7 @@ describe("Mixpanel - 모바일 사생증 트래킹 및 개인정보(PII) 배제 
       location: "공지사항_리스트",
       result_count: 5,
     });
-    const trackedProps = (mixpanel.track as any).mock.calls[0][1];
+    const trackedProps = vi.mocked(mixpanel.track).mock.calls[0][1];
     expect(trackedProps).not.toHaveProperty("search_term");
   });
 

@@ -99,7 +99,7 @@ export const useAppInit = () => {
     };
 
     // React가 마운트된 이후에도 호출될 수 있으므로 전역 함수 등록 유지
-    (window as any).onReceiveFcmToken = async function (token: string) {
+    window.onReceiveFcmToken = async function (token: string) {
       handleToken(token);
     };
 
@@ -120,7 +120,7 @@ export const useAppInit = () => {
     }
 
     return () => {
-      (window as any).onReceiveFcmToken = null;
+      window.onReceiveFcmToken = null;
       window.removeEventListener("fcmTokenReceived", onTokenReceived);
     };
   }, []);

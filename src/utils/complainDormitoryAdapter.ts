@@ -13,12 +13,25 @@ export interface DormitoryFormAutoFill {
   bed: string;
 }
 
+type DormitoryAutoFillInput =
+  | DormitoryStudentInfo
+  | {
+      rawFields?: Record<string, unknown>;
+      profile?: Record<string, unknown>;
+      dormitoryType?: unknown;
+      dormitoryBuilding?: unknown;
+      studentDormNo?: unknown;
+      roomNumber?: unknown;
+      bedNumber?: unknown;
+      [key: string]: unknown;
+    };
+
 /**
  * 모바일 사생증 또는 포털 ERP 사생 정보를 민원 작성 페이지(ComplainWritePage)의
  * 기숙사/동/층/호수/침대 선택 규격으로 변환하는 방어적 어댑터 함수입니다.
  */
 export function extractDormitoryFormAutoFill(
-  info?: DormitoryStudentInfo | Record<string, any> | null
+  info?: DormitoryAutoFillInput | null
 ): DormitoryFormAutoFill {
   const result: DormitoryFormAutoFill = {
     dormitoryIndex: null,
@@ -30,23 +43,28 @@ export function extractDormitoryFormAutoFill(
 
   if (!info) return result;
 
-  const raw = (info as any).rawFields || {};
-  const profile = (info as any).profile || {};
+  const record = info as Record<string, unknown>;
+  const raw = (record.rawFields && typeof record.rawFields === "object"
+    ? record.rawFields
+    : {}) as Record<string, unknown>;
+  const profile = (record.profile && typeof record.profile === "object"
+    ? record.profile
+    : {}) as Record<string, unknown>;
 
   // 1. 원본 필드 취합 (우선순위: rawFields > profile > 최상위)
-  const dormGbn = String(raw.dormGbn || profile.dormitoryType || (info as any).dormitoryType || "").trim();
-  const dormBdNm = String(raw.dormBdNm || profile.dormitoryBuilding || (info as any).dormitoryBuilding || "").trim();
+  const dormGbn = String(raw.dormGbn || profile.dormitoryType || record.dormitoryType || "").trim();
+  const dormBdNm = String(raw.dormBdNm || profile.dormitoryBuilding || record.dormitoryBuilding || "").trim();
   const dormBdCd = String(raw.dormBdCd || "").trim();
   const studentDormNo = String(
     raw.domstuNo ||
     raw.domStuNo ||
     profile.studentDormNo ||
-    (info as any).studentDormNo ||
+    record.studentDormNo ||
     ""
   ).trim();
 
-  const explicitRoomNumber = String(raw.roomNo || (info as any).roomNumber || "").trim();
-  const explicitBedNumber = String(raw.bedNo || (info as any).bedNumber || "").trim();
+  const explicitRoomNumber = String(raw.roomNo || record.roomNumber || "").trim();
+  const explicitBedNumber = String(raw.bedNo || record.bedNumber || "").trim();
 
   // 2. 기숙사 구분 식별 (complainDormitory: ["1기숙사", "2기숙사", "3기숙사"])
   let detectedDormIdx: number | null = null;

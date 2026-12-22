@@ -413,21 +413,21 @@ export function parseAcademicBasicInfo(responseBody: string): AcademicBasicInfo 
     ...baseResult,
     ...enriched,
     enrollmentStatus:
-      enriched.enrollmentStatus && enriched.enrollmentStatus !== "확인 불가"
+      typeof enriched.enrollmentStatus === "string" && enriched.enrollmentStatus !== "확인 불가"
         ? enriched.enrollmentStatus
         : baseResult.enrollmentStatus,
     departmentName:
-      enriched.departmentName && enriched.departmentName !== "확인 불가"
+      typeof enriched.departmentName === "string" && enriched.departmentName !== "확인 불가"
         ? enriched.departmentName
         : baseResult.departmentName,
     collegeName:
-      enriched.collegeName && enriched.collegeName !== "확인 불가"
+      typeof enriched.collegeName === "string" && enriched.collegeName !== "확인 불가"
         ? enriched.collegeName
         : baseResult.collegeName,
   };
 }
 
-function enrichAcademicRow(row: Record<string, string>, codes: string, departments: Record<string, string>): Record<string, any> {
+function enrichAcademicRow(row: Record<string, string>, codes: string, departments: Record<string, string>): Record<string, string | Record<string, string>> {
   const displayFields: Record<string, string> = {};
   const fields: Record<string, string> = {};
   const mappings = [
@@ -823,14 +823,17 @@ export function parseTlsnTimetableList(responseBody: string): TimetableCourseIte
 /**
  * 종합 학적·성적·장학·시간표 데이터 파싱
  */
-export function parseFullAcademicReport(payload: any): FullAcademicReport {
-  let envelope: any = payload;
+export function parseFullAcademicReport(payload: unknown): FullAcademicReport {
+  let envelope: Record<string, string | undefined> = {};
   if (typeof payload === "string") {
     try {
-      envelope = JSON.parse(payload);
+      const parsed = JSON.parse(payload);
+      envelope = parsed && typeof parsed === "object" ? (parsed as Record<string, string | undefined>) : { ssv: payload };
     } catch {
       envelope = { ssv: payload };
     }
+  } else if (payload && typeof payload === "object") {
+    envelope = payload as Record<string, string | undefined>;
   }
 
   const timetableSsv = envelope.timetableSsv || envelope.ssv || "";
@@ -1240,10 +1243,10 @@ export function compareInOutHistoryDesc(a: DormitoryInOutItem, b: DormitoryInOut
  * 데이터가 없을 때는 임의의 가짜 값(구라핑)을 채우지 않고 null 또는 빈 배열을 반환합니다.
  */
 export function parseDormitoryStudentInfo(
-  payload: string | Record<string, any>
+  payload: unknown
 ): DormitoryStudentInfo {
   let combinedSsv = "";
-  let resolvedObj: Record<string, any> | null = null;
+  let resolvedObj: Record<string, unknown> | null = null;
   if (typeof payload === "string") {
     const trimmed = payload.trim();
     if (trimmed.startsWith("{")) {
@@ -1256,7 +1259,7 @@ export function parseDormitoryStudentInfo(
       combinedSsv = payload;
     }
   } else if (payload && typeof payload === "object") {
-    resolvedObj = payload;
+    resolvedObj = payload as Record<string, unknown>;
   }
 
   if (resolvedObj) {
@@ -1279,24 +1282,28 @@ export function parseDormitoryStudentInfo(
     !combinedSsv &&
     (resolvedObj.rawFields || resolvedObj.studentId || resolvedObj.studentName)
   ) {
-    const rf = resolvedObj.rawFields || {};
-    const photo = rf["phtFile2"] || rf["phtFile1"] || rf["phtFile"] || resolvedObj.photoBase64 || resolvedObj.profile?.photoBase64 || "";
+    const parsedObj = resolvedObj as Partial<DormitoryStudentInfo> & {
+      profile?: Partial<DormitoryStudentProfile>;
+      rawFields?: Record<string, string>;
+    };
+    const rf: Record<string, string> = parsedObj.rawFields || {};
+    const photo = rf["phtFile2"] || rf["phtFile1"] || rf["phtFile"] || parsedObj.photoBase64 || parsedObj.profile?.photoBase64 || "";
     const restoredDormType =
-      resolvedObj.profile?.dormitoryType ||
+      parsedObj.profile?.dormitoryType ||
       rf["dormGbn"] ||
-      resolvedObj.dormitoryType ||
+      parsedObj.dormitoryType ||
       "";
     const restoredDormBuilding =
-      resolvedObj.profile?.dormitoryBuilding ||
+      parsedObj.profile?.dormitoryBuilding ||
       rf["dormBdNm"] ||
       rf["dormBdCd"] ||
-      resolvedObj.dormitoryBuilding ||
+      parsedObj.dormitoryBuilding ||
       "";
-    const restoredInOutList: DormitoryInOutItem[] = Array.isArray(resolvedObj.inOutList)
-      ? resolvedObj.inOutList.slice().sort(compareInOutHistoryDesc)
+    const restoredInOutList: DormitoryInOutItem[] = Array.isArray(parsedObj.inOutList)
+      ? parsedObj.inOutList.slice().sort(compareInOutHistoryDesc)
       : [];
-    const restoredYear = (resolvedObj.appliedYear || resolvedObj.profile?.year || rf["yy"] || "").trim();
-    const restoredTerm = (resolvedObj.appliedSemester || resolvedObj.profile?.term || rf["tmGbn"] || "").trim();
+    const restoredYear = (parsedObj.appliedYear || parsedObj.profile?.year || rf["yy"] || "").trim();
+    const restoredTerm = (parsedObj.appliedSemester || parsedObj.profile?.term || rf["tmGbn"] || "").trim();
 
     const restoredCurrentSemesterInOut = restoredInOutList.find(
       (io: DormitoryInOutItem) =>
@@ -1309,8 +1316,8 @@ export function parseDormitoryStudentInfo(
     );
 
     const restoredStudentDormNo =
-      resolvedObj.profile?.studentDormNo ||
-      resolvedObj.studentDormNo ||
+      parsedObj.profile?.studentDormNo ||
+      parsedObj.studentDormNo ||
       rf["domstuNo"] ||
       rf["domStuNo"] ||
       restoredCurrentSemesterInOut?.studentDormNo ||
@@ -1319,7 +1326,7 @@ export function parseDormitoryStudentInfo(
     const restoredStatus =
       restoredCurrentSemesterInOut?.status ||
       rf["dormLeavdormGbn"] ||
-      resolvedObj.status ||
+      parsedObj.status ||
       restoredInOutList[0]?.status ||
       "";
 
@@ -1327,46 +1334,46 @@ export function parseDormitoryStudentInfo(
       firstValue(rf, ["hgCd", "deptCd", "dptCd", "sustCd", "dpmjCd"]);
     const restoredDeptMapped = restoredDeptCode ? INU_DEPARTMENT_MAP[restoredDeptCode]?.departmentName : undefined;
     const restoredDepartment =
-      resolvedObj.departmentName ||
-      resolvedObj.department ||
-      resolvedObj.profile?.department ||
+      parsedObj.departmentName ||
+      parsedObj.department ||
+      parsedObj.profile?.department ||
       firstValue(rf, ["deptNm", "deptKorNm", "hgNm", "sustNm", "dpmjNm"]) ||
       restoredDeptMapped ||
       "";
 
     const prof: DormitoryStudentProfile = {
-      name: resolvedObj.studentName || resolvedObj.profile?.name || rf["korNm"] || rf["nm"] || "",
-      englishName: resolvedObj.profile?.englishName || rf["engNm"] || "",
-      gender: resolvedObj.profile?.gender || rf["genGbn"] || "",
-      nationality: resolvedObj.profile?.nationality || rf["natGbn"] || "",
+      name: parsedObj.studentName || parsedObj.profile?.name || rf["korNm"] || rf["nm"] || "",
+      englishName: parsedObj.profile?.englishName || rf["engNm"] || "",
+      gender: parsedObj.profile?.gender || rf["genGbn"] || "",
+      nationality: parsedObj.profile?.nationality || rf["natGbn"] || "",
       department: restoredDepartment,
-      grade: resolvedObj.profile?.grade || rf["hySeqGbn"] || "",
+      grade: parsedObj.profile?.grade || rf["hySeqGbn"] || "",
       dormitoryType: restoredDormType,
       dormitoryBuilding: restoredDormBuilding,
       studentDormNo: restoredStudentDormNo,
-      phoneNumber: resolvedObj.profile?.phoneNumber || rf["handpNo"] || "",
-      email: resolvedObj.profile?.email || rf["email"] || "",
-      zipCode: resolvedObj.profile?.zipCode || rf["zipNo"] || "",
-      address: resolvedObj.profile?.address || rf["addr"] || "",
-      detailedAddress: resolvedObj.profile?.detailedAddress || rf["detaAddr"] || "",
-      meritPoints: String(resolvedObj.meritPoints ?? resolvedObj.profile?.meritPoints ?? rf["ardScr1"] ?? "0"),
-      demeritPoints: String(resolvedObj.demeritPoints ?? resolvedObj.profile?.demeritPoints ?? rf["ardScr2"] ?? "0"),
-      nonOffsetDemeritPoints: resolvedObj.profile?.nonOffsetDemeritPoints || rf["ardScr3"] || "0",
-      year: resolvedObj.appliedYear || resolvedObj.profile?.year || rf["yy"] || "",
-      term: resolvedObj.appliedSemester || resolvedObj.profile?.term || rf["tmGbn"] || "",
-      studentId: resolvedObj.studentId || resolvedObj.profile?.studentId || rf["persNo"] || rf["stuno"] || "",
+      phoneNumber: parsedObj.profile?.phoneNumber || rf["handpNo"] || "",
+      email: parsedObj.profile?.email || rf["email"] || "",
+      zipCode: parsedObj.profile?.zipCode || rf["zipNo"] || "",
+      address: parsedObj.profile?.address || rf["addr"] || "",
+      detailedAddress: parsedObj.profile?.detailedAddress || rf["detaAddr"] || "",
+      meritPoints: String(parsedObj.meritPoints ?? parsedObj.profile?.meritPoints ?? rf["ardScr1"] ?? "0"),
+      demeritPoints: String(parsedObj.demeritPoints ?? parsedObj.profile?.demeritPoints ?? rf["ardScr2"] ?? "0"),
+      nonOffsetDemeritPoints: parsedObj.profile?.nonOffsetDemeritPoints || rf["ardScr3"] || "0",
+      year: parsedObj.appliedYear || parsedObj.profile?.year || rf["yy"] || "",
+      term: parsedObj.appliedSemester || parsedObj.profile?.term || rf["tmGbn"] || "",
+      studentId: parsedObj.studentId || parsedObj.profile?.studentId || rf["persNo"] || rf["stuno"] || "",
       photoBase64: photo || undefined,
       rawFields: rf,
     };
     return {
       profile: prof,
-      addressList: resolvedObj.addressList || [],
-      rewardList: resolvedObj.rewardList || [],
+      addressList: parsedObj.addressList || [],
+      rewardList: parsedObj.rewardList || [],
       inOutList: restoredInOutList,
-      applyList: resolvedObj.applyList || [],
-      paymentList: resolvedObj.paymentList || [],
-      utilityList: resolvedObj.utilityList || [],
-      pledge: resolvedObj.pledge || null,
+      applyList: parsedObj.applyList || [],
+      paymentList: parsedObj.paymentList || [],
+      utilityList: parsedObj.utilityList || [],
+      pledge: parsedObj.pledge || null,
       hasData: true,
       rawDatasets: {},
       studentId: prof.studentId,
@@ -1376,17 +1383,17 @@ export function parseDormitoryStudentInfo(
       dormitoryType: prof.dormitoryType,
       dormitoryBuilding: prof.dormitoryBuilding,
       studentDormNo: prof.studentDormNo,
-      roomNumber: resolvedObj.roomNumber || "",
-      bedNumber: resolvedObj.bedNumber || "",
-      roomType: resolvedObj.roomType || "",
-      checkInDate: resolvedObj.checkInDate || "",
-      checkOutDate: resolvedObj.checkOutDate || "",
+      roomNumber: parsedObj.roomNumber || "",
+      bedNumber: parsedObj.bedNumber || "",
+      roomType: parsedObj.roomType || "",
+      checkInDate: parsedObj.checkInDate || "",
+      checkOutDate: parsedObj.checkOutDate || "",
       status: restoredStatus,
-      mealType: resolvedObj.mealType || "",
+      mealType: parsedObj.mealType || "",
       meritPoints: Number(prof.meritPoints) || 0,
       demeritPoints: Number(prof.demeritPoints) || 0,
       totalPoints: (Number(prof.meritPoints) || 0) - (Number(prof.demeritPoints) || 0),
-      pointsList: resolvedObj.pointsList || [],
+      pointsList: parsedObj.pointsList || [],
       appliedYear: prof.year,
       appliedSemester: prof.term,
       photoBase64: photo || undefined,

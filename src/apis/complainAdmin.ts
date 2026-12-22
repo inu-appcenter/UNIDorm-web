@@ -35,23 +35,24 @@ type ComplaintApiResponseData =
     };
 
 export const adaptAdminComplaintListResponse = (
-  raw: any,
+  raw: unknown,
 ): ComplaintCursorPageResponse<AdminComplaint> => {
   if (Array.isArray(raw)) {
     return {
-      content: raw,
+      content: raw as AdminComplaint[],
       hasNext: false,
       nextCursor: null,
     };
   }
+  const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   return {
-    content: Array.isArray(raw?.content)
-      ? raw.content
-      : Array.isArray(raw?.complaints)
-        ? raw.complaints
+    content: Array.isArray(obj.content)
+      ? (obj.content as AdminComplaint[])
+      : Array.isArray(obj.complaints)
+        ? (obj.complaints as AdminComplaint[])
         : [],
-    hasNext: Boolean(raw?.hasNext),
-    nextCursor: raw?.nextCursor ?? null,
+    hasNext: Boolean(obj.hasNext),
+    nextCursor: (obj.nextCursor as number | null | undefined) ?? null,
   };
 };
 

@@ -88,7 +88,7 @@ export const initMixpanel = () => {
  */
 export const trackEvent = (
   eventName: string,
-  properties?: Record<string, any>,
+  properties?: Record<string, unknown>,
 ) => {
   if (MIXPANEL_TOKEN) {
     mixpanel.track(eventName, properties);
@@ -100,7 +100,7 @@ export const trackEvent = (
  */
 export const trackPageView = (
   pageName: string,
-  properties?: Record<string, any>,
+  properties?: Record<string, unknown>,
 ) => {
   trackEvent("페이지 조회", {
     page_name: pageName,
@@ -1084,7 +1084,7 @@ export const registerAppBuildInfo = (info: AppBuildInfoPayload) => {
 /**
  * 사용자 식별 (로그인 시 호출)
  */
-export const identifyUser = (userId: string, traits?: Record<string, any>) => {
+export const identifyUser = (userId: string, traits?: Record<string, unknown>) => {
   if (MIXPANEL_TOKEN) {
     mixpanel.identify(userId);
     if (traits) {

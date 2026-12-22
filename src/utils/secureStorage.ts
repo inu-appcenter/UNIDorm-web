@@ -9,13 +9,13 @@ const DEVICE_SALT_STORAGE_KEY = "unidorm_device_entropy_salt";
 
 export const DEFAULT_PORTAL_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24시간
 
-export interface CacheEnvelope<T = any> {
+export interface CacheEnvelope<T = unknown> {
   __isEnvelope: true;
   version: 2;
   savedAt: number;
   expireAt: number;
   data: T;
-  meta?: Record<string, any>;
+  meta?: Record<string, unknown>;
 }
 
 let cachedKeyPromise: Promise<CryptoKey> | null = null;
@@ -103,7 +103,7 @@ async function getDeviceEncryptionKey(): Promise<CryptoKey | null> {
   return cachedKeyPromise;
 }
 
-const memoryCache = new Map<string, any>();
+const memoryCache = new Map<string, unknown>();
 
 /**
  * Web Crypto API (AES-GCM-256) 기반 온디바이스 보안 저장소.
@@ -112,7 +112,7 @@ const memoryCache = new Map<string, any>();
  * - 캐시 유효기간(TTL) 관리 및 포털 캐시 일괄 소거 기능 제공
  */
 export const secureStorage = {
-  getItemSync<T = any>(key: string): T | null {
+  getItemSync<T = unknown>(key: string): T | null {
     if (memoryCache.has(key)) {
       return memoryCache.get(key) as T;
     }
@@ -130,7 +130,7 @@ export const secureStorage = {
     return null;
   },
 
-  async setItem(key: string, value: any): Promise<void> {
+  async setItem(key: string, value: unknown): Promise<void> {
     memoryCache.set(key, value);
     try {
       const subtle = getCryptoSubtle();
@@ -164,7 +164,7 @@ export const secureStorage = {
     }
   },
 
-  async getItem<T = any>(key: string): Promise<T | null> {
+  async getItem<T = unknown>(key: string): Promise<T | null> {
     try {
       const stored = safeLocalStorage.getItem(key);
       if (!stored) {
@@ -233,11 +233,11 @@ export const secureStorage = {
   /**
    * TTL(유효기간) 메타데이터를 포함하여 캐시를 저장합니다.
    */
-  async setCacheWithTtl<T = any>(
+  async setCacheWithTtl<T = unknown>(
     key: string,
     data: T,
     ttlMs: number = DEFAULT_PORTAL_CACHE_TTL_MS,
-    meta?: Record<string, any>
+    meta?: Record<string, unknown>
   ): Promise<void> {
     const now = Date.now();
     const envelope: CacheEnvelope<T> = {
@@ -256,21 +256,22 @@ export const secureStorage = {
    * 레거시 비-Envelope 데이터의 경우 savedAt을 0, isExpired: true로 반환하여
    * 호출 측에서 즉시 표출하되 백그라운드 갱신을 유도할 수 있도록 합니다.
    */
-  async getCacheWithTtl<T = any>(
+  async getCacheWithTtl<T = unknown>(
     key: string
-  ): Promise<{ data: T; isExpired: boolean; savedAt: number; expireAt: number; meta?: any } | null> {
-    const stored = await this.getItem<any>(key);
+  ): Promise<{ data: T; isExpired: boolean; savedAt: number; expireAt: number; meta?: Record<string, unknown> } | null> {
+    const stored = await this.getItem<unknown>(key);
     if (!stored) return null;
 
     const now = Date.now();
-    if (stored && typeof stored === "object" && stored.__isEnvelope === true && "expireAt" in stored) {
-      const isExpired = now >= Number(stored.expireAt || 0);
+    if (typeof stored === "object" && "__isEnvelope" in stored && (stored as CacheEnvelope<T>).__isEnvelope === true && "expireAt" in stored) {
+      const envelope = stored as CacheEnvelope<T>;
+      const isExpired = now >= Number(envelope.expireAt || 0);
       return {
-        data: stored.data as T,
+        data: envelope.data,
         isExpired,
-        savedAt: Number(stored.savedAt || 0),
-        expireAt: Number(stored.expireAt || 0),
-        meta: stored.meta,
+        savedAt: Number(envelope.savedAt || 0),
+        expireAt: Number(envelope.expireAt || 0),
+        meta: envelope.meta,
       };
     }
 

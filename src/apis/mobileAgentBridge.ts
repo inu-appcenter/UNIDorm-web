@@ -32,19 +32,20 @@ import {
 export function resolveCurrentStudentId(): string {
   try {
     const userStoreState = useUserStore.getState();
-    if (userStoreState?.userInfo?.studentNumber) {
-      return String(userStoreState.userInfo.studentNumber).trim();
+    const userInfo = userStoreState?.userInfo as { studentNumber?: string; studentId?: string } | undefined;
+    if (userInfo?.studentNumber) {
+      return String(userInfo.studentNumber).trim();
     }
-    if ((userStoreState?.userInfo as any)?.studentId) {
-      return String((userStoreState.userInfo as any).studentId).trim();
+    if (userInfo?.studentId) {
+      return String(userInfo.studentId).trim();
     }
   } catch (err) {
     console.debug("[mobileAgentBridge] Failed to read studentId from userStore:", err);
   }
   try {
-    const portalSaved = secureStorage.getItemSync<any>("portal_student_info") || localStorage.getItem("portal_student_info");
+    const portalSaved = secureStorage.getItemSync<unknown>("portal_student_info") || localStorage.getItem("portal_student_info");
     if (portalSaved) {
-      const parsed = typeof portalSaved === "string" ? JSON.parse(portalSaved) : portalSaved;
+      const parsed = (typeof portalSaved === "string" ? JSON.parse(portalSaved) : portalSaved) as Record<string, unknown>;
       const sid = parsed.studentId || parsed.stuno || "";
       if (sid) return String(sid).trim();
     }
@@ -52,9 +53,12 @@ export function resolveCurrentStudentId(): string {
     console.debug("[mobileAgentBridge] Failed to read studentId from portal_student_info:", err);
   }
   try {
-    const dormSaved = secureStorage.getItemSync<any>("portal_dormitory_student_info") || localStorage.getItem("portal_dormitory_student_info");
+    const dormSaved = secureStorage.getItemSync<unknown>("portal_dormitory_student_info") || localStorage.getItem("portal_dormitory_student_info");
     if (dormSaved) {
-      const parsed = typeof dormSaved === "string" ? JSON.parse(dormSaved) : dormSaved;
+      const parsed = (typeof dormSaved === "string" ? JSON.parse(dormSaved) : dormSaved) as {
+        studentId?: unknown;
+        profile?: { studentId?: unknown };
+      };
       const sid = parsed.studentId || parsed.profile?.studentId || "";
       if (sid) return String(sid).trim();
     }
@@ -90,11 +94,11 @@ export interface AcademicInfoData {
  * AI 요청에 포함해도 되는 비식별 학적 요약만 만든다.
  * 원본 학번·이름·지도교수 등 개인 식별 정보는 이 경계를 절대 넘지 않는다.
  */
-function toAnonymousAcademicContext(data: any) {
-  const studentId = data.studentId || data.student_id || "";
+function toAnonymousAcademicContext(data: Record<string, unknown>) {
+  const studentId = String(data.studentId || data.student_id || "");
   const entryYear = /^\d{4}/.test(studentId) ? studentId.slice(0, 4) : undefined;
-  const dept = data.departmentName || data.majorName || data.department_name || "";
-  const status = data.enrollmentStatus || data.enrollmentStatusName || data.enrollment_status || "재학";
+  const dept = String(data.departmentName || data.majorName || data.department_name || "");
+  const status = String(data.enrollmentStatus || data.enrollmentStatusName || data.enrollment_status || "재학");
 
   return {
     ...(entryYear ? { entryYear } : {}),
@@ -114,18 +118,20 @@ function toAnonymousAcademicContext(data: any) {
  * UI 표시 및 안전한 캐싱을 위한 정제 학적 정보 생성.
  * rawFields 등 저수준 프로토콜 파편 및 불필요한 민감 필드를 배제합니다.
  */
-export function toSanitizedAcademicDisplay(data: any) {
+export function toSanitizedAcademicDisplay(data: Record<string, unknown> | null | undefined) {
   if (!data) return undefined;
-  const raw = data.rawFields || {};
+  const raw = (data.rawFields && typeof data.rawFields === "object"
+    ? data.rawFields
+    : {}) as Record<string, unknown>;
   return {
-    studentId: data.studentId || raw.stuno || "",
-    koreanName: data.koreanName || raw.korNm || "",
-    departmentName: data.departmentName || raw.deptNm || "",
-    collegeName: data.collegeName || "",
-    enrollmentStatus: data.enrollmentStatus || "재학",
+    studentId: String(data.studentId || raw.stuno || ""),
+    koreanName: String(data.koreanName || raw.korNm || ""),
+    departmentName: String(data.departmentName || raw.deptNm || ""),
+    collegeName: String(data.collegeName || ""),
+    enrollmentStatus: String(data.enrollmentStatus || "재학"),
     acquiredCredits: String(data.acquiredCredits || raw.acqHp || "0"),
     gradeAverage: String(data.gradeAverage || raw.mrksAvg || "0.0"),
-    advisorProfessorName: data.advisorProfessorName || "",
+    advisorProfessorName: String(data.advisorProfessorName || ""),
     completedSemesterCount: String(data.completedSemesterCount || raw.mrksCptnTmCnt || ""),
   };
 }
@@ -145,7 +151,7 @@ export interface PortalDiagnosticMeta {
   documentLength?: number;
 }
 
-export interface AgentActionResult<T = any> {
+export interface AgentActionResult<T = unknown> {
   success: boolean;
   data?: T;
   errorCode?: string;
@@ -193,9 +199,9 @@ const unidormWebBridge = createWebBridgeClient({
 const BACKGROUND_TIMEOUT_MESSAGE =
   "화면을 벗어나 조회가 중단되었습니다. 화면을 유지한 채 다시 시도해 주세요.";
 
-async function sendBridgeAction<T = any>(
+async function sendBridgeAction<T = unknown>(
   type: string,
-  payload?: any,
+  payload?: unknown,
   timeoutMs = 15000
 ): Promise<AgentActionResult<T>> {
   const canListenVisibility =
@@ -298,7 +304,7 @@ export async function fetchAcademicInfoFromApp(forceRefresh = false): Promise<Ag
     try {
       // The native SSO flow can include portal login and an ERP redirect. Its own
       // scraper budget is 35 seconds, so this must remain longer than that budget.
-      const bridgeRes = await sendBridgeAction<any>('fetchAcademicInfo', null, 45000);
+      const bridgeRes = await sendBridgeAction<unknown>('fetchAcademicInfo', null, 45000);
       if (!bridgeRes.success) {
         return {
           success: false,
@@ -309,14 +315,15 @@ export async function fetchAcademicInfoFromApp(forceRefresh = false): Promise<Ag
       }
 
       try {
-        const rawPayload = bridgeRes.data?.rawSsv || bridgeRes.data;
+        const resData = bridgeRes.data as { rawSsv?: unknown; studentId?: unknown } | string | undefined;
+        const rawPayload = (typeof resData === 'object' && resData !== null && resData.rawSsv) || resData;
         if (typeof rawPayload === 'string') {
           const parsed = parseAcademicBasicInfo(rawPayload);
           return {
             success: true,
             data: parsed as unknown as AcademicInfoData,
           };
-        } else if (rawPayload && typeof rawPayload === 'object' && rawPayload.studentId) {
+        } else if (rawPayload && typeof rawPayload === 'object' && 'studentId' in rawPayload && rawPayload.studentId) {
           // 이미 파싱된 객체인 경우 (하위 호환)
           return {
             success: true,
@@ -325,11 +332,11 @@ export async function fetchAcademicInfoFromApp(forceRefresh = false): Promise<Ag
         } else {
           throw new Error('ERP 원본 학적 응답 데이터가 비어있습니다.');
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         return {
           success: false,
           errorCode: 'ERP_ERROR',
-          errorMessage: err?.message || '학적 데이터 파싱 오류',
+          errorMessage: err instanceof Error ? err.message : '학적 데이터 파싱 오류',
         };
       }
     } finally {
@@ -372,7 +379,7 @@ export async function fetchStudentTimetableFromApp(params?: {
     },
   };
 
-  const res = await sendBridgeAction<any>('executeAgentAction', { instruction }, 45000);
+  const res = await sendBridgeAction<unknown>('executeAgentAction', { instruction }, 45000);
   if (!res.success) {
     return {
       success: false,
@@ -383,16 +390,17 @@ export async function fetchStudentTimetableFromApp(params?: {
   }
 
   try {
-    let rawPayload = res.data;
-    if (typeof rawPayload === 'object' && rawPayload !== null) {
-      if (typeof rawPayload.timetableSsv === 'string') {
-        rawPayload = rawPayload.timetableSsv;
-      } else if (typeof rawPayload.ssv === 'string') {
-        rawPayload = rawPayload.ssv;
-      } else if (typeof rawPayload.rawSsv === 'string') {
-        rawPayload = rawPayload.rawSsv;
-      } else if (typeof rawPayload.data === 'string') {
-        rawPayload = rawPayload.data;
+    let rawPayload: unknown = res.data;
+    if (typeof rawPayload === 'object' && rawPayload !== null && !Array.isArray(rawPayload)) {
+      const record = rawPayload as Record<string, unknown>;
+      if (typeof record.timetableSsv === 'string') {
+        rawPayload = record.timetableSsv;
+      } else if (typeof record.ssv === 'string') {
+        rawPayload = record.ssv;
+      } else if (typeof record.rawSsv === 'string') {
+        rawPayload = record.rawSsv;
+      } else if (typeof record.data === 'string') {
+        rawPayload = record.data;
       }
     }
 
@@ -409,16 +417,16 @@ export async function fetchStudentTimetableFromApp(params?: {
     } else if (Array.isArray(rawPayload)) {
       return {
         success: true,
-        data: rawPayload,
+        data: rawPayload as TimetableCourseItem[],
       };
     } else {
       throw new Error('포털 시간표 원본 응답 데이터가 비어있습니다.');
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
     return {
       success: false,
       errorCode: 'ERP_ERROR',
-      errorMessage: err?.message || '포털 시간표 파싱 오류',
+      errorMessage: err instanceof Error ? err.message : '포털 시간표 파싱 오류',
     };
   }
 }
@@ -1132,7 +1140,7 @@ export async function fetchDormitoryTabSpecificFromApp(
     pgmId: targetRequest.pgmId,
   };
 
-  const res = await sendBridgeAction<any>("executeAgentAction", { instruction }, 45000);
+  const res = await sendBridgeAction<unknown>("executeAgentAction", { instruction }, 45000);
   const timings = summarizePortalTimings(res.data);
   if (!res.success) {
     return {
@@ -1166,7 +1174,7 @@ export async function fetchDormitoryTabSpecificFromApp(
         },
       };
     }
-    const parsed = parseDormitoryStudentInfo(rawPayload);
+    const parsed = parseDormitoryStudentInfo(rawPayload as string | Record<string, unknown>);
     return {
       success: true,
       data: parsed,
@@ -1182,11 +1190,11 @@ export async function fetchDormitoryTabSpecificFromApp(
           : {}),
       },
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     return {
       success: false,
       errorCode: "PARSE_ERROR",
-      errorMessage: err?.message || "단일 탭 데이터 파싱 실패",
+      errorMessage: err instanceof Error ? err.message : "단일 탭 데이터 파싱 실패",
       timings,
       diagnostics: {
         ...baseDiagnostics,
@@ -1266,7 +1274,7 @@ export async function submitDormitoryPledgeFromApp(params?: {
     },
   };
 
-  const saveRes = await sendBridgeAction<any>("executeAgentAction", { instruction }, 45000);
+  const saveRes = await sendBridgeAction<unknown>("executeAgentAction", { instruction }, 45000);
   const saveTimings = summarizePortalTimings(saveRes.data);
   const payloadType = typeof saveRes.data;
   if (!saveRes.success) {
@@ -1828,7 +1836,7 @@ export async function fetchFullAcademicReportFromApp(params?: {
     },
   };
 
-  const res = await sendBridgeAction<any>('executeAgentAction', { instruction }, 50000);
+  const res = await sendBridgeAction<unknown>('executeAgentAction', { instruction }, 50000);
   if (!res.success) {
     return {
       success: false,
@@ -1839,16 +1847,16 @@ export async function fetchFullAcademicReportFromApp(params?: {
   }
 
   try {
-    const parsed = parseFullAcademicReport(res.data);
+    const parsed = parseFullAcademicReport(res.data as string | Record<string, unknown>);
     return {
       success: true,
       data: parsed,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     return {
       success: false,
       errorCode: 'PARSE_ERROR',
-      errorMessage: err?.message || '포털 학업 종합 데이터 파싱 오류',
+      errorMessage: err instanceof Error ? err.message : '포털 학업 종합 데이터 파싱 오류',
     };
   }
 }
@@ -1857,8 +1865,8 @@ export async function fetchFullAcademicReportFromApp(params?: {
 /**
  * 도서관 계정 연동 상태 확인
  */
-export async function checkLibraryAccountLinked(): Promise<{ linked: boolean; user?: any }> {
-  const res = await sendBridgeAction<{ linked: boolean; user?: any }>('checkLibraryAccount');
+export async function checkLibraryAccountLinked(): Promise<{ linked: boolean; user?: Record<string, unknown> }> {
+  const res = await sendBridgeAction<{ linked: boolean; user?: Record<string, unknown> }>('checkLibraryAccount');
   return {
     linked: Boolean(res.success && res.data?.linked),
     user: res.data?.user,
@@ -1868,22 +1876,22 @@ export async function checkLibraryAccountLinked(): Promise<{ linked: boolean; us
 /**
  * 도서관 계정 정보 기기 보안 저장소에 등록
  */
-export async function saveLibraryAccount(loginId: string, password: string): Promise<AgentActionResult<any>> {
+export async function saveLibraryAccount(loginId: string, password: string): Promise<AgentActionResult<unknown>> {
   return sendBridgeAction('saveLibraryAccount', { loginId, password });
 }
 
 /**
  * AI 에이전트 범용 액션 실행 브릿지 호출 (모바일 기기에서 학교 시스템 직접 실행)
  */
-export async function executeAgentActionBridge(instruction: any): Promise<AgentActionResult<any>> {
+export async function executeAgentActionBridge(instruction: unknown): Promise<AgentActionResult<unknown>> {
   return sendBridgeAction('executeAgentAction', { instruction }, 20000);
 }
 
 /**
  * 이러닝(LMS) 계정 연동 상태 확인
  */
-export async function checkLmsAccountLinked(): Promise<{ linked: boolean; user?: any }> {
-  const res = await sendBridgeAction<{ linked: boolean; user?: any }>('checkLmsAccount');
+export async function checkLmsAccountLinked(): Promise<{ linked: boolean; user?: Record<string, unknown> }> {
+  const res = await sendBridgeAction<{ linked: boolean; user?: Record<string, unknown> }>('checkLmsAccount');
   return {
     linked: Boolean(res.success && res.data?.linked),
     user: res.data?.user,
@@ -1893,7 +1901,7 @@ export async function checkLmsAccountLinked(): Promise<{ linked: boolean; user?:
 /**
  * LMS 계정 정보 기기 보안 저장소에 등록
  */
-export async function saveLmsAccount(username: string, password: string): Promise<AgentActionResult<any>> {
+export async function saveLmsAccount(username: string, password: string): Promise<AgentActionResult<unknown>> {
   return sendBridgeAction('saveLmsAccount', { username, password });
 }
 
@@ -1996,10 +2004,10 @@ export async function cancelLmsDeadlineOngoingBridge(): Promise<AgentActionResul
 /**
  * AI 에이전트 질문 전송 시 기기 보안 영역(SSO)의 실시간 컨텍스트(학적, LMS 과제)를 신속하게 수집
  */
-export async function resolveClientContext(): Promise<Record<string, any>> {
+export async function resolveClientContext(): Promise<Record<string, unknown>> {
   const isApp = isMobileAppEnvironment();
   const isExtension = isExtensionAgentEnvironment();
-  const context: Record<string, any> = { isApp, isExtension };
+  const context: Record<string, unknown> = { isApp, isExtension };
 
   if (!isPortalAgentAvailable()) {
     return context;
@@ -2011,7 +2019,7 @@ export async function resolveClientContext(): Promise<Record<string, any>> {
       checkLmsAccountLinked(),
     ]);
 
-    const tasks: Promise<any>[] = [];
+    const tasks: Promise<unknown>[] = [];
 
     // 포털 계정이 연동되어 있으면 실시간 최신 학적 정보를 모바일 앱 브릿지로 조회
     if (portalLinked) {
@@ -2020,8 +2028,8 @@ export async function resolveClientContext(): Promise<Record<string, any>> {
         fetchAcademicInfoFromApp()
           .then((res) => {
             if (res?.success && res.data) {
-              context.academicDisplay = toSanitizedAcademicDisplay(res.data);
-              context.academic = toAnonymousAcademicContext(res.data);
+              context.academicDisplay = toSanitizedAcademicDisplay(res.data as unknown as Record<string, unknown>);
+              context.academic = toAnonymousAcademicContext(res.data as unknown as Record<string, unknown>);
               try {
                 const cachedData = {
                   ...res.data,
@@ -2085,8 +2093,11 @@ export async function resolveClientContext(): Promise<Record<string, any>> {
             }) : Promise.resolve(null),
           ]),
           new Promise<null>((r) => setTimeout(() => r(null), 2500)),
-        ]).then((result: any) => {
-          const [res, coursesRes] = Array.isArray(result) ? result : [];
+        ]).then((result: unknown) => {
+          const [res, coursesRes] = (Array.isArray(result) ? result : []) as [
+            AgentActionResult<{ error?: unknown; events?: unknown[] }> | undefined,
+            AgentActionResult<unknown[]> | null | undefined,
+          ];
           if (res?.success && res.data && !res.data.error) {
             context.lms = {
               events: Array.isArray(res.data.events) ? res.data.events : [],

@@ -23,7 +23,10 @@ export const guardLogin = (
 export interface GuardAppOnlyOptions {
   /** 취소 시 이전 페이지로 이동할지 여부 */
   onCancelNavigateBack?: boolean;
-  navigate?: (path: any) => void;
+  navigate?: {
+    (to: string): void | Promise<void>;
+    (delta: number): void | Promise<void>;
+  };
   /** 사용자 정의 알림 메시지 */
   customMessage?: string;
 }
