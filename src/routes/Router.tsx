@@ -104,6 +104,7 @@ const OpenChatReportAdminPage = lazy(() => import("@/pages/Admin/OpenChatReportA
 const OpenChatBotPage = lazy(() => import("@/pages/Admin/OpenChatBotPage"));
 const OpenChatAdminPage = lazy(() => import("@/pages/Admin/OpenChatAdminPage"));
 const DormitoryResidentAdminPage = lazy(() => import("@/pages/Admin/DormitoryResidentAdminPage"));
+const PortalPreviewAdminPage = lazy(() => import("@/pages/Admin/PortalPreviewAdminPage"));
 
 function ChattingPageRoute() {
   const { chatType, id } = useParams();
@@ -387,6 +388,11 @@ export const router = createBrowserRouter([
               {
                 path: "dormitory-residents",
                 element: <DormitoryResidentAdminPage />,
+                handle: { bg: "gray" },
+              },
+              {
+                path: "portal-preview",
+                element: <PortalPreviewAdminPage />,
                 handle: { bg: "gray" },
               },
             ],

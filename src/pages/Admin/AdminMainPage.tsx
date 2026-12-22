@@ -4,6 +4,7 @@ import styled from "styled-components";
 import useUserStore from "../../stores/useUserStore";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useSetHeader } from "@/hooks/useSetHeader";
+import { PATHS } from "@/constants/paths";
 
 interface AdminPageItem {
   label: string;
@@ -114,44 +115,14 @@ export default function AdminMainPage() {
       category: "운영 및 시스템",
     },
     {
-      label: "사생증 시뮬레이션 (정상)",
-      path: "/dormitory/card?preview=true",
-      description: "모바일 사생증 카드와 동기화 동작을 확인해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "사생증 시뮬레이션 (만료)",
-      path: "/dormitory/card?preview=true&status=expired",
-      description: "학기 만료 차단 안내와 사생증 갱신 플로우를 테스트해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "합격조회 시뮬레이션 (합격)",
-      path: "/dormitory/pass?preview_pass=passed",
-      description: "합격 판정, 배정 호실, 기숙사비 납부, 룸메이트 매칭 화면을 확인해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "합격조회 시뮬레이션 (불합격)",
-      path: "/dormitory/pass?preview_pass=failed",
-      description: "불합격 판정 안내와 신청 내역 요약 화면을 확인해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "합격조회 시뮬레이션 (기간 외)",
-      path: "/dormitory/pass?preview_pass=out_of_term",
-      description: "조회 기간이 아닐 때 ERP 안내 문구 표시 화면을 확인해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "합격조회 시뮬레이션 (정보 없음)",
-      path: "/dormitory/pass?preview_pass=empty",
-      description: "합격 정보가 없을 때 포털 확인 가이드 화면을 확인해요.",
+      label: "포털 화면 목업 모아보기",
+      path: PATHS.ADMIN.PORTAL_PREVIEW,
+      description: "입사서약서·사생정보·합격조회·사생증·홈 시즌 카드 목업을 한곳에서 확인해요.",
       category: "개발 지원",
     },
     {
       label: "사생정보조회 ERP 연동",
-      path: "/dormitory/portal",
+      path: PATHS.DORMITORY_INFO,
       description: "기숙사 사생 배정 정보, 상벌점, 공공요금을 점검해요.",
       category: "개발 지원",
     },
