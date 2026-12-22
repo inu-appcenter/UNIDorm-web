@@ -659,7 +659,8 @@
     },
     "sync": {
       "lastChecked": "Last checked {{time}}",
-      "justNow": "Just now"
+      "justNow": "Just now",
+      "staleNotice": "More than 24 hours have passed since the last check. Refresh to see the latest status."
     },
     "guide": {
       "step1": "1. You can also check your status directly in INU Portal (ERP → Dormitory → Admission Result).",

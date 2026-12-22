@@ -290,6 +290,7 @@ export const secureStorage = {
     const portalKeys = [
       "portal_dormitory_student_info",
       "portal_dormitory_student_info_sanitized",
+      "portal_dormitory_pass_result",
       "portal_student_info",
       "portal_dormitory_last_updated",
       "portal_info_last_updated",

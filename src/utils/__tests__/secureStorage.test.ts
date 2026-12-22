@@ -52,6 +52,7 @@ describe("secureStorage", () => {
 
   it("clearAllPortalCaches 호출 시 모든 포털 관련 캐시가 소거된다", async () => {
     await secureStorage.setItem("portal_dormitory_student_info", { a: 1 });
+    await secureStorage.setCacheWithTtl("portal_dormitory_pass_result", { status: "PASSED" });
     await secureStorage.setItem("portal_student_info", { b: 2 });
     safeLocalStorage.setItem("portal_student_id", "202612345");
     await secureStorage.setItem("other_key", { retain: true });
@@ -59,6 +60,7 @@ describe("secureStorage", () => {
     secureStorage.clearAllPortalCaches();
 
     expect(await secureStorage.getItem("portal_dormitory_student_info")).toBeNull();
+    expect(await secureStorage.getCacheWithTtl("portal_dormitory_pass_result")).toBeNull();
     expect(await secureStorage.getItem("portal_student_info")).toBeNull();
     expect(safeLocalStorage.getItem("portal_student_id")).toBeNull();
     expect(await secureStorage.getItem("other_key")).not.toBeNull();

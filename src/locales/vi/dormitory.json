@@ -659,7 +659,8 @@
     },
     "sync": {
       "lastChecked": "Tra cứu gần nhất {{time}}",
-      "justNow": "Vừa xong"
+      "justNow": "Vừa xong",
+      "staleNotice": "Đã quá 24 giờ kể từ lần tra cứu gần nhất. Hãy tra cứu lại để cập nhật trạng thái mới nhất."
     },
     "guide": {
       "step1": "1. Bạn cũng có thể kiểm tra trực tiếp trên cổng trường (ERP → KTX → Tra cứu trúng tuyển).",
