@@ -610,12 +610,167 @@ export function resolveDefaultDormitoryYearTerm(
 }
 
 /**
+ * 현재 시점에 유효할 수 있는 생활원 사생 학기 후보(최신 학기 우선)를 반환합니다.
+ * - 입사서약서 사전 오픈 학기(방학·새 학기 전환기)를 1순위로 조회
+ * - 직전 학기 및 24주 장기입사 유효 기간(2학기→익년 2월, 1학기→당해 8월)을 후순위로 함께 조회
+ */
+export function resolveDormitoryCandidateYearTerms(
+  date: Date = new Date(),
+): Array<{ yy: string; tmGbn: string }> {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+
+  if (month === 1) {
+    const prevYear = String(year - 1);
+    return [
+      { yy: prevYear, tmGbn: "40" },
+      { yy: prevYear, tmGbn: "20" },
+    ];
+  }
+  if (month >= 2 && month <= 5) {
+    const currYear = String(year);
+    const prevYear = String(year - 1);
+    return [
+      { yy: currYear, tmGbn: "10" },
+      { yy: prevYear, tmGbn: "40" },
+      { yy: prevYear, tmGbn: "20" },
+    ];
+  }
+  if (month === 6 || month === 7) {
+    const currYear = String(year);
+    return [
+      { yy: currYear, tmGbn: "30" },
+      { yy: currYear, tmGbn: "10" },
+    ];
+  }
+  if (month >= 8 && month <= 11) {
+    const currYear = String(year);
+    return [
+      { yy: currYear, tmGbn: "20" },
+      { yy: currYear, tmGbn: "30" },
+      { yy: currYear, tmGbn: "10" },
+    ];
+  }
+  const currYear = String(year);
+  return [
+    { yy: currYear, tmGbn: "40" },
+    { yy: currYear, tmGbn: "20" },
+  ];
+}
+
+function hasDormitoryMainRows(rawSsv: unknown): boolean {
+  if (typeof rawSsv !== "string" || !rawSsv.trim()) return false;
+  try {
+    const datasets = parseNexacroDatasets(rawSsv);
+    return (datasets["DS_DMTY209"]?.length ?? 0) > 0;
+  } catch {
+    return false;
+  }
+}
+
+const KNOWN_DORM_BATCH_KEYS = [
+  "mainInfo",
+  "academicInfo",
+  "tab01Addr",
+  "tab02Reward",
+  "tab03InOut",
+  "tab04Apply",
+  "tab05Pay",
+  "tab07Utility",
+  "tab07Pledge",
+  "ssv",
+] as const;
+
+function selectEffectiveDormitoryBatchPayload(
+  rawPayload: unknown,
+  candidates: Array<{ yy: string; tmGbn: string }>,
+): {
+  normalizedPayload: string | Record<string, unknown>;
+  winner: { yy: string; tmGbn: string };
+  winnerIndex: number;
+  hasMainRows: boolean;
+} {
+  const fallbackWinner = candidates[0] ?? resolveDefaultDormitoryYearTerm();
+  const obj = unwrapBridgePayloadObject(rawPayload);
+  if (!obj) {
+    return {
+      normalizedPayload: typeof rawPayload === "string" ? rawPayload : "",
+      winner: fallbackWinner,
+      winnerIndex: 0,
+      hasMainRows: hasDormitoryMainRows(rawPayload),
+    };
+  }
+
+  const hasAnyBatchKey =
+    KNOWN_DORM_BATCH_KEYS.some((key) => key in obj) ||
+    Object.keys(obj).some((key) => key.startsWith("mainInfoAlt"));
+  if (!hasAnyBatchKey) {
+    return {
+      normalizedPayload: obj,
+      winner: fallbackWinner,
+      winnerIndex: 0,
+      hasMainRows: false,
+    };
+  }
+
+  let winnerIndex = -1;
+  for (let i = 0; i < candidates.length; i += 1) {
+    const mainKey = i === 0 ? "mainInfo" : `mainInfoAlt${i}`;
+    if (hasDormitoryMainRows(obj[mainKey])) {
+      winnerIndex = i;
+      break;
+    }
+  }
+
+  const pickIdx = winnerIndex >= 0 ? winnerIndex : 0;
+  const mainKey = pickIdx === 0 ? "mainInfo" : `mainInfoAlt${pickIdx}`;
+  const addrKey = pickIdx === 0 ? "tab01Addr" : `tab01AddrAlt${pickIdx}`;
+  const rewardKey = pickIdx === 0 ? "tab02Reward" : `tab02RewardAlt${pickIdx}`;
+
+  // ssvParser의 동일 데이터셋 덮어쓰기(DS_DMTY209, TAB01, TAB02)와 네이티브 ssv 중복 키를 차단하기 위해
+  // 선택된 학기 후보 1개의 정식 키만 남긴다.
+  const cleaned: Record<string, unknown> = {
+    mainInfo:
+      typeof obj[mainKey] === "string"
+        ? obj[mainKey]
+        : pickIdx === 0 && typeof obj.ssv === "string"
+          ? obj.ssv
+          : "",
+    tab01Addr: typeof obj[addrKey] === "string" ? obj[addrKey] : "",
+    tab02Reward: typeof obj[rewardKey] === "string" ? obj[rewardKey] : "",
+  };
+
+  for (const sharedKey of [
+    "academicInfo",
+    "tab03InOut",
+    "tab04Apply",
+    "tab05Pay",
+    "tab07Utility",
+    "tab07Pledge",
+  ] as const) {
+    if (typeof obj[sharedKey] === "string") {
+      cleaned[sharedKey] = obj[sharedKey];
+    }
+  }
+
+  if (obj.timings !== undefined) {
+    cleaned.timings = obj.timings;
+  }
+
+  return {
+    normalizedPayload: cleaned,
+    winner: candidates[pickIdx] ?? fallbackWinner,
+    winnerIndex,
+    hasMainRows: winnerIndex >= 0,
+  };
+}
+
+/**
  * 모바일 앱 백그라운드 브릿지를 통해 포털 ERP에서 생활원 사생정보조회(학생) 및 파싱
  * (부속행정 > 생활원 > 사생관리 > 사생정보조회)
  *
- * 포털 원본(dmsm0120.xfdl.js)과 동일하게 순차 2단계로 호출합니다.
- * - 1차: mainInfo(findDmty209List.do, 기본 yy="9999", tmGbn="") + academicInfo
- * - 2차: 1차 응답에서 확정된 실제 yy/tmGbn으로 tab01~tab05 (옵션 tab07) 조회
+ * 단 1회 포털 로그인(1-Pass 배치) 안에서 현재 유효 가능한 학기 후보(최신 학기 우선)의
+ * mainInfo·tab01Addr·tab02Reward와 전 학기 공통 academicInfo·tab03InOut·tab04Apply·tab05Pay를 일괄 조회합니다.
  */
 export async function fetchDormitoryStudentInfoFromApp(params?: {
   yy?: string;
@@ -623,9 +778,19 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
   stuno?: string;
   includeHeavyTabs?: boolean;
 }): Promise<AgentActionResult<DormitoryStudentInfo>> {
-  const hasExplicitTerm = Boolean(params?.yy || params?.tmGbn);
-  const explicitYy = params?.yy ? params.yy.trim() : "";
-  const explicitTmGbn = params?.tmGbn ? params.tmGbn.trim() : "";
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
+  const explicitYy = extractValidDormitoryYear(params?.yy);
+  const explicitTmGbn = normalizeDormitoryTermCode(params?.tmGbn);
+  const hasExplicitTerm = Boolean(explicitYy || explicitTmGbn);
+  const candidates = hasExplicitTerm
+    ? [
+        {
+          yy: explicitYy || defaultYearTerm.yy,
+          tmGbn: explicitTmGbn || defaultYearTerm.tmGbn,
+        },
+      ]
+    : resolveDormitoryCandidateYearTerms();
+  const primaryCandidate = candidates[0] ?? defaultYearTerm;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
 
   if (!targetStuno) {
@@ -638,20 +803,43 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
 
   const RS = String.fromCharCode(30);
   const US = String.fromCharCode(31);
-  // ERP 원본 dmsm0120.xfdl.js(findBasiYyTmComboList.do 결과)와 동일하게 기본 조회는 yy=9999, tmGbn=""로 최신 사생 행을 가져온다.
-  const mainYyParam = hasExplicitTerm ? explicitYy : "9999";
-  const mainTmGbnParam = hasExplicitTerm ? explicitTmGbn : "";
-  const mainCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${mainYyParam}${US}${mainTmGbnParam}${RS}`;
+  const buildDormCondBody = (yy: string, tmGbn: string) =>
+    `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${yy}${US}${tmGbn}${RS}`;
+  const primaryCondBody = buildDormCondBody(primaryCandidate.yy, primaryCandidate.tmGbn);
   const academicCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}korNm${US}gbn${US}colgGrscCd${US}colgCd${US}earnMintStom${RS}U${US}${targetStuno}${US}\x03${US}\x03${US}\x03${US}\x03${US}1${RS}`;
 
-  const stage1BatchRequests = [
-    {
-      key: "mainInfo",
-      url: "/aff/dmty/Dmsm0120Ctr/findDmty209List.do",
-      menuId: "M001035",
-      pgmId: "P000886",
-      body: mainCondBody,
-    },
+  const mainRequests = candidates.map((cand, idx) => ({
+    key: idx === 0 ? "mainInfo" : `mainInfoAlt${idx}`,
+    url: "/aff/dmty/Dmsm0120Ctr/findDmty209List.do",
+    menuId: "M001035",
+    pgmId: "P000886",
+    body: buildDormCondBody(cand.yy, cand.tmGbn),
+  }));
+
+  const termScopedTabRequests = candidates.flatMap((cand, idx) => {
+    const suffix = idx === 0 ? "" : `Alt${idx}`;
+    const body = buildDormCondBody(cand.yy, cand.tmGbn);
+    return [
+      {
+        key: `tab01Addr${suffix}`,
+        url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab01.do",
+        menuId: "M001035",
+        pgmId: "P000886",
+        body,
+      },
+      {
+        key: `tab02Reward${suffix}`,
+        url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab02.do",
+        menuId: "M001035",
+        pgmId: "P000886",
+        body,
+      },
+    ];
+  });
+
+  // 화면 판별에 필수인 mainInfo 후보군·학적·전 학기 입퇴사/신청/납부 이력을 앞쪽에 배치한다.
+  const coreBatchRequests = [
+    ...mainRequests,
     {
       key: "academicInfo",
       url: "/uni/sreg/TsimCtr/findBaseSchregInfoOne.do",
@@ -659,9 +847,49 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
       pgmId: "P001878",
       body: academicCondBody,
     },
+    {
+      key: "tab03InOut",
+      url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab03.do",
+      menuId: "M001035",
+      pgmId: "P000886",
+      body: primaryCondBody,
+    },
+    {
+      key: "tab04Apply",
+      url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab04.do",
+      menuId: "M001035",
+      pgmId: "P000886",
+      body: primaryCondBody,
+    },
+    {
+      key: "tab05Pay",
+      url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab05.do",
+      menuId: "M001035",
+      pgmId: "P000886",
+      body: primaryCondBody,
+    },
+    ...termScopedTabRequests,
+    ...(params?.includeHeavyTabs
+      ? [
+          {
+            key: "tab07Utility",
+            url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab07.do",
+            menuId: "M001035",
+            pgmId: "P000886",
+            body: primaryCondBody,
+          },
+          {
+            key: "tab07Pledge",
+            url: "/aff/dmty/Dmsm0120Ctr/findJoinPledgeData.do",
+            menuId: "M001035",
+            pgmId: "P000886",
+            body: primaryCondBody,
+          },
+        ]
+      : []),
   ];
 
-  const stage1Instruction = {
+  const instruction = {
     actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
     authDomain: "PORTAL",
     request: {
@@ -671,239 +899,147 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
       params: {
         menuId: "M001035",
         pgmId: "P000886",
-        yy: mainYyParam,
-        tmGbn: mainTmGbnParam,
+        yy: primaryCandidate.yy,
+        tmGbn: primaryCandidate.tmGbn,
         ...(targetStuno ? { stuno: targetStuno, persNo: targetStuno } : {}),
       },
       data: {
-        yy: mainYyParam,
-        tmGbn: mainTmGbnParam,
+        yy: primaryCandidate.yy,
+        tmGbn: primaryCandidate.tmGbn,
         ...(targetStuno ? { stuno: targetStuno, persNo: targetStuno } : {}),
       },
-      batchRequests: stage1BatchRequests,
+      batchRequests: coreBatchRequests,
     },
   };
 
   const baseDiagnostics: PortalDiagnosticMeta = {
-    requestedYear: mainYyParam,
-    requestedTerm: mainTmGbnParam,
+    requestedYear: primaryCandidate.yy,
+    requestedTerm: primaryCandidate.tmGbn,
     menuId: "M001035",
     pgmId: "P000886",
   };
 
-  const stage1Res = await sendBridgeAction<any>("executeAgentAction", { instruction: stage1Instruction }, 50000);
-  const stage1Timings = summarizePortalTimings(stage1Res.data);
-  if (!stage1Res.success) {
+  const res = await sendBridgeAction<unknown>("executeAgentAction", { instruction }, 50000);
+  let timings = summarizePortalTimings(res.data);
+  if (!res.success) {
     return {
       success: false,
-      errorCode: stage1Res.errorCode,
-      errorMessage: stage1Res.errorMessage,
-      retryAfterSec: stage1Res.retryAfterSec,
-      timings: stage1Timings,
+      errorCode: res.errorCode,
+      errorMessage: res.errorMessage,
+      retryAfterSec: res.retryAfterSec,
+      timings,
       diagnostics: {
         ...baseDiagnostics,
-        payloadType: typeof stage1Res.data,
+        payloadType: typeof res.data,
       },
     };
   }
 
-  let stage1Parsed: DormitoryStudentInfo;
   try {
-    stage1Parsed = parseDormitoryStudentInfo(stage1Res.data);
-    if (!hasValidDormitorySyncData(stage1Parsed)) {
-      const erpError = extractErpBatchError(stage1Res.data);
+    const selection = selectEffectiveDormitoryBatchPayload(res.data, candidates);
+    let effectivePayload = selection.normalizedPayload;
+    const resolvedDiagnostics: PortalDiagnosticMeta = {
+      ...baseDiagnostics,
+      requestedYear: selection.winner.yy,
+      requestedTerm: selection.winner.tmGbn,
+      payloadType: typeof res.data,
+    };
+
+    // includeHeavyTabs=true인데 후순위 학기 후보가 선택된 경우에만 해당 학기로 tab07을 보정 조회한다.
+    if (
+      params?.includeHeavyTabs &&
+      selection.winnerIndex > 0 &&
+      effectivePayload &&
+      typeof effectivePayload === "object"
+    ) {
+      const winnerBody = buildDormCondBody(selection.winner.yy, selection.winner.tmGbn);
+      const heavyInstruction = {
+        actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
+        authDomain: "PORTAL",
+        request: {
+          url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsm0120Ctr/findJoinPledgeData.do?menuId=M001035&pgmId=P000886",
+          method: "POST",
+          datasetName: "DS_COND",
+          params: {
+            menuId: "M001035",
+            pgmId: "P000886",
+            yy: selection.winner.yy,
+            tmGbn: selection.winner.tmGbn,
+            stuno: targetStuno,
+            persNo: targetStuno,
+          },
+          data: {
+            yy: selection.winner.yy,
+            tmGbn: selection.winner.tmGbn,
+            stuno: targetStuno,
+            persNo: targetStuno,
+          },
+          batchRequests: [
+            {
+              key: "tab07Utility",
+              url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab07.do",
+              menuId: "M001035",
+              pgmId: "P000886",
+              body: winnerBody,
+            },
+            {
+              key: "tab07Pledge",
+              url: "/aff/dmty/Dmsm0120Ctr/findJoinPledgeData.do",
+              menuId: "M001035",
+              pgmId: "P000886",
+              body: winnerBody,
+            },
+          ],
+        },
+      };
+      const heavyRes = await sendBridgeAction<unknown>(
+        "executeAgentAction",
+        { instruction: heavyInstruction },
+        45000,
+      );
+      timings = mergePortalTimings(timings, summarizePortalTimings(heavyRes.data));
+      const heavyObj = heavyRes.success ? unwrapBridgePayloadObject(heavyRes.data) : null;
+      effectivePayload = {
+        ...(effectivePayload as Record<string, unknown>),
+        tab07Utility: typeof heavyObj?.tab07Utility === "string" ? heavyObj.tab07Utility : "",
+        tab07Pledge: typeof heavyObj?.tab07Pledge === "string" ? heavyObj.tab07Pledge : "",
+      };
+    }
+
+    const parsed = parseDormitoryStudentInfo(effectivePayload);
+    if (!hasValidDormitorySyncData(parsed)) {
+      const erpError = extractErpBatchError(res.data);
       return {
         success: false,
         errorCode: "EMPTY_ERP_RESPONSE",
         errorMessage:
           erpError?.message ||
           "포털 ERP에서 사생 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.",
-        timings: stage1Timings,
+        timings,
         diagnostics: {
-          ...baseDiagnostics,
-          payloadType: typeof stage1Res.data,
+          ...resolvedDiagnostics,
           responseFormat: erpError?.responseFormat,
           erpErrorCode: erpError?.erpErrorCode,
           responsePreview: erpError?.responsePreview,
         },
       };
     }
-  } catch (err: any) {
+
+    return {
+      success: true,
+      data: parsed,
+      timings,
+      diagnostics: resolvedDiagnostics,
+    };
+  } catch (err: unknown) {
     return {
       success: false,
       errorCode: "PARSE_ERROR",
-      errorMessage: err?.message || "생활원 사생정보 데이터 파싱 실패",
-      timings: stage1Timings,
+      errorMessage: err instanceof Error ? err.message : "생활원 사생정보 데이터 파싱 실패",
+      timings,
       diagnostics: {
         ...baseDiagnostics,
-        payloadType: typeof stage1Res.data,
-      },
-    };
-  }
-
-  const parsedYy = extractValidDormitoryYear(stage1Parsed.profile?.year || stage1Parsed.appliedYear);
-  const parsedTmGbn = normalizeDormitoryTermCode(
-    stage1Parsed.profile?.term || stage1Parsed.appliedSemester,
-    stage1Parsed.profile?.rawFields,
-  );
-  const hasResidentRows = Boolean(stage1Parsed.rawDatasets?.["DS_DMTY209"]?.length);
-  const hasResidentIndicators = Boolean(
-    stage1Parsed.profile?.dormitoryType ||
-      stage1Parsed.profile?.studentDormNo ||
-      stage1Parsed.profile?.dormitoryBuilding ||
-      stage1Parsed.dormitoryType ||
-      stage1Parsed.studentDormNo ||
-      stage1Parsed.dormitoryBuilding,
-  );
-
-  // 비사생(DS_DMTY209 행 및 사생 지표 없음)은 2차 보조 탭 조회를 생략한다.
-  if (!hasResidentRows && !parsedYy && !parsedTmGbn && !hasExplicitTerm && !hasResidentIndicators) {
-    return {
-      success: true,
-      data: stage1Parsed,
-      timings: stage1Timings,
-      diagnostics: {
-        ...baseDiagnostics,
-        payloadType: typeof stage1Res.data,
-      },
-    };
-  }
-
-  // 사생 행은 있으나 yy/tmGbn 컬럼이 비어 있는 예외 응답에 한해 기본 학기 폴백을 사용한다.
-  const defaultYearTerm = !explicitYy || !explicitTmGbn ? resolveDefaultDormitoryYearTerm() : null;
-  const resolvedYy = explicitYy || parsedYy || defaultYearTerm?.yy || "";
-  const resolvedTmGbn = explicitTmGbn || parsedTmGbn || defaultYearTerm?.tmGbn || "";
-  const tabDiagnostics: PortalDiagnosticMeta = {
-    ...baseDiagnostics,
-    requestedYear: resolvedYy,
-    requestedTerm: resolvedTmGbn,
-  };
-
-  const dormCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${resolvedYy}${US}${resolvedTmGbn}${RS}`;
-  const stage2BatchRequests = [
-    {
-      key: "tab01Addr",
-      url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab01.do",
-      menuId: "M001035",
-      pgmId: "P000886",
-      body: dormCondBody,
-    },
-    {
-      key: "tab02Reward",
-      url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab02.do",
-      menuId: "M001035",
-      pgmId: "P000886",
-      body: dormCondBody,
-    },
-    {
-      key: "tab03InOut",
-      url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab03.do",
-      menuId: "M001035",
-      pgmId: "P000886",
-      body: dormCondBody,
-    },
-    {
-      key: "tab04Apply",
-      url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab04.do",
-      menuId: "M001035",
-      pgmId: "P000886",
-      body: dormCondBody,
-    },
-    {
-      key: "tab05Pay",
-      url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab05.do",
-      menuId: "M001035",
-      pgmId: "P000886",
-      body: dormCondBody,
-    },
-    ...(params?.includeHeavyTabs
-      ? [
-          {
-            key: "tab07Utility",
-            url: "/aff/dmty/Dmsm0010Ctr/findDmty209ListTab07.do",
-            menuId: "M001035",
-            pgmId: "P000886",
-            body: dormCondBody,
-          },
-          {
-            key: "tab07Pledge",
-            url: "/aff/dmty/Dmsm0120Ctr/findJoinPledgeData.do",
-            menuId: "M001035",
-            pgmId: "P000886",
-            body: dormCondBody,
-          },
-        ]
-      : []),
-  ];
-
-  const stage2Instruction = {
-    actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
-    authDomain: "PORTAL",
-    request: {
-      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsm0010Ctr/findDmty209ListTab01.do?menuId=M001035&pgmId=P000886",
-      method: "POST",
-      datasetName: "DS_COND",
-      params: {
-        menuId: "M001035",
-        pgmId: "P000886",
-        yy: resolvedYy,
-        tmGbn: resolvedTmGbn,
-        ...(targetStuno ? { stuno: targetStuno, persNo: targetStuno } : {}),
-      },
-      data: {
-        yy: resolvedYy,
-        tmGbn: resolvedTmGbn,
-        ...(targetStuno ? { stuno: targetStuno, persNo: targetStuno } : {}),
-      },
-      batchRequests: stage2BatchRequests,
-    },
-  };
-
-  const stage2Res = await sendBridgeAction<any>("executeAgentAction", { instruction: stage2Instruction }, 50000);
-  const stage2Timings = summarizePortalTimings(stage2Res.data);
-  const combinedTimings = mergePortalTimings(stage1Timings, stage2Timings);
-
-  if (!stage2Res.success) {
-    // 2차 보조 탭 조회가 실패해도 1차에서 확보한 프로필·사생증 데이터는 보존한다.
-    return {
-      success: true,
-      data: stage1Parsed,
-      timings: combinedTimings,
-      diagnostics: {
-        ...tabDiagnostics,
-        payloadType: typeof stage2Res.data,
-        ...(stage2Res.errorCode ? { responsePreview: `tab_fetch_failed:${stage2Res.errorCode}` } : {}),
-      },
-    };
-  }
-
-  try {
-    const stage1Obj = unwrapBridgePayloadObject(stage1Res.data) || {};
-    const stage2Obj = unwrapBridgePayloadObject(stage2Res.data) || {};
-    const mergedPayload = {
-      ...stage1Obj,
-      ...stage2Obj,
-    };
-    const mergedParsed = parseDormitoryStudentInfo(
-      Object.keys(mergedPayload).length > 0 ? mergedPayload : stage1Res.data,
-    );
-    return {
-      success: true,
-      data: hasValidDormitorySyncData(mergedParsed) ? mergedParsed : stage1Parsed,
-      timings: combinedTimings,
-      diagnostics: {
-        ...tabDiagnostics,
-        payloadType: typeof stage2Res.data,
-      },
-    };
-  } catch {
-    return {
-      success: true,
-      data: stage1Parsed,
-      timings: combinedTimings,
-      diagnostics: {
-        ...tabDiagnostics,
-        payloadType: typeof stage2Res.data,
+        payloadType: typeof res.data,
       },
     };
   }
@@ -914,12 +1050,13 @@ export async function fetchDormitoryStudentInfoFromApp(params?: {
  */
 export async function fetchDormitoryTabSpecificFromApp(
   tabType: "utility" | "pledge",
-  params?: { yy?: string; tmGbn?: string; stuno?: string }
+  params?: { yy?: string; tmGbn?: string; stuno?: string; domstuNo?: string }
 ): Promise<AgentActionResult<Partial<DormitoryStudentInfo>>> {
   const defaultYearTerm = resolveDefaultDormitoryYearTerm();
-  const currentYy = params?.yy || defaultYearTerm.yy;
-  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
+  const currentYy = extractValidDormitoryYear(params?.yy) || defaultYearTerm.yy;
+  const currentTmGbn = normalizeDormitoryTermCode(params?.tmGbn) || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
+  const targetDomstuNo = (params?.domstuNo || "").trim();
 
   if (!targetStuno) {
     return {
@@ -931,7 +1068,10 @@ export async function fetchDormitoryTabSpecificFromApp(
 
   const RS = String.fromCharCode(30);
   const US = String.fromCharCode(31);
-  const dormCondBody = `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${currentYy}${US}${currentTmGbn}${RS}`;
+  const includeDomstuNo = tabType === "utility" && Boolean(targetDomstuNo);
+  const dormCondBody = includeDomstuNo
+    ? `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${US}domstuNo${RS}N${US}${targetStuno}${US}${targetStuno}${US}${currentYy}${US}${currentTmGbn}${US}${targetDomstuNo}${RS}`
+    : `Dataset:DS_COND${RS}_RowType_${US}stuno${US}persNo${US}yy${US}tmGbn${RS}N${US}${targetStuno}${US}${targetStuno}${US}${currentYy}${US}${currentTmGbn}${RS}`;
 
   const targetRequest =
     tabType === "utility"
@@ -963,11 +1103,13 @@ export async function fetchDormitoryTabSpecificFromApp(
         yy: currentYy,
         tmGbn: currentTmGbn,
         ...(targetStuno ? { stuno: targetStuno, persNo: targetStuno } : {}),
+        ...(includeDomstuNo ? { domstuNo: targetDomstuNo } : {}),
       },
       data: {
         yy: currentYy,
         tmGbn: currentTmGbn,
         ...(targetStuno ? { stuno: targetStuno, persNo: targetStuno } : {}),
+        ...(includeDomstuNo ? { domstuNo: targetDomstuNo } : {}),
       },
       batchRequests: [targetRequest],
     },
@@ -1055,8 +1197,8 @@ export async function submitDormitoryPledgeFromApp(params?: {
   stuno?: string;
 }): Promise<AgentActionResult<DormitoryPledgeItem>> {
   const defaultYearTerm = resolveDefaultDormitoryYearTerm();
-  const currentYy = params?.yy || defaultYearTerm.yy;
-  const currentTmGbn = params?.tmGbn || defaultYearTerm.tmGbn;
+  const currentYy = extractValidDormitoryYear(params?.yy) || defaultYearTerm.yy;
+  const currentTmGbn = normalizeDormitoryTermCode(params?.tmGbn) || defaultYearTerm.tmGbn;
   const targetStuno = (params?.stuno || resolveCurrentStudentId()).trim();
   const pledgeSaveMenuId = "M001069";
   const pledgeSavePgmId = "P000886";
@@ -1215,9 +1357,8 @@ export async function submitDormitoryPledgeFromApp(params?: {
  * 모바일 앱·크롬 확장 브릿지를 통해 포털 ERP 합격조회(dmsl0030) 결과를 조회합니다.
  * 읽기 전용 API만 호출하며 민감정보는 파서 단계에서 제외합니다.
  *
- * 포털 원본(dmsl0030.xfdl.js)과 동일하게 연도·학기가 명시되지 않으면 순차 2단계로 호출합니다.
- * - 1차: basiYyTm(findBasiYyTmComboList.do) + commonCodes
- * - 2차: 1차에서 받은 기준 학기(유효하지 않으면 월별 폴백)로 termAuth + passResult 조회
+ * 기본 1회 배치(Fast-Path)로 포털 기준 학기(basiYyTm)와 합격 결과를 함께 조회하고,
+ * 포털 기준 학기가 "9999"/빈 값이 아닌 다른 유효 학기(20xx)를 내려준 경우에만 조건부 2차 보정 조회를 수행합니다.
  */
 export async function fetchDormitoryPassResultFromApp(params?: {
   yy?: string;
@@ -1250,134 +1391,30 @@ export async function fetchDormitoryPassResultFromApp(params?: {
     `textMode=N|N|N|N|N${RS}` +
     `dataSet=DS_APLY_DORM_ROOM_TYPE_GBN|DS_DORM_HY_SEQ_GBN|DS_DORM_GBN|DS_DORM_PAY_GBN|DS_APLY_DORM_MVIN_TERM_GBN${RS}`;
 
-  const hasExplicitTerm = Boolean(params?.yy && params?.tmGbn);
+  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
+  const explicitYy = extractValidDormitoryYear(params?.yy);
+  const explicitTmGbn = normalizeDormitoryTermCode(params?.tmGbn);
+  const hasExplicitTerm = Boolean(explicitYy && explicitTmGbn);
+  const initialYy = explicitYy || defaultYearTerm.yy;
+  const initialTmGbn = explicitTmGbn || defaultYearTerm.tmGbn;
 
-  if (hasExplicitTerm) {
-    const currentYy = (params?.yy || "").trim();
-    const currentTmGbn = (params?.tmGbn || "").trim();
-    const instruction = {
-      actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
-      authDomain: "PORTAL",
-      request: {
-        url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsl0030Ctr/findDmty101List.do?menuId=M001035&pgmId=P000886",
-        method: "POST",
-        datasetName: "DS_COND",
-        params: {
-          menuId: "M001035",
-          pgmId: "P000886",
-          yy: currentYy,
-          tmGbn: currentTmGbn,
-          persNo: targetStuno,
-        },
-        data: {
-          yy: currentYy,
-          tmGbn: currentTmGbn,
-          persNo: targetStuno,
-        },
-        batchRequests: [
-          {
-            key: "basiYyTm",
-            url: "/uni/cmmn/UnivCtr/findBasiYyTmComboList.do",
-            menuId: "M001035",
-            pgmId: "P000886",
-            body: `deptClsfCd=0000587${RS}`,
-          },
-          {
-            key: "termAuth",
-            url: "/uni/cmmn/UnivCtr/findCourTermAuthOne.do",
-            menuId: "M001035",
-            pgmId: "P000886",
-            body: `deptClsfCd=0000587${RS}yy=${currentYy}${RS}tmGbn=${currentTmGbn}${RS}`,
-          },
-          {
-            key: "passResult",
-            url: "/aff/dmty/Dmsl0030Ctr/findDmty101List.do",
-            menuId: "M001035",
-            pgmId: "P000886",
-            body: buildPassCondBody(currentYy, currentTmGbn),
-          },
-          {
-            key: "commonCodes",
-            url: "/com/CodeCtr/findCodeComboList.do",
-            menuId: "M001035",
-            pgmId: "P000886",
-            body: commonCodeBody,
-          },
-        ],
-      },
-    };
-
-    const baseDiagnostics: PortalDiagnosticMeta = {
-      requestedYear: currentYy,
-      requestedTerm: currentTmGbn,
-      menuId: "M001035",
-      pgmId: "P000886",
-    };
-
-    const res = await sendBridgeAction<unknown>("executeAgentAction", { instruction }, 45000);
-    const timings = summarizePortalTimings(res.data);
-    if (!res.success) {
-      return {
-        success: false,
-        errorCode: res.errorCode,
-        errorMessage: res.errorMessage,
-        retryAfterSec: res.retryAfterSec,
-        timings,
-        diagnostics: {
-          ...baseDiagnostics,
-          payloadType: typeof res.data,
-        },
-      };
-    }
-
-    try {
-      const parsed = parseDormitoryPassBatchPayload(res.data, {
-        fallbackYear: currentYy,
-        fallbackTerm: currentTmGbn,
-      });
-      return {
-        success: true,
-        data: parsed,
-        timings,
-        diagnostics: {
-          ...baseDiagnostics,
-          payloadType: typeof res.data,
-        },
-      };
-    } catch (err: unknown) {
-      const erpError = extractErpBatchError(res.data);
-      return {
-        success: false,
-        errorCode: "PARSE_ERROR",
-        errorMessage:
-          erpError?.message ||
-          (err instanceof Error ? err.message : "합격조회 데이터를 불러오지 못했어요."),
-        timings,
-        diagnostics: {
-          ...baseDiagnostics,
-          payloadType: typeof res.data,
-          responseFormat: erpError?.responseFormat,
-          erpErrorCode: erpError?.erpErrorCode,
-          responsePreview: erpError?.responsePreview,
-        },
-      };
-    }
-  }
-
-  // 1차 호출: 포털 기준 학기 및 공통 코드 조회
-  const stage1Instruction = {
+  const instruction = {
     actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
     authDomain: "PORTAL",
     request: {
-      url: "https://erp.inu.ac.kr:8443/uni/cmmn/UnivCtr/findBasiYyTmComboList.do?menuId=M001035&pgmId=P000886",
+      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsl0030Ctr/findDmty101List.do?menuId=M001035&pgmId=P000886",
       method: "POST",
       datasetName: "DS_COND",
       params: {
         menuId: "M001035",
         pgmId: "P000886",
+        yy: initialYy,
+        tmGbn: initialTmGbn,
         persNo: targetStuno,
       },
       data: {
+        yy: initialYy,
+        tmGbn: initialTmGbn,
         persNo: targetStuno,
       },
       batchRequests: [
@@ -1387,6 +1424,20 @@ export async function fetchDormitoryPassResultFromApp(params?: {
           menuId: "M001035",
           pgmId: "P000886",
           body: `deptClsfCd=0000587${RS}`,
+        },
+        {
+          key: "termAuth",
+          url: "/uni/cmmn/UnivCtr/findCourTermAuthOne.do",
+          menuId: "M001035",
+          pgmId: "P000886",
+          body: `deptClsfCd=0000587${RS}yy=${initialYy}${RS}tmGbn=${initialTmGbn}${RS}`,
+        },
+        {
+          key: "passResult",
+          url: "/aff/dmty/Dmsl0030Ctr/findDmty101List.do",
+          menuId: "M001035",
+          pgmId: "P000886",
+          body: buildPassCondBody(initialYy, initialTmGbn),
         },
         {
           key: "commonCodes",
@@ -1399,110 +1450,117 @@ export async function fetchDormitoryPassResultFromApp(params?: {
     },
   };
 
-  const stage1Res = await sendBridgeAction<unknown>(
-    "executeAgentAction",
-    { instruction: stage1Instruction },
-    45000,
-  );
-  const stage1Timings = summarizePortalTimings(stage1Res.data);
+  let baseDiagnostics: PortalDiagnosticMeta = {
+    requestedYear: initialYy,
+    requestedTerm: initialTmGbn,
+    menuId: "M001035",
+    pgmId: "P000886",
+  };
+
+  const stage1Res = await sendBridgeAction<unknown>("executeAgentAction", { instruction }, 45000);
+  let combinedTimings = summarizePortalTimings(stage1Res.data);
   if (!stage1Res.success) {
     return {
       success: false,
       errorCode: stage1Res.errorCode,
       errorMessage: stage1Res.errorMessage,
       retryAfterSec: stage1Res.retryAfterSec,
-      timings: stage1Timings,
+      timings: combinedTimings,
       diagnostics: {
-        menuId: "M001035",
-        pgmId: "P000886",
+        ...baseDiagnostics,
         payloadType: typeof stage1Res.data,
       },
     };
   }
 
-  const stage1Obj = unwrapBridgePayloadObject(stage1Res.data) || {};
-  const basiYyTmSsv = typeof stage1Obj.basiYyTm === "string" ? stage1Obj.basiYyTm : "";
-  const extracted = extractBaseYearTermFromSsv(basiYyTmSsv);
-  const defaultYearTerm = resolveDefaultDormitoryYearTerm();
-  const resolvedYy = (params?.yy || "").trim() || extracted.yy || defaultYearTerm.yy;
-  const resolvedTmGbn = (params?.tmGbn || "").trim() || extracted.tmGbn || defaultYearTerm.tmGbn;
+  let effectivePayload: unknown = stage1Res.data;
+  let resolvedYy = initialYy;
+  let resolvedTmGbn = initialTmGbn;
 
-  const baseDiagnostics: PortalDiagnosticMeta = {
-    requestedYear: resolvedYy,
-    requestedTerm: resolvedTmGbn,
-    menuId: "M001035",
-    pgmId: "P000886",
-  };
+  const stage1Obj = unwrapBridgePayloadObject(stage1Res.data);
+  if (!hasExplicitTerm && stage1Obj) {
+    const basiYyTmSsv = typeof stage1Obj.basiYyTm === "string" ? stage1Obj.basiYyTm : "";
+    const extracted = extractBaseYearTermFromSsv(basiYyTmSsv);
+    const nextYy = explicitYy || extracted.yy || initialYy;
+    const nextTmGbn = explicitTmGbn || extracted.tmGbn || initialTmGbn;
 
-  // 2차 호출: 확정된 연도·학기로 조회 기간 권한 확인 및 합격조회 결과 조회
-  const stage2Instruction = {
-    actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
-    authDomain: "PORTAL",
-    request: {
-      url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsl0030Ctr/findDmty101List.do?menuId=M001035&pgmId=P000886",
-      method: "POST",
-      datasetName: "DS_COND",
-      params: {
-        menuId: "M001035",
-        pgmId: "P000886",
-        yy: resolvedYy,
-        tmGbn: resolvedTmGbn,
-        persNo: targetStuno,
-      },
-      data: {
-        yy: resolvedYy,
-        tmGbn: resolvedTmGbn,
-        persNo: targetStuno,
-      },
-      batchRequests: [
-        {
-          key: "termAuth",
-          url: "/uni/cmmn/UnivCtr/findCourTermAuthOne.do",
-          menuId: "M001035",
-          pgmId: "P000886",
-          body: `deptClsfCd=0000587${RS}yy=${resolvedYy}${RS}tmGbn=${resolvedTmGbn}${RS}`,
-        },
-        {
-          key: "passResult",
-          url: "/aff/dmty/Dmsl0030Ctr/findDmty101List.do",
-          menuId: "M001035",
-          pgmId: "P000886",
-          body: buildPassCondBody(resolvedYy, resolvedTmGbn),
-        },
-      ],
-    },
-  };
-
-  const stage2Res = await sendBridgeAction<unknown>(
-    "executeAgentAction",
-    { instruction: stage2Instruction },
-    45000,
-  );
-  const stage2Timings = summarizePortalTimings(stage2Res.data);
-  const combinedTimings = mergePortalTimings(stage1Timings, stage2Timings);
-
-  if (!stage2Res.success) {
-    return {
-      success: false,
-      errorCode: stage2Res.errorCode,
-      errorMessage: stage2Res.errorMessage,
-      retryAfterSec: stage2Res.retryAfterSec,
-      timings: combinedTimings,
-      diagnostics: {
+    if (nextYy !== initialYy || nextTmGbn !== initialTmGbn) {
+      resolvedYy = nextYy;
+      resolvedTmGbn = nextTmGbn;
+      baseDiagnostics = {
         ...baseDiagnostics,
-        payloadType: typeof stage2Res.data,
-      },
-    };
+        requestedYear: resolvedYy,
+        requestedTerm: resolvedTmGbn,
+      };
+
+      const stage2Instruction = {
+        actionId: "PORTAL_GET_FULL_ACADEMIC_RECORD",
+        authDomain: "PORTAL",
+        request: {
+          url: "https://erp.inu.ac.kr:8443/aff/dmty/Dmsl0030Ctr/findDmty101List.do?menuId=M001035&pgmId=P000886",
+          method: "POST",
+          datasetName: "DS_COND",
+          params: {
+            menuId: "M001035",
+            pgmId: "P000886",
+            yy: resolvedYy,
+            tmGbn: resolvedTmGbn,
+            persNo: targetStuno,
+          },
+          data: {
+            yy: resolvedYy,
+            tmGbn: resolvedTmGbn,
+            persNo: targetStuno,
+          },
+          batchRequests: [
+            {
+              key: "termAuth",
+              url: "/uni/cmmn/UnivCtr/findCourTermAuthOne.do",
+              menuId: "M001035",
+              pgmId: "P000886",
+              body: `deptClsfCd=0000587${RS}yy=${resolvedYy}${RS}tmGbn=${resolvedTmGbn}${RS}`,
+            },
+            {
+              key: "passResult",
+              url: "/aff/dmty/Dmsl0030Ctr/findDmty101List.do",
+              menuId: "M001035",
+              pgmId: "P000886",
+              body: buildPassCondBody(resolvedYy, resolvedTmGbn),
+            },
+          ],
+        },
+      };
+
+      const stage2Res = await sendBridgeAction<unknown>(
+        "executeAgentAction",
+        { instruction: stage2Instruction },
+        45000,
+      );
+      combinedTimings = mergePortalTimings(combinedTimings, summarizePortalTimings(stage2Res.data));
+      if (!stage2Res.success) {
+        return {
+          success: false,
+          errorCode: stage2Res.errorCode,
+          errorMessage: stage2Res.errorMessage,
+          retryAfterSec: stage2Res.retryAfterSec,
+          timings: combinedTimings,
+          diagnostics: {
+            ...baseDiagnostics,
+            payloadType: typeof stage2Res.data,
+          },
+        };
+      }
+
+      const stage2Obj = unwrapBridgePayloadObject(stage2Res.data) || {};
+      effectivePayload = {
+        ...stage1Obj,
+        ...stage2Obj,
+      };
+    }
   }
 
-  const stage2Obj = unwrapBridgePayloadObject(stage2Res.data) || {};
-  const mergedPayload = {
-    ...stage1Obj,
-    ...stage2Obj,
-  };
-
   try {
-    const parsed = parseDormitoryPassBatchPayload(mergedPayload, {
+    const parsed = parseDormitoryPassBatchPayload(effectivePayload, {
       fallbackYear: resolvedYy,
       fallbackTerm: resolvedTmGbn,
     });
@@ -1512,11 +1570,11 @@ export async function fetchDormitoryPassResultFromApp(params?: {
       timings: combinedTimings,
       diagnostics: {
         ...baseDiagnostics,
-        payloadType: typeof stage2Res.data,
+        payloadType: typeof effectivePayload,
       },
     };
   } catch (err: unknown) {
-    const erpError = extractErpBatchError(mergedPayload);
+    const erpError = extractErpBatchError(effectivePayload);
     return {
       success: false,
       errorCode: "PARSE_ERROR",
@@ -1526,7 +1584,7 @@ export async function fetchDormitoryPassResultFromApp(params?: {
       timings: combinedTimings,
       diagnostics: {
         ...baseDiagnostics,
-        payloadType: typeof stage2Res.data,
+        payloadType: typeof effectivePayload,
         responseFormat: erpError?.responseFormat,
         erpErrorCode: erpError?.erpErrorCode,
         responsePreview: erpError?.responsePreview,
