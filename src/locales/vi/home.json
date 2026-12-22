@@ -79,9 +79,13 @@
       "title": "Xem kết quả trúng tuyển KTX",
       "description": "Đã có kết quả xét tuyển. Kiểm tra trên Portal ngay"
     },
-    "pledge": {
+    "pledgeUnconfirmed": {
+      "title": "Kiểm tra trạng thái cam kết nhập nội trú",
+      "description": "Cần hoàn tất trước khi vào ở. Kiểm tra hoặc nộp tại mục thông tin nội trú"
+    },
+    "pledgeUnsubmitted": {
       "title": "Nộp cam kết nhập nội trú",
-      "description": "Cần đồng ý cam kết trước khi vào ở tại mục thông tin nội trú"
+      "description": "Bạn chưa đồng ý cam kết. Hãy nộp ngay tại mục thông tin nội trú"
     },
     "card": {
       "title": "Mở Thẻ KTX di động",

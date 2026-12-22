@@ -79,9 +79,13 @@
       "title": "查看宿舍录取结果",
       "description": "选拔结果已发布，请前往门户确认录取状态"
     },
-    "pledge": {
+    "pledgeUnconfirmed": {
+      "title": "确认入住誓约书提交状态",
+      "description": "入住前需完成誓约书，可在住宿信息中确认或提交"
+    },
+    "pledgeUnsubmitted": {
       "title": "提交入住誓约书",
-      "description": "入住前需要确认誓约书，可在住宿信息中提交"
+      "description": "尚未同意入住誓约书，请前往住宿信息提交"
     },
     "card": {
       "title": "查看电子宿舍证",

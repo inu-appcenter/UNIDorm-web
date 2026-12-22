@@ -27,17 +27,29 @@ const DormitorySeasonActionCard = ({
     ? `${prompt.year} ${semesterLabel}`
     : prompt.year;
 
+  const contentKey =
+    prompt.stage === "pledge"
+      ? prompt.pledgeVariant === "unsubmitted"
+        ? "pledgeUnsubmitted"
+        : "pledgeUnconfirmed"
+      : prompt.stage;
+
+  const title = t(`dormSeasonPrompt.${contentKey}.title`);
+  const description = t(`dormSeasonPrompt.${contentKey}.description`);
+
   return (
-    <CardShell className={className} role="region" aria-label={t(`dormSeasonPrompt.${prompt.stage}.title`)}>
+    <CardShell className={className} role="region" aria-label={title}>
       <MainActionButton type="button" onClick={onAction}>
-        <TextGroup>
+        <TopRow>
           <TermBadge>{termBadgeText}</TermBadge>
-          <CardTitle>{t(`dormSeasonPrompt.${prompt.stage}.title`)}</CardTitle>
-          <CardDescription>
-            {t(`dormSeasonPrompt.${prompt.stage}.description`)}
-          </CardDescription>
-        </TextGroup>
-        <ArrowIcon src={ArrowRight} alt="" aria-hidden="true" />
+        </TopRow>
+        <BodyRow>
+          <TextGroup>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+          </TextGroup>
+          <ArrowIcon src={ArrowRight} alt="" aria-hidden="true" />
+        </BodyRow>
       </MainActionButton>
       <DismissButton
         type="button"
@@ -54,8 +66,6 @@ export default DormitorySeasonActionCard;
 
 const CardShell = styled.div`
   position: relative;
-  display: flex;
-  align-items: center;
   width: 100%;
   box-sizing: border-box;
   background: ${colors.bg.bg1};
@@ -63,26 +73,14 @@ const CardShell = styled.div`
   border-radius: 16px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   overflow: hidden;
-
-  &::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: ${colors.main.main1};
-  }
 `;
 
 const MainActionButton = styled.button`
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 8px 16px 18px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
   border: none;
   background: transparent;
   text-align: left;
@@ -100,8 +98,22 @@ const MainActionButton = styled.button`
   &:focus-visible {
     outline: 2px solid ${colors.main.main1};
     outline-offset: -2px;
-    border-radius: 16px 0 0 16px;
+    border-radius: 16px;
   }
+`;
+
+const TopRow = styled.div`
+  display: flex;
+  align-items: center;
+  padding-right: 36px;
+`;
+
+const BodyRow = styled.div`
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 `;
 
 const TextGroup = styled.div`
@@ -109,7 +121,7 @@ const TextGroup = styled.div`
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 `;
 
 const TermBadge = styled.span`
@@ -150,11 +162,11 @@ const ArrowIcon = styled.img`
 `;
 
 const DismissButton = styled.button`
+  position: absolute;
+  top: 4px;
+  right: 4px;
   width: 44px;
   height: 44px;
-  flex-shrink: 0;
-  align-self: flex-start;
-  margin: 4px 4px 0 0;
   display: flex;
   align-items: center;
   justify-content: center;

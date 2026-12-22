@@ -79,9 +79,13 @@
       "title": "Check Dormitory Result",
       "description": "Selection results are out. View your status from the portal"
     },
-    "pledge": {
+    "pledgeUnconfirmed": {
+      "title": "Check Admission Pledge Status",
+      "description": "Required before move-in. Check your status or submit it under Resident Info"
+    },
+    "pledgeUnsubmitted": {
       "title": "Submit Admission Pledge",
-      "description": "Complete your pledge before move-in under Resident Info"
+      "description": "Your pledge is not submitted yet. Complete it under Resident Info"
     },
     "card": {
       "title": "Open Mobile Dorm ID",
