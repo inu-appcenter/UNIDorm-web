@@ -102,7 +102,7 @@ export default function ChatMembersPage() {
     effectiveRoomType !== "PERSONAL" &&
     (effectiveRoomType === "OPEN" ||
       effectiveRoomType === "DERIVED" ||
-      Boolean((routeRoom as any)?.originRoomId) ||
+      Boolean((routeRoom as { originRoomId?: unknown } | undefined)?.originRoomId) ||
       effectiveRoomType === undefined);
 
   const [reopenConfirmModalOpen, setReopenConfirmModalOpen] = useState(false);

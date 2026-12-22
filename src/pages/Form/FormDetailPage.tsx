@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import FormContent from "../../components/form/FormContent.tsx";
 import FormField from "../../components/complain/FormField.tsx";
 import SelectableChipGroup from "../../components/roommate/checklist/SelectableChipGroup.tsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import arrowright from "../../assets/arrow-right.svg";
 import { formatDeadlineDate } from "@/utils/dateUtils";
 import { SurveyDetail } from "@/types/formTypes";
@@ -190,9 +190,10 @@ const FormDetailPage = () => {
       navigate(-1);
     } catch (e) {
       console.error("폼 제출 실패", e);
-      if ((e as any).status === 409) {
+      const httpErr = e as { status?: number; response?: { data?: { message?: string } } };
+      if (httpErr.status === 409) {
         //이미 제출한 폼이거나, 마감된 경우
-        alert((e as any).response.data.message);
+        alert(httpErr.response?.data?.message || t("form.detail.submitFailed"));
         return;
       }
       alert(t("form.detail.submitFailed"));
@@ -201,7 +202,7 @@ const FormDetailPage = () => {
     }
   };
 
-  const handleFormClose = async () => {
+  const handleFormClose = useCallback(async () => {
     if (!formId) return;
     if (
       !window.confirm(
@@ -221,9 +222,9 @@ const FormDetailPage = () => {
         alert(t("formDetailExtra.closeFail"));
       }
     }
-  };
+  }, [formId, t]);
 
-  const handleDelete = async () => {
+  const handleDelete = useCallback(async () => {
     if (!formId) return;
     if (!window.confirm(t("formDetailExtra.deleteConfirm")))
       return;
@@ -239,7 +240,7 @@ const FormDetailPage = () => {
         alert(t("formDetailExtra.deleteFail"));
       }
     }
-  };
+  }, [formId, navigate, t]);
 
   const isBlockSubmit = () => {
     if (!form) {
@@ -285,7 +286,7 @@ const FormDetailPage = () => {
           ]
         : [],
     }),
-    [isAdmin, form, formId, handleDelete, handleFormClose, navigate],
+    [isAdmin, form, formId, handleDelete, handleFormClose, navigate, t],
   );
   useSetHeader(headerConfig);
 

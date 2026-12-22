@@ -25,7 +25,13 @@ while ((match = routeItemRegex.exec(routerContent)) !== null) {
   const block = match[0];
   const componentName = match[1];
 
-  if (componentName === 'Navigate' || componentName === 'SubPage' || componentName === 'RootPage' || componentName === 'OutPage') {
+  if (
+    componentName === 'Navigate' ||
+    componentName === 'RootIndexRedirect' ||
+    componentName === 'SubPage' ||
+    componentName === 'RootPage' ||
+    componentName === 'OutPage'
+  ) {
     continue;
   }
 

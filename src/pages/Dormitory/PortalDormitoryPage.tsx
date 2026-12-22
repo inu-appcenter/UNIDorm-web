@@ -41,7 +41,11 @@ import {
 import PortalSyncProgressModal from "@/components/portal/PortalSyncProgressModal";
 import DormitoryPledgePanel from "@/components/portal/DormitoryPledgePanel";
 import { resolveDormitoryPledgeDocument } from "@/constants/dormitoryPledgeDocument";
-import { parseDormRoomAndBed } from "@/components/portal/MobileDormitoryCard";
+import {
+  buildDormitoryInfoPreviewData,
+  parseDormitoryInfoPreviewVariant,
+} from "@/utils/dormitoryInfoPreview";
+import { parseDormRoomAndBed } from "@/components/portal/mobileDormitoryCardUtils";
 import { formatTimeAgo } from "@/utils/portalDateUtils";
 import { openUnidormAppOrStore } from "@/utils/portalAppLauncher";
 import { secureStorage } from "@/utils/secureStorage";
@@ -372,6 +376,10 @@ export default function PortalDormitoryPage() {
   });
 
   const initialTabParam = searchParams.get("tab") as ActiveTab | null;
+  const previewDormVariant = parseDormitoryInfoPreviewVariant(
+    searchParams.get("preview_dorm"),
+  );
+  const isPreviewMode = Boolean(previewDormVariant);
   const validTabs: ActiveTab[] = [
     "reward",
     "inout",
@@ -426,6 +434,16 @@ export default function PortalDormitoryPage() {
   const [fallbackAcademic, setFallbackAcademic] = useState<FallbackAcademicData | null>(null);
 
   useEffect(() => {
+    if (previewDormVariant) {
+      setDormInfo(buildDormitoryInfoPreviewData(previewDormVariant));
+      setLastUpdated(new Date().toISOString());
+      setIsCacheStale(false);
+      setFeedbackError(null);
+      setPledgeSubmitError(null);
+      setPledgeSubmitSuccess(null);
+      return;
+    }
+
     let isMounted = true;
     const restoreDormData = async () => {
       try {
@@ -481,9 +499,19 @@ export default function PortalDormitoryPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [previewDormVariant]);
 
   const loadDormitoryInfo = useCallback(async () => {
+    if (previewDormVariant) {
+      setDormInfo(buildDormitoryInfoPreviewData(previewDormVariant));
+      setLastUpdated(new Date().toISOString());
+      setIsCacheStale(false);
+      setFeedbackError(null);
+      setPledgeSubmitError(null);
+      setPledgeSubmitSuccess(null);
+      return;
+    }
+
     const startTime = Date.now();
     if (!guardPortalAgent({ navigate })) {
       mixpanelTrack.dormitoryInfoSyncFailed({
@@ -676,11 +704,17 @@ export default function PortalDormitoryPage() {
       setIsLoading(false);
       setLoadingMessage("");
     }
-  }, [activeTab, dormInfo, handlePortalIssue, isCacheStale, navigate, t]);
+  }, [activeTab, dormInfo, handlePortalIssue, isCacheStale, navigate, previewDormVariant, t]);
 
   const [tabLoading, setTabLoading] = useState<string | null>(null);
   const handleFetchTabSpecific = useCallback(
     async (tabType: "utility" | "pledge") => {
+      if (previewDormVariant) {
+        setDormInfo((prev) => prev || buildDormitoryInfoPreviewData(previewDormVariant));
+        setFeedbackError(null);
+        return;
+      }
+
       const startTime = Date.now();
       if (!guardPortalAgent({ navigate })) {
         mixpanelTrack.dormitoryTabFetchFailed({
@@ -810,11 +844,30 @@ export default function PortalDormitoryPage() {
       dormInfo?.studentDormNo,
       handlePortalIssue,
       navigate,
+      previewDormVariant,
       t,
     ]
   );
 
   const handleSubmitPledge = useCallback(async () => {
+    if (previewDormVariant) {
+      const today = new Date().toISOString().slice(0, 10);
+      setPledgeSubmitError(null);
+      setDormInfo((prev) => {
+        if (!prev?.pledge) return prev;
+        return {
+          ...prev,
+          pledge: {
+            ...prev.pledge,
+            consentStatus: "1",
+            consentDate: today,
+          },
+        };
+      });
+      setPledgeSubmitSuccess(t("portalDormitoryExtra.pledgeSubmitSuccess"));
+      return;
+    }
+
     const startTime = Date.now();
     const profileYear = dormInfo?.profile?.year || undefined;
     const profileTerm = dormInfo?.profile?.term || undefined;
@@ -942,7 +995,15 @@ export default function PortalDormitoryPage() {
     } finally {
       setIsSubmittingPledge(false);
     }
-  }, [dormInfo?.pledge, dormInfo?.profile?.term, dormInfo?.profile?.year, handlePortalIssue, navigate, t]);
+  }, [
+    dormInfo?.pledge,
+    dormInfo?.profile?.term,
+    dormInfo?.profile?.year,
+    handlePortalIssue,
+    navigate,
+    previewDormVariant,
+    t,
+  ]);
 
   const profile = dormInfo?.profile;
 
@@ -1233,7 +1294,13 @@ export default function PortalDormitoryPage() {
 
   return (
     <Container as="main">
-      {!isPortalAgentAvailable() && (
+      {isPreviewMode && (
+        <PreviewModeBanner role="status">
+          목업 미리보기 모드 · 실제 포털 요청이 전송되지 않아요
+        </PreviewModeBanner>
+      )}
+
+      {!isPreviewMode && !isPortalAgentAvailable() && (
         <WebFallbackCard>
           <Smartphone size={28} color="var(--interactive-primary)" />
           <div className="title">{t("portalSync.appOnlyTitle").replace("\n", " ")}</div>
@@ -2519,4 +2586,17 @@ const EmptyActionCard = styled.div`
     color: var(--text-tertiary);
     margin-bottom: 4px;
   }
+`;
+
+const PreviewModeBanner = styled.div`
+  ${typography.caption1}
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  font-weight: 600;
+  word-break: keep-all;
 `;

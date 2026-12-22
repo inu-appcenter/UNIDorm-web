@@ -67,6 +67,31 @@
     "renewConfirm": "사생증 갱신하기",
     "issueConfirm": "사생증 발급하기"
   },
+  "dormSeasonPrompt": {
+    "closeAria": "안내 카드 닫기",
+    "semesters": {
+      "10": "1학기",
+      "20": "2학기",
+      "30": "여름학기",
+      "40": "겨울학기"
+    },
+    "pass": {
+      "title": "기숙사 합격 결과 확인하기",
+      "description": "선발 결과가 발표됐어요. 포털에서 합격 여부를 확인해요"
+    },
+    "pledgeUnconfirmed": {
+      "title": "입사서약서 제출 여부 확인하기",
+      "description": "입사 전 필수 항목이에요. 아직 제출 전이라면 바로 제출할 수 있어요"
+    },
+    "pledgeUnsubmitted": {
+      "title": "입사서약서 제출하기",
+      "description": "아직 서약서에 동의하지 않았어요. 사생정보에서 바로 제출해요"
+    },
+    "card": {
+      "title": "모바일 사생증 확인하기",
+      "description": "서약서 제출을 마쳤어요. 이번 학기 모바일 사생증을 열어보세요"
+    }
+  },
   "notification": {
     "title": "알림",
     "settingsMenu": "알림 수신 설정",

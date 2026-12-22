@@ -156,7 +156,7 @@ const ComplainListPage = () => {
         message: t("board:complain.appOnlyNotiMsg"),
       });
     }
-  }, []);
+  }, [t]);
 
   interface NotificationData {
     title: string;

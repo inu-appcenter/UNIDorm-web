@@ -29,8 +29,13 @@ export default function GroupPurchaseWritePage() {
   const queryId = searchParams.get("id");
   const editId = queryId ? Number(queryId) : undefined;
 
-  const { post: statePost, curImages: stateImages } = location.state || {};
-  const [post, setPost] = useState<any>(statePost ?? null);
+  const { post: statePost, curImages: stateImages } = (location.state as {
+    post?: NonNullable<typeof detailData>["post"];
+    curImages?: NonNullable<typeof detailData>["images"];
+  } | null) || {};
+  const [post, setPost] = useState<NonNullable<typeof detailData>["post"] | null>(
+    statePost ?? null,
+  );
 
   const { data: detailData, isLoading: isDetailLoading } = useGroupPurchaseDetail(
     !statePost && editId ? editId : undefined,
@@ -50,9 +55,9 @@ export default function GroupPurchaseWritePage() {
 
   useInitFromQuery(
     detailData,
-    (fetched: any) => {
+    (fetched: typeof detailData) => {
       if (!statePost && fetched) {
-        const item = fetched.groupOrder || fetched;
+        const item = fetched.post;
         setPost(item);
       }
     },
@@ -126,13 +131,11 @@ export default function GroupPurchaseWritePage() {
       }
       navigate(-1);
     } catch (error) {
-      const err = error as any;
+      const err = error as { response?: { data?: { errors?: string[] } } };
+      const errors = err.response?.data?.errors ?? [];
 
-      console.error("게시글 등록/수정 실패:", err.response.data.errors);
-      alert(
-        t("groupPurchase.write.errorPrefix") +
-          err.response.data.errors.join("\n"),
-      );
+      console.error("게시글 등록/수정 실패:", errors);
+      alert(t("groupPurchase.write.errorPrefix") + errors.join("\n"));
     } finally {
       setIsLoading(false);
     }

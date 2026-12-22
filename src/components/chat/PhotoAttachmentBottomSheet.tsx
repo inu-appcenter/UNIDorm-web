@@ -38,15 +38,17 @@ export default function PhotoAttachmentBottomSheet({
       __intipRequestCameraPermission?: () => void;
     };
     try {
-      if ((window as any).AndroidBridge?.requestCameraPermission) {
-        (window as any).AndroidBridge.requestCameraPermission();
+      if (window.AndroidBridge?.requestCameraPermission) {
+        window.AndroidBridge.requestCameraPermission();
       } else if (typeof cameraWindow.__unidormRequestCameraPermission === "function") {
         cameraWindow.__unidormRequestCameraPermission();
       } else if (typeof cameraWindow.__intipRequestCameraPermission === "function") {
         // 이미 설치된 구버전 앱. 사용자 기기의 앱이 모두 새 버전으로 바뀐 뒤 지운다.
         cameraWindow.__intipRequestCameraPermission();
       }
-    } catch {}
+    } catch (err) {
+      console.debug("[PhotoAttachmentBottomSheet] Failed to request native camera permission:", err);
+    }
   };
 
   const triggerCamera = () => {

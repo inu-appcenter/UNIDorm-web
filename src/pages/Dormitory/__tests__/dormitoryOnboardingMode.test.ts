@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { evaluateDormitoryResidentStatus, resolveNonResidentReasonDetail } from "../DormitoryCardPage";
+import { evaluateDormitoryResidentStatus, resolveNonResidentReasonDetail } from "../dormitoryCardUtils";
 import { DormitoryStudentInfo } from "@/utils/ssvParser";
 import { isDormitorySemesterExpired } from "../../../utils/semesterGuard";
 

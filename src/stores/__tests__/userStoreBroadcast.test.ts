@@ -54,7 +54,7 @@ describe("멀티 웹뷰 인증 세션 브로드캐스트 동기화 검증", () =
       role: "ROLE_ADMIN",
     };
 
-    let registeredCallback: ((tokenInfo: any) => void) | null = null;
+    let registeredCallback: ((tokenInfo: Parameters<Parameters<typeof appBridge.onTokenInfoUpdated>[0]>[0]) => void) | null = null;
     vi.spyOn(appBridge, "onTokenInfoUpdated").mockImplementation((cb) => {
       registeredCallback = cb;
       return () => {};

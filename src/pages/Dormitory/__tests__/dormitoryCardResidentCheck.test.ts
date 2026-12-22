@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { evaluateDormitoryResidentStatus, normalizeSemesterTerm } from "../DormitoryCardPage";
+import { evaluateDormitoryResidentStatus, normalizeSemesterTerm } from "../dormitoryCardUtils";
 import { DormitoryStudentInfo } from "@/utils/ssvParser";
 
 describe("DormitoryCardPage - 활성 사생 3중 교차 검증 로직 정밀 테스트", () => {

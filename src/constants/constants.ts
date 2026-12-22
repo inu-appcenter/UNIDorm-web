@@ -59,8 +59,14 @@ export const ComplainType = [
 
 export const complainDormitory = ["1기숙사", "2기숙사", "3기숙사"];
 export const dormitoryBlocks = ["A동", "B동", "C동"];
+export interface DormStructureRule {
+  floors: { min: number; max: number };
+  rooms: number;
+  beds: number;
+}
+
 // --- 요청사항 반영: 기숙사/동별 데이터 구조 정의 ---
-export const dormStructure = {
+export const dormStructure: Record<string, Record<string, DormStructureRule>> = {
   "1기숙사": {
     A동: { floors: { min: 3, max: 13 }, rooms: 10, beds: 3 },
     B동: { floors: { min: 2, max: 9 }, rooms: 11, beds: 3 },

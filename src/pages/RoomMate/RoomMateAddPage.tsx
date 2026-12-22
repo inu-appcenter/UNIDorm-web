@@ -36,10 +36,11 @@ export default function RoomMateAddPage() {
       console.log(res);
       alert(t("add.sentSuccess"));
       navigate("/roommate");
-    } catch (error: any) {
-      if (error.response?.status === 404) {
+    } catch (error: unknown) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status === 404) {
         alert(t("add.userNotFound"));
-      } else if (error.response?.status === 409) {
+      } else if (status === 409) {
         alert(t("add.alreadySent"));
       } else {
         alert(t("add.unknownError"));

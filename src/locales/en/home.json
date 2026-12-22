@@ -67,6 +67,31 @@
     "renewConfirm": "Renew Dorm ID",
     "issueConfirm": "Issue Dorm ID"
   },
+  "dormSeasonPrompt": {
+    "closeAria": "Dismiss prompt card",
+    "semesters": {
+      "10": "Spring",
+      "20": "Fall",
+      "30": "Summer",
+      "40": "Winter"
+    },
+    "pass": {
+      "title": "Check Dormitory Result",
+      "description": "Selection results are out. View your status from the portal"
+    },
+    "pledgeUnconfirmed": {
+      "title": "Check Admission Pledge Status",
+      "description": "Required before move-in. Check your status or submit it under Resident Info"
+    },
+    "pledgeUnsubmitted": {
+      "title": "Submit Admission Pledge",
+      "description": "Your pledge is not submitted yet. Complete it under Resident Info"
+    },
+    "card": {
+      "title": "Open Mobile Dorm ID",
+      "description": "Your pledge is complete. Check your Dorm ID for this term"
+    }
+  },
   "notification": {
     "title": "Notifications",
     "settingsMenu": "Notification Settings",

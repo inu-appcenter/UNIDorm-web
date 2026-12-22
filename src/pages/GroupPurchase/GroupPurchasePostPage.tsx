@@ -143,7 +143,7 @@ export default function GroupPurchasePostPage() {
       });
       setCommentInput("");
       void refetch();
-    } catch (err) {
+    } catch {
       alert(t("groupPurchase.post.commentFailed"));
     }
   };
@@ -165,7 +165,7 @@ export default function GroupPurchasePostPage() {
       setReplyInputs((prev) => ({ ...prev, [parentCommentId]: "" }));
       setReplyInputOpen((prev) => ({ ...prev, [parentCommentId]: false }));
       void refetch();
-    } catch (err) {
+    } catch {
       alert(t("groupPurchase.post.replyFailed"));
     }
   };

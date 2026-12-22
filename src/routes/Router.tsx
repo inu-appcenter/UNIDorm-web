@@ -1,5 +1,6 @@
 import { lazy } from "react";
-import { createBrowserRouter, Navigate, useParams } from "react-router-dom";
+import { createBrowserRouter, Navigate, type To, type RouterNavigateOptions } from "react-router-dom";
+import { ChattingPageRoute, RootIndexRedirect } from "./RouteHelpers";
 import { resolveNavigationTarget } from "@/utils/navigation";
 import FeatureFlagGate from "@/components/common/FeatureFlagGate";
 import {
@@ -10,7 +11,6 @@ import {
 
 /* 상수/경로 */
 import { PATHS, isMainTabPath } from "@/constants/paths";
-import { ONBOARDING_STORAGE_KEY } from "@/constants/onboarding";
 import { appBridge, supportsMultiWebView } from "@/utils/appBridgeAdapter";
 
 
@@ -63,7 +63,6 @@ const RoomMateAddPage = lazy(() => import("@/pages/RoomMate/RoomMateAddPage"));
 /*OpenCHAT*/
 const OpenChatCreatePage = lazy(() => import("@/pages/Chat/OpenChatCreatePage"));
 const OpenChatEditPage = lazy(() => import("@/pages/Chat/OpenChatEditPage"));
-const ChattingPage = lazy(() => import("@/pages/Chat/ChattingPage"));
 const ChatMembersPage = lazy(() => import("@/pages/Chat/ChatMembersPage"));
 const ChatNotificationSettingsPage = lazy(() => import("@/pages/Chat/ChatNotificationSettingsPage"));
 const BlockListPage = lazy(() => import("@/pages/Chat/BlockListPage"));
@@ -104,24 +103,7 @@ const OpenChatReportAdminPage = lazy(() => import("@/pages/Admin/OpenChatReportA
 const OpenChatBotPage = lazy(() => import("@/pages/Admin/OpenChatBotPage"));
 const OpenChatAdminPage = lazy(() => import("@/pages/Admin/OpenChatAdminPage"));
 const DormitoryResidentAdminPage = lazy(() => import("@/pages/Admin/DormitoryResidentAdminPage"));
-
-function ChattingPageRoute() {
-  const { chatType, id } = useParams();
-  return <ChattingPage key={`${chatType}-${id}`} />;
-}
-
-function RootIndexRedirect() {
-  const firstVisit =
-    typeof window !== "undefined"
-      ? localStorage.getItem(ONBOARDING_STORAGE_KEY)
-      : "false";
-
-  if (firstVisit === null) {
-    return <Navigate to={PATHS.ONBOARDING} replace />;
-  }
-
-  return <Navigate to={PATHS.HOME} replace />;
-}
+const PortalPreviewAdminPage = lazy(() => import("@/pages/Admin/PortalPreviewAdminPage"));
 
 export const router = createBrowserRouter([
   {
@@ -389,6 +371,11 @@ export const router = createBrowserRouter([
                 element: <DormitoryResidentAdminPage />,
                 handle: { bg: "gray" },
               },
+              {
+                path: "portal-preview",
+                element: <PortalPreviewAdminPage />,
+                handle: { bg: "gray" },
+              },
             ],
           },
         ],
@@ -407,19 +394,29 @@ export { resolveNavigationTarget } from "@/utils/navigation";
 if (typeof window !== "undefined") {
   const originalNavigate = router.navigate;
 
-  (router as any).navigate = function (to: any, opts?: any) {
+  (router as unknown as {
+    navigate: (to: number | To | null, opts?: RouterNavigateOptions) => Promise<void>;
+  }).navigate = function (to: number | To | null, opts?: RouterNavigateOptions) {
     // 1. 숫자가 전달된 경우 (뒤로가기)
     if (typeof to === "number") {
       if (to === -1 && supportsMultiWebView()) {
         appBridge.requestBack();
         return Promise.resolve();
       }
-      return (originalNavigate as any).call(router, to, opts);
+      return (originalNavigate as (delta: number) => Promise<void>).call(router, to);
+    }
+
+    if (to === null) {
+      return originalNavigate.call(router, to, opts);
     }
 
     const resolvedTarget = resolveNavigationTarget(to, window.location.pathname);
     const path = resolvedTarget.pathname;
-    const isTabNavigation = opts?.state?.isTabNavigation === true;
+    const navState =
+      opts?.state && typeof opts.state === "object"
+        ? (opts.state as Record<string, unknown>)
+        : undefined;
+    const isTabNavigation = navState?.isTabNavigation === true;
     const isHomePath = path === PATHS.HOME || path === PATHS.ROOT;
     const isBootstrapRedirect =
       window.location.pathname === "/" && (isHomePath || path === PATHS.ONBOARDING);
@@ -434,8 +431,8 @@ if (typeof window !== "undefined") {
 
     // 개발 모드 안전장치: state에 데이터가 전달되었으나 URL 쿼리 파라미터가 없는 경우 경고 안내
     // 앱 멀티 웹뷰 환경에서는 새 웹뷰가 뜰 때 location.state가 유실되므로 식별자는 URL 쿼리 파라미터를 권장
-    if (import.meta.env.DEV && opts?.state && typeof opts.state === 'object') {
-      const stateKeys = Object.keys(opts.state).filter(
+    if (import.meta.env.DEV && navState) {
+      const stateKeys = Object.keys(navState).filter(
         (key) => key !== 'isTabNavigation' && key !== 'usr' && key !== 'key'
       );
       const fullPath = resolvedTarget.fullPath;
@@ -462,7 +459,7 @@ if (typeof window !== "undefined") {
       !isHashOrSearchOnly
     ) {
       appBridge.goHome(path);
-      return (originalNavigate as any).call(router, to, opts);
+      return originalNavigate.call(router, to, opts);
     }
 
     // 3. 신규 멀티 웹뷰 환경이고 메인 탭이 아니며, 탭 이동 옵션도 없는 경우 -> 새 웹뷰 액티비티로 오픈
@@ -478,7 +475,7 @@ if (typeof window !== "undefined") {
       return Promise.resolve(); // 현재 웹뷰에서의 SPA 라우팅을 수행하지 않음
     }
 
-    return (originalNavigate as any).call(router, to, opts);
+    return originalNavigate.call(router, to, opts);
   };
 }
 

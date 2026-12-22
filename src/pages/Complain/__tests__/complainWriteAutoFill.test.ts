@@ -42,9 +42,7 @@ describe("ComplainWritePage - 사생증 자동완성 및 옵션 반응성 정밀
     let rooms: string[] = [];
     let beds: string[] = [];
 
-    // @ts-ignore
     if (dormName && blockName && dormStructure[dormName]?.[blockName]) {
-      // @ts-ignore
       const rules = dormStructure[dormName][blockName];
       floors = Array.from(
         { length: rules.floors.max - rules.floors.min + 1 },

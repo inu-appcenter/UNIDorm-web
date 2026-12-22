@@ -1,8 +1,13 @@
 import styled from "styled-components";
 import { ChevronRight, ClipboardCheck, CreditCard, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import i18n from "@/i18n";
 import { colors } from "@/styles/tokens";
+import {
+  resolveHomeDormitoryCardDisplay,
+  type DormitoryCardDisplayInfo,
+} from "./homeDormitoryCardUtils";
+
+export type { DormitoryCardDisplayInfo };
 
 export interface HomeDormitoryCardButtonProps {
   onClick: () => void;
@@ -14,70 +19,6 @@ export interface HomeDormitoryCardButtonProps {
   studentName?: string | null;
   isExpired?: boolean;
   isIssued?: boolean;
-}
-
-export interface DormitoryCardDisplayInfo {
-  subtitle: string;
-  title: string;
-  actionText: string;
-}
-
-/**
- * 사용자 상태에 따른 카드 텍스트 정보 도출 헬퍼 함수
- */
-export function resolveHomeDormitoryCardDisplay(
-  {
-    isLoggedIn = false,
-    buildingName,
-    roomNumber,
-    studentName,
-    isExpired = false,
-    isIssued = false,
-  }: Omit<HomeDormitoryCardButtonProps, "onClick" | "onInfoClick" | "onPassClick">,
-  translate: (key: string, options?: Record<string, unknown>) => string = (
-    key,
-    options,
-  ) => (options ? i18n.t(key, options) : i18n.t(key)) as string,
-): DormitoryCardDisplayInfo {
-  if (!isLoggedIn) {
-    return {
-      subtitle: translate("home:dormCardButton.subtitleDefault"),
-      title: translate("home:dormCardButton.titleDefault"),
-      actionText: translate("home:dormCardButton.actionOpen"),
-    };
-  }
-
-  if (isExpired) {
-    return {
-      subtitle: translate("home:dormCardButton.subtitleExpired"),
-      title: translate("home:dormCardButton.titleRenew"),
-      actionText: translate("home:dormCardButton.actionRenew"),
-    };
-  }
-
-  if (isIssued) {
-    const locationParts = [buildingName, roomNumber].filter(Boolean);
-    const subtitle =
-      locationParts.length > 0
-        ? locationParts.join(" ")
-        : translate("home:dormCardButton.subtitleResident");
-    const title = studentName
-      ? translate("home:dormCardButton.titleResidentNamed", {
-          name: studentName,
-        })
-      : translate("home:dormCardButton.titleResidentDefault");
-    return {
-      subtitle,
-      title,
-      actionText: translate("home:dormCardButton.actionEnter"),
-    };
-  }
-
-  return {
-    subtitle: translate("home:dormCardButton.subtitleDefault"),
-    title: translate("home:dormCardButton.titleIssue"),
-    actionText: translate("home:dormCardButton.actionIssue"),
-  };
 }
 
 export default function HomeDormitoryCardButton(props: HomeDormitoryCardButtonProps) {

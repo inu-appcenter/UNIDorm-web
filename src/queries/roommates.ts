@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
   getMyChecklist,
@@ -56,8 +57,8 @@ export const useMyRoommateInfo = (options?: { enabled?: boolean }) =>
       try {
         const res = await getMyRoommateInfo();
         return res.data;
-      } catch (err: any) {
-        if (err.response?.status === 404) {
+      } catch (err: unknown) {
+        if (axios.isAxiosError(err) && err.response?.status === 404) {
           return null;
         }
         throw err;

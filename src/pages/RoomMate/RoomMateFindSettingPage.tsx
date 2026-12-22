@@ -44,10 +44,15 @@ export default function RoomMateFilterPage() {
   const [isFilterActive, setIsFilterActive] = useState(true);
   const TOTAL_STEPS = 4;
 
-  const [formData, setFormData] = useState<CheckListForm>({
+  const [formData, setFormData] = useState<
+    Omit<CheckListForm, "college" | "religion"> & {
+      college: number[];
+      religion: number[];
+    }
+  >({
     ...INITIAL_FORM_STATE,
-    college: [] as any,
-    religion: [] as any,
+    college: [],
+    religion: [],
   });
 
   useSetHeader({ title: t("roommate:findSetting.title") });
@@ -91,9 +96,9 @@ export default function RoomMateFilterPage() {
             .filter((i) => i !== -1)
         : [],
       college: data.colleges
-        ? (data.colleges
+        ? data.colleges
             .map((c) => colleges.indexOf(c))
-            .filter((i) => i !== -1) as any)
+            .filter((i) => i !== -1)
         : [],
       smoking: data.smoking ? smoking.indexOf(data.smoking) : null,
       snoring: data.snoring ? snoring.indexOf(data.snoring) : null,
@@ -112,14 +117,14 @@ export default function RoomMateFilterPage() {
         ? organizationLevel.indexOf(data.arrangement)
         : null,
       religion: data.religions
-        ? (data.religions
+        ? data.religions
             .map((r) => religion.indexOf(r))
-            .filter((i) => i !== -1) as any)
+            .filter((i) => i !== -1)
         : [],
     });
   });
 
-  const handleFormChange = (key: keyof CheckListForm, value: any) => {
+  const handleFormChange = (key: keyof CheckListForm, value: unknown) => {
     if (!isFilterActive) return;
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
@@ -131,15 +136,15 @@ export default function RoomMateFilterPage() {
 
       setFormData({
         ...INITIAL_FORM_STATE,
-        college: [] as any,
-        religion: [] as any,
+        college: [],
+        religion: [],
       });
       setCurrentStep(1);
 
       if (!silent) {
         alert(t("roommate:findSettingExtra.resetSuccess"));
       }
-    } catch (err) {
+    } catch {
       if (!silent) alert(t("roommate:findSettingExtra.actionFailed"));
     } finally {
       setIsLoading(false);
@@ -190,14 +195,16 @@ export default function RoomMateFilterPage() {
 
     try {
       setIsLoading(true);
-      await updateNotificationFilter(filterBody as any);
+      await updateNotificationFilter(
+        filterBody as unknown as Parameters<typeof updateNotificationFilter>[0],
+      );
 
       alert(t("roommate:findSettingExtra.saveSuccess"));
       navigate({
         pathname: PATHS.ROOMMATE.ROOT,
         search: `?tab=${encodeURIComponent(CATEGORY_LIST[0])}`,
       });
-    } catch (err) {
+    } catch {
       alert(t("roommate:findSettingExtra.saveFailed"));
     } finally {
       setIsLoading(false);
@@ -267,16 +274,16 @@ export default function RoomMateFilterPage() {
 
       <ContentArea $disabled={!isFilterActive}>
         {currentStep === 1 && (
-          <Step1BasicInfo data={formData} onChange={handleFormChange} />
+          <Step1BasicInfo data={formData as unknown as CheckListForm} onChange={handleFormChange} />
         )}
         {currentStep === 2 && (
-          <Step2LifeStyle data={formData} onChange={handleFormChange} />
+          <Step2LifeStyle data={formData as unknown as CheckListForm} onChange={handleFormChange} />
         )}
         {currentStep === 3 && (
-          <Step3LifeRhythm data={formData} onChange={handleFormChange} />
+          <Step3LifeRhythm data={formData as unknown as CheckListForm} onChange={handleFormChange} />
         )}
         {currentStep === 4 && (
-          <Step4Personality data={formData} onChange={handleFormChange} />
+          <Step4Personality data={formData as unknown as CheckListForm} onChange={handleFormChange} />
         )}
       </ContentArea>
 

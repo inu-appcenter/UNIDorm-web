@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resolveHomeDormitoryCardDisplay } from "../HomeDormitoryCardButton";
+import { resolveHomeDormitoryCardDisplay } from "../homeDormitoryCardUtils";
 
 describe("HomeDormitoryCardButton - resolveHomeDormitoryCardDisplay 상태별 텍스트 검증", () => {
   it("비로그인 상태일 때는 기본 사생 확인 안내 문구와 '열기' 액션이 반환되어야 한다", () => {

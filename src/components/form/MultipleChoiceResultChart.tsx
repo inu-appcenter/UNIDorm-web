@@ -4,7 +4,7 @@ import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { OptionResult } from "@/types/formTypes";
 
 // --- 차트 색상 ---
-export const COLORS = [
+const COLORS = [
   "#1F78B4", // 요청
   "#A6CEE3", // 요청
   "#B2DF8A", // 요청
@@ -51,10 +51,9 @@ const MultipleChoiceResultChart: React.FC<ChartProps> = ({ data }) => {
             nameKey="optionText"
           />
           <Tooltip
-            // TS2322 해결: 인자 타입에 undefined 허용 및 안전한 형변환 적용
             formatter={(
-              value: any, // 기존 number | string | undefined 대신 any 사용
-              name: any,
+              value: unknown,
+              name: unknown,
             ) => {
               const safeValue = Number(value) || 0;
               const safeName = String(name || "");

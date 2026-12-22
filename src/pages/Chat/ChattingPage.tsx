@@ -9,7 +9,6 @@ import ChatItemBot from "@/components/chat/ChatItemBot";
 import { useRoommateChat } from "./useRoommateChat.ts";
 import { useOpenChat } from "./useOpenChat";
 import useUserStore from "../../stores/useUserStore.ts";
-// eslint-disable-next-line no-restricted-imports -- 웹소켓 동기화 및 메시지 히스토리 가상화 로직 유지
 import {
   getRoommateChatHistory,
   getRoommateChatRoom,
@@ -20,7 +19,6 @@ import {
 } from "@/apis/chat";
 import { patchNotificationsRead } from "@/apis/notification";
 import { appBridge } from "@/utils/appBridgeAdapter";
-// eslint-disable-next-line @typescript-eslint/no-restricted-imports -- 웹소켓 동기화 및 메시지 히스토리 가상화 로직 유지
 import {
   getOpenChatMessages,
   getOpenChatRooms,
@@ -375,16 +373,16 @@ const mapOpenChatMessageToMessageType = (
     linkedRoomMaxParticipants: chat.linkedRoomMaxParticipants,
     linkedRoomRecruitmentStatus:
       chat.linkedRoomRecruitmentStatus ??
-      (chat as any).recruitmentStatus ??
-      (chat as any).status,
+      (chat as { recruitmentStatus?: "OPEN" | "CLOSED" }).recruitmentStatus ??
+      (chat as { status?: "OPEN" | "CLOSED" }).status,
     linkedRoomRecruitmentClosed:
       chat.linkedRoomRecruitmentClosed !== undefined
         ? chat.linkedRoomRecruitmentClosed
-        : (chat as any).recruitmentClosed !== undefined
-          ? (chat as any).recruitmentClosed
+        : (chat as { recruitmentClosed?: boolean }).recruitmentClosed !== undefined
+          ? (chat as { recruitmentClosed?: boolean }).recruitmentClosed
           : chat.linkedRoomRecruitmentStatus === "CLOSED" ||
-            (chat as any).recruitmentStatus === "CLOSED" ||
-            (chat as any).status === "CLOSED",
+            (chat as { recruitmentStatus?: string }).recruitmentStatus === "CLOSED" ||
+            (chat as { status?: string }).status === "CLOSED",
     unreadCount: chat.unreadCount,
     time: new Date(chat.createdAt).toLocaleTimeString("ko-KR", {
       hour: "2-digit",
@@ -614,7 +612,7 @@ export default function ChattingPage() {
         const isClosed =
           routeRoom.recruitmentStatus === "CLOSED" ||
           routeRoom.isJoinable === false ||
-          (routeRoom as any).recruitmentClosed === true;
+          (routeRoom as { recruitmentClosed?: boolean }).recruitmentClosed === true;
         return isClosed ? "CLOSED" : "OPEN";
       }
       return "OPEN";
@@ -623,7 +621,7 @@ export default function ChattingPage() {
   const [isDerivedRoom, setIsDerivedRoom] = useState<boolean>(() => {
     return (
       routeRoom?.roomType === "DERIVED" ||
-      Boolean((routeRoom as any)?.originRoomId) ||
+      Boolean((routeRoom as { originRoomId?: unknown } | undefined)?.originRoomId) ||
       Boolean(location.state?.isDerived)
     );
   });
@@ -633,11 +631,11 @@ export default function ChattingPage() {
       const isClosed =
         routeRoom.recruitmentStatus === "CLOSED" ||
         routeRoom.isJoinable === false ||
-        (routeRoom as any).recruitmentClosed === true;
+        (routeRoom as { recruitmentClosed?: boolean }).recruitmentClosed === true;
       setCurrentRoomRecruitmentStatus(isClosed ? "CLOSED" : "OPEN");
       if (
         routeRoom.roomType === "DERIVED" ||
-        Boolean((routeRoom as any)?.originRoomId)
+        Boolean((routeRoom as { originRoomId?: unknown } | undefined)?.originRoomId)
       ) {
         setIsDerivedRoom(true);
       }
@@ -754,17 +752,17 @@ export default function ChattingPage() {
       if (currentRoom) {
         if (
           currentRoom.roomType === "DERIVED" ||
-          Boolean((currentRoom as any).originRoomId)
+          Boolean((currentRoom as { originRoomId?: unknown }).originRoomId)
         ) {
           setIsDerivedRoom(true);
         }
         const isClosed =
           currentRoom.recruitmentStatus === "CLOSED" ||
           currentRoom.isJoinable === false ||
-          (currentRoom as any).recruitmentClosed === true;
+          (currentRoom as { recruitmentClosed?: boolean }).recruitmentClosed === true;
         setCurrentRoomRecruitmentStatus(isClosed ? "CLOSED" : "OPEN");
       }
-    } catch (e) {
+    } catch {
       // ignore
     }
   }, [chatType, roomId]);
@@ -1152,7 +1150,7 @@ export default function ChattingPage() {
         inputRef.current?.focus();
       }, 50);
     },
-    [userInfo.name],
+    [userInfo.name, t],
   );
 
   const menuContainerRef = useRef<HTMLDivElement>(null);
@@ -1723,7 +1721,7 @@ export default function ChattingPage() {
 
       if (
         msg.isDeleted ||
-        (msg as any).eventType === "MESSAGE_DELETED" ||
+        (msg as { eventType?: string }).eventType === "MESSAGE_DELETED" ||
         msg.content === "삭제된 메시지입니다."
       ) {
         const deleteTargetId = msg.roommateChatId || msg.messageId;
@@ -1768,8 +1766,9 @@ export default function ChattingPage() {
         const { content, isBot, isBotQuestion, nickname } =
           parseChatBuliPayload(msg.content);
 
-        const imageUrls = (msg as any).imageUrls ?? (
-          (msg as any).type === "IMAGE" && msg.content?.startsWith("http")
+        const msgExt = msg as { imageUrls?: string[]; type?: MessageType["type"] };
+        const imageUrls = msgExt.imageUrls ?? (
+          msgExt.type === "IMAGE" && msg.content?.startsWith("http")
             ? [msg.content]
             : []
         );
@@ -1807,7 +1806,7 @@ export default function ChattingPage() {
           }),
           createdAt: msg.createdDate || now.toISOString(),
           imageUrls,
-          type: (msg as any).type,
+          type: (msg as { type?: MessageType["type"] }).type,
         };
 
         // 1. 내 질문 메시지가 소켓으로 돌아왔을 때, 이미 로컬에 추가된 질문 메시지를 찾아 in-place로 ID/정보 업데이트 (순서 역전 방지)
@@ -1945,11 +1944,19 @@ export default function ChattingPage() {
       }
 
       // 실시간 파생 톡방 모집 상태 변경 이벤트 수신 처리
+      const msgRecruitExt = msg as {
+        recruitmentStatusChanged?: boolean;
+        derivedRoomId?: number | string;
+        roomId?: number | string;
+        recruitmentStatus?: string;
+        status?: string;
+        recruitmentClosed?: boolean;
+      };
       const isRecruitmentEvent =
         msg.eventType === "RECRUITMENT_STATUS_UPDATED" ||
         msg.eventType === "RECRUITMENT_STATUS_CHANGED" ||
         Boolean(msg.eventType?.includes("RECRUITMENT")) ||
-        Boolean((msg as any).recruitmentStatusChanged) ||
+        Boolean(msgRecruitExt.recruitmentStatusChanged) ||
         (msg.type as string) === "RECRUITMENT_CLOSED" ||
         msg.type === "REOPEN_CARD" ||
         (msg.linkedRoomRecruitmentStatus !== undefined && !msg.type);
@@ -1957,17 +1964,17 @@ export default function ChattingPage() {
       if (isRecruitmentEvent) {
         const rawTargetId =
           msg.linkedRoomId ??
-          (msg as any).derivedRoomId ??
-          (msg as any).roomId;
+          msgRecruitExt.derivedRoomId ??
+          msgRecruitExt.roomId;
         const targetDerivedRoomId =
           rawTargetId != null ? Number(rawTargetId) : null;
 
         const isClosed =
           msg.linkedRoomRecruitmentStatus === "CLOSED" ||
-          (msg as any).recruitmentStatus === "CLOSED" ||
-          (msg as any).status === "CLOSED" ||
+          msgRecruitExt.recruitmentStatus === "CLOSED" ||
+          msgRecruitExt.status === "CLOSED" ||
           msg.linkedRoomRecruitmentClosed === true ||
-          (msg as any).recruitmentClosed === true ||
+          msgRecruitExt.recruitmentClosed === true ||
           (msg.type as string) === "RECRUITMENT_CLOSED" ||
           msg.eventType === "RECRUITMENT_CLOSED";
 
@@ -2199,10 +2206,17 @@ export default function ChattingPage() {
         }
 
         // 3. 파생 톡방 카드(ROOM_LINK, REOPEN_CARD 등)인 경우
+        const cardMsgExt = msg as {
+          derivedRoomId?: number | string;
+          roomId?: number | string;
+          recruitmentStatus?: string;
+          status?: string;
+          recruitmentClosed?: boolean;
+        };
         const rawLinkedId =
           nextMessage.linkedRoomId ??
-          (msg as any).derivedRoomId ??
-          (msg as any).roomId;
+          cardMsgExt.derivedRoomId ??
+          cardMsgExt.roomId;
         const targetLinkedRoomId =
           rawLinkedId != null ? Number(rawLinkedId) : null;
         if (
@@ -2211,7 +2225,7 @@ export default function ChattingPage() {
             nextMessage.type === "ROOM_LINK" ||
             Boolean(nextMessage.linkedRoomRecruitmentStatus) ||
             nextMessage.linkedRoomRecruitmentClosed !== undefined ||
-            (msg as any).recruitmentStatus !== undefined)
+            cardMsgExt.recruitmentStatus !== undefined)
         ) {
           const hasMatchingCard = prev.some(
             (m) =>
@@ -2223,10 +2237,10 @@ export default function ChattingPage() {
           if (hasMatchingCard) {
             const isMsgClosed =
               nextMessage.linkedRoomRecruitmentStatus === "CLOSED" ||
-              (msg as any).recruitmentStatus === "CLOSED" ||
-              (msg as any).status === "CLOSED" ||
+              cardMsgExt.recruitmentStatus === "CLOSED" ||
+              cardMsgExt.status === "CLOSED" ||
               nextMessage.linkedRoomRecruitmentClosed === true ||
-              (msg as any).recruitmentClosed === true ||
+              cardMsgExt.recruitmentClosed === true ||
               (nextMessage.type as string) === "RECRUITMENT_CLOSED";
 
             if (targetLinkedRoomId === roomId) {
@@ -2344,14 +2358,52 @@ export default function ChattingPage() {
     },
   });
 
+  const initDepsRef = useRef({
+    clearPendingDisclosureRouteState,
+    connectOpen,
+    connectRoommate,
+    disconnectOpen,
+    disconnectRoommate,
+    isBlockedByPartnerState: location.state?.isBlockedByPartner,
+    isDerivedState: location.state?.isDerived,
+    pendingDisclosureRequestId,
+    refreshBlockedPartnerStatus,
+    routeRoom,
+    userId,
+  });
+  initDepsRef.current = {
+    clearPendingDisclosureRouteState,
+    connectOpen,
+    connectRoommate,
+    disconnectOpen,
+    disconnectRoommate,
+    isBlockedByPartnerState: location.state?.isBlockedByPartner,
+    isDerivedState: location.state?.isDerived,
+    pendingDisclosureRequestId,
+    refreshBlockedPartnerStatus,
+    routeRoom,
+    userId,
+  };
+
   useEffect(() => {
     isLeavingRef.current = false;
 
     const init = async () => {
+      const {
+        clearPendingDisclosureRouteState: clearPendingState,
+        connectOpen: doConnectOpen,
+        connectRoommate: doConnectRoommate,
+        isBlockedByPartnerState,
+        isDerivedState,
+        pendingDisclosureRequestId: pendingReqId,
+        refreshBlockedPartnerStatus: doRefreshBlocked,
+        routeRoom: currentRouteRoom,
+        userId: currentUserId,
+      } = initDepsRef.current;
       if (chatType === "roommate") {
         setTypeString("룸메이트");
         setIsHistoryLoading(true);
-        setIsBlockedByPartner(Boolean(location.state?.isBlockedByPartner));
+        setIsBlockedByPartner(Boolean(isBlockedByPartnerState));
         try {
           // 1. 상대방 ID 조회
           let oppId: number | null = null;
@@ -2376,10 +2428,10 @@ export default function ChattingPage() {
               setIsBlockedByPartner(
                 Boolean(
                   currentRoom.isBlockedByPartner ??
-                    (currentRoom as any).blockedByPartner,
+                    (currentRoom as { blockedByPartner?: boolean }).blockedByPartner,
                 ),
               );
-              void refreshBlockedPartnerStatus(oppId);
+              void doRefreshBlocked(oppId);
 
               const opponentBoardTitle = currentRoom.opponentBoardTitle?.trim();
               const myBoardTitle = currentRoom.myBoardTitle?.trim();
@@ -2439,12 +2491,12 @@ export default function ChattingPage() {
           const chats = response.data;
           if (!oppId) {
             const opponentMessage = chats.find(
-              (chat) => !chat.system && chat.userId !== userId,
+              (chat) => !chat.system && chat.userId !== currentUserId,
             );
             if (opponentMessage) {
               oppId = opponentMessage.userId;
               opponentIdRef.current = opponentMessage.userId;
-              void refreshBlockedPartnerStatus(opponentMessage.userId);
+              void doRefreshBlocked(opponentMessage.userId);
 
               try {
                 const statusResponse = await getStudentIdDisclosureStatus(
@@ -2469,7 +2521,7 @@ export default function ChattingPage() {
               const isDeleted =
                 Boolean(chat.isDeleted) ||
                 chat.content === "삭제된 메시지입니다." ||
-                (chat as any).eventType === "MESSAGE_DELETED";
+                (chat as { eventType?: string }).eventType === "MESSAGE_DELETED";
               const { content, isBot, isBotQuestion, nickname } =
                 parseChatBuliPayload(chat.content);
               const imageUrls =
@@ -2491,7 +2543,7 @@ export default function ChattingPage() {
 
               return {
                 id: chat.roommateChatId,
-                sender: chat.userId === userId ? "me" : "other",
+                sender: chat.userId === currentUserId ? "me" : "other",
                 senderId: chat.userId,
                 nickname: nickname || undefined,
                 content: isDeleted ? "삭제된 메시지입니다." : content,
@@ -2535,7 +2587,7 @@ export default function ChattingPage() {
                 : "me",
               senderId: isReceivedDisclosureStatus(normalizedRoommateStatus)
                 ? oppId
-                : userId,
+                : initDepsRef.current.userId,
               content: `[STUDENT_ID_SHARE_REQUEST:${currentStatusRequestId}]`,
               time: now.toLocaleTimeString("ko-KR", {
                 hour: "2-digit",
@@ -2547,19 +2599,19 @@ export default function ChattingPage() {
           }
 
           if (
-            pendingDisclosureRequestId &&
+            pendingReqId &&
             !formattedMessages.some(
               (message) =>
                 parseLegacyRoommateShareMessage(message.content).requestId ===
-                pendingDisclosureRequestId,
+                pendingReqId,
             )
           ) {
             const now = new Date();
             formattedMessages.push({
               id: Date.now(),
               sender: "me",
-              senderId: userId,
-              content: `[STUDENT_ID_SHARE_REQUEST:${pendingDisclosureRequestId}]`,
+              senderId: currentUserId,
+              content: `[STUDENT_ID_SHARE_REQUEST:${pendingReqId}]`,
               time: now.toLocaleTimeString("ko-KR", {
                 hour: "2-digit",
                 minute: "2-digit",
@@ -2569,7 +2621,7 @@ export default function ChattingPage() {
             });
             setRoommateDisclosureStatus({
               status: "PENDING_SENT",
-              requestId: pendingDisclosureRequestId,
+              requestId: pendingReqId,
               targetStudentNumber: null,
             });
           }
@@ -2586,24 +2638,24 @@ export default function ChattingPage() {
             setHasNextMessages(false);
             setMessageList(formattedMessages);
           }
-          clearPendingDisclosureRouteState();
+          clearPendingState();
         } catch (error) {
           console.error("채팅 내역 불러오기 실패:", error);
         } finally {
           setIsHistoryLoading(false);
         }
-        connectRoommate();
+        doConnectRoommate();
       } else if (chatType === "open" || chatType === "personal") {
         setTypeString(chatType === "open" ? "오픈채팅" : "1대1 채팅");
         setIsHistoryLoading(true);
-        setIsBlockedByPartner(Boolean(routeRoom?.isBlockedByPartner));
+        setIsBlockedByPartner(Boolean(currentRouteRoom?.isBlockedByPartner));
 
         let resolvedRoomType: "OPEN" | "DERIVED" | "PERSONAL" =
           chatType === "personal"
             ? "PERSONAL"
-            : routeRoom?.roomType === "DERIVED" ||
-                Boolean((routeRoom as any)?.originRoomId) ||
-                Boolean(location.state?.isDerived)
+            : currentRouteRoom?.roomType === "DERIVED" ||
+                Boolean((currentRouteRoom as { originRoomId?: unknown } | undefined)?.originRoomId) ||
+                Boolean(isDerivedState)
               ? "DERIVED"
               : "OPEN";
 
@@ -2624,7 +2676,7 @@ export default function ChattingPage() {
                 resolvedRoomType = "PERSONAL";
               } else if (
                 currentRoom.roomType === "DERIVED" ||
-                Boolean((currentRoom as any).originRoomId)
+                Boolean((currentRoom as { originRoomId?: unknown }).originRoomId)
               ) {
                 setIsDerivedRoom(true);
                 resolvedRoomType = "DERIVED";
@@ -2635,7 +2687,7 @@ export default function ChattingPage() {
                 const isClosed =
                   currentRoom.recruitmentStatus === "CLOSED" ||
                   currentRoom.isJoinable === false ||
-                  (currentRoom as any).recruitmentClosed === true;
+                  (currentRoom as { recruitmentClosed?: boolean }).recruitmentClosed === true;
                 setCurrentRoomRecruitmentStatus(isClosed ? "CLOSED" : "OPEN");
               }
             }
@@ -2666,7 +2718,7 @@ export default function ChattingPage() {
           setIsOpenChatHost(
             participantsData.some(
               (participant) =>
-                participant.userId === userId && participant.isHost,
+                participant.userId === currentUserId && participant.isHost,
             ),
           );
 
@@ -2700,7 +2752,7 @@ export default function ChattingPage() {
 
           if (chatType === "personal") {
             const opponent = participantsData.find(
-              (participant) => participant.userId !== userId,
+              (participant) => participant.userId !== currentUserId,
             );
             if (opponent) {
               disclosureOpponentId = opponent.userId;
@@ -2712,14 +2764,14 @@ export default function ChattingPage() {
               (message) =>
                 message.type === "STUDENT_ID_REQUEST" &&
                 message.senderId !== null &&
-                message.senderId !== userId,
+                message.senderId !== currentUserId,
             );
             disclosureOpponentId = receivedRequest?.senderId ?? null;
           }
 
           if (chatType === "personal" && disclosureOpponentId) {
             openChatOpponentIdRef.current = disclosureOpponentId;
-            void refreshBlockedPartnerStatus(disclosureOpponentId);
+            void doRefreshBlocked(disclosureOpponentId);
             try {
               const statusResponse = await getStudentIdDisclosureStatus(
                 roomId,
@@ -2739,7 +2791,7 @@ export default function ChattingPage() {
             dedupeDerivedRoomCards(
               dedupeStudentIdDisclosureMessages(
                 visibleChats.map((chat) =>
-                  mapOpenChatMessageToMessageType(chat, userId),
+                  mapOpenChatMessageToMessageType(chat, currentUserId),
                 ),
               ),
             );
@@ -2767,7 +2819,7 @@ export default function ChattingPage() {
                 : "me",
               senderId: isReceivedDisclosureStatus(normalizedOpenChatStatus)
                 ? disclosureOpponentId
-                : userId,
+                : initDepsRef.current.userId,
               content: isReceivedDisclosureStatus(normalizedOpenChatStatus)
                 ? "학번 공유 요청이 도착했어요."
                 : "학번 공유를 요청했어요.",
@@ -2784,21 +2836,21 @@ export default function ChattingPage() {
 
           if (
             chatType === "personal" &&
-            pendingDisclosureRequestId &&
+            pendingReqId &&
             !formattedMessages.some(
               (message) =>
                 message.type === "STUDENT_ID_REQUEST" &&
-                message.disclosureRequestId === pendingDisclosureRequestId,
+                message.disclosureRequestId === pendingReqId,
             )
           ) {
             const now = new Date();
             formattedMessages.push({
               id: Date.now(),
               sender: "me",
-              senderId: userId,
+              senderId: currentUserId,
               content: "학번 공유를 요청했어요.",
               type: "STUDENT_ID_REQUEST",
-              disclosureRequestId: pendingDisclosureRequestId,
+              disclosureRequestId: pendingReqId,
               time: now.toLocaleTimeString("ko-KR", {
                 hour: "2-digit",
                 minute: "2-digit",
@@ -2808,19 +2860,19 @@ export default function ChattingPage() {
             });
             setOpenChatDisclosureStatus({
               status: "PENDING_SENT",
-              requestId: pendingDisclosureRequestId,
+              requestId: pendingReqId,
               targetStudentNumber: null,
             });
           }
 
           setMessageList(dedupeDerivedRoomCards(formattedMessages));
-          clearPendingDisclosureRouteState();
+          clearPendingState();
         } catch (error) {
           console.error("오픈채팅방 메시지 조회 실패:", error);
         } finally {
           setIsHistoryLoading(false);
         }
-        connectOpen();
+        doConnectOpen();
       } else {
         setTypeString("개인대화");
         setMessageList([
@@ -2884,8 +2936,9 @@ export default function ChattingPage() {
       // 연결 여부 state는 effect가 실행될 때의 값을 캡처하므로 cleanup 시점에는
       // 실제 연결 상태와 다를 수 있다. 채팅 종류에 맞는 소켓을 항상 정리해야
       // 같은 종류의 다른 방으로 이동할 때 이전 방 연결이 남지 않는다.
-      if (chatType === "roommate") disconnectRoommate();
-      if (chatType === "open" || chatType === "personal") disconnectOpen();
+      const { disconnectRoommate: doDisconnectRoommate, disconnectOpen: doDisconnectOpen } = initDepsRef.current;
+      if (chatType === "roommate") doDisconnectRoommate();
+      if (chatType === "open" || chatType === "personal") doDisconnectOpen();
     };
   }, [chatType, roomId]);
 
@@ -2928,7 +2981,7 @@ export default function ChattingPage() {
     setInputValue(val);
   };
 
-  const handleSelectCommand = (_cmd?: "챗불이") => {
+  const handleSelectCommand = () => {
     setIsChatBuliActive(true);
     setIsSlashMenuOpen(false);
     setInputValue("");
@@ -2980,7 +3033,7 @@ export default function ChattingPage() {
       if (isSlashMenuOpen && !isChatBuliActive) {
         if (CHATBULI_TYPING_REGEX.test(inputValue.trim())) {
           e.preventDefault();
-          handleSelectCommand("챗불이");
+          handleSelectCommand();
           return;
         }
       }
@@ -3281,7 +3334,7 @@ export default function ChattingPage() {
               .map((chat) => {
                 const messageId =
                   chat.roommateChatId ||
-                  (chat as any).messageId ||
+                  (chat as { messageId?: number }).messageId ||
                   Date.now();
                 const imageUrls =
                   chat.imageUrls ??
@@ -4030,7 +4083,7 @@ export default function ChattingPage() {
                       }
                       onAskHere={
                         isChatBuli
-                          ? () => handleSelectCommand("챗불이")
+                          ? () => handleSelectCommand()
                           : undefined
                       }
                       unreadCount={
@@ -4663,7 +4716,7 @@ export default function ChattingPage() {
             <S.FloatingMenuItem
               onClick={() => {
                 setMenuOpen(false);
-                handleSelectCommand("챗불이");
+                handleSelectCommand();
               }}
             >
               <S.FloatingMenuIcon src={ChatBuliLogo} alt="" />
@@ -4699,7 +4752,7 @@ export default function ChattingPage() {
             <S.SlashMenuHeader>{t("roomExtra.slashHeader")}</S.SlashMenuHeader>
             <S.SlashMenuItem
               type="button"
-              onClick={() => handleSelectCommand("챗불이")}
+              onClick={() => handleSelectCommand()}
             >
               <S.SlashIconWrapper>
                 <img src={ChatBuliLogo} alt={t("message.chatbuliName")} />

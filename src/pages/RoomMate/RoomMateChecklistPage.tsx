@@ -89,7 +89,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
       : undefined);
 
   // State 변경 핸들러
-  const handleFormChange = (key: keyof CheckListForm, value: any) => {
+  const handleFormChange = <K extends keyof CheckListForm>(key: K, value: CheckListForm[K]) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -108,7 +108,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
         .sort(() => 0.5 - Math.random())
         .slice(0, 6),
     );
-  }, []);
+  }, [t]);
 
   const { data: myChecklistData } = useMyChecklist({ enabled: isEditMode });
 

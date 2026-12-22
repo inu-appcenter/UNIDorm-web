@@ -172,6 +172,16 @@ export default function DormitoryPassResultPage() {
   useSetAIChat({ isVisible: false });
 
   const previewParam = (searchParams.get("preview_pass") || "") as PreviewPassVariant | "";
+  const rawYyParam = (searchParams.get("yy") || "").trim();
+  const rawTmGbnParam = (searchParams.get("tmGbn") || "").trim();
+  const explicitQueryYear = /^20\d{2}$/.test(rawYyParam) ? rawYyParam : undefined;
+  const explicitQueryTerm =
+    rawTmGbnParam === "10" ||
+    rawTmGbnParam === "20" ||
+    rawTmGbnParam === "30" ||
+    rawTmGbnParam === "40"
+      ? rawTmGbnParam
+      : undefined;
   const isPreviewMode = Boolean(previewParam);
 
   const [isInitialLoading, setIsInitialLoading] = useState(!isPreviewMode);
@@ -182,6 +192,7 @@ export default function DormitoryPassResultPage() {
     resolveCurrentStudentId(),
   );
   const [isFetching, setIsFetching] = useState(false);
+  const [isCacheStale, setIsCacheStale] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [reauthReason, setReauthReason] = useState<PortalReauthReason | null>(null);
   const isFetchingRef = useRef(false);
@@ -195,6 +206,7 @@ export default function DormitoryPassResultPage() {
   const loadCachedResult = useCallback(async () => {
     if (isPreviewMode) {
       setPassResult(buildPreviewResult(previewParam as PreviewPassVariant));
+      setIsCacheStale(false);
       setIsInitialLoading(false);
       return;
     }
@@ -224,7 +236,12 @@ export default function DormitoryPassResultPage() {
         const activeSid = (currentSid || "").trim();
         if (!cachedSid || !activeSid || cachedSid === activeSid) {
           setPassResult(cached.data);
+          setIsCacheStale(Boolean(cached.isExpired));
+        } else {
+          setIsCacheStale(false);
         }
+      } else {
+        setIsCacheStale(false);
       }
     } catch {
       // 캐시 조회 실패 시 초기 미조회 상태 유지
@@ -250,6 +267,7 @@ export default function DormitoryPassResultPage() {
   const handleFetchPassResult = async () => {
     if (isPreviewMode) {
       setPassResult(buildPreviewResult(previewParam === "idle" ? "passed" : (previewParam as PreviewPassVariant)));
+      setIsCacheStale(false);
       return;
     }
     if (isFetchingRef.current || isCoolingDown) return;
@@ -266,6 +284,9 @@ export default function DormitoryPassResultPage() {
     try {
       const res = await fetchDormitoryPassResultFromApp({
         stuno: linkedStudentId || resolveCurrentStudentId(),
+        ...(explicitQueryYear && explicitQueryTerm
+          ? { yy: explicitQueryYear, tmGbn: explicitQueryTerm }
+          : {}),
       });
 
       if (!res.success || !res.data) {
@@ -306,6 +327,7 @@ export default function DormitoryPassResultPage() {
       }
 
       setPassResult(res.data);
+      setIsCacheStale(false);
       try {
         await secureStorage.setCacheWithTtl(STORAGE_KEY_PASS_RESULT, res.data);
       } catch (storageErr: unknown) {
@@ -515,6 +537,12 @@ export default function DormitoryPassResultPage() {
                 <span>{t("passResult.sync.lastChecked", { time: checkedAtText })}</span>
               </SyncTimeWrapper>
             </SyncInfoBar>
+          )}
+
+          {isCacheStale && (
+            <StaleCacheBanner role="status">
+              {t("passResult.sync.staleNotice")}
+            </StaleCacheBanner>
           )}
 
           {errorMessage && <ErrorBanner role="alert">{errorMessage}</ErrorBanner>}
@@ -784,11 +812,17 @@ export default function DormitoryPassResultPage() {
           </SyncInfoBar>
         )}
 
+        {isCacheStale && (
+          <StaleCacheBanner role="status">
+            {t("passResult.sync.staleNotice")}
+          </StaleCacheBanner>
+        )}
+
         {errorMessage && <ErrorBanner role="alert">{errorMessage}</ErrorBanner>}
 
         <StatusBottomAction>
           <CapsuleButton
-            variant={isPassed ? "secondary" : "primary"}
+            variant={isPassed && !isCacheStale ? "secondary" : "primary"}
             fullWidth
             disabled={isFetching || isCoolingDown}
             loading={isFetching}
@@ -1023,6 +1057,16 @@ const SyncTimeWrapper = styled.div`
   font-size: 12px;
   color: var(--text-tertiary, #8b95a1);
   font-variant-numeric: tabular-nums;
+`;
+
+const StaleCacheBanner = styled.div`
+  padding: 10px 12px;
+  border-radius: var(--radius-md, 12px);
+  background: var(--bg-warn, #fffaeb);
+  color: var(--text-warn, #b58000);
+  font-size: 13px;
+  line-height: 1.45;
+  word-break: keep-all;
 `;
 
 const ErrorBanner = styled.div`

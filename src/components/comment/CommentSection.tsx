@@ -86,7 +86,7 @@ export default function CommentSection({
         try {
           await handleDeleteComment(getCommentId(comment));
           alert(t("comments.deleted"));
-        } catch (err) {
+        } catch {
           alert(t("comments.deleteFailed"));
         }
       },

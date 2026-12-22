@@ -19,7 +19,10 @@ import TopPopupNotification from "../components/common/TopPopupNotification.tsx"
 import useNetworkStore from "../stores/useNetworkStore.ts";
 import Calendar from "../components/calendar/Calendar.tsx";
 import { useSetHeader } from "@/hooks/useSetHeader";
-import { useLatestAnnouncements } from "@/queries/announcements";
+import {
+  useDormitoryMoveInOutAnnouncements,
+  useLatestAnnouncements,
+} from "@/queries/announcements";
 import { useGroupPurchaseList } from "@/queries/groupPurchases";
 import { useSurveys } from "@/queries/surveys";
 import { useDailyRandomTips } from "@/queries/tips";
@@ -33,19 +36,29 @@ import YoutubeWidget from "@/components/home/YoutubeWidget.tsx";
 import { useSetAIChat } from "@/hooks/useSetAIChat";
 import MigrationBanner from "@/components/common/MigrationBanner.tsx";
 import { useFreshmanMigrationBanner } from "@/hooks/useFreshmanMigrationBanner";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useRoommateMatchingStatus } from "@/hooks/useRoommateMatchingStatus";
 import { formatSemesterName } from "@/utils/semester";
 import { mixpanelTrack } from "@/utils/mixpanel"; // 추가
 import useUserStore from "@/stores/useUserStore";
 import { PATHS } from "@/constants/paths";
 import HomeDormitoryPromptModal from "@/components/home/HomeDormitoryPromptModal";
+import DormitorySeasonActionCard from "@/components/home/DormitorySeasonActionCard";
+import {
+  addDismissedSeasonPromptKey,
+  buildPreviewSeasonPrompt,
+  readDismissedSeasonPromptKeys,
+  resolveDormitorySeasonPrompt,
+  type DormitorySeasonResidentState,
+} from "@/utils/dormitorySeasonPrompt";
+import type { DormitoryStudentInfo } from "@/utils/ssvParser";
+import type { DormitoryPassResult } from "@/utils/dormitoryPassParser";
 import { isPortalAgentAvailable } from "@/apis/mobileAgentBridge";
 import {
   isDormitorySemesterExpired,
   getCurrentAcademicCycleKey,
 } from "@/utils/semesterGuard";
-import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/DormitoryCardPage";
+import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/dormitoryCardUtils";
 import { secureStorage } from "@/utils/secureStorage";
 import dormitoryGuideSvg from "@/assets/home/dormitory-guide-widget.svg";
 
@@ -104,6 +117,133 @@ export default function HomePage() {
 
   const [isDormPromptOpen, setIsDormPromptOpen] = useState(false);
   const [dormPromptMode, setDormPromptMode] = useState<"issue" | "renew">("issue");
+  const [cachedDormInfo, setCachedDormInfo] = useState<DormitoryStudentInfo | null>(null);
+  const [cachedResidentState, setCachedResidentState] =
+    useState<DormitorySeasonResidentState | null>(null);
+  const [cachedPassResult, setCachedPassResult] = useState<DormitoryPassResult | null>(null);
+  const [dismissedSeasonKeys, setDismissedSeasonKeys] = useState<Set<string>>(() =>
+    readDismissedSeasonPromptKeys(),
+  );
+  const shouldReduceMotion = useReducedMotion();
+
+  const previewSeasonParam =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("preview_season_prompt")
+      : null;
+  const previewSeasonPrompt = useMemo(
+    () => buildPreviewSeasonPrompt(previewSeasonParam),
+    [previewSeasonParam],
+  );
+  const canCheckSeasonPrompt =
+    Boolean(previewSeasonPrompt) || (isLoggedIn && isPortalAgentAvailable());
+  const { data: moveInOutAnnouncements = [] } = useDormitoryMoveInOutAnnouncements(
+    isLoggedIn && isPortalAgentAvailable() && !previewSeasonPrompt,
+  );
+
+  useEffect(() => {
+    if (!canCheckSeasonPrompt || previewSeasonPrompt) return;
+    let isMounted = true;
+
+    const loadSeasonCaches = async () => {
+      try {
+        const [dormCached, passCached] = await Promise.all([
+          secureStorage.getCacheWithTtl<DormitoryStudentInfo>(
+            "portal_dormitory_student_info",
+          ),
+          secureStorage.getCacheWithTtl<DormitoryPassResult>(
+            "portal_dormitory_pass_result",
+          ),
+        ]);
+        if (!isMounted) return;
+
+        const dormData = dormCached?.data ?? null;
+        setCachedDormInfo(dormData);
+        setCachedPassResult(passCached?.data ?? null);
+
+        if (dormData) {
+          const evalResult = evaluateDormitoryResidentStatus(dormData);
+          const isExpired = isDormitorySemesterExpired({
+            dormYear: evalResult.year,
+            dormTerm: evalResult.term,
+          });
+          setCachedResidentState({
+            isCurrentlyResident: evalResult.isCurrentlyResident,
+            isExpired,
+            year: evalResult.year,
+            term: evalResult.term,
+            cardIssueStatus: localStorage.getItem("unidorm_dorm_card_issue_status"),
+          });
+        } else {
+          setCachedResidentState(null);
+        }
+      } catch (e) {
+        console.warn("[HomePage] 시즌 유도 캐시 확인 오류:", e);
+      }
+    };
+
+    void loadSeasonCaches();
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        setDismissedSeasonKeys(readDismissedSeasonPromptKeys());
+        void loadSeasonCaches();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      isMounted = false;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [canCheckSeasonPrompt, previewSeasonPrompt]);
+
+  const seasonPrompt = useMemo(() => {
+    if (previewSeasonPrompt) {
+      return dismissedSeasonKeys.has(previewSeasonPrompt.dismissKey)
+        ? null
+        : previewSeasonPrompt;
+    }
+    if (!isLoggedIn || !isPortalAgentAvailable()) return null;
+    return resolveDormitorySeasonPrompt({
+      announcements: moveInOutAnnouncements,
+      dormInfo: cachedDormInfo,
+      residentState: cachedResidentState,
+      passResult: cachedPassResult,
+      dismissedKeys: dismissedSeasonKeys,
+    });
+  }, [
+    cachedDormInfo,
+    cachedPassResult,
+    cachedResidentState,
+    dismissedSeasonKeys,
+    isLoggedIn,
+    moveInOutAnnouncements,
+    previewSeasonPrompt,
+  ]);
+
+  const handleSeasonPromptAction = () => {
+    if (!seasonPrompt) return;
+    mixpanelTrack.dormitorySeasonPromptClicked({
+      stage: seasonPrompt.stage,
+      year: seasonPrompt.year,
+      term: seasonPrompt.term,
+      source: seasonPrompt.source,
+      announcementId: seasonPrompt.announcementId,
+    });
+    navigate(seasonPrompt.targetPath);
+  };
+
+  const handleSeasonPromptDismiss = () => {
+    if (!seasonPrompt) return;
+    const nextKeys = addDismissedSeasonPromptKey(seasonPrompt.dismissKey);
+    setDismissedSeasonKeys(nextKeys);
+    mixpanelTrack.dormitorySeasonPromptDismissed({
+      stage: seasonPrompt.stage,
+      year: seasonPrompt.year,
+      term: seasonPrompt.term,
+      source: seasonPrompt.source,
+      announcementId: seasonPrompt.announcementId,
+    });
+  };
 
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -123,7 +263,7 @@ export default function HomePage() {
       let isResident = false;
 
       try {
-        const cached = await secureStorage.getCacheWithTtl<any>("portal_dormitory_student_info");
+        const cached = await secureStorage.getCacheWithTtl<Parameters<typeof evaluateDormitoryResidentStatus>[0]>("portal_dormitory_student_info");
         const dormData = cached?.data;
         if (dormData) {
           const evalResult = evaluateDormitoryResidentStatus(dormData);
@@ -232,10 +372,14 @@ export default function HomePage() {
     };
 
     if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const handle = (window as any).requestIdleCallback(preloadRoutes, {
+      const idleWin = window as Window & {
+        requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback: (id: number) => void;
+      };
+      const handle = idleWin.requestIdleCallback(preloadRoutes, {
         timeout: 2000,
       });
-      return () => (window as any).cancelIdleCallback(handle);
+      return () => idleWin.cancelIdleCallback(handle);
     }
 
     const timer = setTimeout(preloadRoutes, 1200);
@@ -254,7 +398,7 @@ export default function HomePage() {
       // navigate(PATHS.FRESHMAN_MIGRATION); //강제이동은 안하기..
       return;
     }
-  }, [isFreshman, navigate]);
+  }, [isFreshman, navigate, shouldShowMigrationBanner, t]);
 
   const [modalOpenStates, setModalOpenStates] = useState<
     Record<number, boolean>
@@ -353,7 +497,7 @@ export default function HomePage() {
     } else {
       setNotification(null);
     }
-  }, [isNetworkError]);
+  }, [isNetworkError, t]);
 
   const handleCloseNotification = () => {
     setNotification(null);
@@ -413,6 +557,21 @@ export default function HomePage() {
       </AnimatePresence>
 
       <HomeBanner />
+
+      {seasonPrompt && (
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
+          style={{ width: "100%", display: "flex", justifyContent: "center" }}
+        >
+          <StyledSeasonActionCard
+            prompt={seasonPrompt}
+            onAction={handleSeasonPromptAction}
+            onDismiss={handleSeasonPromptDismiss}
+          />
+        </motion.div>
+      )}
 
       {shouldShowMigrationBanner && (
         <motion.div
@@ -766,6 +925,16 @@ const StyledMigrationBanner = styled(MigrationBanner)`
 
   @media (min-width: 768px) {
     margin: 24px auto 0;
+  }
+`;
+
+const StyledSeasonActionCard = styled(DormitorySeasonActionCard)`
+  width: calc(100% - 32px);
+  max-width: 1200px;
+  margin: 12px 16px 0;
+
+  @media (min-width: 768px) {
+    margin: 16px auto 0;
   }
 `;
 

@@ -46,34 +46,40 @@ export const useOpenChat = ({
     onDisconnectRef.current = onDisconnect;
   }, [onMessage, onRead, onConnect, onDisconnect]);
 
-  const stompSend = (destination: string, body: unknown) => {
-    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
-      console.warn("❌ WebSocket is not connected.");
-      return;
-    }
+  const stompSend = useCallback(
+    (destination: string, body: unknown) => {
+      if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+        console.warn("❌ WebSocket is not connected.");
+        return;
+      }
 
-    const frame =
-      `SEND\n` +
-      `destination:${destination}\n` +
-      (token ? `Authorization:Bearer ${token}\n` : ``) +
-      `content-type:application/json\n\n` +
-      `${JSON.stringify(body)}\u0000`;
+      const frame =
+        `SEND\n` +
+        `destination:${destination}\n` +
+        (token ? `Authorization:Bearer ${token}\n` : ``) +
+        `content-type:application/json\n\n` +
+        `${JSON.stringify(body)}\u0000`;
 
-    console.log("📡 [STOMP SEND FRAME]:", frame);
-    wsRef.current.send(frame);
-  };
+      console.log("📡 [STOMP SEND FRAME]:", frame);
+      wsRef.current.send(frame);
+    },
+    [token],
+  );
 
-  const doSubscribe = (destination: string) => {
-    const id = Math.random().toString(36).substring(2, 10);
-    const frame =
-      `SUBSCRIBE\nid:${id}\ndestination:${destination}\n` +
-      (token ? `Authorization:Bearer ${token}\n` : ``) +
-      `\n\u0000`;
-    wsRef.current?.send(frame);
-    if (!subscriptions.current.includes(destination)) {
-      subscriptions.current.push(destination);
-    }
-  };
+  const doSubscribe = useCallback(
+    (destination: string) => {
+      const id = Math.random().toString(36).substring(2, 10);
+      const frame =
+        `SUBSCRIBE\nid:${id}\ndestination:${destination}\n` +
+        (token ? `Authorization:Bearer ${token}\n` : ``) +
+        `\n\u0000`;
+      wsRef.current?.send(frame);
+      if (!subscriptions.current.includes(destination)) {
+        subscriptions.current.push(destination);
+      }
+    },
+    [token],
+  );
 
   const connect = useCallback(() => {
     if (
@@ -144,7 +150,7 @@ export const useOpenChat = ({
           ) {
             onMessageRef.current?.({
               eventType: "RECRUITMENT_STATUS_UPDATED",
-              ...(parsed as any),
+              ...(parsed as Record<string, unknown>),
             } as OpenChatMessage);
           } else if (destination === `/sub/openchat/${roomId}/read`) {
             onReadRef.current?.(parsed as OpenChatReadEvent);
@@ -176,7 +182,7 @@ export const useOpenChat = ({
     socket.onerror = (e) => {
       console.error("WebSocket error", e);
     };
-  }, [roomId, token, userId]);
+  }, [roomId, token, userId, doSubscribe]);
 
   const subscribe = (
     destination: string,
@@ -239,7 +245,7 @@ export const useOpenChat = ({
       stompSend("/pub/openchat/socketchat", message);
       return true;
     },
-    [roomId, waitForConnection],
+    [roomId, waitForConnection, stompSend],
   );
 
   const sendRead = (lastMessageId?: number | null) => {

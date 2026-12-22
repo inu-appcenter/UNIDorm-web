@@ -4,6 +4,7 @@ import styled from "styled-components";
 import useUserStore from "../../stores/useUserStore";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useSetHeader } from "@/hooks/useSetHeader";
+import { PATHS } from "@/constants/paths";
 
 interface AdminPageItem {
   label: string;
@@ -14,6 +15,101 @@ interface AdminPageItem {
 }
 
 type CategoryFilter = "ALL" | "콘텐츠 관리" | "운영 및 시스템" | "개발 지원";
+
+const ALL_ADMIN_PAGES: AdminPageItem[] = [
+  {
+    label: "민원 관리",
+    path: "/admin/complain",
+    description: "접수된 민원을 확인하고 처리 상태를 관리해요.",
+    category: "콘텐츠 관리",
+  },
+  {
+    label: "공지사항 관리",
+    path: "/announcements",
+    description: "생활원 공지사항을 등록하고 수정해요.",
+    category: "콘텐츠 관리",
+  },
+  {
+    label: "캘린더 관리",
+    path: "/admin/calendar",
+    description: "학사 및 생활원 일정을 등록하고 관리해요.",
+    category: "콘텐츠 관리",
+  },
+  {
+    label: "TIP 관리",
+    path: "/tips",
+    description: "기숙사 생활 꿀팁 게시글을 관리해요.",
+    category: "콘텐츠 관리",
+  },
+  {
+    label: "홈 화면 팝업 공지",
+    path: "/admin/popup-notifications",
+    description: "앱 접속 시 팝업으로 노출될 긴급 공지를 설정해요.",
+    category: "콘텐츠 관리",
+  },
+  {
+    label: "폼 관리",
+    path: "/form",
+    description: "입주 설문조사 및 사생 신청 폼을 만들고 관리해요.",
+    category: "콘텐츠 관리",
+  },
+  {
+    label: "채팅 신고 관리",
+    path: "/admin/open-chat-reports",
+    description: "오픈채팅 메시지 신고 내역을 확인하고 처리해요.",
+    category: "운영 및 시스템",
+  },
+  {
+    label: "푸시 알림 전송",
+    path: "/admin/notification/create",
+    description: "전체 사용자 또는 특정 학번에 푸시 알림을 보내요.",
+    category: "운영 및 시스템",
+  },
+  {
+    label: "Feature Flag 관리",
+    path: "/admin/feature-flag",
+    description: "서비스 기능별 활성화 여부를 켜고 꺼요.",
+    category: "운영 및 시스템",
+  },
+  {
+    label: "서비스 이용 통계",
+    path: "/admin/statistics",
+    description: "API 호출 수와 서비스 이용 현황을 확인해요.",
+    category: "운영 및 시스템",
+  },
+  {
+    label: "AI 챗불이 관리",
+    path: `${import.meta.env.VITE_INUCHAT_CONSOLE_URL}/?service=unidorm`,
+    description: "기숙사 챗봇 지식을 학습시키고 관리 콘솔로 이동해요.",
+    isExternal: true,
+    category: "운영 및 시스템",
+  },
+  {
+    label: "오픈채팅방 관리",
+    path: "/admin/open-chat-rooms",
+    description: "기숙사 공식 오픈채팅방을 관리하고 챗봇 공지를 보내요.",
+    category: "운영 및 시스템",
+  },
+  {
+    label: "기숙사 사생 목록",
+    path: "/admin/dormitory-residents",
+    description: "포털 ERP에서 사생정보와 입사신청 목록을 로컬 IndexedDB로 불러와 조회해요.",
+    category: "운영 및 시스템",
+  },
+  {
+    label: "포털 화면 목업 모아보기",
+    path: PATHS.ADMIN.PORTAL_PREVIEW,
+    description: "입사서약서·사생정보·합격조회·사생증·홈 시즌 카드 목업을 한곳에서 확인해요.",
+    category: "개발 지원",
+  },
+  {
+    label: "유니돔 테스트 웹",
+    path: "https://unidorm-test.pages.dev",
+    description: "개발 중인 유니돔 웹 테스트 배포 환경으로 이동해요.",
+    isExternal: true,
+    category: "개발 지원",
+  },
+];
 
 export default function AdminMainPage() {
   const navigate = useNavigate();
@@ -33,140 +129,9 @@ export default function AdminMainPage() {
 
   useSetHeader({ title: "관리자 페이지" });
 
-  const allAdminPages: AdminPageItem[] = [
-    {
-      label: "민원 관리",
-      path: "/admin/complain",
-      description: "접수된 민원을 확인하고 처리 상태를 관리해요.",
-      category: "콘텐츠 관리",
-    },
-    {
-      label: "공지사항 관리",
-      path: "/announcements",
-      description: "생활원 공지사항을 등록하고 수정해요.",
-      category: "콘텐츠 관리",
-    },
-    {
-      label: "캘린더 관리",
-      path: "/admin/calendar",
-      description: "학사 및 생활원 일정을 등록하고 관리해요.",
-      category: "콘텐츠 관리",
-    },
-    {
-      label: "TIP 관리",
-      path: "/tips",
-      description: "기숙사 생활 꿀팁 게시글을 관리해요.",
-      category: "콘텐츠 관리",
-    },
-    {
-      label: "홈 화면 팝업 공지",
-      path: "/admin/popup-notifications",
-      description: "앱 접속 시 팝업으로 노출될 긴급 공지를 설정해요.",
-      category: "콘텐츠 관리",
-    },
-    {
-      label: "폼 관리",
-      path: "/form",
-      description: "입주 설문조사 및 사생 신청 폼을 만들고 관리해요.",
-      category: "콘텐츠 관리",
-    },
-    {
-      label: "채팅 신고 관리",
-      path: "/admin/open-chat-reports",
-      description: "오픈채팅 메시지 신고 내역을 확인하고 처리해요.",
-      category: "운영 및 시스템",
-    },
-    {
-      label: "푸시 알림 전송",
-      path: "/admin/notification/create",
-      description: "전체 사용자 또는 특정 학번에 푸시 알림을 보내요.",
-      category: "운영 및 시스템",
-    },
-    {
-      label: "Feature Flag 관리",
-      path: "/admin/feature-flag",
-      description: "서비스 기능별 활성화 여부를 켜고 꺼요.",
-      category: "운영 및 시스템",
-    },
-    {
-      label: "서비스 이용 통계",
-      path: "/admin/statistics",
-      description: "API 호출 수와 서비스 이용 현황을 확인해요.",
-      category: "운영 및 시스템",
-    },
-    {
-      label: "AI 챗불이 관리",
-      path: `${import.meta.env.VITE_INUCHAT_CONSOLE_URL}/?service=unidorm`,
-      description: "기숙사 챗봇 지식을 학습시키고 관리 콘솔로 이동해요.",
-      isExternal: true,
-      category: "운영 및 시스템",
-    },
-    {
-      label: "오픈채팅방 관리",
-      path: "/admin/open-chat-rooms",
-      description: "기숙사 공식 오픈채팅방을 관리하고 챗봇 공지를 보내요.",
-      category: "운영 및 시스템",
-    },
-    {
-      label: "기숙사 사생 목록",
-      path: "/admin/dormitory-residents",
-      description: "포털 ERP에서 사생정보와 입사신청 목록을 로컬 IndexedDB로 불러와 조회해요.",
-      category: "운영 및 시스템",
-    },
-    {
-      label: "사생증 시뮬레이션 (정상)",
-      path: "/dormitory/card?preview=true",
-      description: "모바일 사생증 카드와 동기화 동작을 확인해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "사생증 시뮬레이션 (만료)",
-      path: "/dormitory/card?preview=true&status=expired",
-      description: "학기 만료 차단 안내와 사생증 갱신 플로우를 테스트해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "합격조회 시뮬레이션 (합격)",
-      path: "/dormitory/pass?preview_pass=passed",
-      description: "합격 판정, 배정 호실, 기숙사비 납부, 룸메이트 매칭 화면을 확인해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "합격조회 시뮬레이션 (불합격)",
-      path: "/dormitory/pass?preview_pass=failed",
-      description: "불합격 판정 안내와 신청 내역 요약 화면을 확인해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "합격조회 시뮬레이션 (기간 외)",
-      path: "/dormitory/pass?preview_pass=out_of_term",
-      description: "조회 기간이 아닐 때 ERP 안내 문구 표시 화면을 확인해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "합격조회 시뮬레이션 (정보 없음)",
-      path: "/dormitory/pass?preview_pass=empty",
-      description: "합격 정보가 없을 때 포털 확인 가이드 화면을 확인해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "사생정보조회 ERP 연동",
-      path: "/dormitory/portal",
-      description: "기숙사 사생 배정 정보, 상벌점, 공공요금을 점검해요.",
-      category: "개발 지원",
-    },
-    {
-      label: "유니돔 테스트 웹",
-      path: "https://unidorm-test.pages.dev",
-      description: "개발 중인 유니돔 웹 테스트 배포 환경으로 이동해요.",
-      isExternal: true,
-      category: "개발 지원",
-    },
-  ];
-
   const roleFilteredPages = useMemo(() => {
     if (isSupporters) {
-      return allAdminPages.filter((page) =>
+      return ALL_ADMIN_PAGES.filter((page) =>
         [
           "공지사항 관리",
           "캘린더 관리",
@@ -178,12 +143,12 @@ export default function AdminMainPage() {
         ].includes(page.label),
       );
     }
-    return allAdminPages.filter(
+    return ALL_ADMIN_PAGES.filter(
       (page) =>
         !["채팅 신고 관리", "오픈채팅방 관리"].includes(page.label) ||
         isMainAdmin,
     );
-  }, [allAdminPages, isSupporters, isMainAdmin]);
+  }, [isSupporters, isMainAdmin]);
 
   // 검색 및 카테고리 필터링
   const displayedPages = useMemo(() => {

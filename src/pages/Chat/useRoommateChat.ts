@@ -194,7 +194,7 @@ export const useRoommateChat = ({
         messageSubscriptionRef.current = client.subscribe(
           `/sub/roommate/chat/${roomId}`,
           (frame) => {
-            const payload = parseFrameBody(frame) as any;
+            const payload = parseFrameBody(frame) as (Record<string, unknown> & { eventType?: string; messageIds?: number[] }) | null;
             if (!payload) return;
 
             if (payload.eventType === "MESSAGE_READ") {
@@ -205,7 +205,7 @@ export const useRoommateChat = ({
               return;
             }
 
-            onMessageRef.current(payload as RoommateChat);
+            onMessageRef.current(payload as unknown as RoommateChat);
           },
           authorizationHeaders,
         );
