@@ -707,10 +707,13 @@ export default function PortalDormitoryPage() {
       setFeedbackError(null);
       try {
         const myStudentId = resolveCurrentStudentId();
+        const myDomstuNo =
+          dormInfo?.profile?.studentDormNo || dormInfo?.studentDormNo || undefined;
         const res = await fetchDormitoryTabSpecificFromApp(tabType, {
           yy: profileYear,
           tmGbn: profileTerm,
           stuno: myStudentId,
+          domstuNo: myDomstuNo,
         });
         if (res.success && res.data) {
           setDormInfo((prev) => {
@@ -800,7 +803,15 @@ export default function PortalDormitoryPage() {
         setTabLoading(null);
       }
     },
-    [dormInfo?.profile?.term, dormInfo?.profile?.year, handlePortalIssue, navigate, t]
+    [
+      dormInfo?.profile?.studentDormNo,
+      dormInfo?.profile?.term,
+      dormInfo?.profile?.year,
+      dormInfo?.studentDormNo,
+      handlePortalIssue,
+      navigate,
+      t,
+    ]
   );
 
   const handleSubmitPledge = useCallback(async () => {
