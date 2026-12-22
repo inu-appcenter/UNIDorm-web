@@ -67,6 +67,27 @@
     "renewConfirm": "Gia hạn thẻ",
     "issueConfirm": "Cấp thẻ ngay"
   },
+  "dormSeasonPrompt": {
+    "closeAria": "Đóng thẻ gợi ý",
+    "semesters": {
+      "10": "Học kỳ 1",
+      "20": "Học kỳ 2",
+      "30": "Học kỳ hè",
+      "40": "Học kỳ đông"
+    },
+    "pass": {
+      "title": "Xem kết quả trúng tuyển KTX",
+      "description": "Đã có kết quả xét tuyển. Kiểm tra trên Portal ngay"
+    },
+    "pledge": {
+      "title": "Nộp cam kết nhập nội trú",
+      "description": "Cần đồng ý cam kết trước khi vào ở tại mục thông tin nội trú"
+    },
+    "card": {
+      "title": "Mở Thẻ KTX di động",
+      "description": "Bạn đã nộp cam kết. Hãy xem thẻ KTX cho học kỳ này"
+    }
+  },
   "notification": {
     "title": "Thông báo",
     "settingsMenu": "Cài đặt nhận thông báo",
