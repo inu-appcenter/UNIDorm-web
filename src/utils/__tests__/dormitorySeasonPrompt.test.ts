@@ -286,7 +286,7 @@ describe("dormitorySeasonPrompt", () => {
       source: "pass_notice",
     });
 
-    // 2. 합격 공지 + PASSED 캐시 -> pledge 자동 전환
+    // 2. 합격 공지 + PASSED 캐시 (서약서 미조회) -> pledge (unconfirmed)
     expect(
       resolveDormitorySeasonPrompt({
         announcements: passOnly,
@@ -295,6 +295,7 @@ describe("dormitorySeasonPrompt", () => {
       }),
     ).toMatchObject({
       stage: "pledge",
+      pledgeVariant: "unconfirmed",
       targetPath: "/dormitory/info?tab=pledge",
       source: "pass_notice",
     });
@@ -308,11 +309,24 @@ describe("dormitorySeasonPrompt", () => {
       }),
     ).toBeNull();
 
-    // 4. 입사 안내 공지 + 서약서 미동의 -> pledge
+    // 4-1. 입사 안내 공지 + 해당 학기 사생 캐시 없음 -> pledge (unconfirmed)
     const moveInNotices = [
       makeAnnouncement(368, "2026학년도 동계방학 기숙사 입사 안내", "2026-12-14T18:00:00+09:00"),
       ...passOnly,
     ];
+    expect(
+      resolveDormitorySeasonPrompt({
+        announcements: moveInNotices,
+        now,
+      }),
+    ).toMatchObject({
+      stage: "pledge",
+      pledgeVariant: "unconfirmed",
+      targetPath: "/dormitory/info?tab=pledge",
+      source: "move_in_notice",
+    });
+
+    // 4-2. 입사 안내 공지 + 서약서 미동의 확정 -> pledge (unsubmitted)
     expect(
       resolveDormitorySeasonPrompt({
         announcements: moveInNotices,
@@ -321,6 +335,7 @@ describe("dormitorySeasonPrompt", () => {
       }),
     ).toMatchObject({
       stage: "pledge",
+      pledgeVariant: "unsubmitted",
       targetPath: "/dormitory/info?tab=pledge",
       source: "move_in_notice",
     });
@@ -377,6 +392,7 @@ describe("dormitorySeasonPrompt", () => {
 
     expect(result).toMatchObject({
       stage: "pledge",
+      pledgeVariant: "unsubmitted",
       year: "2026",
       term: "40",
       source: "cached_pledge",
@@ -444,6 +460,12 @@ describe("dormitorySeasonPrompt", () => {
     });
     expect(buildPreviewSeasonPrompt("pledge")).toMatchObject({
       stage: "pledge",
+      pledgeVariant: "unconfirmed",
+      targetPath: "/dormitory/info?tab=pledge",
+    });
+    expect(buildPreviewSeasonPrompt("pledge_unsubmitted")).toMatchObject({
+      stage: "pledge",
+      pledgeVariant: "unsubmitted",
       targetPath: "/dormitory/info?tab=pledge",
     });
     expect(buildPreviewSeasonPrompt("card")).toMatchObject({

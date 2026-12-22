@@ -79,9 +79,13 @@
       "title": "기숙사 합격 결과 확인하기",
       "description": "선발 결과가 발표됐어요. 포털에서 합격 여부를 확인해요"
     },
-    "pledge": {
+    "pledgeUnconfirmed": {
+      "title": "입사서약서 제출 여부 확인하기",
+      "description": "입사 전 필수 항목이에요. 아직 제출 전이라면 바로 제출할 수 있어요"
+    },
+    "pledgeUnsubmitted": {
       "title": "입사서약서 제출하기",
-      "description": "입사 전 서약서 동의가 필요해요. 사생정보에서 바로 제출해요"
+      "description": "아직 서약서에 동의하지 않았어요. 사생정보에서 바로 제출해요"
     },
     "card": {
       "title": "모바일 사생증 확인하기",

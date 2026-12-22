@@ -23,10 +23,12 @@ const MOVE_IN_EXCLUDE_KEYWORDS = [
 ] as const;
 
 export type DormitorySeasonStage = "pass" | "pledge" | "card";
+export type DormitoryPledgePromptVariant = "unconfirmed" | "unsubmitted";
 export type DormitorySeasonAnnouncementKind = "move_in" | "pass";
 
 export interface DormitorySeasonPromptItem {
   stage: DormitorySeasonStage;
+  pledgeVariant?: DormitoryPledgePromptVariant;
   year: string;
   term: string;
   announcementId?: number;
@@ -207,23 +209,36 @@ export function addDismissedSeasonPromptKey(key: string): Set<string> {
 export function buildPreviewSeasonPrompt(
   preview: string | null | undefined,
 ): DormitorySeasonPromptItem | null {
-  if (preview !== "pass" && preview !== "pledge" && preview !== "card") {
+  if (
+    preview !== "pass" &&
+    preview !== "pledge" &&
+    preview !== "pledge_unsubmitted" &&
+    preview !== "card"
+  ) {
     return null;
   }
   const year = "2026";
   const term = "40";
+  const stage: DormitorySeasonStage =
+    preview === "pledge_unsubmitted" ? "pledge" : preview;
   const targetPath =
-    preview === "pass"
+    stage === "pass"
       ? `${PATHS.DORMITORY_PASS}?yy=${year}&tmGbn=${term}`
-      : preview === "pledge"
+      : stage === "pledge"
       ? `${PATHS.DORMITORY_INFO}?tab=pledge`
       : PATHS.DORMITORY_CARD;
 
   return {
-    stage: preview,
+    stage,
+    ...(stage === "pledge"
+      ? {
+          pledgeVariant:
+            preview === "pledge_unsubmitted" ? "unsubmitted" : "unconfirmed",
+        }
+      : {}),
     year,
     term,
-    dismissKey: buildDismissKey(year, term, preview),
+    dismissKey: buildDismissKey(year, term, stage),
     targetPath,
     source: "preview",
   };
@@ -263,6 +278,13 @@ export function resolveDormitorySeasonPrompt({
     dormInfo?.profile?.rawFields,
   );
 
+  const hasConfirmedUnsubmittedPledge = (targetYear: string, targetTerm: string) =>
+    Boolean(
+      dormInfo?.pledge &&
+        matchesYearTerm(dormYear, dormTerm, targetYear, targetTerm) &&
+        !isPledgeConsented(dormInfo.pledge.consentStatus),
+    );
+
   let candidate: DormitorySeasonPromptItem | null = null;
 
   if (latestMoveIn) {
@@ -275,6 +297,9 @@ export function resolveDormitorySeasonPrompt({
     if (!isPledgeDone) {
       candidate = {
         stage: "pledge",
+        pledgeVariant: hasConfirmedUnsubmittedPledge(latestMoveIn.year, latestMoveIn.term)
+          ? "unsubmitted"
+          : "unconfirmed",
         year: latestMoveIn.year,
         term: latestMoveIn.term,
         announcementId: latestMoveIn.announcementId,
@@ -334,6 +359,9 @@ export function resolveDormitorySeasonPrompt({
       if (!isPledgeDone) {
         candidate = {
           stage: "pledge",
+          pledgeVariant: hasConfirmedUnsubmittedPledge(latestPass.year, latestPass.term)
+            ? "unsubmitted"
+            : "unconfirmed",
           year: latestPass.year,
           term: latestPass.term,
           announcementId: latestPass.announcementId,
@@ -354,6 +382,7 @@ export function resolveDormitorySeasonPrompt({
   ) {
     candidate = {
       stage: "pledge",
+      pledgeVariant: "unsubmitted",
       year: dormYear,
       term: dormTerm,
       dismissKey: buildDismissKey(dormYear, dormTerm, "pledge"),
