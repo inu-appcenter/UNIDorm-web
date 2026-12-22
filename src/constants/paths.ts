@@ -83,6 +83,7 @@ export const PATHS = {
     OPEN_CHAT_ROOMS: "/admin/open-chat-rooms",
     OPEN_CHAT_BOT: "/admin/open-chat-bot",
     DORMITORY_RESIDENTS: "/admin/dormitory-residents",
+    PORTAL_PREVIEW: "/admin/portal-preview",
   },
 } as const;
 
