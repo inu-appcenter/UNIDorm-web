@@ -23,7 +23,11 @@ vi.mock("react", () => ({
   useCallback: <T>(fn: T): T => fn,
 }));
 
-import { __resetPortalCooldownForTests, usePortalCooldown } from "../usePortalCooldown";
+import {
+  __resetPortalCooldownForTests,
+  clearPortalCooldown,
+  usePortalCooldown,
+} from "../usePortalCooldown";
 
 function createStorage() {
   const map = new Map<string, string>();
@@ -108,6 +112,18 @@ describe("usePortalCooldown", () => {
     const afterExpiry = rerenderHook();
     expect(afterExpiry.isCoolingDown).toBe(false);
     expect(afterExpiry.remainingSec).toBe(0);
+    expect(sessionStorageMock.getItem("unidorm_portal_cooldown_until")).toBeNull();
+  });
+
+  it("clearPortalCooldown 호출 시 메모리와 sessionStorage 쿨다운이 즉시 해제된다", () => {
+    const hook = mountHook();
+    hook.startCooldown(60);
+    expect(sessionStorageMock.getItem("unidorm_portal_cooldown_until")).not.toBeNull();
+
+    clearPortalCooldown();
+    const cleared = rerenderHook();
+    expect(cleared.isCoolingDown).toBe(false);
+    expect(cleared.remainingSec).toBe(0);
     expect(sessionStorageMock.getItem("unidorm_portal_cooldown_until")).toBeNull();
   });
 });
