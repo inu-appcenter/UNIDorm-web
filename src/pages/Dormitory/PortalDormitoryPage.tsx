@@ -396,6 +396,7 @@ export default function PortalDormitoryPage() {
   const [dormInfo, setDormInfo] = useState<DormitoryStudentInfo | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [isCacheStale, setIsCacheStale] = useState(false);
+  const [isCacheHydrated, setIsCacheHydrated] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("");
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
@@ -441,6 +442,7 @@ export default function PortalDormitoryPage() {
       setFeedbackError(null);
       setPledgeSubmitError(null);
       setPledgeSubmitSuccess(null);
+      setIsCacheHydrated(true);
       return;
     }
 
@@ -492,6 +494,10 @@ export default function PortalDormitoryPage() {
         }
       } catch (e) {
         console.warn("Dormitory cache load error:", e);
+      } finally {
+        if (isMounted) {
+          setIsCacheHydrated(true);
+        }
       }
     };
 
@@ -509,6 +515,7 @@ export default function PortalDormitoryPage() {
       setFeedbackError(null);
       setPledgeSubmitError(null);
       setPledgeSubmitSuccess(null);
+      setIsCacheHydrated(true);
       return;
     }
 
@@ -1191,6 +1198,9 @@ export default function PortalDormitoryPage() {
       lastPledgeTrackKeyRef.current = null;
       return;
     }
+    if (!isCacheHydrated || isLoading || tabLoading === "pledge" || !hasLoadedData) {
+      return;
+    }
     const hasPledge = Boolean(pledge);
     const isConsented = Boolean(pledge && isPledgeConsented(pledge.consentStatus));
     const resolvedDoc = pledge
@@ -1207,7 +1217,7 @@ export default function PortalDormitoryPage() {
     const isSubmitButtonVisible = hasPledge && !isConsented;
     const profileYear = dormInfo?.profile?.year || undefined;
     const profileTerm = dormInfo?.profile?.term || undefined;
-    const key = `${hasPledge}_${isConsented}_${hasDocument}_${hasConsentDate}_${rawConsentStatus}_${hasStudentInfo}`;
+    const key = `${hasPledge}_${isConsented}_${hasDocument}_${hasConsentDate}_${rawConsentStatus}_${hasStudentInfo}_${profileYear ?? ""}_${profileTerm ?? ""}`;
     if (lastPledgeTrackKeyRef.current === key) return;
     lastPledgeTrackKeyRef.current = key;
     mixpanelTrack.dormitoryPledgeViewed({
@@ -1222,7 +1232,18 @@ export default function PortalDormitoryPage() {
       hasStudentInfo,
       isSubmitButtonVisible,
     });
-  }, [activeTab, dormInfo?.profile?.term, dormInfo?.profile?.year, i18n.language, i18n.resolvedLanguage, pledge]);
+  }, [
+    activeTab,
+    dormInfo?.profile?.term,
+    dormInfo?.profile?.year,
+    hasLoadedData,
+    i18n.language,
+    i18n.resolvedLanguage,
+    isCacheHydrated,
+    isLoading,
+    pledge,
+    tabLoading,
+  ]);
 
   const handleTabChange = useCallback(
     (tab: ActiveTab) => {
