@@ -47,6 +47,12 @@ function notifyListeners(nextUntil: number): void {
   listeners.forEach((listener) => listener(nextUntil));
 }
 
+export function clearPortalCooldown(): void {
+  sharedUntil = 0;
+  writeStoredUntil(0);
+  notifyListeners(0);
+}
+
 export function __resetPortalCooldownForTests(): void {
   sharedUntil = 0;
   writeStoredUntil(0);

@@ -40,6 +40,24 @@ describe("classifyPortalSyncError", () => {
     expect(classifyPortalSyncError({ errorCode: "ERP_SCRAPE_ERROR" })).toBeNull();
     expect(classifyPortalSyncError({})).toBeNull();
   });
+
+  it("구버전 앱이 자격증명 거부 문구를 ERP_SCRAPE_ERROR로 내려도 다시 로그인으로 분류한다", () => {
+    expect(
+      classifyPortalSyncError({
+        errorCode: "ERP_SCRAPE_ERROR",
+        errorMessage: "유효하지 않은 사용자 또는 비밀번호입니다.",
+      }),
+    ).toEqual({
+      kind: "reauth",
+      reason: "rejected",
+    });
+    expect(
+      classifyPortalSyncError({
+        errorCode: "ERP_SCRAPE_ERROR",
+        errorMessage: "유효하지 않은 요청입니다.",
+      }),
+    ).toBeNull();
+  });
 });
 
 describe("extractCooldownSeconds", () => {

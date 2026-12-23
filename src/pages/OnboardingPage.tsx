@@ -15,9 +15,9 @@ import RoundSquareButton from "@/components/button/RoundSquareButton";
 import TermOfUse from "@/components/TermOfUse";
 import { ONBOARDING_STORAGE_KEY } from "@/constants/onboarding";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
+import { useAppBackLayer } from "@/hooks/useAppBackLayer";
 import { useLanguageStore, type Language } from "@/stores/useLanguageStore";
 import { colors, typography } from "@/styles/tokens";
-import { appBridge } from "@/utils/appBridgeAdapter";
 
 const TOTAL_STEPS = 3;
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -121,17 +121,12 @@ const OnboardingPage: React.FC = () => {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  // 앱(WebView) 하드웨어/제스처 뒤로가기 대응
-  useEffect(() => {
-    return appBridge.onCheckBack(() => {
-      if (stepRef.current > 0) {
-        goToStep(stepRef.current - 1);
-        return true;
-      }
-      // 1단계에서는 네이티브의 종료 프롬프트(exitPrompt)로 위임
-      return false;
-    });
-  }, [goToStep]);
+  // 앱(WebView) 하드웨어/제스처 뒤로가기 대응:
+  // 2단계 이상에서만 레이어를 등록해 예측 뒤로가기를 일시 비활성화하고,
+  // 1단계(step === 0)에서는 해제해 OS 예측 뒤로가기가 활성화되도록 둔다.
+  useAppBackLayer(step > 0, () => {
+    goToStep(stepRef.current - 1);
+  });
 
   const handleComplete = useCallback(() => {
     localStorage.setItem(ONBOARDING_STORAGE_KEY, "false");

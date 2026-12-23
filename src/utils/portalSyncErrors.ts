@@ -20,6 +20,13 @@ const REAUTH_REASON_BY_CODE: Record<string, PortalReauthReason> = {
   NO_CREDENTIALS: "missing",
 };
 
+const REJECTED_MESSAGE_KEYWORDS = [
+  "유효하지 않은 사용자",
+  "유효하지 않은 비밀번호",
+  "유효하지 않은 계정",
+  "유효하지 않은 아이디",
+];
+
 /** 오래된 앱이 retryAfterSec 없이 PORTAL_COOLDOWN을 보낼 때 쓰는 대기 시간. */
 const FALLBACK_COOLDOWN_SEC = 30;
 
@@ -35,11 +42,20 @@ export function extractCooldownSeconds(res: { retryAfterSec?: number }): number 
 
 export function classifyPortalSyncError(res: {
   errorCode?: string;
+  errorMessage?: string;
   retryAfterSec?: number;
 }): PortalSyncIssue | null {
   const code = res.errorCode || "";
   const reason = REAUTH_REASON_BY_CODE[code];
   if (reason) return { kind: "reauth", reason };
+  const message = res.errorMessage;
+  if (
+    code === "ERP_SCRAPE_ERROR" &&
+    message &&
+    REJECTED_MESSAGE_KEYWORDS.some((kw) => message.includes(kw))
+  ) {
+    return { kind: "reauth", reason: "rejected" };
+  }
   if (code === "PORTAL_COOLDOWN") {
     return {
       kind: "cooldown",

@@ -22,6 +22,41 @@ import { withTokenExpiry } from "./jwtExpiry";
  */
 
 let channel: WebChannel | null | undefined;
+let checkBackListenerInstalled = false;
+let lastSentCanConsumeBack: boolean | null = null;
+const backLayers: Array<{ id: symbol; onBack: () => boolean }> = [];
+const checkBackHandlers: Array<{ id: symbol; handler: () => boolean }> = [];
+
+function syncBackStateToNative(force = false): void {
+  if (!hasNativeFeature("predictiveBack")) return;
+  const canConsumeBack = backLayers.length > 0;
+  if (!force && lastSentCanConsumeBack === canConsumeBack) return;
+  lastSentCanConsumeBack = canConsumeBack;
+  postBridgeMessage("backStateChange", { canConsumeBack });
+}
+
+function ensureCheckBackListener(ch: WebChannel): void {
+  if (checkBackListenerInstalled) return;
+  checkBackListenerInstalled = true;
+  ch.on("checkBack", (_value, msg) => {
+    let handled = false;
+    for (let i = backLayers.length - 1; i >= 0; i -= 1) {
+      if (backLayers[i].onBack()) {
+        handled = true;
+        break;
+      }
+    }
+    if (!handled) {
+      for (let i = checkBackHandlers.length - 1; i >= 0; i -= 1) {
+        if (checkBackHandlers[i].handler()) {
+          handled = true;
+          break;
+        }
+      }
+    }
+    ch.reply(msg, "backResult", { handled });
+  });
+}
 
 /** 웹 채널을 지연 생성합니다. ReactNativeWebView가 없으면(브라우저·구버전 앱) null. */
 function getChannel(): WebChannel | null {
@@ -33,10 +68,16 @@ function getChannel(): WebChannel | null {
         if (raw.includes('"event"')) console.warn("[Bridge] invalid message:", error, raw);
       },
     });
-    channel?.on("bridgeCapabilities", recordBridgeCapabilities);
-    // 앱 OTA 업데이트 결과와 실행 중인 번들 정보를 Mixpanel에 남긴다(앱에는 분석 SDK가 없다).
-    channel?.on("appUpdateEvent", trackAppUpdateEvent);
-    channel?.on("appBuildInfo", registerAppBuildInfo);
+    if (channel) {
+      channel.on("bridgeCapabilities", (capabilities) => {
+        recordBridgeCapabilities(capabilities);
+        syncBackStateToNative(true);
+      });
+      // 앱 OTA 업데이트 결과와 실행 중인 번들 정보를 Mixpanel에 남긴다(앱에는 분석 SDK가 없다).
+      channel.on("appUpdateEvent", trackAppUpdateEvent);
+      channel.on("appBuildInfo", registerAppBuildInfo);
+      ensureCheckBackListener(channel);
+    }
   }
   return channel;
 }
@@ -224,10 +265,33 @@ export const appBridge = {
   onCheckBack(handler: () => boolean): () => void {
     const ch = getChannel();
     if (!ch) return () => {};
-    return ch.on("checkBack", (_value, msg) => {
-      const handled = handler();
-      ch.reply(msg, "backResult", { handled });
-    });
+    ensureCheckBackListener(ch);
+    const id = Symbol("checkBackHandler");
+    checkBackHandlers.push({ id, handler });
+    return () => {
+      const idx = checkBackHandlers.findIndex((entry) => entry.id === id);
+      if (idx !== -1) checkBackHandlers.splice(idx, 1);
+    };
+  },
+
+  /**
+   * URL 변경 없이 열려 있는 UI 뎁스(모달, 바텀시트, 온보딩 스텝 등)를 등록합니다.
+   * 등록된 레이어가 하나 이상이면 네이티브에 `backStateChange(canConsumeBack: true)`를
+   * 알려 Android 예측 뒤로가기를 일시 비활성화하고, 뒤로가기 시 가장 최근에 등록된
+   * 레이어부터 LIFO 순서로 `onBack`을 호출합니다.
+   */
+  registerBackLayer(onBack: () => boolean): () => void {
+    const ch = getChannel();
+    if (!ch) return () => {};
+    ensureCheckBackListener(ch);
+    const id = Symbol("backLayer");
+    backLayers.push({ id, onBack });
+    syncBackStateToNative();
+    return () => {
+      const idx = backLayers.findIndex((entry) => entry.id === id);
+      if (idx !== -1) backLayers.splice(idx, 1);
+      syncBackStateToNative();
+    };
   },
 
   /**
