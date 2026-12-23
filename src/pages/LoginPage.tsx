@@ -12,6 +12,7 @@ import {
   FRESHMAN_SIGNUP_FEATURE_FLAG_KEY,
 } from "@/constants/featureFlags";
 import { PATHS } from "@/constants/paths";
+import { clearPortalCooldown } from "@/hooks/usePortalCooldown";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { useFeatureFlag } from "@/hooks/useFeatureFlags";
 import useUserStore from "@/stores/useUserStore";
@@ -75,6 +76,7 @@ export default function LoginPage() {
         if (isPortalAgentAvailable()) {
           try {
             await savePortalAccount(loginId, loginPassword);
+            clearPortalCooldown();
             localStorage.setItem("portal_student_id", loginId);
           } catch (e) {
             console.error("포털 계정 자동 연동 실패", e);
