@@ -2,6 +2,7 @@ import { Drawer } from "vaul";
 import styled from "styled-components";
 import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useAppBackLayer } from "@/hooks/useAppBackLayer";
 import RoundSquareButton from "../button/RoundSquareButton.tsx";
 import Friends from "../../assets/roommate/Friends.svg";
 import 눈물닦아주는횃불이 from "../../assets/눈물 닦아주는 횃불이.webp";
@@ -42,6 +43,7 @@ export default function CommonBottomSheet({
   const { t } = useTranslation("common");
   const resolvedCloseText = closeButtonText ?? t("actions.close");
   const initialized = useRef(false);
+  useAppBackLayer(isOpen, () => setIsOpen(false));
 
   useEffect(() => {
     if (initialized.current) return; // 이미 체크했으면 종료
