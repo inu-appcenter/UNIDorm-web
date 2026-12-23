@@ -5,6 +5,7 @@ import Friends from "../../assets/roommate/Friends.svg";
 import 눈물닦아주는횃불이 from "../../assets/눈물 닦아주는 횃불이.webp";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useAppBackLayer } from "@/hooks/useAppBackLayer";
 
 const headerImages: Record<number, string> = {
   1: Friends,
@@ -40,6 +41,7 @@ const Modal = ({
 }: ModalProps) => {
   const { t } = useTranslation("common");
   const resolvedCloseText = closeButtonText ?? t("actions.close");
+  useAppBackLayer(show, onClose);
   // 모달이 실제로 DOM에 존재하는지 여부 (애니메이션 시간 동안 유지)
   const [visible, setVisible] = useState(show);
   // 닫히는 애니메이션 실행 중인지 여부

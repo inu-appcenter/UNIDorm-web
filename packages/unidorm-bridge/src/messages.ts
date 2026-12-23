@@ -138,12 +138,23 @@ export type NotificationOpenedPayload = {
  * `handled: true`  — 웹이 뒤로가기를 소비했다(오버레이/모달을 닫았거나 SPA
  *                    히스토리를 한 칸 되돌렸다). 네이티브는 아무것도 하지 않는다.
  * `handled: false` — 웹에 되돌릴 것이 없다. 네이티브가 이 웹뷰를 pop 한다
- *                    (root 웹뷰라면 "한 번 더 누르면 종료").
+ *                    (root 웹뷰라면 OS 예측 뒤로가기/기본 종료로 위임한다).
  */
 export const BackResultPayload = z.object({
   handled: z.boolean(),
 });
 export type BackResultPayload = { handled: boolean };
+
+/**
+ * 웹이 현재 시스템 뒤로가기를 직접 소비할 뎁스(열린 모달/바텀시트, 온보딩 2단계 이상 등)를
+ * 가지고 있는지 네이티브에 미리 알린다.
+ * Android 예측 뒤로가기는 제스처 시작 시점에 OS가 동기적으로 판단하므로,
+ * 네이티브는 이 상태값으로 BackHandler 등록/해제를 사전에 제어한다.
+ */
+export const BackStatePayload = z.object({
+  canConsumeBack: z.boolean(),
+});
+export type BackStatePayload = { canConsumeBack: boolean };
 
 /** Web Share API(`ShareData`)와 필드명을 맞춘 공유 요청. */
 export const SharePayload = z.object({
@@ -260,6 +271,8 @@ const webToNativeSchema = z.discriminatedUnion("event", [
   // 네이티브가 보낸 `checkBack` 에 대한 응답. `channel.reply()` 로 같은 id 를
   // 달아 돌려보내므로 네이티브의 `request("checkBack")` 이 이 값으로 resolve 된다.
   def("backResult", BackResultPayload),
+  // 웹 내부 뒤로가기 뎁스 유무 동기화(예측 뒤로가기 BackHandler 사전 제어용).
+  def("backStateChange", BackStatePayload),
   // 세션 / 업데이트
   def("loginSuccess", z.string().optional()),
   // JWT 동기화: 로그인 성공 / 401 자동 리프레시 성공 시 네이티브 SecureStore로 미러링.
@@ -337,6 +350,7 @@ export type WebToNative =
   | ({ event: "goBack"; value?: undefined } & Meta)
   | ({ event: "goHome"; value: GoHomePayload } & Meta)
   | ({ event: "backResult"; value: BackResultPayload } & Meta)
+  | ({ event: "backStateChange"; value: BackStatePayload } & Meta)
   | ({ event: "loginSuccess"; value?: string } & Meta)
   | ({ event: "syncTokenInfo"; value: TokenInfoPayload } & Meta)
   | ({ event: "requestTokenRefresh"; value: TokenRefreshRequestPayload } & Meta)
