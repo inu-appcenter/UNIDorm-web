@@ -13,6 +13,7 @@ import TooltipMessage from "src/components/common/TooltipMessage";
 import TopRightDropdownMenu from "../TopRightDropdownMenu";
 import { PATHS } from "@/constants/paths";
 import { useTranslation } from "react-i18next";
+import { DESKTOP_GUTTER, DESKTOP_MEDIA } from "@/styles/unidormResponsive";
 import HeaderDormitoryCardButton from "./HeaderDormitoryCardButton";
 
 interface HeaderProps {
@@ -180,6 +181,11 @@ const StyledHeader = styled.header<{ $isHome: boolean }>`
   );
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+
+  @media ${DESKTOP_MEDIA} {
+    padding-left: ${DESKTOP_GUTTER};
+    padding-right: ${DESKTOP_GUTTER};
+  }
 
   @media (min-width: 1024px) {
     padding-left: 10vw;

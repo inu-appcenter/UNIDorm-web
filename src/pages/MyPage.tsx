@@ -291,9 +291,11 @@ const MyPageWrapper = styled.div`
   flex: 1;
   overflow-y: auto;
 
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) {
     max-width: 1200px;
     margin: 0 auto;
+    padding-left: 0;
+    padding-right: 0;
   }
 `;
 
