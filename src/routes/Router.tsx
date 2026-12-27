@@ -429,19 +429,18 @@ if (typeof window !== "undefined") {
     const isSamePath = window.location.pathname === path;
     const isCurrentInMainTab = isMainTabPath(window.location.pathname);
 
-    // 개발 모드 안전장치: state에 데이터가 전달되었으나 URL 쿼리 파라미터가 없는 경우 경고 안내
-    // 앱 멀티 웹뷰 환경에서는 새 웹뷰가 뜰 때 location.state가 유실되므로 식별자는 URL 쿼리 파라미터를 권장
-    if (import.meta.env.DEV && navState) {
+    // 개발 모드 안전장치: 일반 이동에 location.state 데이터가 전달되면 즉시 에러로 노출
+    // 앱 멀티 웹뷰 환경에서는 새 웹뷰가 열릴 때 location.state가 유실되므로 URL 쿼리 파라미터 또는 broadcastSync 스토어를 사용
+    if (import.meta.env.DEV && navState && !opts?.replace) {
       const stateKeys = Object.keys(navState).filter(
-        (key) => key !== 'isTabNavigation' && key !== 'usr' && key !== 'key'
+        (key) => key !== "isTabNavigation" && key !== "usr" && key !== "key",
       );
-      const fullPath = resolvedTarget.fullPath;
-      const hasQuery = fullPath.includes('?');
 
-      if (stateKeys.length > 0 && !hasQuery && !isMainTabPath(path)) {
-        console.warn(
-          `[Router Navigation Warning] 경로 "${path}" 이동 시 state(${stateKeys.join(', ')})가 전달되었지만 URL 쿼리 파라미터가 없습니다.\n` +
-            `앱 멀티 웹뷰 환경에서는 새 웹뷰가 열릴 때 location.state가 유실될 수 있으므로 식별자(ID 등)는 '?id=...'와 같이 쿼리 파라미터로 함께 전달해주세요.`
+      if (stateKeys.length > 0) {
+        console.error(
+          `[Router Navigation Guard] 경로 "${path}" 이동 시 location.state(${stateKeys.join(", ")})가 전달되었습니다.\n` +
+            `앱 멀티 웹뷰 환경에서는 새 웹뷰 전환 시 location.state가 유실됩니다. ` +
+            `URL 쿼리 파라미터(?id=...) 또는 broadcastSync 스토어를 사용하세요.`,
         );
       }
     }

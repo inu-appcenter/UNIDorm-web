@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "preview": "vite preview",
-    "verify:bg": "node scripts/verify-page-backgrounds.js"
+    "verify:bg": "node scripts/verify-page-backgrounds.js",
+    "verify:nav": "node scripts/verify-navigation-state.js"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
