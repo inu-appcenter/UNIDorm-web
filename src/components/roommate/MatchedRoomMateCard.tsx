@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { buildRoommateDetailUrl } from "@/utils/roommateRoute";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import type { RoommatePost } from "@/types/roommates";
@@ -28,9 +29,7 @@ export default function MatchedRoomMateCard({
       post.title,
       "룸메이트_맞춤_카드",
     );
-    navigate(`/roommate/list/${post.boardId}`, {
-      state: { matchedFilterFields },
-    });
+    navigate(buildRoommateDetailUrl(post.boardId, matchedFilterFields));
   };
 
   const isRead = Boolean(post.read);

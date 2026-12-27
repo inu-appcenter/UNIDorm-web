@@ -108,9 +108,7 @@ export default function GroupPurchasePostPage() {
     if (!post) return;
     if (post.openChatLink === "") {
       alert(t("groupPurchase.post.missingLinkAlert"));
-      navigate("/groupPurchase/write", {
-        state: { post, curImages: images },
-      });
+      navigate(`/groupPurchase/write?id=${post.id}`);
       return;
     }
 
@@ -181,10 +179,7 @@ export default function GroupPurchasePostPage() {
   const menuItems = [
     {
       label: t("groupPurchase.post.editMenu"),
-      onClick: () =>
-        navigate(`/groupPurchase/write?id=${boardId}`, {
-          state: { post, curImages: images },
-        }),
+      onClick: () => navigate(`/groupPurchase/write?id=${boardId}`),
     },
     { label: "삭제하기", onClick: handleDelete },
   ];

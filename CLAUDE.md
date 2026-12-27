@@ -104,4 +104,16 @@ UI, 화면, 컴포넌트, 스타일 작업 전에는 반드시 `AGENTS.md`와 `d
 2. **스타일링 및 디자인 토큰**: Tailwind CSS 없이 `styled-components`와 `@/styles/tokens`(포털·사생증 도메인은 `src/styles/portalVariables.css`)를 사용합니다.
 3. **배경색 SSOT 및 레이아웃 위임**: `src/routes/Router.tsx`에 `handle: { bg: "white" | "gray" }`를 선언하고, 페이지 최상위 루트 래퍼에는 `background`를 직접 지정하지 않습니다. 헤더·챗봇 버튼은 `useSetHeader`, `useSetAIChat`으로 제어하고 Safe Area에는 `var(--safe-area-*)`를 적용합니다.
 4. **AI 슬롭 차단**: 보라·네온 그라데이션, 장식용 방패·로켓·스파클 아이콘과 `Icon-in-Circle`, 3열 피처 카드 그리드, 영문 대문자 아이브로우 및 번호·코드 병기 라벨, 타사 브랜드명 오염, 과장 바운스 모션, 과장 부사·번역투 문구, 로딩·빈 상태·에러 상태 누락을 금지합니다.
-5. **검증**: 라우트 또는 UI 수정 후 `npm run verify:bg`, `npm run lint`, `npm run build`를 실행해 확인합니다.
+5. **검증**: 라우트 또는 UI 수정 후 `npm run verify:nav`, `npm run verify:bg`, `npm run lint`, `npm run build`를 실행해 확인합니다.
+
+---
+
+## 6. 멀티 웹뷰 화면 간 데이터 전달 규칙
+
+- React Native 멀티 웹뷰는 일반 서브 페이지 이동 시 `appBridge.navigateTo(fullPath)`만 호출하므로 `location.state`가 전달되지 않습니다. `sessionStorage`도 웹뷰마다 분리됩니다.
+- `navigate(..., { state })`(`isTabNavigation` 제외), `location.state` 기반 필수 식별자 전달, 웹뷰 간 공유 목적 `sessionStorage` 사용을 금지합니다.
+- 화면 간 전달값은 아래 3가지 방식만 사용합니다:
+  1. URL 경로 또는 쿼리 파라미터 (`?id=...`, `?roomId=...`)
+  2. 식별자만 넘기고 목적지 페이지에서 `src/queries/*` 훅으로 재조회
+  3. 여러 웹뷰가 공유해야 하는 상태는 `broadcastSync` + `localStorage` 기반 Zustand 스토어 사용 (예: `src/stores/useRoommateFilterStore.ts`)
+- 수정 후 `npm run verify:nav`를 실행해 신규 위반이 0건인지 확인합니다.

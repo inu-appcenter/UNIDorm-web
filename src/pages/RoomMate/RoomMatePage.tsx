@@ -4,7 +4,8 @@ import { Trans, useTranslation } from "react-i18next";
 import { translateRoommateOption } from "@/utils/i18nMappings";
 import TitleContentArea from "../../components/common/TitleContentArea.tsx";
 import RoomMateCard from "../../components/roommate/RoomMateCard.tsx";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useRoommateFilterStore } from "@/stores/useRoommateFilterStore";
 import useUserStore from "../../stores/useUserStore.ts";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -76,7 +77,6 @@ export default function RoomMatePage() {
   const { t } = useTranslation("roommate");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { ref, inView } = useInView();
   const { tokenInfo, userInfo } = useUserStore();
@@ -176,25 +176,7 @@ export default function RoomMatePage() {
     );
   };
 
-  const filters = useMemo(() => {
-    if (location.state?.filters !== undefined) {
-      const stateFilters = location.state.filters || {};
-      sessionStorage.setItem(
-        "roommateSearchFilters",
-        JSON.stringify(stateFilters),
-      );
-      return stateFilters;
-    }
-    const stored = sessionStorage.getItem("roommateSearchFilters");
-    if (stored) {
-      try {
-        return JSON.parse(stored);
-      } catch {
-        return {};
-      }
-    }
-    return {};
-  }, [location.state?.filters]);
+  const filters = useRoommateFilterStore((state) => state.filters);
 
   const handleCategoryClick = (category: string) => {
     setSearchParams(
@@ -322,13 +304,13 @@ export default function RoomMatePage() {
     return combined.filter((post: RoommatePost) => {
       if (filters.dormType && post.dormType !== filters.dormType) return false;
       if (filters.college && post.college !== filters.college) return false;
-      if (filters.dormPeriod && filters.dormPeriod.length > 0) {
+      if (Array.isArray(filters.dormPeriod) && filters.dormPeriod.length > 0) {
         const matchAllDays = filters.dormPeriod.every((day: string) =>
           post.dormPeriod.includes(day),
         );
         if (!matchAllDays) return false;
       }
-      if (filters.mbti) {
+      if (typeof filters.mbti === "string" && filters.mbti) {
         const filterLetters = filters.mbti.split("");
         const matchesAll = filterLetters.every((letter: string) =>
           post.mbti.includes(letter),
@@ -666,9 +648,7 @@ export default function RoomMatePage() {
                 />
                 <SettingsIconButton
                   type="button"
-                  onClick={() =>
-                    navigate("/roommate/filter", { state: { filters } })
-                  }
+                  onClick={() => navigate("/roommate/filter")}
                   aria-label={t("page.filterSettingAria")}
                 >
                   <SettingsIcon src={settingsSlidersIcon} alt="" aria-hidden />
@@ -677,9 +657,7 @@ export default function RoomMatePage() {
 
               <FilterTags
                 filters={filters}
-                onClick={() =>
-                  navigate("/roommate/filter", { state: { filters } })
-                }
+                onClick={() => navigate("/roommate/filter")}
               />
 
               {isLatestLoading ? (
