@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { DESKTOP_MEDIA } from "@/styles/unidormResponsive";
 
 export const CategoryWrapper = styled.div`
   display: flex;
@@ -7,7 +8,7 @@ export const CategoryWrapper = styled.div`
   background-color: transparent;
   border-bottom: 1px solid var(--Gray-Gray200, #dfdfdf);
 
-  @media (min-width: 1024px) {
+  @media ${DESKTOP_MEDIA} {
     max-width: 1200px;
     margin: 0 auto;
   }
