@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { PageBgType } from "@/types/layout";
+import { DESKTOP_GUTTER, DESKTOP_MEDIA } from "@/styles/unidormResponsive";
 
 // 전체 페이지 래퍼
 export const PageWrapper = styled.div<{ $bgType?: PageBgType }>`
@@ -29,6 +30,12 @@ export const ContentContainer = styled.main<{
   padding-bottom: ${({ $hasBottomBar }) =>
     $hasBottomBar ? "calc(90px + var(--safe-area-bottom, 0px))" : "0"};
   box-sizing: border-box;
+
+  /* 태블릿/폴더블 펼침(768px~1023px) 패딩: 헤더와 정렬선 일치 */
+  @media ${DESKTOP_MEDIA} {
+    padding-left: ${DESKTOP_GUTTER};
+    padding-right: ${DESKTOP_GUTTER};
+  }
 
   /* 데스크탑 패딩: 헤더/바텀바 폭과 일치 */
   @media (min-width: 1024px) {
