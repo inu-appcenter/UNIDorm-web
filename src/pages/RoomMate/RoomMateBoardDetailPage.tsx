@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { parseRoommateDetailParams } from "@/utils/roommateRoute";
 import styled from "styled-components";
 import {
   translateCollege,
@@ -48,14 +49,14 @@ export default function RoomMateBoardDetailPage() {
   const { boardId } = useParams<{ boardId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
 
   const queryClient = useQueryClient();
-  const roomId = location.state?.roomId as number | undefined;
-
-  const partnerName = location.state?.partnerName as string | undefined;
-  const routeMatchedFilterFields = location.state?.matchedFilterFields as
-    | string[]
-    | undefined;
+  const {
+    roomId,
+    partnerName,
+    matchedFilterFields: routeMatchedFilterFields,
+  } = parseRoommateDetailParams(searchParams, location.state);
   const { userInfo, setUserInfo } = useUserStore();
 
   const isOpponent = Boolean(roomId);
@@ -129,9 +130,7 @@ export default function RoomMateBoardDetailPage() {
     const editUrl = boardData?.boardId
       ? `${PATHS.ROOMMATE.CHECKLIST}?mode=edit&boardId=${boardData.boardId}`
       : `${PATHS.ROOMMATE.CHECKLIST}?mode=edit`;
-    navigate(editUrl, {
-      state: { mode: "edit", boardId: boardData?.boardId },
-    });
+    navigate(editUrl);
   };
 
   const isMyPost = Boolean(boardData && userInfo.id === boardData.userId);

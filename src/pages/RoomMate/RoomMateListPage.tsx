@@ -5,7 +5,8 @@ import RoomMateCard from "../../components/roommate/RoomMateCard.tsx";
 import RoommateEmptyState from "@/components/roommate/RoommateEmptyState";
 import { useEffect, useMemo } from "react";
 import { RoommatePost } from "@/types/roommates"; // 타입 임포트
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useRoommateFilterStore } from "@/stores/useRoommateFilterStore";
 import FilterButton from "../../components/button/FilterButton.tsx";
 import LoadingSpinner from "../../components/common/LoadingSpinner.tsx";
 import { useSetHeader } from "@/hooks/useSetHeader";
@@ -56,29 +57,9 @@ const Tag = styled.div`
 `;
 
 export default function RoomMateListPage() {
-  const location = useLocation();
   const navigate = useNavigate();
   const { ref, inView } = useInView();
-
-  const filters = useMemo(() => {
-    if (location.state?.filters !== undefined) {
-      const stateFilters = location.state.filters || {};
-      sessionStorage.setItem(
-        "roommateSearchFilters",
-        JSON.stringify(stateFilters),
-      );
-      return stateFilters;
-    }
-    const stored = sessionStorage.getItem("roommateSearchFilters");
-    if (stored) {
-      try {
-        return JSON.parse(stored);
-      } catch {
-        return {};
-      }
-    }
-    return {};
-  }, [location.state?.filters]);
+  const filters = useRoommateFilterStore((state) => state.filters);
 
   const { data: matchingStatus } = useRoommateMatchingStatus();
 
@@ -112,13 +93,13 @@ export default function RoomMateListPage() {
     return combined.filter((post: RoommatePost) => {
       if (filters.dormType && post.dormType !== filters.dormType) return false;
       if (filters.college && post.college !== filters.college) return false;
-      if (filters.dormPeriod && filters.dormPeriod.length > 0) {
+      if (Array.isArray(filters.dormPeriod) && filters.dormPeriod.length > 0) {
         const matchAllDays = filters.dormPeriod.every((day: string) =>
           post.dormPeriod.includes(day),
         );
         if (!matchAllDays) return false;
       }
-      if (filters.mbti) {
+      if (typeof filters.mbti === "string" && filters.mbti) {
         const filterLetters = filters.mbti.split("");
         const matchesAll = filterLetters.every((letter: string) =>
           post.mbti.includes(letter),
@@ -162,9 +143,7 @@ export default function RoomMateListPage() {
           <FilterArea>
             <FilterButton
               onClick={() => {
-                navigate("/roommate/filter", {
-                  state: { filters: filters },
-                });
+                navigate("/roommate/filter");
               }}
             />
             <FilterTags filters={filters} />

@@ -1,4 +1,5 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { buildOpponentChecklistUrl } from "@/utils/roommateRoute";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -3856,12 +3857,8 @@ export default function ChattingPage() {
       return;
     }
 
-    navigate("/roommate/list/opponent", {
-      state: {
-        roomId,
-        partnerName,
-      },
-    });
+    if (!roomId) return;
+    navigate(buildOpponentChecklistUrl(roomId, partnerName));
   };
 
   return (

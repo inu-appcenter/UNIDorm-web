@@ -621,11 +621,7 @@ export default function ChatMembersPage() {
           </EditRoomAction>
         )}
         <TextAction
-          onClick={() =>
-            navigate(`/chat/${chatType}/${roomId}/notifications`, {
-              state: { partnerName },
-            })
-          }
+          onClick={() => navigate(`/chat/${chatType}/${roomId}/notifications`)}
         >
           {t("membersExtra.notiSettings")}
         </TextAction>
