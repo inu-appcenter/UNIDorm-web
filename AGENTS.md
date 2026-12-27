@@ -35,7 +35,10 @@
    - 하단 고정 CTA(`position: fixed; bottom: 0`)를 둘 때는 `padding-bottom`에 `var(--safe-area-bottom, 0px)`를 더하고, 스크롤 본문 하단 여백을 버튼 높이 이상 확보한다.
    - `Header`(`10000`)를 덮어야 하는 확인 모달은 `PortalConfirmModal`(`20000`)을 우선 사용한다(`Modal`은 `9999`).
 6. **멀티 웹뷰 이동**:
-   - 새 웹뷰 전환 시 `location.state`가 유실되므로 상세 식별자는 URL 경로 또는 쿼리(`?id=...`)로 전달한다.
+   - 새 웹뷰 전환 시 `location.state`가 버려지고 `sessionStorage`도 웹뷰 인스턴스별로 격리된다.
+   - `navigate(..., { state })`(`isTabNavigation` 제외), `location.state` 직접 의존, 웹뷰 간 공유 목적 `sessionStorage` 사용을 금지한다.
+   - 화면 간 전달 값은 URL 경로/쿼리(`?id=...`), 목적지 페이지의 ID 기반 `src/queries/*` 재조회, 또는 `broadcastSync` + `localStorage` 스토어로 전달한다.
+   - `Router.tsx` DEV 가드가 일반 이동의 `state` 전달을 `console.error`로 보고하며, `npm run verify:nav`가 허용 목록 밖의 신규 사용을 차단한다.
 
 ---
 
@@ -80,6 +83,7 @@
 UI 또는 라우트를 변경한 뒤 아래 명령을 실행해 통과를 확인한다.
 
 ```sh
+npm run verify:nav
 npm run verify:bg
 npm run lint
 npm run build
