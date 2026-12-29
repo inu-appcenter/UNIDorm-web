@@ -86,7 +86,11 @@ export default function HomePage() {
     useGroupPurchaseList({ sort: "마감임박순", type: "전체" });
   const groupOrders = rawGroupOrders;
 
-  const { data: rawSurveys = [], isLoading: isSurveysLoading } = useSurveys();
+  const {
+    data: rawSurveys = [],
+    isLoading: isSurveysLoading,
+    isError: isSurveysError,
+  } = useSurveys();
   const surveys = useMemo(() => {
     return [...rawSurveys].sort((a, b) => {
       const isAProgress = statusText(a.status) === "진행 중";
@@ -693,6 +697,8 @@ export default function HomePage() {
             >
               {isAnnounceLoading ? (
                 <LoadingSpinner message={t("home:noticeSection.loading")} />
+              ) : isAnnounceError ? (
+                <EmptyMessage message="공지사항을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
               ) : notices.length > 0 ? (
                 <NoticeListContainer>
                   {notices
@@ -721,6 +727,8 @@ export default function HomePage() {
             <TitleContentArea title={t("home:formSection.title")} link={"/form"} location="홈">
               {isSurveysLoading ? (
                 <LoadingSpinner message={t("home:formSection.loading")} />
+              ) : isSurveysError ? (
+                <EmptyMessage message="설문 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
               ) : (
                 <FormArea>
                   <FormWrapper>

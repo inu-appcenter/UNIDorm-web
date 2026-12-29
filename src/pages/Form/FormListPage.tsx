@@ -17,7 +17,12 @@ const FormListPage = () => {
   const navigate = useNavigate();
   const { isAdmin } = useUserRole();
 
-  const { data: forms = [], isLoading: isListLoading } = useSurveys();
+  const {
+    data: forms = [],
+    isLoading: isListLoading,
+    isError: isListError,
+    refetch: refetchForms,
+  } = useSurveys();
 
   const [searchTerm, setSearchTerm] = useState<string>("");
 
@@ -83,6 +88,13 @@ const FormListPage = () => {
             {/* 4. 렌더링 시 forms 대신 filteredAndSortedForms 사용 */}
             {isListLoading ? (
               <LoadingSpinner message={t("form.loadingList")} />
+            ) : isListError ? (
+              <EmptyMessage>
+                설문 목록을 불러오지 못했어요.{" "}
+                <RetryButton type="button" onClick={() => refetchForms()}>
+                  다시 시도
+                </RetryButton>
+              </EmptyMessage>
             ) : filteredAndSortedForms.length > 0 ? (
               filteredAndSortedForms.map((form, i) => (
                 <FormCard key={form.id || i} SurveySummary={form} />
@@ -166,6 +178,17 @@ const WriteButton = styled.button`
 const EmptyMessage = styled.div`
   padding: 24px;
   text-align: center;
-  color: #aaa;
+  color: #6b7280;
   font-size: 14px;
+`;
+
+const RetryButton = styled.button`
+  margin-left: 8px;
+  padding: 4px 10px;
+  border: 1px solid #0a84ff;
+  border-radius: 6px;
+  background: transparent;
+  color: #0a84ff;
+  font-size: 13px;
+  cursor: pointer;
 `;

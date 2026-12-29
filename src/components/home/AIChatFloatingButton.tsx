@@ -105,23 +105,34 @@ const AIChatFloatingButton = () => {
                 onClick={closeChat}
               />
               <ModalContainer
+                role="dialog"
+                aria-modal="true"
+                aria-label={t("home:aiChatButton.openAria")}
                 variants={modalVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
               >
-                <FloatingCloseButton onClick={closeChat} variants={itemVariants}>
+                <FloatingCloseButton
+                  type="button"
+                  aria-label={t("common:actions.close", "닫기")}
+                  onClick={closeChat}
+                  variants={itemVariants}
+                >
                   <X size={20} />
                 </FloatingCloseButton>
 
                 <IframeContainer variants={itemVariants}>
-                  <iframe
-                    src={`${import.meta.env.VITE_INUCHAT_URL}/?service=unidorm`}
-                    title="AI Chat"
-                    width="100%"
-                    height="100%"
-                    allow="clipboard-write"
-                  />
+                  {import.meta.env.VITE_INUCHAT_URL ? (
+                    <iframe
+                      src={`${import.meta.env.VITE_INUCHAT_URL}/?service=unidorm`}
+                      title="AI Chat"
+                      width="100%"
+                      height="100%"
+                      allow="clipboard-write"
+                      sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                    />
+                  ) : null}
                 </IframeContainer>
               </ModalContainer>
             </>
@@ -131,22 +142,7 @@ const AIChatFloatingButton = () => {
       )}
 
       {isHomePage && isVisible && (
-        <FloatingButton
-          key={location.pathname} // 페이지 변경 시 애니메이션 초기화
-          // 애니메이션이 꺼져있을 때는 명시적으로 y: 0으로 고정
-          animate={shouldAnimate ? { y: [0, -8, 0] } : { y: 0 }}
-          transition={
-            shouldAnimate
-              ? {
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }
-              : { duration: 0 }
-          }
-          onClick={handleToggleChat}
-          aria-label={t("home:aiChatButton.openAria")}
-        >
+        <FloatingButtonAnchor>
           <AnimatePresence>
             {showTooltip && (
               <TooltipWrapper
@@ -165,12 +161,44 @@ const AIChatFloatingButton = () => {
               </TooltipWrapper>
             )}
           </AnimatePresence>
-          <img src={ChatBulButtonImg} alt={t("home:aiChatButton.alt")} />
-        </FloatingButton>
+          <FloatingButton
+            key={location.pathname} // 페이지 변경 시 애니메이션 초기화
+            // 애니메이션이 꺼져있을 때는 명시적으로 y: 0으로 고정
+            animate={shouldAnimate ? { y: [0, -8, 0] } : { y: 0 }}
+            transition={
+              shouldAnimate
+                ? {
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }
+                : { duration: 0 }
+            }
+            onClick={handleToggleChat}
+            aria-label={t("home:aiChatButton.openAria")}
+          >
+            <img src={ChatBulButtonImg} alt={t("home:aiChatButton.alt")} />
+          </FloatingButton>
+        </FloatingButtonAnchor>
       )}
     </>
   );
 };
+
+const FloatingButtonAnchor = styled.div`
+  position: fixed;
+  bottom: calc(85px + var(--safe-area-bottom, 0px));
+  right: 15px;
+  z-index: 1002; /* FAB 계층: BottomBar(1000) 위, Header(10000) 및 모달/바텀시트(10010+) 아래 */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+
+  @media (min-width: 1024px) {
+    right: calc(50% - 600px + 15px);
+  }
+`;
 
 const TooltipWrapper = styled(motion.div)`
   position: absolute;
@@ -192,9 +220,7 @@ const Backdrop = styled(motion.div)`
 `;
 
 const FloatingButton = styled(motion.button)`
-  position: fixed;
-  bottom: calc(85px + var(--safe-area-bottom, 0px));
-  right: 15px;
+  position: relative;
   width: 75px;
   height: 75px;
   display: flex;
@@ -203,17 +229,13 @@ const FloatingButton = styled(motion.button)`
   background: none;
   border: none;
   cursor: pointer;
-  z-index: 1002; /* FAB 계층: BottomBar(1000) 위, Header(10000) 및 모달/바텀시트(10010+) 아래 */
+  pointer-events: auto;
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
 
   img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-  }
-
-  @media (min-width: 1024px) {
-    right: calc(50% - 600px + 15px);
   }
 `;
 

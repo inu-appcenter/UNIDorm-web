@@ -70,7 +70,7 @@ const Overlay = styled.div`
   inset: 0;
   background: rgba(15, 23, 42, 0.45);
   backdrop-filter: blur(4px);
-  z-index: 9999;
+  z-index: 10020;
   display: flex;
   align-items: center;
   justify-content: center;
