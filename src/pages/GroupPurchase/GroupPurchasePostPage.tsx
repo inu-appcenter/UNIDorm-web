@@ -76,13 +76,20 @@ export default function GroupPurchasePostPage() {
     void refetch();
   };
 
+  const [isLikePending, setIsLikePending] = useState(false);
+  const [isCommentPending, setIsCommentPending] = useState(false);
+  const [isReplyPending, setIsReplyPending] = useState(false);
+  const [isDeletePending, setIsDeletePending] = useState(false);
+  const [isCompletionPending, setIsCompletionPending] = useState(false);
+
   const handleLikeClick = async () => {
-    if (!post) return;
+    if (!post || isLikePending) return;
     if (!isLoggedIn) {
       alert(t("groupPurchase.post.loginRequired"));
       return;
     }
     try {
+      setIsLikePending(true);
       const updatedLikeCount = liked
         ? await unlikeGroupPurchase(post.id)
         : await likeGroupPurchase(post.id);
@@ -90,27 +97,32 @@ export default function GroupPurchasePostPage() {
       setLiked(!liked);
     } catch (error) {
       console.error("좋아요 처리 실패:", error);
+      alert("좋아요 처리에 실패했어요. 잠시 후 다시 시도해주세요.");
+    } finally {
+      setIsLikePending(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!post || !window.confirm(t("groupPurchase.post.deleteConfirm"))) return;
+    if (!post || isDeletePending || !window.confirm(t("groupPurchase.post.deleteConfirm"))) return;
     try {
+      setIsDeletePending(true);
       await deleteGroupPurchase(post.id);
       alert(t("groupPurchase.post.deletedAlert"));
       navigate("/groupPurchase", { replace: true });
     } catch (error) {
       console.error("게시글 삭제 실패:", error);
+      alert("게시글 삭제에 실패했어요. 잠시 후 다시 시도해주세요.");
+    } finally {
+      setIsDeletePending(false);
     }
   };
 
   const handleCompletionToggle = async () => {
-    if (!post) return;
+    if (!post || isCompletionPending) return;
     if (post.openChatLink === "") {
       alert(t("groupPurchase.post.missingLinkAlert"));
-      navigate("/groupPurchase/write", {
-        state: { post, curImages: images },
-      });
+      navigate(`/groupPurchase/write?id=${post.id}`);
       return;
     }
 
@@ -119,6 +131,7 @@ export default function GroupPurchasePostPage() {
       : t("groupPurchase.post.markCompleteConfirm");
     if (!window.confirm(confirmMessage)) return;
     try {
+      setIsCompletionPending(true);
       const apiCall = post.recruitmentComplete
         ? cancelGroupPurchaseCompletion
         : completeGroupPurchase;
@@ -127,15 +140,20 @@ export default function GroupPurchasePostPage() {
       alert(t("groupPurchase.post.processedAlert"));
     } catch (error) {
       console.error("모집 완료 처리 실패:", error);
+      alert("모집 상태 변경에 실패했어요. 잠시 후 다시 시도해주세요.");
+    } finally {
+      setIsCompletionPending(false);
     }
   };
 
   const handleCommentSubmit = async () => {
+    if (isCommentPending) return;
     if (!commentInput.trim() || !isLoggedIn) {
       if (!isLoggedIn) alert(t("groupPurchase.post.commentLoginRequired"));
       return;
     }
     try {
+      setIsCommentPending(true);
       await createGroupOrderComment({
         parentCommentId: null,
         groupOrderId: Number(boardId),
@@ -145,6 +163,8 @@ export default function GroupPurchasePostPage() {
       void refetch();
     } catch {
       alert(t("groupPurchase.post.commentFailed"));
+    } finally {
+      setIsCommentPending(false);
     }
   };
 
@@ -154,9 +174,15 @@ export default function GroupPurchasePostPage() {
     setReplyInputs,
     setReplyInputOpen,
   }: ReplyProps) => {
+    if (isReplyPending) return;
+    if (!isLoggedIn) {
+      alert(t("groupPurchase.post.commentLoginRequired"));
+      return;
+    }
     const replyInput = replyInputs[parentCommentId];
     if (!replyInput?.trim()) return;
     try {
+      setIsReplyPending(true);
       await createGroupOrderComment({
         parentCommentId,
         groupOrderId: Number(boardId),
@@ -167,6 +193,8 @@ export default function GroupPurchasePostPage() {
       void refetch();
     } catch {
       alert(t("groupPurchase.post.replyFailed"));
+    } finally {
+      setIsReplyPending(false);
     }
   };
 

@@ -42,6 +42,9 @@ export default function TipDetailPage() {
 
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
+  const [isLikePending, setIsLikePending] = useState(false);
+  const [isCommentPending, setIsCommentPending] = useState(false);
+  const [isReplyPending, setIsReplyPending] = useState(false);
 
   const queryClient = useQueryClient();
   const { data, isLoading } = useTipDetail(boardId ? Number(boardId) : undefined);
@@ -80,13 +83,19 @@ export default function TipDetailPage() {
     }
   };
 
+  const handleDeleteComment = async (tipCommentId: number) => {
+    await deleteTipComment(tipCommentId);
+    await queryClient.invalidateQueries({ queryKey: tipKeys.all });
+  };
+
   const handleLike = async () => {
-    if (!boardId) return;
+    if (!boardId || isLikePending) return;
     if (!isLoggedIn) {
       alert(t("tip.loginRequired"));
       return;
     }
     try {
+      setIsLikePending(true);
       await setTipLiked(Number(boardId), !liked);
 
       if (!liked) {
@@ -98,16 +107,19 @@ export default function TipDetailPage() {
       await queryClient.invalidateQueries({ queryKey: tipKeys.all });
     } catch {
       alert(t("tip.likeFailed"));
+    } finally {
+      setIsLikePending(false);
     }
   };
 
   const handleCommentSubmit = async () => {
-    if (!commentInput.trim()) return;
+    if (isCommentPending || !commentInput.trim()) return;
     if (!isLoggedIn) {
       alert(t("tip.commentLoginRequired"));
       return;
     }
     try {
+      setIsCommentPending(true);
       await createTipComment({
         parentCommentId: null,
         tipId: Number(boardId),
@@ -118,6 +130,8 @@ export default function TipDetailPage() {
       setCommentInput("");
     } catch {
       alert(t("tip.commentFailed"));
+    } finally {
+      setIsCommentPending(false);
     }
   };
 
@@ -127,6 +141,7 @@ export default function TipDetailPage() {
     setReplyInputs,
     setReplyInputOpen,
   }: ReplyProps) => {
+    if (isReplyPending) return;
     if (!isLoggedIn) {
       alert(t("tip.commentLoginRequired"));
       return;
@@ -134,6 +149,7 @@ export default function TipDetailPage() {
     const replyInput = replyInputs[parentCommentId];
     if (!replyInput?.trim()) return;
     try {
+      setIsReplyPending(true);
       await createTipComment({
         parentCommentId: parentCommentId,
         tipId: Number(boardId),
@@ -145,6 +161,8 @@ export default function TipDetailPage() {
       setReplyInputOpen((prev) => ({ ...prev, [parentCommentId]: false }));
     } catch {
       alert(t("tip.replyFailed"));
+    } finally {
+      setIsReplyPending(false);
     }
   };
 
@@ -232,7 +250,7 @@ export default function TipDetailPage() {
             <CommentSection
               CommentDtoList={tip.tipCommentDtoList}
               handleReplySubmit={handleReplySubmit}
-              handleDeleteComment={deleteTipComment}
+              handleDeleteComment={handleDeleteComment}
             />
           </>
         ) : (

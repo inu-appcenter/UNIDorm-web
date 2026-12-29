@@ -182,6 +182,7 @@ export default function TipWritePage() {
         <SquareButton
           text={isEditMode ? t("tip.editBtn") : t("tip.submitBtn")}
           onClick={handleSubmit}
+          disabled={isLoading || isFileLoading}
         />
       </ButtonWrapper>
     </Wrapper>
