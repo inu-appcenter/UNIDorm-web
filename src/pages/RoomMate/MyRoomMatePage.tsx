@@ -115,7 +115,11 @@ export default function MyRoomMatePage() {
           onClick: () => {
             if (window.confirm(t("myExtra.deleteRulesConfirm"))) {
               deleteMyRoommateRules()
-                .then(() => {
+                .then(async () => {
+                  setText("");
+                  await queryClient.invalidateQueries({
+                    queryKey: roommateKeys.rules(),
+                  });
                   alert(t("myExtra.deleteRulesSuccess"));
                   setIsEditing(false);
                 })

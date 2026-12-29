@@ -27,7 +27,7 @@ export default function CommentInputBox({
         value={commentInput}
         onChange={(e) => setCommentInput(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && isLoggedIn) {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing && isLoggedIn) {
             e.preventDefault();
             handleCommentSubmit();
           }

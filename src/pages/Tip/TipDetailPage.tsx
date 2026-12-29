@@ -16,7 +16,8 @@ import {
   deleteTipComment,
   setTipLiked,
 } from "@/apis/tips";
-import { useTipDetail } from "@/queries/tips";
+import { useQueryClient } from "@tanstack/react-query";
+import { tipKeys, useTipDetail } from "@/queries/tips";
 import LoadingSpinner from "../../components/common/LoadingSpinner.tsx";
 import EmptyMessage from "../../constants/EmptyMessage.tsx";
 import CommonBottomSheet from "src/components/modal/CommonBottomSheet.tsx";
@@ -42,6 +43,7 @@ export default function TipDetailPage() {
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
 
+  const queryClient = useQueryClient();
   const { data, isLoading } = useTipDetail(boardId ? Number(boardId) : undefined);
   const tip = data?.tip ?? null;
   const images = data?.images ?? [];
@@ -70,6 +72,7 @@ export default function TipDetailPage() {
     if (!window.confirm(t("tip.deleteConfirm"))) return;
     try {
       await deleteTip(Number(boardId));
+      await queryClient.invalidateQueries({ queryKey: tipKeys.all });
       alert(t("tip.deletedAlert"));
       navigate(-1);
     } catch {
@@ -92,6 +95,7 @@ export default function TipDetailPage() {
 
       setLiked((prev) => !prev);
       setLikeCount((prev) => prev + (liked ? -1 : 1));
+      await queryClient.invalidateQueries({ queryKey: tipKeys.all });
     } catch {
       alert(t("tip.likeFailed"));
     }
@@ -109,6 +113,7 @@ export default function TipDetailPage() {
         tipId: Number(boardId),
         reply: commentInput,
       });
+      await queryClient.invalidateQueries({ queryKey: tipKeys.all });
       mixpanelTrack.commentCreated("꿀팁", "꿀팁상세");
       setCommentInput("");
     } catch {
@@ -122,6 +127,10 @@ export default function TipDetailPage() {
     setReplyInputs,
     setReplyInputOpen,
   }: ReplyProps) => {
+    if (!isLoggedIn) {
+      alert(t("tip.commentLoginRequired"));
+      return;
+    }
     const replyInput = replyInputs[parentCommentId];
     if (!replyInput?.trim()) return;
     try {
@@ -130,6 +139,7 @@ export default function TipDetailPage() {
         tipId: Number(boardId),
         reply: replyInput,
       });
+      await queryClient.invalidateQueries({ queryKey: tipKeys.all });
       mixpanelTrack.commentCreated("꿀팁_답글", "꿀팁상세");
       setReplyInputs((prev) => ({ ...prev, [parentCommentId]: "" }));
       setReplyInputOpen((prev) => ({ ...prev, [parentCommentId]: false }));
@@ -154,10 +164,7 @@ export default function TipDetailPage() {
         ? [
             {
               label: t("tip.editMenu"),
-              onClick: () =>
-                navigate(`/tips/write?id=${boardId}`, {
-                  state: { tip: tip, tipImages: images },
-                }),
+              onClick: () => navigate(`/tips/write?id=${boardId}`),
             },
             {
               label: t("tip.deleteMenu"),

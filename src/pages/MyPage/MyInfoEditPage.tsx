@@ -51,7 +51,8 @@ export default function MyInfoEditPage() {
     number | null
   >(null);
 
-  function findIndex(datas: string[], findStr: string): number {
+  function findIndex(datas: string[], findStr: string | null | undefined): number {
+    if (!findStr) return -1;
     return datas.findIndex((data) => findStr.includes(data));
   }
 
@@ -90,14 +91,20 @@ export default function MyInfoEditPage() {
     return missingFields;
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isWithdrawing, setIsWithdrawing] = useState(false);
+
   const menuItems = [
     {
       label: t("myInfoEdit.withdraw"),
       onClick: async () => {
+        if (isWithdrawing) return;
         try {
           const confirmed = window.confirm(t("myInfoEdit.withdrawConfirm"));
           if (!confirmed) return;
 
+          setIsWithdrawing(true);
           const status = await deleteMembers();
 
           switch (status) {
@@ -117,6 +124,8 @@ export default function MyInfoEditPage() {
         } catch (error) {
           console.error("회원 탈퇴 중 예외 발생:", error);
           alert(t("myInfoEdit.withdrawNetworkError"));
+        } finally {
+          setIsWithdrawing(false);
         }
       },
     },
@@ -127,6 +136,7 @@ export default function MyInfoEditPage() {
   };
 
   const handleSubmit = async () => {
+    if (isSubmitting) return;
     try {
       const trimmedNickname = nickname.trim();
       const missingFields = getMissingFields();
@@ -148,12 +158,12 @@ export default function MyInfoEditPage() {
         return;
       }
 
+      setIsSubmitting(true);
       const response = await putMember(
         trimmedNickname,
         colleges[selectedCollegeIndex],
         dormitory[selectedDomitoryIndex],
       );
-      console.log(response);
 
       if (response.status === 200) {
         if (isFirstVisit) {
@@ -185,6 +195,8 @@ export default function MyInfoEditPage() {
         alert(t("myInfoEdit.unknownError"));
       }
       console.error(error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -204,13 +216,15 @@ export default function MyInfoEditPage() {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
     if (!allowedTypes.includes(file.type)) {
       alert(t("myInfoEdit.invalidImageType"));
+      e.target.value = "";
       return;
     }
 
-    // 2. 3MB 이하 용량 제한
-    const maxSizeInBytes = 2 * 1024 * 1024; // 3MB
+    // 2. 2MB 이하 용량 제한
+    const maxSizeInBytes = 2 * 1024 * 1024;
     if (file.size > maxSizeInBytes) {
       alert(t("myInfoEdit.imageSizeLimit"));
+      e.target.value = "";
       return;
     }
 
@@ -220,13 +234,15 @@ export default function MyInfoEditPage() {
   };
 
   const handleUploadImage = async () => {
-    if (!imageFile) {
+    if (!imageFile || isUploading) {
       return;
     }
 
     try {
+      setIsUploading(true);
       const response = await putUserImage(imageFile);
       if (response.status === 200) {
+        await queryClient.invalidateQueries({ queryKey: memberKeys.image() });
         alert(t("myInfoEdit.imageSuccess"));
       } else {
         alert(t("myInfoEdit.imageFailed"));
@@ -234,6 +250,8 @@ export default function MyInfoEditPage() {
     } catch (error) {
       alert(t("myInfoEdit.imageError"));
       console.error(error);
+    } finally {
+      setIsUploading(false);
     }
   };
 

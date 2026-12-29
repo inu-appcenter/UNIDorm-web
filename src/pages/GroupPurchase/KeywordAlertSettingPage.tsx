@@ -16,7 +16,9 @@ import {
 } from "@/apis/groupPurchaseKeywordSetting";
 import { RecentSearchWrapper, Tag, TagList } from "@/styles/common";
 import { useInitFromQuery } from "@/hooks/useInitFromQuery";
+import { useQueryClient } from "@tanstack/react-query";
 import {
+  groupPurchaseKeys,
   useGroupPurchaseCategoryAlerts,
   useGroupPurchaseKeywordAlerts,
 } from "@/queries/groupPurchases";
@@ -38,6 +40,7 @@ const KeywordAlertSettingPage = () => {
   const [keyword, setKeyword] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const queryClient = useQueryClient();
   const { data: keywords = [] } = useGroupPurchaseKeywordAlerts();
   const { data: savedCategories } = useGroupPurchaseCategoryAlerts();
   const [isOpen, setIsOpen] = useState(true);
@@ -172,8 +175,10 @@ const KeywordAlertSettingPage = () => {
 
     // 모든 API 호출이 끝난 후, 에러가 없었다면 저장된 상태를 업데이트
     if (!hasError) {
+      await queryClient.invalidateQueries({
+        queryKey: groupPurchaseKeys.categoryAlerts(),
+      });
       setSavedCategoryIndices(modifiedIndices); // UI 상태(modifiedIndices)로 동기화
-      console.log("모든 카테고리 변경사항이 성공적으로 반영되었습니다.");
     } else {
       // 에러 발생 시, UI를 다시 서버 상태(savedCategoryIndices)로 되돌림
       alert(t("groupPurchase.keyword.categoryError"));
@@ -188,6 +193,9 @@ const KeywordAlertSettingPage = () => {
 
     try {
       await addGroupOrderKeywordNotification(trimmedTerm);
+      await queryClient.invalidateQueries({
+        queryKey: groupPurchaseKeys.keywordAlerts(),
+      });
 
       // 성공 로직
       const updatedSearches = [
@@ -195,7 +203,11 @@ const KeywordAlertSettingPage = () => {
         ...recentSearches.filter((item) => item !== trimmedTerm),
       ].slice(0, 10);
       setRecentSearches(updatedSearches);
-      localStorage.setItem("recentSearches", JSON.stringify(updatedSearches));
+      try {
+        localStorage.setItem("gp_recentSearches", JSON.stringify(updatedSearches));
+      } catch {
+        // 스토리지 접근 제한 환경 무시
+      }
     } catch (error) {
       const err = error as { response?: { status?: number } };
 
@@ -212,7 +224,11 @@ const KeywordAlertSettingPage = () => {
   const handleDeleteRecent = (term: string) => {
     const updatedSearches = recentSearches.filter((item) => item !== term);
     setRecentSearches(updatedSearches);
-    localStorage.setItem("recentSearches", JSON.stringify(updatedSearches));
+    try {
+      localStorage.setItem("gp_recentSearches", JSON.stringify(updatedSearches));
+    } catch {
+      // 스토리지 접근 제한 환경 무시
+    }
   };
 
   const handleDeleteKeyword = async (keywordToDelete: string | null) => {
@@ -224,6 +240,9 @@ const KeywordAlertSettingPage = () => {
 
     try {
       await deleteGroupOrderKeywordNotification(keywordToDelete);
+      await queryClient.invalidateQueries({
+        queryKey: groupPurchaseKeys.keywordAlerts(),
+      });
       alert(t("groupPurchase.keyword.deletedAlert"));
     } catch (error) {
       console.error("키워드 삭제 실패:", error);
