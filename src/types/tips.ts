@@ -23,6 +23,7 @@ export interface TipComment {
 }
 
 export interface TipDetail {
+  id?: number;
   writerImageFile: string;
   boardId: number;
   title: string;

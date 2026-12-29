@@ -274,6 +274,13 @@ export default function ComplainWritePage() {
   }, [isEditMode]);
 
   const handleSubmit = async () => {
+    if (isLoading || isFileLoading) return;
+    if (isEditMode && complain?.status && complain.status !== "대기중") {
+      alert("처리 중이거나 답변이 완료된 민원은 수정할 수 없어요.");
+      navigate(-1);
+      return;
+    }
+
     // 필수 값 검사 로직 업데이트
     if (
       selectedComplainTypeIndex === null ||
@@ -554,6 +561,7 @@ export default function ComplainWritePage() {
         <SquareButton
           text={isEditMode ? t("complainWriteExtra.submitEdit") : t("complainWriteExtra.submitCreate")}
           onClick={handleSubmit}
+          disabled={isLoading || isFileLoading}
         />
       </ButtonWrapper>
 

@@ -178,16 +178,15 @@ export default function GroupPurchasePostPage() {
     trackMouse: true,
   });
 
-  const menuItems = [
-    {
-      label: t("groupPurchase.post.editMenu"),
-      onClick: () =>
-        navigate(`/groupPurchase/write?id=${boardId}`, {
-          state: { post, curImages: images },
-        }),
-    },
-    { label: "삭제하기", onClick: handleDelete },
-  ];
+  const menuItems = post?.myPost
+    ? [
+        {
+          label: t("groupPurchase.post.editMenu"),
+          onClick: () => navigate(`/groupPurchase/write?id=${boardId}`),
+        },
+        { label: "삭제하기", onClick: handleDelete },
+      ]
+    : undefined;
 
   useSetHeader({
     title: "게시글 상세",

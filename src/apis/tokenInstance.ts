@@ -357,9 +357,10 @@ tokenInstance.interceptors.response.use(
         };
         const refreshStatus = axiosRefreshError.response?.status;
         const isTransientFailure =
-          !axiosRefreshError.response ||
-          refreshStatus === 502 ||
-          (typeof refreshStatus === "number" && refreshStatus >= 500);
+          Boolean(axiosRefreshError.isAxiosError) &&
+          (!axiosRefreshError.response ||
+            refreshStatus === 502 ||
+            (typeof refreshStatus === "number" && refreshStatus >= 500));
 
         if (isTransientFailure) {
           setNetworkError(true);
