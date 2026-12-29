@@ -45,7 +45,7 @@ const Overlay = styled(Drawer.Overlay)`
   inset: 0;
   background-color: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(2px);
-  z-index: 999;
+  z-index: 10010;
 `;
 
 const Content = styled(Drawer.Content)`
@@ -64,7 +64,7 @@ const Content = styled(Drawer.Content)`
   border-top-right-radius: 24px;
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
   outline: none;
-  z-index: 1000;
+  z-index: 10011;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 `;
 

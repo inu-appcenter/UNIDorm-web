@@ -317,7 +317,7 @@ export default function Calendar({ mode = "month", location }: CalendarProps) {
     }
 
     if (event.link) {
-      window.open(event.link, "_blank");
+      window.open(event.link, "_blank", "noopener,noreferrer");
     }
   };
 

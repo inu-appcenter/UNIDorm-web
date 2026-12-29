@@ -177,8 +177,6 @@ export const refresh = async (): Promise<TokenInfo> => {
     },
   });
 
-  console.log("refresh", refreshToken);
-
   try {
     const response = await axiosInstance.post<
       ApiResponse<TokenInfo> | RefreshResponsePayload
@@ -198,9 +196,6 @@ export const refresh = async (): Promise<TokenInfo> => {
         hasRole: Boolean(tokenInfo.role),
       },
     });
-
-    console.log("리프레시 응답");
-    console.log(response);
 
     return tokenInfo;
   } catch (error) {
@@ -224,7 +219,6 @@ export const getMemberPosts = async (): Promise<
   AxiosResponse<MyPost[]>
 > => {
   const response = await tokenInstance.get<MyPost[]>(`/users/board`);
-  console.log(response);
   return response;
 };
 
@@ -232,7 +226,6 @@ export const getMemberLikePosts = async (): Promise<
   AxiosResponse<MyPost[]>
 > => {
   const response = await tokenInstance.get<MyPost[]>(`/users/like`);
-  console.log(response);
   return response;
 };
 
@@ -246,7 +239,6 @@ export const putUserAgreement = async (
       isPrivacyAgreed,
     },
   });
-  console.log(response);
   return response;
 };
 
@@ -254,8 +246,6 @@ export const putInuStudent = async (
   studentNumber: string,
   password: string,
 ): Promise<AxiosResponse<TokenInfo>> => {
-  console.log(studentNumber, password);
-
   const response = await tokenInstance.put<TokenInfo>(`/users/inu-student`, {
     studentNumber,
     password,

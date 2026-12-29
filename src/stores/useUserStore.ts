@@ -62,11 +62,18 @@ const useUserStore = create<UserState>()(
     partialize: (state) => ({ tokenInfo: state.tokenInfo, userInfo: state.userInfo }),
     onReceive: (partial) => {
       if (partial.tokenInfo) {
-        safeLocalStorage.setItem("accessToken", partial.tokenInfo.accessToken || "");
-        safeLocalStorage.setItem("refreshToken", partial.tokenInfo.refreshToken || "");
-        safeLocalStorage.setItem("role", partial.tokenInfo.role || "");
-        // 원격 웹뷰에서 로그아웃된 경우에도 사생/학적 캐시 일괄 소거
-        if (!partial.tokenInfo.accessToken) {
+        if (partial.tokenInfo.accessToken) {
+          safeLocalStorage.setItem("accessToken", partial.tokenInfo.accessToken);
+          safeLocalStorage.setItem("refreshToken", partial.tokenInfo.refreshToken || "");
+          safeLocalStorage.setItem("role", partial.tokenInfo.role || "");
+        } else {
+          safeLocalStorage.removeItem("accessToken");
+          safeLocalStorage.removeItem("refreshToken");
+          safeLocalStorage.removeItem("role");
+          safeLocalStorage.removeItem("userInfo");
+          safeLocalStorage.removeItem("unidorm_dorm_card_issued_once");
+          safeLocalStorage.removeItem("unidorm_dorm_card_issue_status");
+          // 원격 웹뷰에서 로그아웃된 경우에도 사생/학적 캐시 일괄 소거
           secureStorage.clearAllPortalCaches();
         }
       }
@@ -90,12 +97,15 @@ const useUserStore = create<UserState>()(
     userInfo: getUserInfoFromStorage(),
     setTokenInfo: (tokenInfo, options) => {
       set(() => ({ tokenInfo, isLoading: true }));
-      safeLocalStorage.setItem("accessToken", tokenInfo.accessToken);
-      safeLocalStorage.setItem("refreshToken", tokenInfo.refreshToken);
-      safeLocalStorage.setItem("role", tokenInfo.role);
-
-      // 토큰이 비어있으면 (로그아웃 신호) 사생/학적 온디바이스 캐시 일괄 소거
-      if (!tokenInfo.accessToken) {
+      if (tokenInfo.accessToken) {
+        safeLocalStorage.setItem("accessToken", tokenInfo.accessToken);
+        safeLocalStorage.setItem("refreshToken", tokenInfo.refreshToken || "");
+        safeLocalStorage.setItem("role", tokenInfo.role || "");
+      } else {
+        safeLocalStorage.removeItem("accessToken");
+        safeLocalStorage.removeItem("refreshToken");
+        safeLocalStorage.removeItem("role");
+        // 토큰이 비어있으면 (로그아웃 신호) 사생/학적 온디바이스 캐시 일괄 소거
         secureStorage.clearAllPortalCaches();
       }
 

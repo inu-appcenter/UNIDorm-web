@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, type To, type RouterNavigateOptions } fr
 import { ChattingPageRoute, RootIndexRedirect } from "./RouteHelpers";
 import { resolveNavigationTarget } from "@/utils/navigation";
 import FeatureFlagGate from "@/components/common/FeatureFlagGate";
+import AdminRouteGuard from "@/components/common/AdminRouteGuard";
 import {
   FRESHMAN_LOGIN_FEATURE_FLAG_KEY,
   FRESHMAN_MIGRATION_FEATURE_FLAG_KEY,
@@ -270,7 +271,15 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <NotificationBoardPage />, handle: { bg: "gray" } },
               { path: ":boardId", element: <AnnounceDetailPage />, handle: { bg: "white" } },
-              { path: "write", element: <AnnounceWritePage />, handle: { bg: "gray" } },
+              {
+                path: "write",
+                element: (
+                  <AdminRouteGuard requiredRole="admin">
+                    <AnnounceWritePage />
+                  </AdminRouteGuard>
+                ),
+                handle: { bg: "gray" },
+              },
             ],
           },
           {
@@ -278,7 +287,15 @@ export const router = createBrowserRouter([
             element: <SubPage />,
             children: [
               { index: true, element: <TipListPage />, handle: { bg: "gray" } },
-              { path: "write", element: <TipWritePage />, handle: { bg: "white" } },
+              {
+                path: "write",
+                element: (
+                  <AdminRouteGuard requiredRole="supportersOrAdmin">
+                    <TipWritePage />
+                  </AdminRouteGuard>
+                ),
+                handle: { bg: "white" },
+              },
               { path: ":boardId", element: <TipDetailPage />, handle: { bg: "white" } },
             ],
           },
@@ -328,7 +345,11 @@ export const router = createBrowserRouter([
           // 관리자
           {
             path: "admin",
-            element: <SubPage />,
+            element: (
+              <AdminRouteGuard requiredRole="admin">
+                <SubPage />
+              </AdminRouteGuard>
+            ),
             children: [
               { index: true, element: <AdminMainPage />, handle: { bg: "gray" } },
               { path: "calendar", element: <CalendarAdminPage />, handle: { bg: "white" } },
@@ -356,19 +377,67 @@ export const router = createBrowserRouter([
               },
               { path: "form/create", element: <FormCreatePage />, handle: { bg: "white" } },
               { path: "form/:formId/result", element: <FormResultPage />, handle: { bg: "white" } },
-              { path: "fcm", element: <FCMPage />, handle: { bg: "gray" } },
-              { path: "feature-flag", element: <FeatureFlagManagePage />, handle: { bg: "white" } },
-              { path: "statistics", element: <StatisticsPage />, handle: { bg: "gray" } },
               {
-                path: "open-chat-reports",
-                element: <OpenChatReportAdminPage />,
+                path: "fcm",
+                element: (
+                  <AdminRouteGuard requiredRole="mainAdmin">
+                    <FCMPage />
+                  </AdminRouteGuard>
+                ),
                 handle: { bg: "gray" },
               },
-              { path: "open-chat-bot", element: <OpenChatBotPage />, handle: { bg: "gray" } },
-              { path: "open-chat-rooms", element: <OpenChatAdminPage />, handle: { bg: "gray" } },
+              {
+                path: "feature-flag",
+                element: (
+                  <AdminRouteGuard requiredRole="mainAdmin">
+                    <FeatureFlagManagePage />
+                  </AdminRouteGuard>
+                ),
+                handle: { bg: "white" },
+              },
+              {
+                path: "statistics",
+                element: (
+                  <AdminRouteGuard requiredRole="mainAdmin">
+                    <StatisticsPage />
+                  </AdminRouteGuard>
+                ),
+                handle: { bg: "gray" },
+              },
+              {
+                path: "open-chat-reports",
+                element: (
+                  <AdminRouteGuard requiredRole="mainAdmin">
+                    <OpenChatReportAdminPage />
+                  </AdminRouteGuard>
+                ),
+                handle: { bg: "gray" },
+              },
+              {
+                path: "open-chat-bot",
+                element: (
+                  <AdminRouteGuard requiredRole="mainAdmin">
+                    <OpenChatBotPage />
+                  </AdminRouteGuard>
+                ),
+                handle: { bg: "gray" },
+              },
+              {
+                path: "open-chat-rooms",
+                element: (
+                  <AdminRouteGuard requiredRole="mainAdmin">
+                    <OpenChatAdminPage />
+                  </AdminRouteGuard>
+                ),
+                handle: { bg: "gray" },
+              },
               {
                 path: "dormitory-residents",
-                element: <DormitoryResidentAdminPage />,
+                element: (
+                  <AdminRouteGuard requiredRole="adminWithoutSupporters">
+                    <DormitoryResidentAdminPage />
+                  </AdminRouteGuard>
+                ),
                 handle: { bg: "gray" },
               },
               {

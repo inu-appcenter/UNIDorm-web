@@ -121,6 +121,12 @@ const YoutubeListWidget = () => {
     return t("youtubeSection.viewsCount", { count: num.toLocaleString() });
   };
 
+  const decodeHtmlEntities = (html: string): string => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+    return doc.documentElement.textContent ?? "";
+  };
+
   const handleVideoClick = (videoId: string, order: number) => {
     const url = `https://www.youtube.com/watch?v=${videoId}`;
     mixpanelTrack.youtubeVideoClicked(
@@ -128,7 +134,7 @@ const YoutubeListWidget = () => {
       order,
       sort as "date" | "viewCount",
     );
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const handleSortChange = (newSort: string) => {
@@ -173,9 +179,7 @@ const YoutubeListWidget = () => {
               <VideoItem onClick={() => handleVideoClick(video.id, i)}>
                 <Thumbnail src={video.thumbnailUrl} alt={video.title} />
                 <InfoWrapper>
-                  <VideoTitle
-                    dangerouslySetInnerHTML={{ __html: video.title }}
-                  />
+                  <VideoTitle>{decodeHtmlEntities(video.title)}</VideoTitle>
                   <MetaInfo>
                     <InfoText>
                       {t("youtubeSection.views", {

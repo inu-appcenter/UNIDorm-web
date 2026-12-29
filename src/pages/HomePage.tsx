@@ -82,11 +82,18 @@ export default function HomePage() {
     isError: isAnnounceError,
   } = useLatestAnnouncements();
 
-  const { data: rawGroupOrders = [], isLoading: isGroupOrdersLoading } =
-    useGroupPurchaseList({ sort: "마감임박순", type: "전체" });
+  const {
+    data: rawGroupOrders = [],
+    isLoading: isGroupOrdersLoading,
+    isError: isGroupOrdersError,
+  } = useGroupPurchaseList({ sort: "마감임박순", type: "전체" });
   const groupOrders = rawGroupOrders;
 
-  const { data: rawSurveys = [], isLoading: isSurveysLoading } = useSurveys();
+  const {
+    data: rawSurveys = [],
+    isLoading: isSurveysLoading,
+    isError: isSurveysError,
+  } = useSurveys();
   const surveys = useMemo(() => {
     return [...rawSurveys].sort((a, b) => {
       const isAProgress = statusText(a.status) === "진행 중";
@@ -101,7 +108,11 @@ export default function HomePage() {
     });
   }, [rawSurveys]);
 
-  const { data: dailyTips = [], isLoading: isTipsLoading } = useDailyRandomTips();
+  const {
+    data: dailyTips = [],
+    isLoading: isTipsLoading,
+    isError: isTipsError,
+  } = useDailyRandomTips();
   const { data: popupNotices = [], isLoading: isPopupLoading } =
     useActivePopupNotifications();
 
@@ -391,7 +402,7 @@ export default function HomePage() {
       "hasSeenFreshmanMigrationAlert",
     );
 
-    if (shouldShowMigrationBanner && !hasSeenMigrationAlert) {
+    if (isFreshman && shouldShowMigrationBanner && !hasSeenMigrationAlert) {
       sessionStorage.setItem("hasSeenFreshmanMigrationAlert", "true");
       mixpanelTrack.migrationAlertShown("freshman");
       alert(t("home:migrationConfirm"));
@@ -471,7 +482,11 @@ export default function HomePage() {
   }, [matchingStatus?.year, matchingStatus?.semester]);
 
   // 룸메이트 데이터 단일 페이지 조회 (현재 학기 기준)
-  const { data: roommates, isLoading: isRoommateLoading } = useQuery({
+  const {
+    data: roommates,
+    isLoading: isRoommateLoading,
+    isError: isRoommateError,
+  } = useQuery({
     queryKey: ["roommates", "home", currentSemesterFilters],
     queryFn: () => getRoomMateScrollList(undefined, 10, currentSemesterFilters),
     staleTime: 1000 * 60 * 5,
@@ -610,6 +625,8 @@ export default function HomePage() {
                 <>
                   {isRoommateLoading ? (
                     <LoadingSpinner message={t("home:roommateSection.loading")} />
+                  ) : isRoommateError ? (
+                    <EmptyMessage message="룸메이트 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
                   ) : roommates && roommates.length > 0 ? (
                     roommates
                       .slice(0, 2)
@@ -693,6 +710,8 @@ export default function HomePage() {
             >
               {isAnnounceLoading ? (
                 <LoadingSpinner message={t("home:noticeSection.loading")} />
+              ) : isAnnounceError ? (
+                <EmptyMessage message="공지사항을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
               ) : notices.length > 0 ? (
                 <NoticeListContainer>
                   {notices
@@ -721,6 +740,8 @@ export default function HomePage() {
             <TitleContentArea title={t("home:formSection.title")} link={"/form"} location="홈">
               {isSurveysLoading ? (
                 <LoadingSpinner message={t("home:formSection.loading")} />
+              ) : isSurveysError ? (
+                <EmptyMessage message="설문 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
               ) : (
                 <FormArea>
                   <FormWrapper>
@@ -767,6 +788,8 @@ export default function HomePage() {
               >
                 {isTipsLoading ? (
                   <LoadingSpinner message={t("home:tipsSection.loading")} />
+                ) : isTipsError ? (
+                  <EmptyMessage message="생활 꿀팁을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
                 ) : dailyTips.length > 0 ? (
                   <TipsListContainer>
                     {dailyTips.slice(0, 3).map((tip, key) => (
@@ -802,6 +825,8 @@ export default function HomePage() {
               >
                 {isGroupOrdersLoading ? (
                   <LoadingSpinner message={t("home:groupPurchaseSection.loading")} />
+                ) : isGroupOrdersError ? (
+                  <EmptyMessage message="공동구매 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
                 ) : groupOrders.length > 0 ? (
                   <GroupPurchaseList groupOrders={groupOrders.slice(0, 4)} />
                 ) : (

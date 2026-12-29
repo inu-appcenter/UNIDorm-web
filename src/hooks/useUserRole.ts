@@ -18,19 +18,21 @@ export const useUserRole = (): RoleInfo => {
   const isLoggedIn = !!tokenInfo?.accessToken;
 
   const isAdmin =
-    role === "ROLE_ADMIN" ||
-    role === "ROLE_DORM_MANAGER" ||
-    role === "ROLE_DORM_LIFE_MANAGER" ||
-    role === "ROLE_DORM_ROOMMATE_MANAGER" ||
-    role === "ROLE_DORM_SUPPORTERS";
+    isLoggedIn &&
+    (role === "ROLE_ADMIN" ||
+      role === "ROLE_DORM_MANAGER" ||
+      role === "ROLE_DORM_LIFE_MANAGER" ||
+      role === "ROLE_DORM_ROOMMATE_MANAGER" ||
+      role === "ROLE_DORM_SUPPORTERS");
 
   const isDormAdmin =
-    role === "ROLE_DORM_MANAGER" ||
-    role === "ROLE_DORM_LIFE_MANAGER" ||
-    role === "ROLE_DORM_ROOMMATE_MANAGER";
+    isLoggedIn &&
+    (role === "ROLE_DORM_MANAGER" ||
+      role === "ROLE_DORM_LIFE_MANAGER" ||
+      role === "ROLE_DORM_ROOMMATE_MANAGER");
 
-  const isSupporters = role === "ROLE_DORM_SUPPORTERS";
-  const isMainAdmin = role === "ROLE_ADMIN";
+  const isSupporters = isLoggedIn && role === "ROLE_DORM_SUPPORTERS";
+  const isMainAdmin = isLoggedIn && role === "ROLE_ADMIN";
 
   const roleKeyMap: Record<string, string> = {
     ROLE_ADMIN: "roles.ROLE_ADMIN",

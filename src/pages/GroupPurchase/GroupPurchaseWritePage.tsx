@@ -48,9 +48,10 @@ export default function GroupPurchaseWritePage() {
   }, [stateImages, detailData?.images]);
 
   // 이미지 상태 및 핸들러 커스텀 훅
-  const { files, addFiles, deleteFile, isFileLoading } = useFileHandler({
+  const { files, addFiles, deleteFile, isFileLoading, fileLoadError } = useFileHandler({
     initialFiles: initialImages,
     mode: "image",
+    maxCount: 5,
   });
 
   useInitFromQuery(
@@ -101,6 +102,11 @@ export default function GroupPurchaseWritePage() {
   const [showModal, setShowModal] = useState(false);
 
   const handleSubmit = async () => {
+    if (isLoading || isFileLoading || isDetailLoading) return;
+    if (isEditMode && fileLoadError) {
+      alert("기존 이미지를 불러오지 못해 저장할 수 없어요. 새로고침 후 다시 시도해주세요.");
+      return;
+    }
     if (!validateForm()) return;
 
     // DeadlineSelector에서 선택한 값 기반으로 문자열 생성
@@ -115,8 +121,6 @@ export default function GroupPurchaseWritePage() {
       groupOrderType: category,
       deadline: deadlineString,
     };
-
-    console.log("requestDto.deadline", requestDto.deadline);
 
     try {
       setIsLoading(true);
@@ -257,6 +261,7 @@ export default function GroupPurchaseWritePage() {
       {isLoggedIn && (
         <BottomFixed>
           <SubmitButton
+            disabled={isLoading || isFileLoading || isDetailLoading}
             onClick={() => {
               setShowModal(true);
             }}
@@ -344,4 +349,9 @@ const SubmitButton = styled.button`
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 `;

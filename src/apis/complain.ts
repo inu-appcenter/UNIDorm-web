@@ -17,7 +17,6 @@ export const deleteComplaint = async (
   const response = await tokenInstance.delete<void>(
     `/complaints/${complaintId}`,
   );
-  console.log(response);
   return response;
 };
 
@@ -28,7 +27,6 @@ export const getComplaintDetail = async (
   const response = await tokenInstance.get<ComplaintDetail>(
     `/complaints/${complaintId}`,
   );
-  console.log(response);
   return response;
 };
 
@@ -117,7 +115,6 @@ export const createComplaint = async (
     },
   );
 
-  console.log(response);
   return response;
 };
 
@@ -144,6 +141,5 @@ export const updateComplaint = async (
     },
   );
 
-  console.log(response);
   return response;
 };

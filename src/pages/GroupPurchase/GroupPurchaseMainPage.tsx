@@ -145,17 +145,28 @@ export default function GroupPurchaseMainPage() {
     setSelectedCategory(category);
   };
 
-  const { data: groupOrders = [], isLoading: loading } = useGroupPurchaseList({
+  const {
+    data: groupOrders = [],
+    isLoading: loading,
+    isError,
+  } = useGroupPurchaseList({
     sort: SORT_OPTIONS[selectedSortOptionIndex],
     type: selectedCategory,
     search: submittedSearch || undefined,
   });
 
-  // 최근 검색어 불러오기
+  // 최근 검색어 불러오기 (키 분리 및 JSON.parse 방어)
   useEffect(() => {
-    const savedSearches = localStorage.getItem("recentSearches");
-    if (savedSearches) {
-      setRecentSearches(JSON.parse(savedSearches));
+    try {
+      const savedSearches = localStorage.getItem("gp_main_recentSearches");
+      if (savedSearches) {
+        const parsed = JSON.parse(savedSearches);
+        if (Array.isArray(parsed)) {
+          setRecentSearches(parsed.filter((item): item is string => typeof item === "string"));
+        }
+      }
+    } catch {
+      setRecentSearches([]);
     }
   }, []);
 
@@ -173,7 +184,11 @@ export default function GroupPurchaseMainPage() {
     ].slice(0, 10);
 
     setRecentSearches(updatedSearches);
-    localStorage.setItem("recentSearches", JSON.stringify(updatedSearches));
+    try {
+      localStorage.setItem("gp_main_recentSearches", JSON.stringify(updatedSearches));
+    } catch {
+      // 스토리지 접근 제한 환경 방어
+    }
 
     setSearch("");
   };
@@ -333,6 +348,8 @@ export default function GroupPurchaseMainPage() {
       {/* 🔽 로딩 상태에 따라 스피너, 목록, 빈 메시지를 조건부 렌더링합니다. */}
       {loading ? (
         <LoadingSpinner message={t("groupPurchase.loadingList")} />
+      ) : isError ? (
+        <EmptyMessage message="공동구매 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
       ) : groupOrders.length > 0 ? (
         <GroupPurchaseList groupOrders={groupOrders} />
       ) : (

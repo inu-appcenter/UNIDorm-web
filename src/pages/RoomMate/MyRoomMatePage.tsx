@@ -115,7 +115,11 @@ export default function MyRoomMatePage() {
           onClick: () => {
             if (window.confirm(t("myExtra.deleteRulesConfirm"))) {
               deleteMyRoommateRules()
-                .then(() => {
+                .then(async () => {
+                  setText("");
+                  await queryClient.invalidateQueries({
+                    queryKey: roommateKeys.rules(),
+                  });
                   alert(t("myExtra.deleteRulesSuccess"));
                   setIsEditing(false);
                 })
@@ -168,16 +172,15 @@ export default function MyRoomMatePage() {
   }, [updateSliderHeight, myTimetableImageUrl, roommateTimetableImageUrl]);
 
   const handleUploadImage = async () => {
-    console.log("이미지 업로드 시도");
-
     if (!imageFile) return;
 
     try {
-      console.log("이미지 업로드 시도");
       const response = await putUserTimetableImage(imageFile);
-      console.log("이미지 업로드 완료");
 
       if (response.status === 200) {
+        await queryClient.invalidateQueries({
+          queryKey: roommateKeys.myTimetable(),
+        });
         alert(t("myExtra.timetableUploadedAlert"));
         setShowImgConfirmModal(false);
 
@@ -195,6 +198,14 @@ export default function MyRoomMatePage() {
       console.error(error);
     }
   };
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -402,6 +413,9 @@ export default function MyRoomMatePage() {
                     .filter((line) => line !== "");
 
                   await updateMyRoommateRules({ rules: newRules });
+                  await queryClient.invalidateQueries({
+                    queryKey: roommateKeys.rules(),
+                  });
                   alert(t("myExtra.rulesSavedAlert"));
                   setIsEditing(false);
                 } catch (error) {

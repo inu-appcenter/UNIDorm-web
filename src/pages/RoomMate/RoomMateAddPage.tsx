@@ -15,6 +15,7 @@ export default function RoomMateAddPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async () => {
+    if (isLoading) return;
     if (!studentId.trim()) {
       alert(t("add.emptyStudentId"));
       return;
@@ -83,6 +84,7 @@ export default function RoomMateAddPage() {
             onClick={
               isRegistering ? handleSubmit : () => setIsRegistering(true)
             }
+            disabled={isRegistering && isLoading}
           />
           <a
             className="findbtn"

@@ -274,6 +274,13 @@ export default function ComplainWritePage() {
   }, [isEditMode]);
 
   const handleSubmit = async () => {
+    if (isLoading || isFileLoading) return;
+    if (isEditMode && complain?.status && complain.status !== "대기중") {
+      alert("처리 중이거나 답변이 완료된 민원은 수정할 수 없어요.");
+      navigate(-1);
+      return;
+    }
+
     // 필수 값 검사 로직 업데이트
     if (
       selectedComplainTypeIndex === null ||
@@ -340,23 +347,18 @@ export default function ComplainWritePage() {
         privacyAgreed,
       };
 
-      console.log("전송할 DTO:", dto);
-
-      let res;
       if (isEditMode && complain?.id) {
-        res = await updateComplaint(complain.id, dto, files);
+        await updateComplaint(complain.id, dto, files);
         await queryClient.invalidateQueries({ queryKey: complaintKeys.all });
         alert(t("complainWriteExtra.updateSuccess"));
         navigate(-1);
       } else {
-        res = await createComplaint(dto, files);
+        await createComplaint(dto, files);
         await queryClient.invalidateQueries({ queryKey: complaintKeys.all });
         mixpanelTrack.complainSubmitted(dto.type, files.length > 0);
         alert(t("complainWriteExtra.createSuccess"));
         navigate(PATHS.COMPLAIN.ROOT, { replace: true });
       }
-
-      console.log("API 응답:", res.data);
     } catch (err: unknown) {
       console.error("API 요청 실패:", err);
       const axiosMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
@@ -559,6 +561,7 @@ export default function ComplainWritePage() {
         <SquareButton
           text={isEditMode ? t("complainWriteExtra.submitEdit") : t("complainWriteExtra.submitCreate")}
           onClick={handleSubmit}
+          disabled={isLoading || isFileLoading}
         />
       </ButtonWrapper>
 

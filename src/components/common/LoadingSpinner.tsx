@@ -29,7 +29,7 @@ const SpinnerWrapper = styled.div<{ $overlay?: boolean }>`
       width: 100%;
       height: 100%;
       background-color: rgba(255, 255, 255, 0.7);
-      z-index: 9999;
+      z-index: 10015;
       padding: 0;
     `}
 `;

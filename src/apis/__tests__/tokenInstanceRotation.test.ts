@@ -321,4 +321,34 @@ describe("앱 웹뷰에서 네이티브에 재발급을 맡기는 처리", () =>
     );
     expect(refreshMock).toHaveBeenCalledTimes(1);
   });
+
+  it("유효한 exp를 가진 JWT로 403(권한 부족)을 받으면 재발급하지 않고 에러를 그대로 반환한다", async () => {
+    const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+    const payload = btoa(
+      JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }),
+    );
+    const validJwt = `${header}.${payload}.signature`;
+    localStorage.setItem("accessToken", validJwt);
+
+    const { default: tokenInstance } = await import("../tokenInstance");
+    tokenInstance.defaults.adapter = async (config) => {
+      throw Object.assign(new Error("Forbidden"), {
+        config,
+        response: {
+          data: { message: "Forbidden" },
+          status: 403,
+          statusText: "Forbidden",
+          headers: {},
+          config,
+        },
+        isAxiosError: true,
+      });
+    };
+
+    await expect(tokenInstance.get("/admin/only")).rejects.toMatchObject({
+      response: { status: 403 },
+    });
+    expect(refreshMock).not.toHaveBeenCalled();
+    expect(location.href).toBe("");
+  });
 });

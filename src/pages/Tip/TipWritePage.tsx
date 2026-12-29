@@ -52,7 +52,7 @@ export default function TipWritePage() {
   }, [stateImages, detailData?.images]);
 
   // 이미지 상태 및 핸들러 커스텀 훅
-  const { files, addFiles, deleteFile, isFileLoading } = useFileHandler({
+  const { files, addFiles, deleteFile, isFileLoading, fileLoadError } = useFileHandler({
     initialFiles: initialImages,
     mode: "image",
   });
@@ -63,7 +63,7 @@ export default function TipWritePage() {
       if (!stateTip && fetched) {
         const item = fetched.tip;
         setTip(item);
-        setTipid(item.boardId);
+        setTipid(item.id ?? item.boardId);
         setTitle(item.title);
         setContent(item.content);
         setIsEditMode(true);
@@ -84,6 +84,11 @@ export default function TipWritePage() {
 
   // 폼 제출 핸들러
   const handleSubmit = async () => {
+    if (isLoading || isFileLoading) return;
+    if (isEditMode && fileLoadError) {
+      alert("기존 이미지를 불러오지 못해 저장할 수 없어요. 새로고침 후 다시 시도해주세요.");
+      return;
+    }
     if (!title.trim() || !content.trim()) {
       alert(t("tip.emptyTitleOrContent"));
       return;
@@ -177,6 +182,7 @@ export default function TipWritePage() {
         <SquareButton
           text={isEditMode ? t("tip.editBtn") : t("tip.submitBtn")}
           onClick={handleSubmit}
+          disabled={isLoading || isFileLoading}
         />
       </ButtonWrapper>
     </Wrapper>

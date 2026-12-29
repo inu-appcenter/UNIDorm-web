@@ -4,9 +4,12 @@ import styled from "styled-components";
 
 // --- 새로운 헬퍼 함수 ---
 
-/** Date 객체를 'YYYY-MM-DD' 형식의 문자열로 변환합니다. */
+/** Date 객체를 로컬/KST 기준 'YYYY-MM-DD' 형식의 문자열로 변환합니다. */
 const formatDate = (date: Date): string => {
-  return date.toISOString().split("T")[0];
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 };
 
 /** Date 객체를 'HH:mm' 형식의 문자열로 변환합니다. */

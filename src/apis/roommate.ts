@@ -172,6 +172,18 @@ export const getMyChecklist = async (): Promise<
 };
 
 /**
+ * 로그인한 사용자의 이전 학기 룸메이트 체크리스트 조회
+ */
+export const getPreviousRoommateChecklist = async (): Promise<
+  AxiosResponse<RoommatePost>
+> => {
+  const response = await tokenInstance.get<RoommatePost>(
+    `/roommates/my-checklist/previous`,
+  );
+  return response;
+};
+
+/**
  * 로그인한 사용자의 현재 학기 룸메이트 게시물 ID 조회
  */
 export const getMyRoommateBoardId = async (): Promise<

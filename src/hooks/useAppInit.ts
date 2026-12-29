@@ -45,18 +45,26 @@ export const useAppInit = () => {
           : memberResponse.data;
         setUserInfo(resolvedData);
 
-        // 첫 방문 유도
-        if (tokenInfo.accessToken && memberResponse.data.name === "") {
-          alert(i18n.t("common:hooks.firstLoginAlert"));
-          navigate(`${PATHS.MYINFO_EDIT}?firstvisit=true`, { replace: true });
-          return;
-        }
-        // 약관 동의 체크
-        if (
-          !memberResponse.data.termsAgreed ||
-          !memberResponse.data.privacyAgreed
-        ) {
-          navigate(PATHS.AGREEMENT, { replace: true });
+        // 첫 방문 유도 (현재 해당 페이지면 중복 알림·리다이렉트 생략)
+        const currentPath = window.location.pathname;
+        const isOnboardingExempt =
+          currentPath === PATHS.MYINFO_EDIT ||
+          currentPath === PATHS.AGREEMENT ||
+          currentPath === PATHS.LOGOUT;
+
+        if (!isOnboardingExempt) {
+          if (tokenInfo.accessToken && memberResponse.data.name === "") {
+            alert(i18n.t("common:hooks.firstLoginAlert"));
+            navigate(`${PATHS.MYINFO_EDIT}?firstvisit=true`, { replace: true });
+            return;
+          }
+          // 약관 동의 체크
+          if (
+            !memberResponse.data.termsAgreed ||
+            !memberResponse.data.privacyAgreed
+          ) {
+            navigate(PATHS.AGREEMENT, { replace: true });
+          }
         }
       } catch {
         // 회원 정보 로드 실패
@@ -66,7 +74,7 @@ export const useAppInit = () => {
 
     if (tokenInfo?.accessToken) initializeUser();
     else setLoading(false);
-  }, [tokenInfo.accessToken, setUserInfo, setLoading, navigate]);
+  }, [tokenInfo.accessToken, location.pathname, setUserInfo, setLoading, navigate]);
 
   // 온보딩 방문 이력 체크 (루트 또는 홈 진입 시에만 체크하여 서브 웹뷰 튕김 방지)
   useEffect(() => {

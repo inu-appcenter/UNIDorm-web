@@ -44,6 +44,7 @@ export const roommateKeys = {
   matchingStatus: () => ["roommates", "matchingStatus"] as const,
   filter: () => ["roommates", "notificationFilter"] as const,
   myChecklist: () => ["roommates", "myChecklist"] as const,
+  previousChecklist: () => ["roommates", "previousChecklist"] as const,
   myChecklistBoardId: () => ["roommates", "myChecklistBoardId"] as const,
   opponentChecklist: (chatRoomId: number) =>
     ["roommates", "opponentChecklist", chatRoomId] as const,

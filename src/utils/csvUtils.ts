@@ -1,13 +1,23 @@
 import { AdminComplaint } from "@/types/complain";
 
 /**
- * CSV 특수문자(쉼표, 큰따옴표, 줄바꿈)를 안전하게 이스케이프합니다.
+ * Excel CSV 수식 주입(Formula Injection) 방지를 위해 위험 선두 문자를 무력화합니다.
  */
-const escapeCsvField = (value: unknown): string => {
+const sanitizeCsvFormula = (str: string): string => {
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return `'${str}`;
+  }
+  return str;
+};
+
+/**
+ * CSV 특수문자(쉼표, 큰따옴표, 줄바꿈) 및 수식 주입 문자를 안전하게 이스케이프합니다.
+ */
+export const escapeCsvField = (value: unknown): string => {
   if (value === null || value === undefined) {
     return "";
   }
-  const str = String(value);
+  const str = sanitizeCsvFormula(String(value));
   if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
     return `"${str.replace(/"/g, '""')}"`;
   }

@@ -16,7 +16,8 @@ import {
   deleteTipComment,
   setTipLiked,
 } from "@/apis/tips";
-import { useTipDetail } from "@/queries/tips";
+import { useQueryClient } from "@tanstack/react-query";
+import { tipKeys, useTipDetail } from "@/queries/tips";
 import LoadingSpinner from "../../components/common/LoadingSpinner.tsx";
 import EmptyMessage from "../../constants/EmptyMessage.tsx";
 import CommonBottomSheet from "src/components/modal/CommonBottomSheet.tsx";
@@ -35,12 +36,17 @@ export default function TipDetailPage() {
   const { tokenInfo } = useUserStore();
   const isLoggedIn = Boolean(tokenInfo.accessToken);
 
-  // 관리자 권한 확인
-  const { isAdmin } = useUserRole();
+  // 꿀팁 작성·수정·삭제 권한 확인 (서버 SecurityConfig와 동일: SUPPORTERS 또는 ADMIN)
+  const { isSupporters, isMainAdmin } = useUserRole();
+  const canManageTip = isSupporters || isMainAdmin;
 
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
+  const [isLikePending, setIsLikePending] = useState(false);
+  const [isCommentPending, setIsCommentPending] = useState(false);
+  const [isReplyPending, setIsReplyPending] = useState(false);
 
+  const queryClient = useQueryClient();
   const { data, isLoading } = useTipDetail(boardId ? Number(boardId) : undefined);
   const tip = data?.tip ?? null;
   const images = data?.images ?? [];
@@ -69,6 +75,7 @@ export default function TipDetailPage() {
     if (!window.confirm(t("tip.deleteConfirm"))) return;
     try {
       await deleteTip(Number(boardId));
+      await queryClient.invalidateQueries({ queryKey: tipKeys.all });
       alert(t("tip.deletedAlert"));
       navigate(-1);
     } catch {
@@ -76,13 +83,19 @@ export default function TipDetailPage() {
     }
   };
 
+  const handleDeleteComment = async (tipCommentId: number) => {
+    await deleteTipComment(tipCommentId);
+    await queryClient.invalidateQueries({ queryKey: tipKeys.all });
+  };
+
   const handleLike = async () => {
-    if (!boardId) return;
+    if (!boardId || isLikePending) return;
     if (!isLoggedIn) {
       alert(t("tip.loginRequired"));
       return;
     }
     try {
+      setIsLikePending(true);
       await setTipLiked(Number(boardId), !liked);
 
       if (!liked) {
@@ -91,27 +104,34 @@ export default function TipDetailPage() {
 
       setLiked((prev) => !prev);
       setLikeCount((prev) => prev + (liked ? -1 : 1));
+      await queryClient.invalidateQueries({ queryKey: tipKeys.all });
     } catch {
       alert(t("tip.likeFailed"));
+    } finally {
+      setIsLikePending(false);
     }
   };
 
   const handleCommentSubmit = async () => {
-    if (!commentInput.trim()) return;
+    if (isCommentPending || !commentInput.trim()) return;
     if (!isLoggedIn) {
       alert(t("tip.commentLoginRequired"));
       return;
     }
     try {
+      setIsCommentPending(true);
       await createTipComment({
         parentCommentId: null,
         tipId: Number(boardId),
         reply: commentInput,
       });
+      await queryClient.invalidateQueries({ queryKey: tipKeys.all });
       mixpanelTrack.commentCreated("꿀팁", "꿀팁상세");
       setCommentInput("");
     } catch {
       alert(t("tip.commentFailed"));
+    } finally {
+      setIsCommentPending(false);
     }
   };
 
@@ -121,19 +141,28 @@ export default function TipDetailPage() {
     setReplyInputs,
     setReplyInputOpen,
   }: ReplyProps) => {
+    if (isReplyPending) return;
+    if (!isLoggedIn) {
+      alert(t("tip.commentLoginRequired"));
+      return;
+    }
     const replyInput = replyInputs[parentCommentId];
     if (!replyInput?.trim()) return;
     try {
+      setIsReplyPending(true);
       await createTipComment({
         parentCommentId: parentCommentId,
         tipId: Number(boardId),
         reply: replyInput,
       });
+      await queryClient.invalidateQueries({ queryKey: tipKeys.all });
       mixpanelTrack.commentCreated("꿀팁_답글", "꿀팁상세");
       setReplyInputs((prev) => ({ ...prev, [parentCommentId]: "" }));
       setReplyInputOpen((prev) => ({ ...prev, [parentCommentId]: false }));
     } catch {
       alert(t("tip.replyFailed"));
+    } finally {
+      setIsReplyPending(false);
     }
   };
 
@@ -149,14 +178,11 @@ export default function TipDetailPage() {
   useSetHeader({
     title: t("tip.detailTitle"),
     menuItems:
-      isLoggedIn && isAdmin
+      isLoggedIn && canManageTip
         ? [
             {
               label: t("tip.editMenu"),
-              onClick: () =>
-                navigate(`/tips/write?id=${boardId}`, {
-                  state: { tip: tip, tipImages: images },
-                }),
+              onClick: () => navigate(`/tips/write?id=${boardId}`),
             },
             {
               label: t("tip.deleteMenu"),
@@ -224,7 +250,7 @@ export default function TipDetailPage() {
             <CommentSection
               CommentDtoList={tip.tipCommentDtoList}
               handleReplySubmit={handleReplySubmit}
-              handleDeleteComment={deleteTipComment}
+              handleDeleteComment={handleDeleteComment}
             />
           </>
         ) : (

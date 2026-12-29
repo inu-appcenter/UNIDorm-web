@@ -31,6 +31,23 @@ let isLogoutRedirectPending = false;
 
 const getStoredAccessToken = () => localStorage.getItem("accessToken") ?? "";
 
+const isJwtStillValid = (token: string, skewSeconds = 30): boolean => {
+  if (!token) return false;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    const payload = JSON.parse(atob(padded)) as { exp?: unknown };
+    if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) {
+      return false;
+    }
+    return payload.exp * 1000 > Date.now() + skewSeconds * 1000;
+  } catch {
+    return false;
+  }
+};
+
 const setAuthorizationHeader = (
   config: RetryableRequestConfig,
   accessToken: string,
@@ -280,10 +297,6 @@ tokenInstance.interceptors.response.use(
     }
 
     const status = error.response.status;
-    // 백엔드 Spring Security는 토큰 만료 시 별도 AuthenticationEntryPoint가 없을 경우
-    // 익명 사용자 요청에 대해 기본 403 Forbidden을 반환하므로, 401 및 403 모두 토큰 재발급 대상에 포함합니다.
-    const isAuthError = status === 401 || status === 403;
-
     // 비로그인 상태(보낸 액세스 토큰도 없고 저장된 리프레시 토큰도 없음)라면
     // 애초에 인증되지 않은 익명 요청이므로 재발급이나 강제 로그아웃을 시도하지 않고 즉시 에러 반환
     const sentAccessToken = originalRequest?._sentAccessToken ?? "";
@@ -301,6 +314,26 @@ tokenInstance.interceptors.response.use(
       });
       return Promise.reject(error);
     }
+
+    // 유효한 exp를 가진 JWT로 받은 403은 토큰 만료가 아니라 권한 부족(Forbidden)이므로
+    // 불필요한 토큰 재발급·회전을 수행하지 않고 즉시 에러를 반환합니다.
+    const isForbiddenWithValidToken =
+      status === 403 && isJwtStillValid(sentAccessToken);
+    if (isForbiddenWithValidToken) {
+      appendDebugLog({
+        category: "token-refresh",
+        action: "유효 토큰 403(권한 부족)으로 리프레시 건너뜀",
+        details: {
+          ...requestDetails,
+          status,
+        },
+      });
+      return Promise.reject(error);
+    }
+
+    // 백엔드 Spring Security는 토큰 만료 시 별도 AuthenticationEntryPoint가 없을 경우
+    // 익명 사용자 요청에 대해 기본 403 Forbidden을 반환하므로, 401 및 만료된 403을 재발급 대상에 포함합니다.
+    const isAuthError = status === 401 || status === 403;
 
     if (isAuthError && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;
@@ -355,13 +388,33 @@ tokenInstance.interceptors.response.use(
         const axiosRefreshError = refreshError as AxiosError & {
           isRefreshError?: boolean;
         };
+        const refreshStatus = axiosRefreshError.response?.status;
+        const isTransientFailure =
+          Boolean(axiosRefreshError.isAxiosError) &&
+          (!axiosRefreshError.response ||
+            refreshStatus === 502 ||
+            (typeof refreshStatus === "number" && refreshStatus >= 500));
+
+        if (isTransientFailure) {
+          setNetworkError(true);
+          appendDebugLog({
+            category: "token-refresh",
+            action: "일시적 네트워크/서버 오류로 세션 유지",
+            details: {
+              ...requestDetails,
+              status: refreshStatus ?? null,
+              message: axiosRefreshError.message,
+            },
+          });
+          return Promise.reject(axiosRefreshError);
+        }
 
         appendDebugLog({
           category: "token-refresh",
           action: "리프레시 실패로 로그아웃 이동",
           details: {
             ...requestDetails,
-            status: axiosRefreshError.response?.status ?? null,
+            status: refreshStatus ?? null,
             message: axiosRefreshError.message,
           },
         });
