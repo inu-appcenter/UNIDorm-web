@@ -82,8 +82,11 @@ export default function HomePage() {
     isError: isAnnounceError,
   } = useLatestAnnouncements();
 
-  const { data: rawGroupOrders = [], isLoading: isGroupOrdersLoading } =
-    useGroupPurchaseList({ sort: "마감임박순", type: "전체" });
+  const {
+    data: rawGroupOrders = [],
+    isLoading: isGroupOrdersLoading,
+    isError: isGroupOrdersError,
+  } = useGroupPurchaseList({ sort: "마감임박순", type: "전체" });
   const groupOrders = rawGroupOrders;
 
   const {
@@ -105,7 +108,11 @@ export default function HomePage() {
     });
   }, [rawSurveys]);
 
-  const { data: dailyTips = [], isLoading: isTipsLoading } = useDailyRandomTips();
+  const {
+    data: dailyTips = [],
+    isLoading: isTipsLoading,
+    isError: isTipsError,
+  } = useDailyRandomTips();
   const { data: popupNotices = [], isLoading: isPopupLoading } =
     useActivePopupNotifications();
 
@@ -475,7 +482,11 @@ export default function HomePage() {
   }, [matchingStatus?.year, matchingStatus?.semester]);
 
   // 룸메이트 데이터 단일 페이지 조회 (현재 학기 기준)
-  const { data: roommates, isLoading: isRoommateLoading } = useQuery({
+  const {
+    data: roommates,
+    isLoading: isRoommateLoading,
+    isError: isRoommateError,
+  } = useQuery({
     queryKey: ["roommates", "home", currentSemesterFilters],
     queryFn: () => getRoomMateScrollList(undefined, 10, currentSemesterFilters),
     staleTime: 1000 * 60 * 5,
@@ -614,6 +625,8 @@ export default function HomePage() {
                 <>
                   {isRoommateLoading ? (
                     <LoadingSpinner message={t("home:roommateSection.loading")} />
+                  ) : isRoommateError ? (
+                    <EmptyMessage message="룸메이트 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
                   ) : roommates && roommates.length > 0 ? (
                     roommates
                       .slice(0, 2)
@@ -775,6 +788,8 @@ export default function HomePage() {
               >
                 {isTipsLoading ? (
                   <LoadingSpinner message={t("home:tipsSection.loading")} />
+                ) : isTipsError ? (
+                  <EmptyMessage message="생활 꿀팁을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
                 ) : dailyTips.length > 0 ? (
                   <TipsListContainer>
                     {dailyTips.slice(0, 3).map((tip, key) => (
@@ -810,6 +825,8 @@ export default function HomePage() {
               >
                 {isGroupOrdersLoading ? (
                   <LoadingSpinner message={t("home:groupPurchaseSection.loading")} />
+                ) : isGroupOrdersError ? (
+                  <EmptyMessage message="공동구매 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
                 ) : groupOrders.length > 0 ? (
                   <GroupPurchaseList groupOrders={groupOrders.slice(0, 4)} />
                 ) : (

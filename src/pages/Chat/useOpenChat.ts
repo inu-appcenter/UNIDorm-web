@@ -247,15 +247,10 @@ export const useOpenChat = ({
     [roomId, waitForConnection, stompSend],
   );
 
-  const sendRead = (lastMessageId?: number | null) => {
-    const payload = {
-      roomId,
-      userId,
-      messageId: lastMessageId ?? null,
-    };
-
-    console.log("📖 [SEND READ] 오픈채팅 읽음 처리 전송:", payload);
-    stompSend("/pub/openchat/read", payload);
+  const sendRead = (_lastMessageId?: number | null) => {
+    // 백엔드 WebSocket 컨트롤러에 /pub/openchat/read 매핑이 없어 dead STOMP 프레임을 전송하지 않습니다.
+    // 오픈채팅 읽음 처리는 REST(markOpenChatRead) 경로를 사용합니다.
+    void _lastMessageId;
   };
 
   const disconnect = useCallback(() => {

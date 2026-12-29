@@ -14,8 +14,6 @@ import {
   getRoommateChatRoom,
   patchRoommateChatRead,
   deleteRoommateChatMessage,
-  updateRoommateChatMessage,
-  sendRoommateChatImages,
 } from "@/apis/chat";
 import { patchNotificationsRead } from "@/apis/notification";
 import { appBridge } from "@/utils/appBridgeAdapter";
@@ -3068,12 +3066,13 @@ export default function ChattingPage() {
       }
 
       const targetMsgId = editingMessage.id;
+      if (chatType === "roommate") {
+        alert("룸메이트 채팅에서는 메시지 수정을 아직 지원하지 않아요.");
+        handleCancelEdit();
+        return;
+      }
       try {
-        if (chatType === "roommate") {
-          await updateRoommateChatMessage(roomId, targetMsgId, trimmedInput);
-        } else {
-          await updateOpenChatMessage(roomId, targetMsgId, trimmedInput);
-        }
+        await updateOpenChatMessage(roomId, targetMsgId, trimmedInput);
 
         setMessageList((prev) =>
           prev.map((msg) =>
@@ -3329,50 +3328,8 @@ export default function ChattingPage() {
 
     try {
       if (chatType === "roommate") {
-        const response = await sendRoommateChatImages(roomId, files);
-        if (response.data && Array.isArray(response.data)) {
-          setMessageList((current) => {
-            const currentIds = new Set(current.map((message) => message.id));
-            const newMessages = response.data
-              .map((chat) => {
-                const messageId =
-                  chat.roommateChatId ||
-                  (chat as { messageId?: number }).messageId ||
-                  Date.now();
-                const imageUrls =
-                  chat.imageUrls ??
-                  (chat.type === "IMAGE" && chat.content?.startsWith("http")
-                    ? [chat.content]
-                    : []);
-                if (imageUrls.length > 0) {
-                  thumbnailCacheRef.current.set(messageId, imageUrls[0]);
-                }
-                return {
-                  id: messageId,
-                  sender: chat.userId === userId ? ("me" as const) : ("other" as const),
-                  senderId: chat.userId,
-                  nickname: chat.userId === userId ? undefined : partnerName,
-                  content: chat.content || "사진",
-                  isDeleted: false,
-                  replySource: chat.replySource ?? null,
-                  userImageUrl: chat.userImageUrl,
-                  time: new Date(chat.createdDate || Date.now()).toLocaleTimeString(
-                    "ko-KR",
-                    {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hour12: true,
-                    },
-                  ),
-                  createdAt: chat.createdDate || new Date().toISOString(),
-                  imageUrls,
-                  type: chat.type,
-                } as MessageType;
-              })
-              .filter((message) => !currentIds.has(message.id));
-            return [...current, ...newMessages];
-          });
-        }
+        alert("룸메이트 채팅에서는 이미지 전송을 아직 지원하지 않아요.");
+        return;
       } else {
         const response = await sendOpenChatImages(roomId, files);
         setMessageList((current) => {

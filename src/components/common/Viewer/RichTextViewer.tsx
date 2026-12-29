@@ -8,6 +8,14 @@ interface RichTextViewerProps {
   className?: string;
 }
 
+const purifier = typeof window !== "undefined" ? DOMPurify(window) : DOMPurify;
+purifier.addHook("afterSanitizeAttributes", (node) => {
+  if (node.tagName === "A" && node.hasAttribute("href")) {
+    node.setAttribute("target", "_blank");
+    node.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
 export default function RichTextViewer({
   content,
   className,
@@ -22,19 +30,9 @@ export default function RichTextViewer({
   const sanitizedHtml = useMemo(() => {
     if (!safeContent || !isHtml) return "";
 
-    DOMPurify.addHook("afterSanitizeAttributes", (node) => {
-      if (node.tagName === "A" && node.hasAttribute("href")) {
-        node.setAttribute("target", "_blank");
-        node.setAttribute("rel", "noopener noreferrer");
-      }
-    });
-
-    const clean = DOMPurify.sanitize(safeContent, {
+    return purifier.sanitize(safeContent, {
       ADD_ATTR: ["target"],
     });
-
-    DOMPurify.removeHook("afterSanitizeAttributes");
-    return clean;
   }, [safeContent, isHtml]);
 
   if (!safeContent) {
