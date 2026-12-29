@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { getRoommateMatchingStatus } from "@/apis/roommate";
+import { roommateKeys } from "@/queries/roommates";
 
-export const ROOMMATE_MATCHING_STATUS_QUERY_KEY = [
-  "roommateMatchingStatus",
-] as const;
+export const ROOMMATE_MATCHING_STATUS_QUERY_KEY = roommateKeys.matchingStatus();
 
 export const useRoommateMatchingStatus = () => {
   const query = useQuery({

@@ -80,7 +80,7 @@ export default function RoomMateFilterPage() {
   const [domitoryIndex, setDomitoryIndex] = useState<number | null>(
     () =>
       getIndex(dormitory, filters?.dormType) ??
-      (isViewerMode ? null : dormitory.indexOf(userInfo.dormType)),
+      (isViewerMode ? null : getIndex(dormitory, userInfo.dormType)),
   );
 
   const [collegeIndex, setCollegeIndex] = useState<number | null>(() =>

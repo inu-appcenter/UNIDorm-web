@@ -142,7 +142,7 @@ const OnboardingPage: React.FC = () => {
   };
 
   const handleSkip = () => {
-    goToStep(TOTAL_STEPS - 1);
+    handleComplete();
   };
 
   const handleLanguageSelect = (nextLang: Language) => {
@@ -461,7 +461,7 @@ const SkipButton = styled.button`
   }
 `;
 
-const MainArea = styled.main`
+const MainArea = styled.div`
   flex: 1;
   min-height: 0;
   display: flex;

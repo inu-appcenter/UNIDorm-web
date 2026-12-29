@@ -32,7 +32,7 @@ const TitleLine = ({ title, link, externalLink, location }: TitleLineProps) => {
       </div>
       {(link || externalLink) && (
         <div className="more" onClick={handleClickMore}>
-          {t("actions.more")} <img src={FaRight} />
+          {t("actions.more")} <img src={FaRight} alt="" aria-hidden="true" />
         </div>
       )}
     </TitleLineWrapper>

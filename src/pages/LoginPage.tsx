@@ -145,8 +145,10 @@ export default function LoginPage() {
         </AuthDescription>
 
         <AuthInputGroup data-mp-mask="true">
-          <h3>{t("login.idLabel")}</h3>
+          <label htmlFor="login-student-number">{t("login.idLabel")}</label>
           <StyledInput
+            id="login-student-number"
+            name="studentNumber"
             value={studentNumber}
             onChange={(e) => setStudentNumber(e.target.value)}
             autoComplete="username"
@@ -154,8 +156,10 @@ export default function LoginPage() {
         </AuthInputGroup>
 
         <AuthInputGroup data-mp-mask="true">
-          <h3>{t("login.passwordLabel")}</h3>
+          <label htmlFor="login-password">{t("login.passwordLabel")}</label>
           <StyledInput
+            id="login-password"
+            name="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

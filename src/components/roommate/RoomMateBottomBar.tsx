@@ -126,7 +126,7 @@ const RoomMateBottomBar = ({
       if (isAxiosError(error) && error.response) {
         const code = error.response.status;
         if (code === 401) {
-          alert(t("bottomBar.alreadyLiked"));
+          alert(t("bottomBar.loginRequired"));
         } else if (code === 404) {
           alert(t("bottomBar.notFound"));
         } else {
