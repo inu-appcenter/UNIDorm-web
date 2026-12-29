@@ -25,11 +25,12 @@ interface UseFileHandlerProps {
   maxSizeMB?: number;
 }
 
-const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp", "svg", "bmp"];
+const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp", "bmp"];
 
 export const isImageFile = (file: File): boolean => {
-  if (file.type && file.type.startsWith("image/")) return true;
   const ext = file.name.split(".").pop()?.toLowerCase();
+  if (ext === "svg" || file.type === "image/svg+xml") return false;
+  if (file.type && file.type.startsWith("image/")) return true;
   return ext ? IMAGE_EXTENSIONS.includes(ext) : false;
 };
 
@@ -48,6 +49,7 @@ export const useFileHandler = ({
 }: UseFileHandlerProps = {}) => {
   const [files, setFiles] = useState<ManagedFile[]>([]);
   const [isFileLoading, setIsFileLoading] = useState(false);
+  const [fileLoadError, setFileLoadError] = useState(false);
   const isInitializedRef = useRef(false);
   const hasUserModifiedRef = useRef(false);
   const filesRef = useRef<ManagedFile[]>([]);
@@ -88,8 +90,10 @@ export const useFileHandler = ({
 
     const setInitialData = async () => {
       setIsFileLoading(true);
+      setFileLoadError(false);
 
       try {
+        let hasFailure = false;
         const filePromises = currentInitialFiles.map((initialFile) => {
           const url = initialFile.imageUrl || initialFile.filePath;
           const name =
@@ -99,6 +103,7 @@ export const useFileHandler = ({
             "file";
 
           if (!url) {
+            hasFailure = true;
             console.warn(
               "Initial file data is missing required properties:",
               initialFile,
@@ -111,6 +116,7 @@ export const useFileHandler = ({
             name,
             initialFile.contentType ? initialFile.contentType : "",
           ).catch((err) => {
+            hasFailure = true;
             console.error("파일 로드 실패:", url, err);
             return null;
           });
@@ -121,6 +127,10 @@ export const useFileHandler = ({
         ) as File[];
 
         if (isCancelled || hasUserModifiedRef.current) return;
+
+        if (hasFailure) {
+          setFileLoadError(true);
+        }
 
         const initialManagedFiles: ManagedFile[] = loadedFiles.map((file) => ({
           file,
@@ -204,5 +214,5 @@ export const useFileHandler = ({
   );
 
   // 5. 컴포넌트에서 사용할 상태와 함수들을 반환
-  return { files, addFiles, deleteFile, isFileLoading };
+  return { files, addFiles, deleteFile, isFileLoading, fileLoadError };
 };

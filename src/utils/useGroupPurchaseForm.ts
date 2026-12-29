@@ -155,25 +155,20 @@ export function useGroupPurchaseForm(post: CreateGroupOrderRequest | null) {
       alert(`내용은 ${DESCRIPTION_MAX_LENGTH}자 이하로 입력해주세요.`);
       return false;
     }
-    // if (!purchaseLink.trim()) {
-    //   alert("구매 링크를 입력해주세요.");
-    //   return false;
-    // }
-    // const urlPattern = /^https?:\/\/.+/;
-    // if (!urlPattern.test(purchaseLink)) {
-    //   alert("구매 링크는 http 또는 https로 시작해야 합니다.");
-    //   return false;
-    // }
+    const trimmedPurchaseLink = purchaseLink.trim();
+    if (trimmedPurchaseLink && !/^https?:\/\/.+/i.test(trimmedPurchaseLink)) {
+      alert("구매 링크는 http:// 또는 https://로 시작해야 합니다.");
+      return false;
+    }
 
     // open.kakao.com/o/ 카카오 오픈채팅 주소 패턴인지 체크
-    const kakaoOpenChatPattern = /^https?:\/\/open\.kakao\.com\/o/;
-    if (openchatLink) {
-      if (!kakaoOpenChatPattern.test(openchatLink)) {
-        alert(
-          "오픈채팅방 링크는 카카오 오픈채팅방 링크만 가능합니다.(https://open.kakao.com/o/~~)",
-        );
-        return false;
-      }
+    const kakaoOpenChatPattern = /^https?:\/\/open\.kakao\.com\/o\/.+/i;
+    const trimmedOpenChatLink = openchatLink.trim();
+    if (trimmedOpenChatLink && !kakaoOpenChatPattern.test(trimmedOpenChatLink)) {
+      alert(
+        "오픈채팅방 링크는 카카오 오픈채팅방 링크만 가능합니다.(https://open.kakao.com/o/~~)",
+      );
+      return false;
     }
 
     return true;

@@ -69,6 +69,8 @@ export const resolveDeviceId = (userId?: number | string | null) => {
   return getGuestDeviceId();
 };
 
+const AI_STREAM_TIMEOUT_MS = 30_000;
+
 export const streamUnidormChat = async ({
   question,
   history = [],
@@ -78,44 +80,76 @@ export const streamUnidormChat = async ({
   sessionId,
 }: StreamUnidormChatOptions) => {
   const deviceId = resolveDeviceId(userId);
+  const timeoutController = new AbortController();
+  const timeoutId = setTimeout(() => {
+    timeoutController.abort();
+  }, AI_STREAM_TIMEOUT_MS);
 
-  const response = await fetch(`${AI_API_BASE_URL}/unidorm/chat`, {
-    method: "POST",
-    headers: {
-      Accept: "text/plain",
-      "Content-Type": "application/json",
-      "X-Guest-Device-Id": deviceId,
-    },
-    body: JSON.stringify({
-      question,
-      history,
-      ...(sessionId ? { sessionId } : {}),
-    }),
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(`챗불이 응답 오류 (${response.status})`);
+  const onExternalAbort = () => timeoutController.abort();
+  if (signal) {
+    if (signal.aborted) {
+      clearTimeout(timeoutId);
+      throw new DOMException("Aborted", "AbortError");
+    }
+    signal.addEventListener("abort", onExternalAbort, { once: true });
   }
 
-  if (!response.body) {
-    onChunk(await response.text());
-    return;
+  let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+
+  try {
+    const response = await fetch(`${AI_API_BASE_URL}/unidorm/chat`, {
+      method: "POST",
+      headers: {
+        Accept: "text/plain",
+        "Content-Type": "application/json",
+        "X-Guest-Device-Id": deviceId,
+      },
+      body: JSON.stringify({
+        question,
+        history,
+        ...(sessionId ? { sessionId } : {}),
+      }),
+      signal: timeoutController.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`챗불이 응답 오류 (${response.status})`);
+    }
+
+    if (!response.body) {
+      onChunk(await response.text());
+      return;
+    }
+
+    reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value, { stream: true });
+      if (chunk) onChunk(chunk);
+    }
+
+    const finalChunk = decoder.decode();
+    if (finalChunk) onChunk(finalChunk);
+  } finally {
+    clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", onExternalAbort);
+    if (reader) {
+      try {
+        await reader.cancel();
+      } catch {
+        // 이미 닫힌 스트림 cancel 예외 무시
+      }
+      try {
+        reader.releaseLock();
+      } catch {
+        // 이미 해제된 락 예외 무시
+      }
+    }
   }
-
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-
-    const chunk = decoder.decode(value, { stream: true });
-    if (chunk) onChunk(chunk);
-  }
-
-  const finalChunk = decoder.decode();
-  if (finalChunk) onChunk(finalChunk);
 };
 
 export const submitUnidormFeedback = async ({

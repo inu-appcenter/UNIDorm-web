@@ -3097,7 +3097,10 @@ export default function ChattingPage() {
 
     if (!trimmedInput && !isChatBuliActive) return;
 
-    if (trimmedInput.startsWith("[STUDENT_ID_SHARE_")) {
+    if (
+      trimmedInput.startsWith("[STUDENT_ID_SHARE_") ||
+      trimmedInput.includes("[CHATBULI_ANSWER]")
+    ) {
       alert(t("roomExtra.invalidFormatAlert"));
       return;
     }

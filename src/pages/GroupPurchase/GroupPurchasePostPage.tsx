@@ -282,14 +282,16 @@ export default function GroupPurchasePostPage() {
                     <br />
                     <br />
                     구매 제품 링크:{" "}
-                    {post.link ? (
+                    {post.link && /^https?:\/\//i.test(post.link.trim()) ? (
                       <a
-                        href={post.link}
+                        href={post.link.trim()}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
                         바로가기
                       </a>
+                    ) : post.link ? (
+                      <>올바르지 않은 링크 형식이에요.</>
                     ) : (
                       <>작성자가 링크를 입력하지 않았어요.</>
                     )}
@@ -417,7 +419,9 @@ export default function GroupPurchasePostPage() {
             headerImageId={2}
             closeButtonText={"확인했어요"}
             onCloseClick={() => {
-              window.open(post.openChatLink, "_blank");
+              if (post.openChatLink && /^https?:\/\//i.test(post.openChatLink.trim())) {
+                window.open(post.openChatLink.trim(), "_blank", "noopener,noreferrer");
+              }
             }}
           />
         </>

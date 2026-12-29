@@ -107,7 +107,7 @@ export default function AnnounceDetailPage() {
       ? [
           {
             label: t("announcement.viewOnDormWeb"),
-            onClick: () => window.open(announce.link, "_blank"),
+            onClick: () => window.open(announce.link, "_blank", "noopener,noreferrer"),
           },
         ]
       : [];
