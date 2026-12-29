@@ -151,17 +151,6 @@ export default function RoomMatePage() {
       },
     ];
 
-    // 임시 테스트용: 현재 학기가 1학기가 아니면 1학기 옵션 추가
-    if (currentVal !== 1) {
-      options.push({
-        label: t("page.semesterLabel", {
-          year: matchingStatus.year,
-          semester: formatSemesterName("1"),
-        }),
-        value: 1,
-      });
-    }
-
     return options;
   }, [matchingStatus, t]);
 
@@ -273,6 +262,7 @@ export default function RoomMatePage() {
     hasNextPage,
     isFetchingNextPage,
     isLoading: isLatestLoading,
+    isError: isLatestError,
   } = useInfiniteQuery({
     queryKey: [
       "roommates",
@@ -702,6 +692,10 @@ export default function RoomMatePage() {
                     location="룸메이트_홈"
                   />
                 ))
+              ) : isLatestError ? (
+                <EmptyMessage>
+                  룸메이트 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
+                </EmptyMessage>
               ) : searchKeyword.trim() ? (
                 <EmptyMessage>{t("page.noSearchResults")}</EmptyMessage>
               ) : Object.keys(filters).length > 0 ? (
@@ -788,7 +782,7 @@ export default function RoomMatePage() {
         </TitleContentArea>
       )}
 
-      {isLoggedIn && (
+      {isLoggedIn && !isLocked && (
         <WriteButton
           type="button"
           disabled={isOpeningMyPost}
