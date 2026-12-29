@@ -41,6 +41,7 @@ const RoomMateBottomBar = ({
   const { tokenInfo, userInfo } = useUserStore();
   const { data: matchingStatus } = useRoommateMatchingStatus();
   const isLoggedIn = Boolean(tokenInfo.accessToken);
+  const [isCreatingChat, setIsCreatingChat] = useState(false);
 
   const isCurrentMatchingPeriod =
     !matchingStatus ||
@@ -180,12 +181,12 @@ const RoomMateBottomBar = ({
       return;
     }
 
-    if (!boardId) return;
+    if (!boardId || isCreatingChat) return;
 
     try {
+      setIsCreatingChat(true);
       const res = await createRoommateChatRoom(Number(boardId));
       const chatRoomId = res.data;
-      console.log(userProfileImageUrl);
       navigate(`/chat/roommate/${chatRoomId}`, {
         state: {
           partnerName,
@@ -198,6 +199,8 @@ const RoomMateBottomBar = ({
     } catch (error) {
       console.error("채팅방 생성 실패", error);
       alert(t("bottomBar.chatCreateFailed"));
+    } finally {
+      setIsCreatingChat(false);
     }
   };
 
@@ -207,7 +210,7 @@ const RoomMateBottomBar = ({
         type="button"
         onClick={handleChatClick}
         disabled={
-          !isCurrentPeriod || isChatBlocked || isBlockStatusLoading
+          !isCurrentPeriod || isChatBlocked || isBlockStatusLoading || isCreatingChat
         }
       >
         {isBlockedByAuthor

@@ -11,8 +11,12 @@ import Step4Personality from "../../components/roommate/checklist/steps/Step4Per
 import { CheckListForm, INITIAL_FORM_STATE } from "@/types/roommates";
 import {
   createRoommatePost,
+  getPreviousRoommateChecklist,
   putRoommatePost,
 } from "@/apis/roommate";
+import { colors } from "@/styles/tokens";
+import type { RoommatePost } from "@/types/roommates";
+import { isAxiosError } from "axios";
 import { useMyChecklist } from "@/queries/roommates";
 import { useInitFromQuery } from "@/hooks/useInitFromQuery";
 import { getMemberInfo } from "@/apis/members";
@@ -74,6 +78,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingPrevious, setIsLoadingPrevious] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [direction, setDirection] = useState<1 | -1>(1);
   const TOTAL_STEPS = 4;
@@ -128,8 +133,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
     }
   }, [isEditMode, userInfo.college, userInfo.dormType]);
 
-  useInitFromQuery(myChecklistData, (data) => {
-    if (!data) return;
+  const mapChecklistToForm = (data: RoommatePost): CheckListForm => {
 
     const mbtiIndices =
       data.mbti && data.mbti.length === 4
@@ -155,7 +159,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
 
     const collegeIndex = colleges.indexOf(data.college);
 
-    setFormData({
+    return {
       title: data.title || "",
       comment: data.comment || "",
       dormType:
@@ -189,8 +193,35 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
       mbti: mbtiIndices.map((i) =>
         i !== undefined && i !== -1 ? i : null,
       ),
-    });
+    };
+  };
+
+  useInitFromQuery(myChecklistData, (data) => {
+    if (!data) return;
+    setFormData(mapChecklistToForm(data));
   });
+
+  const handleLoadPreviousChecklist = async () => {
+    if (isLoadingPrevious || isLoading) return;
+    try {
+      setIsLoadingPrevious(true);
+      const { data } = await getPreviousRoommateChecklist();
+      if (!data) {
+        alert("이전 학기 체크리스트가 없어요.");
+        return;
+      }
+      setFormData(mapChecklistToForm(data));
+      alert("이전 학기 체크리스트를 불러왔어요. 내용을 확인한 뒤 저장해주세요.");
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 404) {
+        alert("이전 학기 체크리스트가 없어요.");
+      } else {
+        alert("이전 학기 체크리스트를 불러오지 못했어요. 잠시 후 다시 시도해주세요.");
+      }
+    } finally {
+      setIsLoadingPrevious(false);
+    }
+  };
 
   // 유효성 검사
   const validateStep = (step: number) => {
@@ -254,6 +285,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
   };
 
   const handleSubmit = async () => {
+    if (isLoading) return;
     const f = formData;
     if (f.dormType === null || f.college === null) return;
 
@@ -349,6 +381,17 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
       <StepHeader>
         <StepLabel>{headerInfo.step}</StepLabel>
         <StepDesc>{headerInfo.desc}</StepDesc>
+        {!isEditMode && currentStep === 1 && (
+          <LoadPreviousButton
+            type="button"
+            onClick={handleLoadPreviousChecklist}
+            disabled={isLoadingPrevious || isLoading}
+          >
+            {isLoadingPrevious
+              ? "불러오는 중..."
+              : "이전 학기 체크리스트 불러오기"}
+          </LoadPreviousButton>
+        )}
       </StepHeader>
 
       <ContentArea>
@@ -401,6 +444,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
                 : t("roommate:steps.next")
             }
             onClick={handleNext}
+            disabled={isLoading || isLoadingPrevious}
           />
         </ButtonContainer>
       </BottomNav>
@@ -486,4 +530,28 @@ const BottomNav = styled.div`
 
 const ButtonContainer = styled.div<{ $flex: number }>`
   flex: ${(props) => props.$flex};
+`;
+
+const LoadPreviousButton = styled.button`
+  margin-top: 12px;
+  padding: 10px 14px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid ${colors.gray.gray200};
+  background-color: ${colors.bg.bg1};
+  color: ${colors.text.text1};
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.12s ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+    background-color: ${colors.gray.gray50};
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 `;
