@@ -9,6 +9,8 @@ import { unlinkFcmToken } from "@/apis/fcm";
 import { deletePortalAccount, isPortalAgentAvailable } from "@/apis/mobileAgentBridge";
 import { secureStorage } from "@/utils/secureStorage";
 import { safeLocalStorage } from "@/utils/safeStorage";
+import { queryClient } from "@/queryClient";
+import { clearAllDormitoryAdminData } from "@/utils/dormitoryAdminDb";
 
 const LogoutPage = () => {
   const { t } = useTranslation("common");
@@ -46,6 +48,12 @@ const LogoutPage = () => {
 
       // 3. 포털 사생정보, 학적정보, 연동 학번 등 온디바이스 암호화 캐시 및 로컬스토리지 일괄 소거
       secureStorage.clearAllPortalCaches();
+      queryClient.clear();
+      try {
+        await clearAllDormitoryAdminData();
+      } catch {
+        // IndexedDB 미지원 또는 접근 제한 환경 예외 무시
+      }
 
       // 4. 일반 인증 토큰 및 유저 정보 로컬스토리지 삭제
       const authKeys = [

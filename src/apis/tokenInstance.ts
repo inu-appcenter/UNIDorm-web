@@ -355,13 +355,32 @@ tokenInstance.interceptors.response.use(
         const axiosRefreshError = refreshError as AxiosError & {
           isRefreshError?: boolean;
         };
+        const refreshStatus = axiosRefreshError.response?.status;
+        const isTransientFailure =
+          !axiosRefreshError.response ||
+          refreshStatus === 502 ||
+          (typeof refreshStatus === "number" && refreshStatus >= 500);
+
+        if (isTransientFailure) {
+          setNetworkError(true);
+          appendDebugLog({
+            category: "token-refresh",
+            action: "일시적 네트워크/서버 오류로 세션 유지",
+            details: {
+              ...requestDetails,
+              status: refreshStatus ?? null,
+              message: axiosRefreshError.message,
+            },
+          });
+          return Promise.reject(axiosRefreshError);
+        }
 
         appendDebugLog({
           category: "token-refresh",
           action: "리프레시 실패로 로그아웃 이동",
           details: {
             ...requestDetails,
-            status: axiosRefreshError.response?.status ?? null,
+            status: refreshStatus ?? null,
             message: axiosRefreshError.message,
           },
         });

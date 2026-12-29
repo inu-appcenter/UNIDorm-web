@@ -72,11 +72,10 @@ const ComplainDetailPage = () => {
         setShowModal(true);
         return;
       } else {
-        const response = await updateComplaintStatus(
+        await updateComplaintStatus(
           Number(complainId),
           status,
         );
-        console.log(response);
       }
     } catch (error) {
       console.error("민원 처리상태 변경 실패:", error);
@@ -114,7 +113,7 @@ const ComplainDetailPage = () => {
       alert(t("complain.detail.deletedAlert"));
       navigate(PATHS.COMPLAIN.ROOT, { replace: true });
     } catch (err) {
-      console.log(err);
+      console.error("민원 삭제 실패:", err);
     }
   }, [complaint?.id, navigate, t]);
 

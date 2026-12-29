@@ -340,23 +340,18 @@ export default function ComplainWritePage() {
         privacyAgreed,
       };
 
-      console.log("전송할 DTO:", dto);
-
-      let res;
       if (isEditMode && complain?.id) {
-        res = await updateComplaint(complain.id, dto, files);
+        await updateComplaint(complain.id, dto, files);
         await queryClient.invalidateQueries({ queryKey: complaintKeys.all });
         alert(t("complainWriteExtra.updateSuccess"));
         navigate(-1);
       } else {
-        res = await createComplaint(dto, files);
+        await createComplaint(dto, files);
         await queryClient.invalidateQueries({ queryKey: complaintKeys.all });
         mixpanelTrack.complainSubmitted(dto.type, files.length > 0);
         alert(t("complainWriteExtra.createSuccess"));
         navigate(PATHS.COMPLAIN.ROOT, { replace: true });
       }
-
-      console.log("API 응답:", res.data);
     } catch (err: unknown) {
       console.error("API 요청 실패:", err);
       const axiosMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;

@@ -391,7 +391,7 @@ export default function HomePage() {
       "hasSeenFreshmanMigrationAlert",
     );
 
-    if (shouldShowMigrationBanner && !hasSeenMigrationAlert) {
+    if (isFreshman && shouldShowMigrationBanner && !hasSeenMigrationAlert) {
       sessionStorage.setItem("hasSeenFreshmanMigrationAlert", "true");
       mixpanelTrack.migrationAlertShown("freshman");
       alert(t("home:migrationConfirm"));

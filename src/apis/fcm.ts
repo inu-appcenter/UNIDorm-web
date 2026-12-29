@@ -21,10 +21,13 @@ export const getFcmStats = async (): Promise<AxiosResponse<FcmStatsResponse>> =>
   return response;
 };
 
-/** FCM 토큰 연결 해제 (현재 로그인 유저의 FCM 토큰 user_id 매핑 제거) */
+/** FCM 토큰 연결 해제 (현재 기기의 FCM 토큰 user_id 매핑 제거) */
 export const unlinkFcmToken = async (): Promise<AxiosResponse<void>> => {
+  const fcmToken =
+    typeof window !== "undefined" ? window.localStorage?.getItem("fcmToken") : null;
   const response = await tokenInstance.delete<void>("/fcm/token", {
     timeout: 3000,
+    ...(fcmToken ? { data: { fcmToken } } : {}),
   });
   return response;
 };

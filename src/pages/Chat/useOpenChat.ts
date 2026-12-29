@@ -60,7 +60,6 @@ export const useOpenChat = ({
         `content-type:application/json\n\n` +
         `${JSON.stringify(body)}\u0000`;
 
-      console.log("📡 [STOMP SEND FRAME]:", frame);
       wsRef.current.send(frame);
     },
     [token],

@@ -13,7 +13,8 @@ import { mixpanelTrack } from "@/utils/mixpanel";
 export default function TipListPage() {
   const { t } = useTranslation(["board", "common"]);
   const navigate = useNavigate();
-  const { isAdmin } = useUserRole();
+  const { isSupporters, isMainAdmin } = useUserRole();
+  const canWriteTip = isSupporters || isMainAdmin;
 
   const { data: tips = [], isLoading } = useTips();
 
@@ -76,7 +77,7 @@ export default function TipListPage() {
         )}
       </TitleContentArea>
 
-      {isAdmin && (
+      {canWriteTip && (
         <WriteButton
           onClick={() => {
             mixpanelTrack.postStarted("꿀팁", "꿀팁리스트");

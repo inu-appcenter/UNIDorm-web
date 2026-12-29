@@ -35,8 +35,9 @@ export default function TipDetailPage() {
   const { tokenInfo } = useUserStore();
   const isLoggedIn = Boolean(tokenInfo.accessToken);
 
-  // 관리자 권한 확인
-  const { isAdmin } = useUserRole();
+  // 꿀팁 작성·수정·삭제 권한 확인 (서버 SecurityConfig와 동일: SUPPORTERS 또는 ADMIN)
+  const { isSupporters, isMainAdmin } = useUserRole();
+  const canManageTip = isSupporters || isMainAdmin;
 
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
@@ -149,7 +150,7 @@ export default function TipDetailPage() {
   useSetHeader({
     title: t("tip.detailTitle"),
     menuItems:
-      isLoggedIn && isAdmin
+      isLoggedIn && canManageTip
         ? [
             {
               label: t("tip.editMenu"),
