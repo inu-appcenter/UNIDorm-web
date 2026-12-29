@@ -662,41 +662,34 @@ export default function HomePage() {
             location="홈"
             gap={"12px"}
           >
-            <GuideWidgetCard
-              role="button"
-              tabIndex={0}
-              onClick={handleDormitoryGuideClick}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  handleDormitoryGuideClick();
-                }
-              }}
-            >
-              <GuideIllustration
-                src={dormitoryGuideSvg}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-              />
-              <GuideWidgetContent>
+            <GuideWidgetCard>
+              <GuideWidgetMainLink
+                type="button"
+                onClick={handleDormitoryGuideClick}
+              >
+                <GuideIllustration
+                  src={dormitoryGuideSvg}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                />
                 <GuideWidgetSummary>
                   {t("home:guideWidget.summary")}
                 </GuideWidgetSummary>
-                <GuideChipRow>
-                  {GUIDE_KEYWORDS.map((chip) => (
-                    <GuideKeywordChip
-                      key={chip.query}
-                      type="button"
-                      onClick={(e) =>
-                        handleDormitoryGuideKeywordClick(e, chip.query)
-                      }
-                    >
-                      {t(`home:guideWidget.keywords.${chip.key}`)}
-                    </GuideKeywordChip>
-                  ))}
-                </GuideChipRow>
-              </GuideWidgetContent>
+              </GuideWidgetMainLink>
+              <GuideChipRow>
+                {GUIDE_KEYWORDS.map((chip) => (
+                  <GuideKeywordChip
+                    key={chip.query}
+                    type="button"
+                    onClick={(e) =>
+                      handleDormitoryGuideKeywordClick(e, chip.query)
+                    }
+                  >
+                    {t(`home:guideWidget.keywords.${chip.key}`)}
+                  </GuideKeywordChip>
+                ))}
+              </GuideChipRow>
             </GuideWidgetCard>
           </TitleContentArea>
         </WidgetContainer>
@@ -840,6 +833,7 @@ export default function HomePage() {
       <motion.img
         className="appcenter-logo"
         src={앱센터로고가로}
+        alt="인천대학교 앱센터"
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
@@ -849,7 +843,7 @@ export default function HomePage() {
             "https://home.inuappcenter.kr",
             "홈_하단",
           );
-          window.open("https://home.inuappcenter.kr", "_blank");
+          window.open("https://home.inuappcenter.kr", "_blank", "noopener,noreferrer");
         }}
         style={{ cursor: "pointer" }}
       />
@@ -1033,20 +1027,28 @@ const TipsListContainer = styled.div`
 const GuideWidgetCard = styled.div`
   width: 100%;
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  gap: 12px;
   padding: 16px;
   background: ${colors.bg.bg2};
   border-radius: 18px;
   box-sizing: border-box;
+`;
+
+const GuideWidgetMainLink = styled.button`
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
   cursor: pointer;
-  transition:
-    transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.15s ease;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:active {
     transform: scale(0.985);
-    background: ${colors.gray.gray100};
   }
 `;
 
@@ -1056,14 +1058,6 @@ const GuideIllustration = styled.img`
   flex-shrink: 0;
   display: block;
   pointer-events: none;
-`;
-
-const GuideWidgetContent = styled.div`
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 `;
 
 const GuideWidgetSummary = styled.p`

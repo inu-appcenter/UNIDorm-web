@@ -24,7 +24,8 @@ export const AuthInputGroup = styled.div`
   flex-direction: column;
   margin-bottom: 16px;
 
-  h3 {
+  h3,
+  label {
     margin-bottom: 8px;
     font-size: 16px;
     font-weight: 600;
