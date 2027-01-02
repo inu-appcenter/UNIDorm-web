@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { dialog } from "@/utils/dialog";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import SquareButton from "../../components/common/SquareButton.tsx";
@@ -109,11 +110,11 @@ export default function ComplainAnswerWritePage() {
   const handleSubmit = async () => {
     try {
       if (!title.trim()) {
-        alert("제목을 입력해주세요.");
+        void dialog.alert("제목을 입력해 주세요.");
         return;
       }
       if (!content.trim()) {
-        alert("내용을 입력해주세요.");
+        void dialog.alert("내용을 입력해 주세요.");
         return;
       }
 
@@ -141,15 +142,15 @@ export default function ComplainAnswerWritePage() {
       }
 
       await queryClient.invalidateQueries({ queryKey: complaintKeys.all });
-      alert(`답변이 ${isEditMode ? "수정" : "등록"}되었습니다!`);
+      await dialog.alert(`답변을 ${isEditMode ? "수정했어요." : "등록했어요."}`);
       navigate(-1);
     } catch (err: unknown) {
       console.error("실패", err);
       const axiosError = err as { response?: { data?: { message?: string } } };
       if (axiosError.response?.data?.message) {
-        alert(`[서버 응답] ${axiosError.response.data.message}`);
+        void dialog.alert(axiosError.response.data.message);
       } else {
-        alert("처리 중 오류가 발생했습니다.");
+        void dialog.alert("처리하지 못했어요. 다시 시도해 주세요.");
       }
     } finally {
       setIsLoading(false);

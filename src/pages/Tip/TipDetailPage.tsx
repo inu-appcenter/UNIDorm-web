@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import RichTextViewer from "@/components/common/Viewer/RichTextViewer";
 import { FaRegHeart } from "react-icons/fa";
@@ -72,14 +73,19 @@ export default function TipDetailPage() {
 
   const handleDelete = async () => {
     if (!boardId) return;
-    if (!window.confirm(t("tip.deleteConfirm"))) return;
+    const confirmed = await dialog.confirm({
+      description: t("tip.deleteConfirm"),
+      confirmText: "삭제하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) return;
     try {
       await deleteTip(Number(boardId));
       await queryClient.invalidateQueries({ queryKey: tipKeys.all });
-      alert(t("tip.deletedAlert"));
+      await dialog.alert(t("tip.deletedAlert"));
       navigate(-1);
     } catch {
-      alert(t("tip.deleteFailed"));
+      void dialog.alert(t("tip.deleteFailed"));
     }
   };
 
@@ -91,7 +97,7 @@ export default function TipDetailPage() {
   const handleLike = async () => {
     if (!boardId || isLikePending) return;
     if (!isLoggedIn) {
-      alert(t("tip.loginRequired"));
+      void dialog.alert(t("tip.loginRequired"));
       return;
     }
     try {
@@ -106,7 +112,7 @@ export default function TipDetailPage() {
       setLikeCount((prev) => prev + (liked ? -1 : 1));
       await queryClient.invalidateQueries({ queryKey: tipKeys.all });
     } catch {
-      alert(t("tip.likeFailed"));
+      void dialog.alert(t("tip.likeFailed"));
     } finally {
       setIsLikePending(false);
     }
@@ -115,7 +121,7 @@ export default function TipDetailPage() {
   const handleCommentSubmit = async () => {
     if (isCommentPending || !commentInput.trim()) return;
     if (!isLoggedIn) {
-      alert(t("tip.commentLoginRequired"));
+      void dialog.alert(t("tip.commentLoginRequired"));
       return;
     }
     try {
@@ -129,7 +135,7 @@ export default function TipDetailPage() {
       mixpanelTrack.commentCreated("꿀팁", "꿀팁상세");
       setCommentInput("");
     } catch {
-      alert(t("tip.commentFailed"));
+      void dialog.alert(t("tip.commentFailed"));
     } finally {
       setIsCommentPending(false);
     }
@@ -143,7 +149,7 @@ export default function TipDetailPage() {
   }: ReplyProps) => {
     if (isReplyPending) return;
     if (!isLoggedIn) {
-      alert(t("tip.commentLoginRequired"));
+      void dialog.alert(t("tip.commentLoginRequired"));
       return;
     }
     const replyInput = replyInputs[parentCommentId];
@@ -160,7 +166,7 @@ export default function TipDetailPage() {
       setReplyInputs((prev) => ({ ...prev, [parentCommentId]: "" }));
       setReplyInputOpen((prev) => ({ ...prev, [parentCommentId]: false }));
     } catch {
-      alert(t("tip.replyFailed"));
+      void dialog.alert(t("tip.replyFailed"));
     } finally {
       setIsReplyPending(false);
     }

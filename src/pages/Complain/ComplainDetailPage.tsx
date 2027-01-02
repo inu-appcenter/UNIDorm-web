@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import StepFlow from "../../components/complain/StepFlow.tsx";
 import ComplainCard from "../../components/complain/ComplainCard.tsx";
 import ComplainAnswerCard from "../../components/complain/ComplainAnswerCard.tsx";
@@ -62,10 +63,14 @@ const ComplainDetailPage = () => {
         return;
       }
       if (status === "처리완료") {
-        alert(t("complain.detail.statusNeedAssign"));
+        void dialog.alert(t("complain.detail.statusNeedAssign"));
         return;
       }
-      if (!window.confirm(t("complain.detail.statusChangeConfirm", { status }))) {
+      const confirmed = await dialog.confirm({
+        description: t("complain.detail.statusChangeConfirm", { status }),
+        confirmText: "변경하기",
+      });
+      if (!confirmed) {
         return;
       }
       if (status === "담당자 배정") {
@@ -84,7 +89,7 @@ const ComplainDetailPage = () => {
 
   const handleAssign = async () => {
     if (!selectedManager) {
-      alert(t("complain.detail.selectManagerAlert"));
+      void dialog.alert(t("complain.detail.selectManagerAlert"));
       return;
     }
     if (!complainId) return;
@@ -103,7 +108,12 @@ const ComplainDetailPage = () => {
 
   const handleDelete = useCallback(async () => {
     try {
-      if (!window.confirm(t("complain.detail.deleteConfirm"))) return;
+      const confirmed = await dialog.confirm({
+        description: t("complain.detail.deleteConfirm"),
+        confirmText: "삭제하기",
+        confirmVariant: "danger",
+      });
+      if (!confirmed) return;
 
       if (!complaint?.id) {
         console.error("삭제 중 오류가 발생했습니다.");
@@ -113,7 +123,7 @@ const ComplainDetailPage = () => {
       await deleteComplaint(complaint?.id);
       mixpanelTrack.featureClicked("민원 삭제 완료", "민원_상세");
 
-      alert(t("complain.detail.deletedAlert"));
+      await dialog.alert(t("complain.detail.deletedAlert"));
       navigate(PATHS.COMPLAIN.ROOT, { replace: true });
     } catch (err) {
       mixpanelTrack.featureClicked("민원 삭제 실패", "민원_상세");

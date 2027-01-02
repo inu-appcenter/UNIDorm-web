@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { complaintKeys, useComplaintDetail } from "@/queries/complaints";
@@ -276,7 +277,7 @@ export default function ComplainWritePage() {
   const handleSubmit = async () => {
     if (isLoading || isFileLoading) return;
     if (isEditMode && complain?.status && complain.status !== "대기중") {
-      alert("처리 중이거나 답변이 완료된 민원은 수정할 수 없어요.");
+      await dialog.alert("처리 중이거나 답변이 완료된 민원은 수정할 수 없어요.");
       navigate(-1);
       return;
     }
@@ -287,42 +288,42 @@ export default function ComplainWritePage() {
       selectedDormitoryIndex === null ||
       selectedDormitoryBlockIndex === null
     ) {
-      alert(t("complain.write.missingGroup1"));
+      void dialog.alert(t("complain.write.missingGroup1"));
       return;
     }
 
     if (!selectedFloor || !selectedRoom || !selectedBed) {
-      alert(t("complain.write.missingGroup2"));
+      void dialog.alert(t("complain.write.missingGroup2"));
       return;
     }
 
     if (!specificLocation.trim()) {
-      alert(t("complain.write.missingDetailLoc"));
+      void dialog.alert(t("complain.write.missingDetailLoc"));
       return;
     }
 
     if (!incidentDate) {
-      alert(t("complain.write.missingDate"));
+      void dialog.alert(t("complain.write.missingDate"));
       return;
     }
 
     if (!incidentTime) {
-      alert(t("complain.write.missingTime"));
+      void dialog.alert(t("complain.write.missingTime"));
       return;
     }
 
     if (!title.trim()) {
-      alert(t("complain.write.missingTitle"));
+      void dialog.alert(t("complain.write.missingTitle"));
       return;
     }
 
     if (!content.trim()) {
-      alert(t("complain.write.missingContent"));
+      void dialog.alert(t("complain.write.missingContent"));
       return;
     }
 
     if (!privacyAgreed) {
-      alert(t("complain.write.missingPrivacy"));
+      void dialog.alert(t("complain.write.missingPrivacy"));
       return;
     }
 
@@ -351,13 +352,13 @@ export default function ComplainWritePage() {
         await updateComplaint(complain.id, dto, files);
         await queryClient.invalidateQueries({ queryKey: complaintKeys.all });
         mixpanelTrack.featureClicked("민원 수정 완료", "민원_작성");
-        alert(t("complainWriteExtra.updateSuccess"));
+        await dialog.alert(t("complainWriteExtra.updateSuccess"));
         navigate(-1);
       } else {
         await createComplaint(dto, files);
         await queryClient.invalidateQueries({ queryKey: complaintKeys.all });
         mixpanelTrack.complainSubmitted(dto.type, files.length > 0);
-        alert(t("complainWriteExtra.createSuccess"));
+        await dialog.alert(t("complainWriteExtra.createSuccess"));
         navigate(PATHS.COMPLAIN.ROOT, { replace: true });
       }
     } catch (err: unknown) {
@@ -368,7 +369,7 @@ export default function ComplainWritePage() {
       console.error("API 요청 실패:", err);
       const axiosMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       const errorMessage = axiosMsg || t("complainWriteExtra.submitError");
-      alert(errorMessage);
+      void dialog.alert(errorMessage);
     } finally {
       setIsLoading(false);
     }
