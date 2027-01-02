@@ -196,6 +196,7 @@ const StyledHeader = styled.header<{
 }>`
   min-height: calc(70px + var(--safe-area-top, 0px));
   padding-top: var(--safe-area-top, 0px);
+  padding-right: var(--removed-body-scroll-bar-size, 0px);
   position: fixed;
   top: 0;
   left: 0;
@@ -214,7 +215,9 @@ const StyledHeader = styled.header<{
     padding-left: ${({ $hasSideNav, $maxWidth }) =>
       $hasSideNav || $maxWidth ? "0" : DESKTOP_GUTTER};
     padding-right: ${({ $hasSideNav, $maxWidth }) =>
-      $hasSideNav || $maxWidth ? "0" : DESKTOP_GUTTER};
+      $hasSideNav || $maxWidth
+        ? "var(--removed-body-scroll-bar-size, 0px)"
+        : `calc(${DESKTOP_GUTTER} + var(--removed-body-scroll-bar-size, 0px))`};
   }
 
   @media ${PC_MEDIA} {
@@ -224,7 +227,9 @@ const StyledHeader = styled.header<{
     padding-left: ${({ $hasSideNav, $maxWidth }) =>
       $hasSideNav || $maxWidth ? "0" : "10vw"};
     padding-right: ${({ $hasSideNav, $maxWidth }) =>
-      $hasSideNav || $maxWidth ? "0" : "10vw"};
+      $hasSideNav || $maxWidth
+        ? "var(--removed-body-scroll-bar-size, 0px)"
+        : `calc(10vw + var(--removed-body-scroll-bar-size, 0px))`};
   }
 
   img {

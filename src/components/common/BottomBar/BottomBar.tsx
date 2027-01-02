@@ -147,7 +147,8 @@ const StyledBottomBar = styled.footer`
   align-items: center;
 
   width: 100%;
-  padding: 8px 20px calc(16px + var(--safe-area-bottom, 0px)) 20px;
+  padding: 8px calc(20px + var(--removed-body-scroll-bar-size, 0px))
+    calc(16px + var(--safe-area-bottom, 0px)) 20px;
   box-sizing: border-box;
   pointer-events: none;
 
