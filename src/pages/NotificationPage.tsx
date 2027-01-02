@@ -17,6 +17,7 @@ import { useSetHeader } from "@/hooks/useSetHeader";
 import Modal from "@/components/modal/Modal";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import { PATHS } from "@/constants/paths";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 const PAGE_SIZE = 20;
 
@@ -79,6 +80,7 @@ const NotificationPage = () => {
 
   // 매칭 요청 클릭 핸들러
   const handleRoommateRequestClick = (matchingId: number, message: string) => {
+    mixpanelTrack.notificationClicked("룸메이트 매칭 요청", "매칭 요청 알림");
     setSelectedMatching({ id: matchingId, message });
     setIsMatchModalOpen(true);
   };
@@ -92,6 +94,7 @@ const NotificationPage = () => {
     if (!selectedMatching) return;
     try {
       await acceptRoommateMatching(selectedMatching.id);
+      mixpanelTrack.featureClicked("룸메이트 매칭 요청 수락", "알림함");
       queryClient.invalidateQueries({ queryKey: roommateKeys.myInfo() });
       alert(t("home:notification.acceptSuccess"));
       alert(t("home:notification.acceptPortalNotice"));
@@ -111,6 +114,7 @@ const NotificationPage = () => {
     if (!selectedMatching) return;
     try {
       await rejectRoommateMatching(selectedMatching.id);
+      mixpanelTrack.featureClicked("룸메이트 매칭 요청 거절", "알림함");
       alert(t("home:notification.rejectSuccess"));
       refetch();
     } catch (e: unknown) {

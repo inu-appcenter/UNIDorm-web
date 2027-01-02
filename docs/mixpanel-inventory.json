@@ -84,7 +84,12 @@
       "status": "pending"
     },
     "src/components/calendar/Calendar.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "calendarDateClicked",
+        "calendarEventClicked",
+        "calendarMonthChanged"
+      ]
     },
     "src/components/chat/ChatAvatar.tsx": {
       "status": "not_applicable",
@@ -461,19 +466,29 @@
       "status": "pending"
     },
     "src/components/mypage/MenuGroup.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
     },
     "src/components/mypage/MyInfoArea.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
     },
     "src/components/mypage/MyPostLikeCard.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/layout/ScrollToTop.tsx",
+      "reason": "클릭 시 상세 페이지 이동, 페이지 조회로 집계"
     },
     "src/components/mypage/TitleLine.tsx": {
       "status": "pending"
     },
     "src/components/notification/NotiItem.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/NotificationPage.tsx",
+      "reason": "알림 클릭 이벤트는 NotificationPage에서 수집"
     },
     "src/components/portal/DormitoryPledgePanel.tsx": {
       "status": "delegated",
@@ -693,7 +708,9 @@
       ]
     },
     "src/pages/CalendarPage.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/calendar/Calendar.tsx",
+      "reason": "달력 월 변경/날짜/이벤트 클릭은 Calendar.tsx에서 수집"
     },
     "src/pages/Chat/BlockListPage.tsx": {
       "status": "tracked",
@@ -912,10 +929,21 @@
       ]
     },
     "src/pages/MyLikesPage.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/mypage/MyPostLikeCard.tsx",
+      "reason": "좋아요한 글 카드 목록 래퍼"
     },
     "src/pages/MyPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "dormitoryCardEntryClicked",
+        "dormitoryPassEntryClicked",
+        "featureClicked",
+        "myPageLoginClicked",
+        "myPageSettingClicked",
+        "myRoommateInfoLoaded",
+        "myRoommateInfoNotFound"
+      ]
     },
     "src/pages/MyPage/AgreementPage.tsx": {
       "status": "tracked",
@@ -926,7 +954,10 @@
       ]
     },
     "src/pages/MyPage/DebugLogPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
     },
     "src/pages/MyPage/FreshmanMigrationPage.tsx": {
       "status": "tracked",
@@ -936,10 +967,17 @@
       ]
     },
     "src/pages/MyPage/MyInfoEditPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "featureClicked",
+        "profileUpdated"
+      ]
     },
     "src/pages/MyPage/NotificationSettingPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
     },
     "src/pages/MyPage/PortalAccountPage.tsx": {
       "status": "tracked",
@@ -949,13 +987,22 @@
       ]
     },
     "src/pages/MyPage/SettingsPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
     },
     "src/pages/MyPostsPage.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/mypage/MyPostLikeCard.tsx",
+      "reason": "내가 쓴 글 카드 목록 래퍼"
     },
     "src/pages/NotificationPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "notificationClicked",
+        "featureClicked"
+      ]
     },
     "src/pages/OnboardingPage.tsx": {
       "status": "tracked",
@@ -1060,6 +1107,11 @@
       "status": "delegated",
       "delegatedTo": "src/components/common/Header/Header.tsx",
       "reason": "서브 상세 레이아웃 셸"
+    },
+    "src/components/mypage/MyPageActionCard.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/MyPage.tsx",
+      "reason": "상위 MyPage 콜백으로 이벤트 위임"
     }
   }
 }
