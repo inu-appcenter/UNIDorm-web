@@ -435,12 +435,26 @@ const SectionList = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  @media (min-width: 768px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
 `;
 
 const InfoSection = styled.section`
   display: flex;
   flex-direction: column;
   gap: 4px;
+
+  @media (min-width: 768px) {
+    background: ${colors.bg.bg1};
+    border: 1px solid ${colors.gray.gray100};
+    border-radius: 14px;
+    padding: 16px;
+  }
 `;
 
 const SectionTitle = styled.h2`

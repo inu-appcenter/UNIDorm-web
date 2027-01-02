@@ -18,6 +18,8 @@ import Modal from "@/components/modal/Modal";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import { PATHS } from "@/constants/paths";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { colors } from "@/styles/tokens";
+import { TABLET_MEDIA } from "@/styles/unidormResponsive";
 
 const PAGE_SIZE = 20;
 
@@ -210,6 +212,15 @@ const ContentWrapper = styled.div`
   height: 100%;
   box-sizing: border-box;
   overflow-y: auto;
+
+  @media ${TABLET_MEDIA} {
+    height: auto;
+    margin: 8px 0 40px;
+    background: ${colors.bg.bg1};
+    border: 1px solid ${colors.gray.gray100};
+    border-radius: 16px;
+    overflow: hidden;
+  }
 `;
 
 const EmptyMessage = styled.div`

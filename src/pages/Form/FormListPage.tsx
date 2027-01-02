@@ -12,6 +12,7 @@ import LoadingSpinner from "../../components/common/LoadingSpinner.tsx";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import ResponsiveGrid from "@/components/layout/ResponsiveGrid";
 
 const FormListPage = () => {
   const { t } = useTranslation("board");
@@ -107,9 +108,11 @@ const FormListPage = () => {
                 </RetryButton>
               </EmptyMessage>
             ) : filteredAndSortedForms.length > 0 ? (
-              filteredAndSortedForms.map((form, i) => (
-                <FormCard key={form.id || i} SurveySummary={form} />
-              ))
+              <ResponsiveGrid mobileCols={1} tabletCols={2} desktopCols={2} gap="14px">
+                {filteredAndSortedForms.map((form, i) => (
+                  <FormCard key={form.id || i} SurveySummary={form} />
+                ))}
+              </ResponsiveGrid>
             ) : (
               <EmptyMessage>
                 {searchTerm ? t("form.emptySearch") : t("form.emptyList")}
@@ -140,11 +143,13 @@ const PageWrapper = styled.div`
   flex-direction: column;
   gap: 32px;
   box-sizing: border-box;
-
   overflow-y: auto;
-
   flex: 1;
-  align-items: center; // 🖥️ PC 레이아웃을 위해 중앙 정렬 추가
+  align-items: center;
+
+  @media (min-width: 768px) {
+    padding: 8px 0 80px;
+  }
 
   .description {
     font-size: 14px;
