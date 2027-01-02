@@ -17,7 +17,7 @@ describe("dialogHelpers 정규화 및 검증 로직", () => {
   it("normalizeAlertOptions는 문자열 단축형과 기본 옵션을 올바르게 정규화한다", () => {
     const short = normalizeAlertOptions("저장했어요.");
     expect(short.description).toBe("저장했어요.");
-    expect(short.confirmVariant).toBe("brand");
+    expect(short.confirmVariant).toBe("primary");
     expect(short.closeOnOverlayClick).toBe(true);
     expect(short.closeOnEscape).toBe(true);
     expect(short.closeOnBack).toBe(true);
@@ -35,7 +35,7 @@ describe("dialogHelpers 정규화 및 검증 로직", () => {
   it("normalizeConfirmOptions는 문자열 단축형과 기본 옵션을 올바르게 정규화한다", () => {
     const short = normalizeConfirmOptions("삭제할까요?");
     expect(short.description).toBe("삭제할까요?");
-    expect(short.confirmVariant).toBe("brand");
+    expect(short.confirmVariant).toBe("primary");
     expect(short.cancelVariant).toBe("secondary");
     expect(short.closeOnOverlayClick).toBe(true);
     expect(short.closeOnEscape).toBe(true);

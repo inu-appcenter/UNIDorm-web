@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { CapsuleButtonVariant } from "@/components/common/CapsuleButton";
+
+export type DialogButtonVariant = "primary" | "secondary" | "danger";
 
 export type DialogInputType =
   | "text"
@@ -21,15 +22,15 @@ export interface BaseDialogOptions {
 
 export interface AlertDialogOptions extends BaseDialogOptions {
   confirmText?: string;
-  confirmVariant?: CapsuleButtonVariant;
+  confirmVariant?: DialogButtonVariant;
   onConfirm?: () => void | Promise<void>;
 }
 
 export interface ConfirmDialogOptions extends BaseDialogOptions {
   confirmText?: string;
   cancelText?: string;
-  confirmVariant?: CapsuleButtonVariant;
-  cancelVariant?: CapsuleButtonVariant;
+  confirmVariant?: DialogButtonVariant;
+  cancelVariant?: DialogButtonVariant;
   onConfirm?: () => void | Promise<void>;
 }
 
@@ -46,21 +47,21 @@ export interface PromptDialogOptions extends BaseDialogOptions {
   ) => string | null | undefined | Promise<string | null | undefined>;
   confirmText?: string;
   cancelText?: string;
-  confirmVariant?: CapsuleButtonVariant;
-  cancelVariant?: CapsuleButtonVariant;
+  confirmVariant?: DialogButtonVariant;
+  cancelVariant?: DialogButtonVariant;
   onConfirm?: (value: string) => void | Promise<void>;
 }
 
 export interface NormalizedAlertOptions extends AlertDialogOptions {
-  confirmVariant: CapsuleButtonVariant;
+  confirmVariant: DialogButtonVariant;
   closeOnOverlayClick: boolean;
   closeOnEscape: boolean;
   closeOnBack: boolean;
 }
 
 export interface NormalizedConfirmOptions extends ConfirmDialogOptions {
-  confirmVariant: CapsuleButtonVariant;
-  cancelVariant: CapsuleButtonVariant;
+  confirmVariant: DialogButtonVariant;
+  cancelVariant: DialogButtonVariant;
   closeOnOverlayClick: boolean;
   closeOnEscape: boolean;
   closeOnBack: boolean;
@@ -71,8 +72,8 @@ export interface NormalizedPromptOptions extends PromptDialogOptions {
   inputType: DialogInputType;
   trim: boolean;
   allowEmpty: boolean;
-  confirmVariant: CapsuleButtonVariant;
-  cancelVariant: CapsuleButtonVariant;
+  confirmVariant: DialogButtonVariant;
+  cancelVariant: DialogButtonVariant;
   closeOnOverlayClick: boolean;
   closeOnEscape: boolean;
   closeOnBack: boolean;
@@ -96,7 +97,7 @@ export function normalizeAlertOptions(
 
   return {
     ...raw,
-    confirmVariant: raw.confirmVariant ?? "brand",
+    confirmVariant: raw.confirmVariant ?? "primary",
     closeOnOverlayClick,
     closeOnEscape: raw.closeOnEscape ?? true,
     closeOnBack: raw.closeOnBack ?? true,
@@ -111,7 +112,7 @@ export function normalizeConfirmOptions(
 
   return {
     ...raw,
-    confirmVariant: raw.confirmVariant ?? "brand",
+    confirmVariant: raw.confirmVariant ?? "primary",
     cancelVariant: raw.cancelVariant ?? "secondary",
     closeOnOverlayClick,
     closeOnEscape: raw.closeOnEscape ?? true,
@@ -130,7 +131,7 @@ export function normalizePromptOptions(
     inputType: raw.inputType ?? "text",
     trim: raw.trim ?? true,
     allowEmpty: raw.allowEmpty ?? false,
-    confirmVariant: raw.confirmVariant ?? "brand",
+    confirmVariant: raw.confirmVariant ?? "primary",
     cancelVariant: raw.cancelVariant ?? "secondary",
     closeOnOverlayClick: raw.closeOnOverlayClick ?? false,
     closeOnEscape: raw.closeOnEscape ?? true,

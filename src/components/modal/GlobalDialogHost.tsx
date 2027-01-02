@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
-import PortalConfirmModal from "@/components/portal/PortalConfirmModal";
+import ConfirmDialog from "@/components/modal/ConfirmDialog";
 import {
   extractDialogErrorMessage,
   validatePromptValue,
@@ -10,6 +10,7 @@ import {
   useDialogStore,
   type DialogQueueItem,
 } from "@/stores/useDialogStore";
+import { colors, typography } from "@/styles/tokens";
 
 function canSetSelectionRange(inputType: string): boolean {
   return inputType !== "number" && inputType !== "email";
@@ -190,7 +191,7 @@ function ActiveDialogRenderer({ item }: ActiveDialogRendererProps) {
   );
 
   return (
-    <PortalConfirmModal
+    <ConfirmDialog
       isOpen
       onClose={handleDismiss}
       title={item.options.title}
@@ -290,11 +291,11 @@ function ActiveDialogRenderer({ item }: ActiveDialogRendererProps) {
           )}
 
           {item.kind !== "prompt" && errorMessage && (
-            <CenteredError role="alert">{errorMessage}</CenteredError>
+            <InlineError role="alert">{errorMessage}</InlineError>
           )}
         </>
       )}
-    </PortalConfirmModal>
+    </ConfirmDialog>
   );
 }
 
@@ -326,10 +327,10 @@ const PromptField = styled.div`
 `;
 
 const InputLabel = styled.label`
-  font-size: 13px;
-  font-weight: 500;
+  ${typography.label2}
+  font-weight: 600;
   line-height: 1.4;
-  color: var(--text-secondary);
+  color: ${colors.text.text1};
   text-align: left;
   word-break: keep-all;
 `;
@@ -340,31 +341,34 @@ const fieldStyles = css<{ $hasError: boolean }>`
   font-family: inherit;
   font-size: 16px;
   line-height: 1.5;
-  color: var(--text-primary);
-  background: ${({ $hasError }) =>
-    $hasError ? "var(--bg-error)" : "var(--bg-subtle)"};
-  border: 1px solid
+  color: ${colors.text.text1};
+  background-color: ${colors.bg.bg2};
+  border: 1.5px solid
     ${({ $hasError }) =>
-      $hasError ? "var(--border-error)" : "var(--border-default)"};
-  border-radius: var(--radius-md);
+      $hasError ? colors.status.destructive : colors.gray.gray200};
+  border-radius: 10px;
   padding: 12px 14px;
   transition:
     border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
 
   &::placeholder {
-    color: var(--text-tertiary);
+    color: ${colors.text.text3};
   }
 
   &:focus {
     outline: none;
+    background-color: ${colors.bg.bg1};
     border-color: ${({ $hasError }) =>
-      $hasError ? "var(--border-error)" : "var(--border-brand)"};
-    background: var(--bg-base);
+      $hasError ? colors.status.destructive : colors.main.main1};
+    box-shadow: 0 0 0 3px
+      ${({ $hasError }) =>
+        $hasError ? "rgba(255, 66, 66, 0.12)" : colors.blue.blue100};
   }
 
   &:disabled {
-    opacity: 0.65;
+    opacity: 0.6;
     cursor: not-allowed;
   }
 `;
@@ -392,29 +396,18 @@ const InlineError = styled.p`
   margin: 0;
   min-width: 0;
   flex: 1;
-  font-size: 13px;
+  ${typography.caption1}
   line-height: 1.4;
-  color: var(--text-error);
+  color: ${colors.status.destructive};
   text-align: left;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-`;
-
-const CenteredError = styled.p`
-  margin: 0;
-  width: 100%;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--text-error);
-  text-align: center;
   word-break: keep-all;
   overflow-wrap: anywhere;
 `;
 
 const CharCounter = styled.span`
   flex-shrink: 0;
-  font-size: 12px;
+  ${typography.caption1}
   line-height: 1.4;
-  color: var(--text-tertiary);
+  color: ${colors.text.text3};
   font-variant-numeric: tabular-nums;
 `;
