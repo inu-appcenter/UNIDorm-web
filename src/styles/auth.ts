@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { CONTAINER_MAX_WIDTH, TABLET_MEDIA } from "@/styles/unidormResponsive";
 
 export const AuthFormWrapper = styled.form`
   padding: 24px 16px calc(152px + var(--safe-area-bottom, 0px));
@@ -60,6 +61,11 @@ export const AuthButtonWrapper = styled.div`
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   z-index: 10;
+
+  @media ${TABLET_MEDIA} {
+    max-width: ${CONTAINER_MAX_WIDTH.narrow};
+    margin: 0 auto;
+  }
 `;
 
 export const AuthLinkRow = styled.div`

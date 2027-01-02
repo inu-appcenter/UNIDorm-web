@@ -30,6 +30,14 @@ import {
 import SelectableChipGroup from "../../components/roommate/checklist/SelectableChipGroup.tsx";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import {
+  CONTAINER_MAX_WIDTH,
+  FAB_BOTTOM_DESKTOP,
+  PAGE_GUTTER,
+  PC_MEDIA,
+  TABLET_MEDIA,
+  getDesktopFabRight,
+} from "@/styles/unidormResponsive";
 
 /**
  * 로컬 스토리지에 저장될 알림 상태
@@ -392,10 +400,15 @@ const PageWrapper = styled.div`
   gap: 16px;
   flex: 1;
   width: 100%;
+  max-width: ${CONTAINER_MAX_WIDTH.wide};
+  margin: 0 auto;
 
-  @media (min-width: 1024px) {
-    max-width: 1200px;
-    margin: 0 auto;
+  @media ${TABLET_MEDIA} {
+    padding: 48px ${PAGE_GUTTER.tablet} 120px;
+  }
+
+  @media ${PC_MEDIA} {
+    padding: 48px ${PAGE_GUTTER.desktop} 96px;
   }
 `;
 
@@ -412,4 +425,9 @@ const WriteButton = styled.button`
   cursor: pointer;
   box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.2);
   z-index: 100;
+
+  @media ${PC_MEDIA} {
+    bottom: ${FAB_BOTTOM_DESKTOP};
+    right: ${getDesktopFabRight(CONTAINER_MAX_WIDTH.wide)};
+  }
 `;

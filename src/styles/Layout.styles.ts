@@ -3,6 +3,7 @@ import { PageBgType } from "@/types/layout";
 import {
   DESKTOP_GUTTER,
   DESKTOP_MEDIA,
+  PAGE_GUTTER,
   PC_MEDIA,
   SIDE_NAV_WIDTH,
 } from "@/styles/unidormResponsive";
@@ -27,9 +28,11 @@ export const ContentContainer = styled.main<{
   $hasHeader?: boolean;
   $hasBottomBar?: boolean;
   $hasSideNav?: boolean;
+  $maxWidth?: string;
 }>`
   flex: 1;
   min-width: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   padding-top: ${({ $hasHeader }) =>
@@ -40,16 +43,62 @@ export const ContentContainer = styled.main<{
 
   /* 태블릿/폴더블 펼침(768px~1023px) 패딩: 헤더와 정렬선 일치 */
   @media ${DESKTOP_MEDIA} {
-    padding-left: ${({ $hasSideNav }) => ($hasSideNav ? "0" : DESKTOP_GUTTER)};
-    padding-right: ${({ $hasSideNav }) => ($hasSideNav ? "0" : DESKTOP_GUTTER)};
+    ${({ $hasSideNav, $maxWidth }) => {
+      if ($hasSideNav) {
+        return `
+          padding-left: 0;
+          padding-right: 0;
+        `;
+      }
+      if ($maxWidth && $maxWidth !== "none") {
+        return `
+          max-width: ${$maxWidth};
+          margin-left: auto;
+          margin-right: auto;
+          padding-left: ${PAGE_GUTTER.tablet};
+          padding-right: ${PAGE_GUTTER.tablet};
+        `;
+      }
+      if ($maxWidth === "none") {
+        return `
+          padding-left: 0;
+          padding-right: 0;
+        `;
+      }
+      return `
+        padding-left: ${DESKTOP_GUTTER};
+        padding-right: ${DESKTOP_GUTTER};
+      `;
+    }}
   }
 
-  /* 데스크탑 패딩: SideNav가 있는 RootPage는 10vw 대신 SideNav 오프셋 사용 */
+  /* 데스크탑 패딩: SideNav 또는 SubPage maxWidth 기준 정렬 (10vw 하드코딩 제거) */
   @media ${PC_MEDIA} {
-    margin-left: ${({ $hasSideNav }) => ($hasSideNav ? SIDE_NAV_WIDTH : "0")};
-    padding-left: ${({ $hasSideNav }) => ($hasSideNav ? "0" : "10vw")};
-    padding-right: ${({ $hasSideNav }) => ($hasSideNav ? "0" : "10vw")};
+    margin-left: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav ? SIDE_NAV_WIDTH : $maxWidth && $maxWidth !== "none" ? "auto" : "0"};
+    margin-right: ${({ $maxWidth }) =>
+      $maxWidth && $maxWidth !== "none" ? "auto" : "0"};
+    padding-left: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav
+        ? "0"
+        : $maxWidth && $maxWidth !== "none"
+          ? PAGE_GUTTER.desktop
+          : $maxWidth === "none"
+            ? "0"
+            : "10vw"};
+    padding-right: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav
+        ? "0"
+        : $maxWidth && $maxWidth !== "none"
+          ? PAGE_GUTTER.desktop
+          : $maxWidth === "none"
+            ? "0"
+            : "10vw"};
     padding-bottom: ${({ $hasSideNav, $hasBottomBar }) =>
-      $hasSideNav ? "32px" : $hasBottomBar ? "calc(90px + var(--safe-area-bottom, 0px))" : "0"};
+      $hasSideNav
+        ? "32px"
+        : $hasBottomBar
+          ? "calc(90px + var(--safe-area-bottom, 0px))"
+          : "0"};
   }
 `;

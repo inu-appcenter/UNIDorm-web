@@ -28,12 +28,14 @@ interface HeaderProps {
   hasBack?: boolean;
   backPath?: string;
   hasSideNav?: boolean;
+  maxWidth?: string;
 }
 
 export default function Header({
   hasBack = false,
   backPath,
   hasSideNav = false,
+  maxWidth,
 }: HeaderProps) {
   const { t } = useTranslation("common");
   const navigate = useNavigate();
@@ -89,8 +91,12 @@ export default function Header({
   };
 
   return (
-    <StyledHeader $isHome={isHome} $hasSideNav={hasSideNav}>
-      <MainLine $hasSideNav={hasSideNav}>
+    <StyledHeader
+      $isHome={isHome}
+      $hasSideNav={hasSideNav}
+      $maxWidth={maxWidth}
+    >
+      <MainLine $hasSideNav={hasSideNav} $maxWidth={maxWidth}>
         <Left>
           {hasBack && (
             <img
@@ -176,12 +182,18 @@ export default function Header({
           )}
         </Right>
       </MainLine>
-      {secondHeader && <SecondLine>{secondHeader}</SecondLine>}
+      {secondHeader && (
+        <SecondLine $maxWidth={maxWidth}>{secondHeader}</SecondLine>
+      )}
     </StyledHeader>
   );
 }
 
-const StyledHeader = styled.header<{ $isHome: boolean; $hasSideNav: boolean }>`
+const StyledHeader = styled.header<{
+  $isHome: boolean;
+  $hasSideNav: boolean;
+  $maxWidth?: string;
+}>`
   min-height: calc(70px + var(--safe-area-top, 0px));
   padding-top: var(--safe-area-top, 0px);
   position: fixed;
@@ -199,16 +211,20 @@ const StyledHeader = styled.header<{ $isHome: boolean; $hasSideNav: boolean }>`
   -webkit-backdrop-filter: blur(10px);
 
   @media ${DESKTOP_MEDIA} {
-    padding-left: ${({ $hasSideNav }) => ($hasSideNav ? "0" : DESKTOP_GUTTER)};
-    padding-right: ${({ $hasSideNav }) => ($hasSideNav ? "0" : DESKTOP_GUTTER)};
+    padding-left: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav || $maxWidth ? "0" : DESKTOP_GUTTER};
+    padding-right: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav || $maxWidth ? "0" : DESKTOP_GUTTER};
   }
 
   @media ${PC_MEDIA} {
     left: ${({ $hasSideNav }) => ($hasSideNav ? SIDE_NAV_WIDTH : "0")};
     width: ${({ $hasSideNav }) =>
       $hasSideNav ? `calc(100% - ${SIDE_NAV_WIDTH})` : "100%"};
-    padding-left: ${({ $hasSideNav }) => ($hasSideNav ? "0" : "10vw")};
-    padding-right: ${({ $hasSideNav }) => ($hasSideNav ? "0" : "10vw")};
+    padding-left: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav || $maxWidth ? "0" : "10vw"};
+    padding-right: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav || $maxWidth ? "0" : "10vw"};
   }
 
   img {
@@ -233,29 +249,47 @@ const StyledHeader = styled.header<{ $isHome: boolean; $hasSideNav: boolean }>`
   }
 `;
 
-const MainLine = styled.div<{ $hasSideNav: boolean }>`
+const MainLine = styled.div<{ $hasSideNav: boolean; $maxWidth?: string }>`
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
   height: 70px;
   box-sizing: border-box;
+  width: 100%;
 
   @media ${DESKTOP_MEDIA} {
-    max-width: ${({ $hasSideNav }) =>
-      $hasSideNav ? CONTAINER_MAX_WIDTH.wide : "none"};
-    margin: ${({ $hasSideNav }) => ($hasSideNav ? "0 auto" : "0")};
-    padding-left: ${({ $hasSideNav }) =>
-      $hasSideNav ? PAGE_GUTTER.tablet : "20px"};
-    padding-right: ${({ $hasSideNav }) =>
-      $hasSideNav ? PAGE_GUTTER.tablet : "20px"};
+    ${({ $hasSideNav, $maxWidth }) => {
+      if ($hasSideNav) {
+        return `
+          max-width: ${CONTAINER_MAX_WIDTH.wide};
+          margin: 0 auto;
+          padding-left: ${PAGE_GUTTER.tablet};
+          padding-right: ${PAGE_GUTTER.tablet};
+        `;
+      }
+      if ($maxWidth && $maxWidth !== "none") {
+        return `
+          max-width: ${$maxWidth};
+          margin: 0 auto;
+          padding-left: ${PAGE_GUTTER.tablet};
+          padding-right: ${PAGE_GUTTER.tablet};
+        `;
+      }
+      return "";
+    }}
   }
 
   @media ${PC_MEDIA} {
-    padding-left: ${({ $hasSideNav }) =>
-      $hasSideNav ? PAGE_GUTTER.desktop : "20px"};
-    padding-right: ${({ $hasSideNav }) =>
-      $hasSideNav ? PAGE_GUTTER.desktop : "20px"};
+    ${({ $hasSideNav, $maxWidth }) => {
+      if ($hasSideNav || ($maxWidth && $maxWidth !== "none")) {
+        return `
+          padding-left: ${PAGE_GUTTER.desktop};
+          padding-right: ${PAGE_GUTTER.desktop};
+        `;
+      }
+      return "";
+    }}
   }
 `;
 
@@ -305,8 +339,31 @@ const TitleText = styled.span`
   white-space: nowrap;
 `;
 
-const SecondLine = styled.div`
+const SecondLine = styled.div<{ $maxWidth?: string }>`
   width: 100%;
+  box-sizing: border-box;
+
+  @media ${DESKTOP_MEDIA} {
+    ${({ $maxWidth }) =>
+      $maxWidth && $maxWidth !== "none"
+        ? `
+          max-width: ${$maxWidth};
+          margin: 0 auto;
+          padding-left: ${PAGE_GUTTER.tablet};
+          padding-right: ${PAGE_GUTTER.tablet};
+        `
+        : ""}
+  }
+
+  @media ${PC_MEDIA} {
+    ${({ $maxWidth }) =>
+      $maxWidth && $maxWidth !== "none"
+        ? `
+          padding-left: ${PAGE_GUTTER.desktop};
+          padding-right: ${PAGE_GUTTER.desktop};
+        `
+        : ""}
+  }
 `;
 
 const BellWrapper = styled.div`
