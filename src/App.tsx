@@ -4,6 +4,7 @@ import { router } from "./routes/Router";
 import { queryClient } from "./queryClient";
 import { installLanguageSync } from "./stores/useLanguageStore";
 import { installServerDataSync } from "./utils/serverDataSync";
+import GlobalDialogHost from "./components/modal/GlobalDialogHost";
 import "./index.css";
 import "./init";
 
@@ -17,6 +18,7 @@ function App() {
     // RouterProvider 전체를 QueryClientProvider로 래핑
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <GlobalDialogHost />
     </QueryClientProvider>
   );
 }

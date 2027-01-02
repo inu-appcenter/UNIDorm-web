@@ -269,5 +269,11 @@
     "before": "Sắp diễn ra",
     "inProgress": "Đang diễn ra",
     "closed": "Đã đóng"
+  },
+  "dialog": {
+    "emptyInputError": "Vui lòng nhập nội dung.",
+    "maxLengthError": "Bạn có thể nhập tối đa {{max}} ký tự.",
+    "actionFailedError": "Xử lý thất bại. Vui lòng thử lại.",
+    "defaultAriaLabel": "Thông báo"
   }
 }
