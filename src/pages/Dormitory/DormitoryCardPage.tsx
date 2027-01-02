@@ -33,7 +33,7 @@ import {
   fetchDormitoryStudentInfoFromApp,
   resolveCurrentStudentId,
 } from "@/apis/mobileAgentBridge";
-import CapsuleButton from "@/components/common/CapsuleButton";
+import Button from "@/components/common/Button";
 import Skeleton from "@/components/common/Skeleton";
 import DormitoryBadge from "@/components/common/DormitoryBadge";
 import { guardPortalAgent } from "@/utils/guard";
@@ -804,7 +804,7 @@ export default function MobileDormitoryCardPage() {
           )}
 
           <StatusBottomAction>
-            <CapsuleButton
+            <Button
               variant="primary"
               fullWidth
               onClick={() => {
@@ -813,7 +813,7 @@ export default function MobileDormitoryCardPage() {
               }}
             >
               {t("card.renewBtn")}
-            </CapsuleButton>
+            </Button>
           </StatusBottomAction>
         </StatusScreenContainer>
       </PageContainer>
@@ -889,7 +889,7 @@ export default function MobileDormitoryCardPage() {
           </GuideList>
 
           <StatusBottomAction>
-            <CapsuleButton
+            <Button
               variant="primary"
               fullWidth
               onClick={() => {
@@ -898,7 +898,7 @@ export default function MobileDormitoryCardPage() {
               }}
             >
               {t("card.reissueBtn")}
-            </CapsuleButton>
+            </Button>
             <SecondaryTextAction
               type="button"
               onClick={() => {
