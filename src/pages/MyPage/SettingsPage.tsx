@@ -13,6 +13,7 @@ import { createSettingsMenuGroups } from "@/stores/menuGroupsFactory";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { colors, typography } from "@/styles/tokens";
 import { appBridge } from "@/utils/appBridgeAdapter";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 const APP_VERSION = "1.8.0";
 
@@ -36,10 +37,12 @@ const SettingsPage = () => {
   useEffect(() => {
     if (clickCount >= 5 && !showHiddenMenu) {
       setShowHiddenMenu(true);
+      mixpanelTrack.featureClicked("숨김 디버그 메뉴 열기", "설정페이지");
     }
   }, [clickCount, showHiddenMenu]);
 
   const handleAppUpdate = () => {
+    mixpanelTrack.featureClicked("앱 업데이트 요청", "설정페이지");
     if (appBridge.isApp()) {
       appBridge.requestAppUpdate();
       return;
@@ -135,6 +138,7 @@ const SettingsPage = () => {
                 $selected={isSelected}
                 onClick={() => {
                   setLanguage(lang);
+                  mixpanelTrack.featureClicked(`언어 변경:${lang}`, "설정페이지");
                   setIsLanguageSheetOpen(false);
                 }}
               >

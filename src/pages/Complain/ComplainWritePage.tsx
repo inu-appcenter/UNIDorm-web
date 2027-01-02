@@ -350,6 +350,7 @@ export default function ComplainWritePage() {
       if (isEditMode && complain?.id) {
         await updateComplaint(complain.id, dto, files);
         await queryClient.invalidateQueries({ queryKey: complaintKeys.all });
+        mixpanelTrack.featureClicked("민원 수정 완료", "민원_작성");
         alert(t("complainWriteExtra.updateSuccess"));
         navigate(-1);
       } else {
@@ -360,6 +361,10 @@ export default function ComplainWritePage() {
         navigate(PATHS.COMPLAIN.ROOT, { replace: true });
       }
     } catch (err: unknown) {
+      mixpanelTrack.featureClicked(
+        isEditMode ? "민원 수정 실패" : "민원 작성 실패",
+        "민원_작성",
+      );
       console.error("API 요청 실패:", err);
       const axiosMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       const errorMessage = axiosMsg || t("complainWriteExtra.submitError");

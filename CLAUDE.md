@@ -104,4 +104,5 @@ UI, 화면, 컴포넌트, 스타일 작업 전에는 반드시 `AGENTS.md`와 `d
 2. **스타일링 및 디자인 토큰**: Tailwind CSS 없이 `styled-components`와 `@/styles/tokens`(포털·사생증 도메인은 `src/styles/portalVariables.css`)를 사용합니다.
 3. **배경색 SSOT 및 레이아웃 위임**: `src/routes/Router.tsx`에 `handle: { bg: "white" | "gray" }`를 선언하고, 페이지 최상위 루트 래퍼에는 `background`를 직접 지정하지 않습니다. 헤더·챗봇 버튼은 `useSetHeader`, `useSetAIChat`으로 제어하고 Safe Area에는 `var(--safe-area-*)`를 적용합니다.
 4. **AI 슬롭 차단**: 보라·네온 그라데이션, 장식용 방패·로켓·스파클 아이콘과 `Icon-in-Circle`, 3열 피처 카드 그리드, 영문 대문자 아이브로우 및 번호·코드 병기 라벨, 타사 브랜드명 오염, 과장 바운스 모션, 과장 부사·번역투 문구, 로딩·빈 상태·에러 상태 누락을 금지합니다.
-5. **검증**: 라우트 또는 UI 수정 후 `npm run verify:bg`, `npm run lint`, `npm run build`를 실행해 확인합니다.
+5. **검증**: 라우트 또는 UI 수정 후 `npm run verify:bg`, `npm run verify:mixpanel -- --strict`, `npm run lint`, `npm run build`를 실행해 확인합니다.
+6. **Mixpanel 트래킹**: 새 라우트·사용자 핵심 액션·쓰기 API·앱 브릿지 오류 경로 추가·수정 시 `AGENTS.md` 4-2절 기준에 따라 한국어 이벤트를 붙이고 `pageMap.ts`·`docs/mixpanel-inventory.json`을 함께 갱신합니다(단순 표시 전용 컴포넌트 제외).

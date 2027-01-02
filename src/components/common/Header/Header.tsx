@@ -15,6 +15,7 @@ import { PATHS } from "@/constants/paths";
 import { useTranslation } from "react-i18next";
 import { DESKTOP_GUTTER, DESKTOP_MEDIA } from "@/styles/unidormResponsive";
 import HeaderDormitoryCardButton from "./HeaderDormitoryCardButton";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface HeaderProps {
   hasBack?: boolean;
@@ -53,11 +54,13 @@ export default function Header({ hasBack = false, backPath }: HeaderProps) {
   /* 설치 핸들러 */
   const handleInstallClick = () => {
     if (platform === "ios_browser") {
+      mixpanelTrack.appInstallClicked("iOS", "공용 헤더");
       window.open(
         "https://apps.apple.com/kr/app/%EC%9C%A0%EB%8B%88%EB%8F%94/id6751404748",
         "_blank",
       );
     } else if (platform === "android_browser") {
+      mixpanelTrack.appInstallClicked("Android", "공용 헤더");
       window.open(
         "https://play.google.com/store/apps/details?id=com.hjunieee.inudormitory",
         "_blank",
@@ -67,6 +70,7 @@ export default function Header({ hasBack = false, backPath }: HeaderProps) {
 
   /* 알림 핸들러 */
   const handleNotificationClick = () => {
+    mixpanelTrack.featureClicked("알림함 이동", "공용 헤더");
     clearUnreadNotifications();
     flushAllBroadcastSync();
     navigate(PATHS.NOTIFICATION);

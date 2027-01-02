@@ -13,6 +13,7 @@ import { getDeadlineText } from "@/utils/dateUtils";
 import 사람 from "../../assets/chat/human.svg";
 import { Dday, DividerBar, MetaInfo, People } from "@/styles/groupPurchase";
 import { useNavigate } from "react-router-dom";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface MyPostLikeCardProps {
   post: MyPost_GroupOrder | MyPost_RoommateBoard | MyPost_TipBoard;
@@ -24,14 +25,18 @@ export default function MyPostLikeCard({ post, isLike }: MyPostLikeCardProps) {
   const navigate = useNavigate();
 
   const handleClick = () => {
+    const locationLabel = isLike ? "좋아요한글" : "내가쓴글";
     switch (post.type) {
       case "GROUP_ORDER":
+        mixpanelTrack.itemClicked("공동구매", post.boardId, post.title, locationLabel);
         navigate(`/groupPurchase/${post.boardId}`);
         break;
       case "ROOMMATE":
+        mixpanelTrack.itemClicked("룸메이트", post.boardId, post.title, locationLabel);
         navigate(`/roommate/list/${post.boardId}`);
         break;
       case "TIP":
+        mixpanelTrack.itemClicked("꿀팁", post.boardId, post.title, locationLabel);
         navigate(`/tips/${post.boardId}`);
         break;
     }

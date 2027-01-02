@@ -17,6 +17,7 @@ import { ONBOARDING_STORAGE_KEY } from "@/constants/onboarding";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 import { useAppBackLayer } from "@/hooks/useAppBackLayer";
 import { useLanguageStore, type Language } from "@/stores/useLanguageStore";
+import { mixpanelTrack } from "@/utils/mixpanel";
 import { colors, typography } from "@/styles/tokens";
 
 const TOTAL_STEPS = 3;
@@ -61,12 +62,17 @@ const OnboardingPage: React.FC = () => {
   const isLastStep = step === TOTAL_STEPS - 1;
 
   const goToStep = useCallback(
-    (nextStep: number, options?: { syncHistory?: boolean }) => {
+    (nextStep: number, options?: { syncHistory?: boolean; method?: "버튼" | "스와이프" | "뒤로가기" }) => {
       if (nextStep < 0 || nextStep >= TOTAL_STEPS || nextStep === stepRef.current)
         return;
       const prevStep = stepRef.current;
       setDirection(nextStep > prevStep ? 1 : -1);
       setStep(nextStep);
+      mixpanelTrack.onboardingStepChanged({
+        fromStep: prevStep,
+        toStep: nextStep,
+        method: options?.method ?? "버튼",
+      });
 
       if (options?.syncHistory !== false && typeof window !== "undefined") {
         if (nextStep > prevStep) {
@@ -125,28 +131,34 @@ const OnboardingPage: React.FC = () => {
   // 2단계 이상에서만 레이어를 등록해 예측 뒤로가기를 일시 비활성화하고,
   // 1단계(step === 0)에서는 해제해 OS 예측 뒤로가기가 활성화되도록 둔다.
   useAppBackLayer(step > 0, () => {
-    goToStep(stepRef.current - 1);
+    goToStep(stepRef.current - 1, { method: "뒤로가기" });
   });
 
-  const handleComplete = useCallback(() => {
+  const handleComplete = useCallback((skipped = false) => {
     localStorage.setItem(ONBOARDING_STORAGE_KEY, "false");
+    if (skipped) {
+      mixpanelTrack.onboardingSkipped(stepRef.current);
+    } else {
+      mixpanelTrack.onboardingCompleted(language);
+    }
     navigate("/home", { replace: true });
-  }, [navigate]);
+  }, [language, navigate]);
 
   const handlePrimaryAction = () => {
     if (isLastStep) {
-      handleComplete();
+      handleComplete(false);
       return;
     }
-    goToStep(step + 1);
+    goToStep(step + 1, { method: "버튼" });
   };
 
   const handleSkip = () => {
-    handleComplete();
+    handleComplete(true);
   };
 
   const handleLanguageSelect = (nextLang: Language) => {
     setLanguage(nextLang);
+    mixpanelTrack.onboardingLanguageSelected(nextLang);
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -160,9 +172,9 @@ const OnboardingPage: React.FC = () => {
     swipeStartXRef.current = null;
 
     if (deltaX < -48 && step < TOTAL_STEPS - 1) {
-      goToStep(step + 1);
+      goToStep(step + 1, { method: "스와이프" });
     } else if (deltaX > 48 && step > 0) {
-      goToStep(step - 1);
+      goToStep(step - 1, { method: "스와이프" });
     }
   };
 

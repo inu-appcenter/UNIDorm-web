@@ -24,6 +24,7 @@ import { useSetHeader } from "@/hooks/useSetHeader";
 import MigrationBanner from "@/components/common/MigrationBanner";
 import { useFreshmanMigrationBanner } from "@/hooks/useFreshmanMigrationBanner";
 import { PATHS } from "@/constants/paths";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function MyInfoEditPage() {
   const { t } = useTranslation("mypage");
@@ -109,6 +110,7 @@ export default function MyInfoEditPage() {
 
           switch (status) {
             case 204:
+              mixpanelTrack.featureClicked("회원 탈퇴 완료", "내정보수정");
               alert(t("myInfoEdit.withdrawSuccess"));
               navigate(PATHS.LOGOUT, { replace: true });
               break;
@@ -166,6 +168,11 @@ export default function MyInfoEditPage() {
       );
 
       if (response.status === 200) {
+        const updatedFields: string[] = [];
+        if (trimmedNickname !== userInfo.name) updatedFields.push("닉네임");
+        if (colleges[selectedCollegeIndex] !== userInfo.college) updatedFields.push("단과대");
+        if (dormitory[selectedDomitoryIndex] !== userInfo.dormType) updatedFields.push("기숙사");
+        mixpanelTrack.profileUpdated(updatedFields.length > 0 ? updatedFields : ["변경없음"]);
         if (isFirstVisit) {
           alert(t("myInfoEdit.saveSuccessFirst"));
         } else {
@@ -242,6 +249,7 @@ export default function MyInfoEditPage() {
       setIsUploading(true);
       const response = await putUserImage(imageFile);
       if (response.status === 200) {
+        mixpanelTrack.profileUpdated(["프로필 이미지"]);
         await queryClient.invalidateQueries({ queryKey: memberKeys.image() });
         alert(t("myInfoEdit.imageSuccess"));
       } else {

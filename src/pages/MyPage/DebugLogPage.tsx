@@ -8,6 +8,7 @@ import {
   DebugLogEntry,
   getDebugLogs,
 } from "@/utils/debugLog";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 const formatTimestamp = (timestamp: string) => {
   const date = new Date(timestamp);
@@ -63,6 +64,7 @@ const DebugLogPage = () => {
     }
 
     clearDebugLogs();
+    mixpanelTrack.featureClicked("디버그 로그 초기화", "디버그로그페이지");
   };
 
   return (

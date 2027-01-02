@@ -8,6 +8,7 @@ import {
   translateComplainType,
   translateDormitory,
 } from "@/utils/i18nMappings";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface TableProps {
   data: AdminComplaint[] | MyComplaint[];
@@ -45,6 +46,7 @@ const ComplainListTable: React.FC<TableProps> = ({
             <tr
               key={idx}
               onClick={() => {
+                mixpanelTrack.itemClicked("민원", row.id, row.title, isAdmin ? "관리자민원목록" : "민원목록");
                 navigate(`/complain/${row.id}`);
               }}
             >

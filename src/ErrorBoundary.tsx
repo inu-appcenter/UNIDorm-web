@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import ErrorFallbackView from "@/components/common/ErrorFallbackView";
 import { navigateToHomeSafe } from "@/utils/errorFallback";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -26,13 +27,20 @@ export class ErrorBoundary extends Component<
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
+    mixpanelTrack.screenRenderError({
+      errorName: error?.name || "Error",
+      errorMessage: error?.message || String(error),
+      componentStack: errorInfo?.componentStack || undefined,
+    });
   }
 
   handleRetry = () => {
+    mixpanelTrack.errorRecoveryClicked("새로고침");
     window.location.reload();
   };
 
   handleGoHome = () => {
+    mixpanelTrack.errorRecoveryClicked("홈으로 이동");
     navigateToHomeSafe(window.location.pathname);
   };
 

@@ -29,6 +29,7 @@ import {
 } from "@/styles/common";
 import SelectableChipGroup from "../../components/roommate/checklist/SelectableChipGroup.tsx";
 import { useSetHeader } from "@/hooks/useSetHeader";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 /**
  * 로컬 스토리지에 저장될 알림 상태
@@ -143,6 +144,7 @@ export default function GroupPurchaseMainPage() {
 
   const handleCategoryClick = (category: (typeof CATEGORY_LIST)[number]) => {
     setSelectedCategory(category);
+    mixpanelTrack.gpCategoryChanged(category);
   };
 
   const {
@@ -178,6 +180,8 @@ export default function GroupPurchaseMainPage() {
 
     if (rawTerm.trim() === "") return;
 
+    mixpanelTrack.gpSearchSubmitted(groupOrders.length);
+
     const updatedSearches = [
       trimmedTerm,
       ...recentSearches.filter((item) => item !== trimmedTerm),
@@ -207,15 +211,18 @@ export default function GroupPurchaseMainPage() {
   const handleKeywordSettingButton = useCallback(() => {
     const platform = getMobilePlatform();
     if (platform === "android_browser" || platform === "ios_browser") {
+      mixpanelTrack.gpKeywordSettingClicked("브라우저");
       alert(t("groupPurchase.appRequired"));
       return;
     }
 
     if (!isLoggedIn) {
+      mixpanelTrack.gpKeywordSettingClicked("비로그인");
       alert(t("groupPurchase.loginRequired"));
       return;
     }
 
+    mixpanelTrack.gpKeywordSettingClicked();
     navigate("/groupPurchase/keywordSetting");
   }, [isLoggedIn, navigate, t]);
 
@@ -241,6 +248,7 @@ export default function GroupPurchaseMainPage() {
   const handleCloseNotification = () => {
     // 1. UI에서 즉시 숨김
     setNotification(null);
+    mixpanelTrack.gpDailyPopupDismissed();
 
     // 2. 로컬 스토리지에 '오늘' 알림을 '닫음'으로 표시
     try {
@@ -306,7 +314,10 @@ export default function GroupPurchaseMainPage() {
         <SelectableChipGroup
           Groups={SORT_OPTIONS.map((option) => translateGroupPurchaseSort(option))}
           selectedIndex={selectedSortOptionIndex}
-          onSelect={setSelectedSortOptionIndex}
+          onSelect={(idx) => {
+            setSelectedSortOptionIndex(idx);
+            mixpanelTrack.gpSortChanged(SORT_OPTIONS[idx] ?? "기본");
+          }}
           unselectable
           rowScrollable={true} //가로 한줄로 스크롤
         />
@@ -357,6 +368,7 @@ export default function GroupPurchaseMainPage() {
       )}
       <WriteButton
         onClick={() => {
+          mixpanelTrack.gpWriteEntryClicked(isLoggedIn);
           if (!isLoggedIn) {
             alert(t("groupPurchase.loginRequired"));
             navigate("/login");

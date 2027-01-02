@@ -14,6 +14,7 @@ import { useSetHeader } from "@/hooks/useSetHeader";
 import Box from "@/components/common/Box";
 import TitleContentArea from "@/components/common/TitleContentArea";
 import { useUserRole } from "@/hooks/useUserRole";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 // 알림 항목 목록
 const notificationSettingMenus = [
@@ -131,6 +132,10 @@ const NotificationSettingPage = () => {
     }
 
     setNotificationStatus(newStatus);
+    mixpanelTrack.featureClicked(
+      `알림 설정 ${enabled ? "켜기" : "끄기"}:${type}`,
+      "알림설정페이지",
+    );
 
     if (!(type === "유니돔" && !enabled)) {
       if (enabled) {
@@ -149,6 +154,10 @@ const NotificationSettingPage = () => {
     };
 
     setNotificationStatus(newStatus);
+    mixpanelTrack.featureClicked(
+      `관리자 알림 설정 ${enabled ? "켜기" : "끄기"}:${type}`,
+      "알림설정페이지",
+    );
 
     if (enabled) {
       addSingleNotificationPreference(type);

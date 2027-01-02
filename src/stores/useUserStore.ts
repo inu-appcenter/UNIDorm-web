@@ -82,12 +82,12 @@ const useUserStore = create<UserState>()(
         if (partial.userInfo.id && partial.userInfo.id !== 0) {
           identifyUser(String(partial.userInfo.id), {
             $name: partial.userInfo.name,
-            dormType: partial.userInfo.dormType,
-            college: partial.userInfo.college,
-            reportedCount: partial.userInfo.reportedCount,
-            studentNumber: partial.userInfo.studentNumber,
-            hasTimeTableImage: partial.userInfo.hasTimeTableImage,
-            roommateCheckList: partial.userInfo.roommateCheckList,
+            기숙사_구분: partial.userInfo.dormType,
+            단과대: partial.userInfo.college,
+            신고_횟수: partial.userInfo.reportedCount,
+            학번: partial.userInfo.studentNumber,
+            시간표_이미지_유무: partial.userInfo.hasTimeTableImage,
+            룸메이트_체크리스트_유무: partial.userInfo.roommateCheckList,
           });
         }
       }
@@ -128,12 +128,12 @@ const useUserStore = create<UserState>()(
 
       identifyUser(userId, {
         $name: userInfo.name,
-        dormType: userInfo.dormType,
-        college: userInfo.college,
-        reportedCount: userInfo.reportedCount,
-        studentNumber: userInfo.studentNumber,
-        hasTimeTableImage: userInfo.hasTimeTableImage,
-        roommateCheckList: userInfo.roommateCheckList,
+        기숙사_구분: userInfo.dormType,
+        단과대: userInfo.college,
+        신고_횟수: userInfo.reportedCount,
+        학번: userInfo.studentNumber,
+        시간표_이미지_유무: userInfo.hasTimeTableImage,
+        룸메이트_체크리스트_유무: userInfo.roommateCheckList,
       });
     },
     clearUnreadNotifications: () => {

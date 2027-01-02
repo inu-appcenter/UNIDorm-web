@@ -4,6 +4,7 @@ import styled from "styled-components";
 import SquareButton from "../../components/common/SquareButton.tsx";
 import { putUserAgreement } from "@/apis/members";
 import { useNavigate } from "react-router-dom";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 // --- React Component ---
 const AgreementPage: React.FC = () => {
@@ -80,8 +81,11 @@ const AgreementPage: React.FC = () => {
         agreementsState["privacy"],
       );
       console.log("서버 응답:", response);
+      mixpanelTrack.agreementSubmitted(allAgreed);
       navigate("/home");
     } catch (error) {
+      const maybeStatus = (error as { response?: { status?: number } })?.response?.status;
+      mixpanelTrack.agreementFailed(maybeStatus);
       console.error("동의 처리 중 오류 발생:", error);
       alert(t("agreement.errorAlert"));
     } finally {
@@ -89,7 +93,8 @@ const AgreementPage: React.FC = () => {
     }
   };
 
-  const handleRowClick = (url: string) => {
+  const handleRowClick = (id: string, url: string) => {
+    mixpanelTrack.agreementDocumentOpened(id === "terms" ? "이용약관" : "개인정보처리방침");
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
@@ -110,7 +115,7 @@ const AgreementPage: React.FC = () => {
 
         <AgreementList>
           {agreementItems.map(({ id, label, url }) => (
-            <AgreementRow key={id} onClick={() => handleRowClick(url)}>
+            <AgreementRow key={id} onClick={() => handleRowClick(id, url)}>
               <CheckboxLabel onClick={(e) => e.stopPropagation()}>
                 <CheckboxInput
                   type="checkbox"

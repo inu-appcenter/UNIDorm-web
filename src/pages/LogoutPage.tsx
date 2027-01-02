@@ -34,6 +34,7 @@ const LogoutPage = () => {
           await unlinkFcmToken();
         } catch (error) {
           console.warn("FCM 토큰 연결 해제 실패 (세션 만료 등):", error);
+          mixpanelTrack.featureClicked("로그아웃 중 FCM 해제 실패", "로그아웃");
         }
       }
 
@@ -43,6 +44,7 @@ const LogoutPage = () => {
           await deletePortalAccount();
         } catch (e) {
           console.error("[Logout] 포털 계정 연동 해제 실패:", e);
+          mixpanelTrack.featureClicked("로그아웃 중 포털 계정 해제 실패", "로그아웃");
         }
       }
 

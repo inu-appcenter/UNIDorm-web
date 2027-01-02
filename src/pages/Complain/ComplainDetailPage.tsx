@@ -92,9 +92,11 @@ const ComplainDetailPage = () => {
     try {
       await updateComplaintStatus(Number(complainId), "담당자 배정");
       await assignComplaintOfficer(Number(complainId), selectedManager);
+      mixpanelTrack.featureClicked("민원 담당자 배정 완료", "민원_상세");
 
       setShowModal(false);
     } catch (err) {
+      mixpanelTrack.featureClicked("민원 담당자 배정 실패", "민원_상세");
       console.error("담당자 배정 실패:", err);
     }
   };
@@ -109,10 +111,12 @@ const ComplainDetailPage = () => {
       }
 
       await deleteComplaint(complaint?.id);
+      mixpanelTrack.featureClicked("민원 삭제 완료", "민원_상세");
 
       alert(t("complain.detail.deletedAlert"));
       navigate(PATHS.COMPLAIN.ROOT, { replace: true });
     } catch (err) {
+      mixpanelTrack.featureClicked("민원 삭제 실패", "민원_상세");
       console.error("민원 삭제 실패:", err);
     }
   }, [complaint?.id, navigate, t]);

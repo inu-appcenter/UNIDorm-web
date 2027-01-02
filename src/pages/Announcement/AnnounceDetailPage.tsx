@@ -78,9 +78,11 @@ export default function AnnounceDetailPage() {
 
     try {
       await deleteAnnouncement(Number(boardId));
+      mixpanelTrack.featureClicked("공지사항 삭제 완료", "공지사항_상세");
       alert(t("announcement.deletedAlert"));
       navigate(-1);
     } catch {
+      mixpanelTrack.featureClicked("공지사항 삭제 실패", "공지사항_상세");
       alert(t("announcement.deleteFailed"));
     }
   }, [boardId, navigate, t]);
@@ -107,7 +109,15 @@ export default function AnnounceDetailPage() {
       ? [
           {
             label: t("announcement.viewOnDormWeb"),
-            onClick: () => window.open(announce.link, "_blank", "noopener,noreferrer"),
+            onClick: () => {
+              const targetUrl = announce.link ?? "";
+              mixpanelTrack.externalLinkClicked(
+                "생활원 공지 원문",
+                targetUrl,
+                "공지사항_상세",
+              );
+              if (targetUrl) window.open(targetUrl, "_blank", "noopener,noreferrer");
+            },
           },
         ]
       : [];

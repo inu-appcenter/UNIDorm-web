@@ -82,7 +82,10 @@ export default function LoginPage() {
             console.error("포털 계정 자동 연동 실패", e);
           }
         }
-        //mixpanelTrack.loginCompleted("포털 계정");
+        mixpanelTrack.loginCompleted({
+          loginType: "포털 계정",
+          isPortalReauth,
+        });
         if (isPortalReauth) {
           mixpanelTrack.portalReauthCompleted();
           // 앱에서는 이 로그인 화면이 사생증 화면 위에 새 웹뷰로 열려 있으므로 닫아서 돌아간다.
@@ -106,10 +109,18 @@ export default function LoginPage() {
 
       const freshmanResponse = await loginFreshman(loginId, loginPassword);
       setTokenInfo(freshmanResponse.data);
-      //mixpanelTrack.loginCompleted("신입생 임시 계정");
+      mixpanelTrack.loginCompleted({
+        loginType: "신입생 임시 계정",
+        isPortalReauth: false,
+      });
       navigate(PATHS.HOME, { replace: true });
     } catch (error) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
+      mixpanelTrack.loginFailed({
+        loginType: isFreshmanLoginEnabled ? "신입생 임시 계정" : "포털 계정",
+        httpStatus: status,
+        isPortalReauth,
+      });
 
       if (status === 401) {
         alert(t("login.errors.wrongPassword"));

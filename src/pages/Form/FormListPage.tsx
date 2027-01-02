@@ -11,6 +11,7 @@ import { useSurveys } from "@/queries/surveys";
 import LoadingSpinner from "../../components/common/LoadingSpinner.tsx";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useSetHeader } from "@/hooks/useSetHeader";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 const FormListPage = () => {
   const { t } = useTranslation("board");
@@ -79,7 +80,11 @@ const FormListPage = () => {
             <SelectableChipGroup
               Groups={filter}
               selectedIndex={selectedFilterIndex}
-              onSelect={setSelectedFilterIndex}
+              onSelect={(idx) => {
+                setSelectedFilterIndex(idx);
+                const sortLabels = ["등록순", "설문시작순", "설문마감순"];
+                mixpanelTrack.categoryFiltered("폼정렬", sortLabels[idx] ?? "등록순", "폼리스트");
+              }}
               backgroundColor={"transparent"}
               color={"#0A84FF"}
               borderColor={"#007AFF"}
@@ -91,7 +96,13 @@ const FormListPage = () => {
             ) : isListError ? (
               <EmptyMessage>
                 설문 목록을 불러오지 못했어요.{" "}
-                <RetryButton type="button" onClick={() => refetchForms()}>
+                <RetryButton
+                  type="button"
+                  onClick={() => {
+                    mixpanelTrack.featureClicked("폼 목록 재시도", "폼리스트");
+                    void refetchForms();
+                  }}
+                >
                   다시 시도
                 </RetryButton>
               </EmptyMessage>
@@ -109,7 +120,12 @@ const FormListPage = () => {
       </MainContent>
 
       {isAdmin && (
-        <WriteButton onClick={() => navigate("/admin/form/create")}>
+        <WriteButton
+          onClick={() => {
+            mixpanelTrack.featureClicked("폼 등록 이동", "폼리스트");
+            navigate("/admin/form/create");
+          }}
+        >
           {t("form.registerBtn")}
         </WriteButton>
       )}

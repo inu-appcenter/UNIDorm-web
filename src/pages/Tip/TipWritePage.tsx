@@ -120,6 +120,7 @@ export default function TipWritePage() {
       if (isEditMode) {
         await updateTip(Number(tipid), formData);
         await queryClient.invalidateQueries({ queryKey: tipKeys.all });
+        mixpanelTrack.featureClicked("꿀팁 수정 완료", "꿀팁작성페이지");
         alert(t("tip.updatedAlert"));
       } else {
         await createTip(formData);
@@ -129,6 +130,10 @@ export default function TipWritePage() {
       }
       navigate(-1);
     } catch (err: unknown) {
+      mixpanelTrack.featureClicked(
+        isEditMode ? "꿀팁 수정 실패" : "꿀팁 작성 실패",
+        "꿀팁작성페이지",
+      );
       console.error("Submit failed:", err);
       const axiosMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       const message = axiosMsg || t("tip.processError");

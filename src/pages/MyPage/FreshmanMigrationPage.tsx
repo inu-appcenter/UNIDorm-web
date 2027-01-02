@@ -9,6 +9,7 @@ import { putInuStudent } from "@/apis/members";
 import useUserStore from "../../stores/useUserStore.ts";
 import LoadingSpinner from "../../components/common/LoadingSpinner.tsx";
 import { useSetHeader } from "@/hooks/useSetHeader";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function FreshmanMigrationPage() {
   const { t } = useTranslation("mypage");
@@ -43,13 +44,17 @@ export default function FreshmanMigrationPage() {
       const response = await putInuStudent(studentNumber, password);
       if (response.status === 200) {
         setTokenInfo(response.data);
+        mixpanelTrack.freshmanMigrationCompleted();
 
         alert(t("migration.success"));
         navigate(PATHS.HOME, { replace: true });
       } else {
+        mixpanelTrack.freshmanMigrationFailed(response.status);
         alert(t("migration.failed"));
       }
     } catch (error) {
+      const maybeStatus = (error as { response?: { status?: number } })?.response?.status;
+      mixpanelTrack.freshmanMigrationFailed(maybeStatus);
       alert(t("migration.error"));
       console.error(error);
     } finally {

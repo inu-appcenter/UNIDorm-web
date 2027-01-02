@@ -7,6 +7,7 @@ import { unblockUser, BlockedUser } from "@/apis/block";
 import { useBlockedUsers } from "@/queries/chat";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import { motion } from "framer-motion";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function BlockListPage() {
   const { t } = useTranslation("chat");
@@ -20,10 +21,12 @@ export default function BlockListPage() {
   const handleUnblock = async (blockedUserId: number) => {
     try {
       await unblockUser(blockedUserId);
+      mixpanelTrack.chatMemberAction({ roomId: 0, action: "차단 해제", success: true });
       setBlockedUsers((prev) =>
         prev.filter((user) => user.blockedUserId !== blockedUserId),
       );
     } catch (err) {
+      mixpanelTrack.chatMemberAction({ roomId: 0, action: "차단 해제", success: false });
       console.error("차단 해제 실패", err);
       alert(t("blockList.unblockError"));
     }

@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { RoommateMatchingRequest } from "@/types/roommates";
 import { requestRoommateMatching } from "@/apis/roommate";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function RoomMateAddPage() {
   const { t } = useTranslation("roommate");
@@ -35,10 +36,12 @@ export default function RoomMateAddPage() {
       setIsLoading(true);
       const res = await requestRoommateMatching(requestData);
       console.log(res);
+      mixpanelTrack.roommateDirectRequestSubmitted(true);
       alert(t("add.sentSuccess"));
       navigate("/roommate");
     } catch (error: unknown) {
       const status = (error as { response?: { status?: number } })?.response?.status;
+      mixpanelTrack.roommateDirectRequestSubmitted(false, status);
       if (status === 404) {
         alert(t("add.userNotFound"));
       } else if (status === 409) {

@@ -8,6 +8,7 @@ import LoadingSpinner from "@/components/common/LoadingSpinner";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { useOpenChatRoomsInfinite } from "@/queries/chat";
 import { useInitFromQuery } from "@/hooks/useInitFromQuery";
+import { mixpanelTrack } from "@/utils/mixpanel";
 import {
   OpenChatRoom,
   OpenChatScope,
@@ -88,6 +89,7 @@ export default function OpenChatEditPage() {
     setIsSubmitting(true);
     try {
       await updateOpenChatRoom(roomId, request);
+      mixpanelTrack.chatRoomUpdated({ roomId, success: true });
 
       const updatedRoom: OpenChatRoom = {
         ...room,
@@ -106,6 +108,11 @@ export default function OpenChatEditPage() {
       });
       alert(t("edit.success"));
     } catch (error) {
+      mixpanelTrack.chatRoomUpdated({
+        roomId,
+        success: false,
+        httpStatus: isAxiosError(error) ? error.response?.status : undefined,
+      });
       console.error("채팅방 수정 실패:", error);
       if (isAxiosError(error) && error.response?.status === 403) {
         alert(t("edit.ownerOnly"));

@@ -8,6 +8,7 @@ import { formatDeadlineDate } from "@/utils/dateUtils";
 import { statusText } from "@/utils/formUtils";
 import { PATHS } from "@/constants/paths";
 import useUserStore from "../../stores/useUserStore.ts";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface FormCardProps {
   SurveySummary: SurveySummary;
@@ -38,6 +39,7 @@ const FormCard = ({
   };
 
   const handleCardClick = () => {
+    mixpanelTrack.itemClicked("폼", SurveySummary.id, SurveySummary.title, "폼목록");
     if (!isLoggedIn) {
       alert(t("form.card.loginRequired"));
       navigate("/login");

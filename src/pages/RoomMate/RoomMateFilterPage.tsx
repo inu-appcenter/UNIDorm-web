@@ -28,6 +28,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { PATHS } from "@/constants/paths";
 import { CATEGORY_LIST } from "@/constants/roommate";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function RoomMateFilterPage() {
   const { t } = useTranslation("roommate");
@@ -130,6 +131,7 @@ export default function RoomMateFilterPage() {
 
   /** ✅ 초기화 핸들러: 모든 선택 상태를 null/Empty로 변경 */
   const handleReset = () => {
+    mixpanelTrack.roommateFilterApplied(0, true);
     // 사용자 경험을 위해 confirm 없이 즉시 초기화하거나, 필요시 추가 가능
     setDayIndices([]);
     setDomitoryIndex(null); // 내 정보가 아닌 '전체'로 초기화
@@ -197,6 +199,9 @@ export default function RoomMateFilterPage() {
         ([, v]) => v !== null && v !== undefined && v !== "",
       ),
     );
+
+    const appliedCount = Object.keys(filteredFilters).length;
+    mixpanelTrack.roommateFilterApplied(appliedCount, appliedCount === 0);
 
     // ✅ 필터가 비어있다면 초기화 및 state 없이 이동
     if (Object.keys(filteredFilters).length === 0) {

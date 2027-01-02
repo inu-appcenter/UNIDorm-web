@@ -14,6 +14,7 @@ import HeartToggleButton from "@/components/common/HeartToggleButton";
 import { useBlockedUsers } from "@/queries/chat";
 import { useRoommateLiked } from "@/queries/roommates";
 import { useRoommateMatchingStatus } from "@/hooks/useRoommateMatchingStatus";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 const RoomMateBottomBar = ({
   partnerName,
@@ -111,18 +112,29 @@ const RoomMateBottomBar = ({
         const res = await likeRoommateBoard(Number(boardId));
         console.log(res);
         setLiked(true);
-        // 현재 좋아요 개수(res.data)를 필요하면 활용 가능
+        mixpanelTrack.roommateBoardLikeChanged({
+          boardId: Number(boardId),
+          likedAfter: true,
+          success: true,
+        });
       } else {
         // 좋아요 취소
         const res = await unlikeRoommateBoard(Number(boardId));
         console.log(res);
-
         setLiked(false);
-        // 현재 좋아요 개수(res.data)를 필요하면 활용 가능
+        mixpanelTrack.roommateBoardLikeChanged({
+          boardId: Number(boardId),
+          likedAfter: false,
+          success: true,
+        });
       }
-
-
     } catch (error) {
+      mixpanelTrack.roommateBoardLikeChanged({
+        boardId: Number(boardId),
+        likedAfter: !liked,
+        success: false,
+        httpStatus: isAxiosError(error) ? error.response?.status : undefined,
+      });
       if (isAxiosError(error) && error.response) {
         const code = error.response.status;
         if (code === 401) {
@@ -144,38 +156,57 @@ const RoomMateBottomBar = ({
   const handleChatClick = async () => {
     if (isBlockStatusLoading) return;
 
-    if (isBlockedByAuthor) {
-      alert(t("bottomBar.blockedByOther"));
-      return;
-    }
-
-    if (isBlockedPartner) {
-      alert(t("bottomBar.blockedByMe"));
+    if (isBlockedByAuthor || isBlockedPartner) {
+      mixpanelTrack.roommateChatStartAttempted({
+        boardId: boardId ? Number(boardId) : undefined,
+        result: "차단됨",
+      });
+      alert(isBlockedByAuthor ? t("bottomBar.blockedByOther") : t("bottomBar.blockedByMe"));
       return;
     }
 
     if (!isCurrentPeriod) {
+      mixpanelTrack.roommateChatStartAttempted({
+        boardId: boardId ? Number(boardId) : undefined,
+        result: "지난 학기",
+      });
       alert(t("bottomBar.pastSemester"));
       return;
     }
 
     if (!isLoggedIn) {
+      mixpanelTrack.roommateChatStartAttempted({
+        boardId: boardId ? Number(boardId) : undefined,
+        result: "비로그인",
+      });
       alert(t("bottomBar.loginRequired"));
       navigate("/login");
       return;
     }
 
     if (!isCurrentMatchingPeriod) {
+      mixpanelTrack.roommateChatStartAttempted({
+        boardId: boardId ? Number(boardId) : undefined,
+        result: "지난 학기",
+      });
       alert(t("bottomBar.notCurrentSemester"));
       return;
     }
 
     if (!isSameDorm) {
+      mixpanelTrack.roommateChatStartAttempted({
+        boardId: boardId ? Number(boardId) : undefined,
+        result: "기숙사 불일치",
+      });
       alert(t("bottomBar.differentDorm"));
       return;
     }
 
     if (!userInfo.roommateCheckList) {
+      mixpanelTrack.roommateChatStartAttempted({
+        boardId: boardId ? Number(boardId) : undefined,
+        result: "체크리스트 미작성",
+      });
       alert(t("bottomBar.writeChecklistFirst"));
       navigate("/roommate/checklist");
       return;
@@ -187,6 +218,10 @@ const RoomMateBottomBar = ({
       setIsCreatingChat(true);
       const res = await createRoommateChatRoom(Number(boardId));
       const chatRoomId = res.data;
+      mixpanelTrack.roommateChatStartAttempted({
+        boardId: Number(boardId),
+        result: "성공",
+      });
       navigate(`/chat/roommate/${chatRoomId}`, {
         state: {
           partnerName,
@@ -197,6 +232,10 @@ const RoomMateBottomBar = ({
         },
       });
     } catch (error) {
+      mixpanelTrack.roommateChatStartAttempted({
+        boardId: Number(boardId),
+        result: "실패",
+      });
       console.error("채팅방 생성 실패", error);
       alert(t("bottomBar.chatCreateFailed"));
     } finally {

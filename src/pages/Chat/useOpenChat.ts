@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { OpenChatMessage, OpenChatReadEvent } from "@/types/openchat";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface OpenChatMessagePayload {
   roomId: number;
@@ -33,6 +34,7 @@ export const useOpenChat = ({
   const pendingSubscriptions = useRef<string[]>([]);
   const isManualDisconnect = useRef(false);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const reconnectCountRef = useRef(0);
 
   const onMessageRef = useRef(onMessage);
   const onReadRef = useRef(onRead);
@@ -113,7 +115,13 @@ export const useOpenChat = ({
       const data = event.data;
 
       if (data.startsWith("CONNECTED")) {
+        reconnectCountRef.current = 0;
         setConnected(true);
+        mixpanelTrack.chatSocketStatusChanged({
+          status: "연결 성공",
+          roomType: "오픈채팅",
+          roomId,
+        });
         onConnectRef.current?.();
 
         subscriptions.current = [];
@@ -164,15 +172,36 @@ export const useOpenChat = ({
         }
       } else if (data.startsWith("ERROR")) {
         console.error("STOMP ERROR", data);
+        mixpanelTrack.chatSocketStatusChanged({
+          status: "연결 실패",
+          roomType: "오픈채팅",
+          roomId,
+          errorMessage: data.slice(0, 180),
+        });
       }
     };
 
-    socket.onclose = () => {
+    socket.onclose = (event) => {
       setConnected(false);
       onDisconnectRef.current?.();
 
       if (!isManualDisconnect.current) {
+        reconnectCountRef.current += 1;
+        mixpanelTrack.chatSocketStatusChanged({
+          status: "연결 끊김",
+          roomType: "오픈채팅",
+          roomId,
+          closeCode: event?.code,
+          closeReason: event?.reason || undefined,
+          reconnectCount: reconnectCountRef.current,
+        });
         reconnectTimeoutRef.current = setTimeout(() => {
+          mixpanelTrack.chatSocketStatusChanged({
+            status: "재연결 시도",
+            roomType: "오픈채팅",
+            roomId,
+            reconnectCount: reconnectCountRef.current,
+          });
           connect();
         }, 3000);
       }
@@ -180,6 +209,12 @@ export const useOpenChat = ({
 
     socket.onerror = (e) => {
       console.error("WebSocket error", e);
+      mixpanelTrack.chatSocketStatusChanged({
+        status: "연결 실패",
+        roomType: "오픈채팅",
+        roomId,
+        errorMessage: "WebSocket 오류 이벤트 발생",
+      });
     };
   }, [roomId, token, userId, doSubscribe]);
 
@@ -231,6 +266,13 @@ export const useOpenChat = ({
         wsRef.current.readyState !== WebSocket.OPEN
       ) {
         console.warn("❌ OpenChat WebSocket is not connected after retry.");
+        mixpanelTrack.chatMessageSendFailed({
+          roomType: "오픈채팅",
+          roomId,
+          messageType: "텍스트",
+          socketConnected: false,
+          errorMessage: "재시도 후에도 오픈채팅 소켓이 연결되지 않았습니다.",
+        });
         return false;
       }
 

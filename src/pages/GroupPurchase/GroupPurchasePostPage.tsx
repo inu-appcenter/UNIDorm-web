@@ -32,6 +32,7 @@ import useMediaQuery from "../../hooks/useMediaQuery.ts";
 import ToolTipMessage from "../../components/common/TooltipMessage.tsx";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { useGroupPurchaseDetail } from "@/queries/groupPurchases";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function GroupPurchasePostPage() {
   const { t } = useTranslation("board");
@@ -65,6 +66,13 @@ export default function GroupPurchasePostPage() {
     setLiked(data.post.checkLikeCurrentUser);
     setImages(data.images);
     if (data.post.openChatLink === "") setShowToolTip(true);
+    mixpanelTrack.gpPostDetailLoaded({
+      postId: data.post.id,
+      category: data.post.groupOrderType,
+      isCompleted: Boolean(data.post.recruitmentComplete),
+      hasOpenChatLink: Boolean(data.post.openChatLink),
+      isMyPost: Boolean(data.post.myPost),
+    });
   }, [data]);
 
   useEffect(() => {
@@ -73,6 +81,7 @@ export default function GroupPurchasePostPage() {
 
   const handleDeleteComment = async (groupOrderCommentId: number) => {
     await deleteGroupOrderComment(groupOrderCommentId);
+    mixpanelTrack.gpCommentDeleted(groupOrderId);
     void refetch();
   };
 
@@ -95,6 +104,7 @@ export default function GroupPurchasePostPage() {
         : await likeGroupPurchase(post.id);
       setPost({ ...post, likeCount: updatedLikeCount });
       setLiked(!liked);
+      mixpanelTrack.gpLikeToggled(post.id, !liked);
     } catch (error) {
       console.error("좋아요 처리 실패:", error);
       alert("좋아요 처리에 실패했어요. 잠시 후 다시 시도해주세요.");
@@ -108,6 +118,7 @@ export default function GroupPurchasePostPage() {
     try {
       setIsDeletePending(true);
       await deleteGroupPurchase(post.id);
+      mixpanelTrack.gpPostDeleted(post.id);
       alert(t("groupPurchase.post.deletedAlert"));
       navigate("/groupPurchase", { replace: true });
     } catch (error) {
@@ -137,6 +148,7 @@ export default function GroupPurchasePostPage() {
         : completeGroupPurchase;
       await apiCall(post.id);
       setPost({ ...post, recruitmentComplete: !post.recruitmentComplete });
+      mixpanelTrack.gpCompletionToggled(post.id, !post.recruitmentComplete);
       alert(t("groupPurchase.post.processedAlert"));
     } catch (error) {
       console.error("모집 완료 처리 실패:", error);
@@ -160,6 +172,7 @@ export default function GroupPurchasePostPage() {
         reply: commentInput,
       });
       setCommentInput("");
+      mixpanelTrack.gpCommentSubmitted(Number(boardId), false);
       void refetch();
     } catch {
       alert(t("groupPurchase.post.commentFailed"));
@@ -190,6 +203,7 @@ export default function GroupPurchasePostPage() {
       });
       setReplyInputs((prev) => ({ ...prev, [parentCommentId]: "" }));
       setReplyInputOpen((prev) => ({ ...prev, [parentCommentId]: false }));
+      mixpanelTrack.gpCommentSubmitted(Number(boardId), true);
       void refetch();
     } catch {
       alert(t("groupPurchase.post.replyFailed"));
@@ -314,6 +328,7 @@ export default function GroupPurchasePostPage() {
                         href={post.link.trim()}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => mixpanelTrack.gpPurchaseLinkOpened(post.id)}
                       >
                         바로가기
                       </a>
@@ -374,20 +389,24 @@ export default function GroupPurchasePostPage() {
                           }
                           onClick={() => {
                             if (!isLoggedIn) {
+                              mixpanelTrack.gpOpenChatJoinClicked({ postId: post.id, result: "비로그인" });
                               alert("로그인 후 참여할 수 있어요.");
                               navigate("/login");
                               return;
                             }
                             if (post.openChatLink === "") {
+                              mixpanelTrack.gpOpenChatJoinClicked({ postId: post.id, result: "미개설" });
                               alert(
                                 "아직 오픈채팅방이 개설되지 않았어요.\n댓글로 글 작성자에게 개설을 요청해보세요.",
                               );
                               return;
                             }
                             if (post?.recruitmentComplete) {
+                              mixpanelTrack.gpOpenChatJoinClicked({ postId: post.id, result: "마감" });
                               alert("마감된 공동구매입니다.");
                               return;
                             }
+                            mixpanelTrack.gpOpenChatJoinClicked({ postId: post.id, result: "참여 모달 노출" });
                             setShowModal(true);
                           }}
                           color={
@@ -447,6 +466,7 @@ export default function GroupPurchasePostPage() {
             closeButtonText={"확인했어요"}
             onCloseClick={() => {
               if (post.openChatLink && /^https?:\/\//i.test(post.openChatLink.trim())) {
+                mixpanelTrack.gpOpenChatExternalOpened(post.id);
                 window.open(post.openChatLink.trim(), "_blank", "noopener,noreferrer");
               }
             }}

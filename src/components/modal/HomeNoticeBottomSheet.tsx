@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { Drawer } from "vaul";
 import { useTranslation } from "react-i18next";
 import linkify from "../../utils/linkfy.tsx";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface LinkItem {
   title: string;
@@ -79,6 +80,7 @@ export default function HomeNoticeBottomSheet({
         hiddenModals.push(stringId);
         localStorage.setItem("hiddenModals", JSON.stringify(hiddenModals));
       }
+      mixpanelTrack.featureClicked(`홈 공지 다시보지않기:${title || id}`, "홈_공지_바텀시트");
     } catch (error) {
       console.error("Local storage error", error);
     }
@@ -116,7 +118,14 @@ export default function HomeNoticeBottomSheet({
                       <LinkButton
                         key={index}
                         type="button"
-                        onClick={() => window.open(item.link, "_blank")}
+                        onClick={() => {
+                          mixpanelTrack.externalLinkClicked(
+                            item.title,
+                            item.link,
+                            "홈_공지_바텀시트",
+                          );
+                          window.open(item.link, "_blank");
+                        }}
                       >
                         {item.title}
                       </LinkButton>

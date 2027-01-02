@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { ChevronRight } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 // 로컬 스토리지 키 정의
 const TOOLTIP_CLOSED_STORAGE_KEY = "roommate_chat_tooltip_closed_list";
@@ -103,10 +104,16 @@ const ChatInfo = ({
       const response = await requestRoommateMatchingByChatRoom({
         chatRoomId: roomId,
       });
+      mixpanelTrack.chatRoommateMatchRequested({ roomId, success: true });
       console.log("매칭 요청 성공:", response.data);
       alert(t("infoExtra.matchSuccessAlert"));
     } catch (error: unknown) {
       const err = error as { response?: { status?: number } };
+      mixpanelTrack.chatRoommateMatchRequested({
+        roomId,
+        success: false,
+        httpStatus: err.response?.status,
+      });
       if (err.response?.status === 404) {
         alert(t("info.roomOrUserNotFound"));
         console.error("채팅방 또는 사용자를 찾을 수 없습니다.");
@@ -184,7 +191,10 @@ const ChatInfo = ({
           color={"gray"}
           size={24}
           style={{ cursor: "pointer" }}
-          onClick={() => setShowInfoModal(true)}
+          onClick={() => {
+            mixpanelTrack.featureClicked("채팅방 매칭 도움말 열기", "채팅방");
+            setShowInfoModal(true);
+          }}
         />
       </div>
       {showInfoModal &&

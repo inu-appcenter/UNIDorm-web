@@ -13,6 +13,7 @@ import announce from "../../assets/notification/announce.svg";
 import chat from "../../assets/notification/chat.svg";
 import purchase from "../../assets/notification/purchase.svg";
 import roommate from "../../assets/notification/roommate.svg";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface NotiItemProps {
   notidata?: Notification;
@@ -43,6 +44,10 @@ const NotiItem = ({
   );
 
   const handleNotificationClick = (notification: Notification) => {
+    mixpanelTrack.notificationClicked(
+      getNotificationTypeLabel(notification.notificationType) || notification.apiType || "기타",
+      notification.title,
+    );
     switch (notification.apiType) {
       case "ANNOUNCEMENT":
         navigate(`/announcements/${notification.boardId}`);

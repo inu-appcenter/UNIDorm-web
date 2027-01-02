@@ -9,6 +9,7 @@ import LoadingSpinner from "@/components/common/LoadingSpinner.tsx";
 import { PATHS } from "@/constants/paths";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import useUserStore from "@/stores/useUserStore";
+import { mixpanelTrack } from "@/utils/mixpanel";
 import {
   AuthButtonWrapper,
   AuthDescription,
@@ -51,10 +52,12 @@ export default function FreshmanSignupPage() {
     try {
       const response = await signupFreshman(studentNumber, password);
       setTokenInfo(response.data);
+      mixpanelTrack.freshmanSignupCompleted();
       alert(t("freshmanSignup.success"));
       navigate(PATHS.HOME);
     } catch (error) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
+      mixpanelTrack.freshmanSignupFailed(status);
 
       if (status === 409) {
         alert(t("freshmanSignup.errors.conflict"));

@@ -27,6 +27,7 @@ import {
   useUserTimetableImage,
 } from "@/queries/roommates";
 import { useInitFromQuery } from "@/hooks/useInitFromQuery";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function MyRoomMatePage() {
   const { t } = useTranslation("roommate");
@@ -86,6 +87,7 @@ export default function MyRoomMatePage() {
           }
           cancelRoommateMatching(matchingId)
             .then(() => {
+              mixpanelTrack.roommateMatchingCancelled(true);
               queryClient.invalidateQueries({ queryKey: roommateKeys.myInfo() });
               alert(
                 t("myExtra.disconnectSuccess", { name: roommateInfo?.name }),
@@ -93,6 +95,7 @@ export default function MyRoomMatePage() {
               navigate("/home");
             })
             .catch((error) => {
+              mixpanelTrack.roommateMatchingCancelled(false);
               alert(t("myExtra.disconnectFailed"));
               console.error(error);
             });
@@ -116,6 +119,7 @@ export default function MyRoomMatePage() {
             if (window.confirm(t("myExtra.deleteRulesConfirm"))) {
               deleteMyRoommateRules()
                 .then(async () => {
+                  mixpanelTrack.roommateRulesChanged("삭제", true);
                   setText("");
                   await queryClient.invalidateQueries({
                     queryKey: roommateKeys.rules(),
@@ -124,6 +128,7 @@ export default function MyRoomMatePage() {
                   setIsEditing(false);
                 })
                 .catch((error) => {
+                  mixpanelTrack.roommateRulesChanged("삭제", false);
                   alert(t("myExtra.deleteRulesFailed"));
                   console.error(error);
                 });
@@ -178,6 +183,7 @@ export default function MyRoomMatePage() {
       const response = await putUserTimetableImage(imageFile);
 
       if (response.status === 200) {
+        mixpanelTrack.roommateTimetableUploaded(true);
         await queryClient.invalidateQueries({
           queryKey: roommateKeys.myTimetable(),
         });
@@ -191,9 +197,11 @@ export default function MyRoomMatePage() {
           });
         }
       } else {
+        mixpanelTrack.roommateTimetableUploaded(false);
         alert(t("myExtra.timetableUploadFailed"));
       }
     } catch (error) {
+      mixpanelTrack.roommateTimetableUploaded(false);
       alert(t("myExtra.timetableUploadError"));
       console.error(error);
     }
@@ -284,8 +292,10 @@ export default function MyRoomMatePage() {
                   return;
 
                 await sendQuickMessage(message);
+                mixpanelTrack.roommateQuickMessageSent(true);
                 alert(t("myExtra.sentAlert"));
               } catch (error) {
+                mixpanelTrack.roommateQuickMessageSent(false);
                 console.log(error);
                 alert(t("myExtra.sendFailedAlert"));
               }
@@ -413,12 +423,14 @@ export default function MyRoomMatePage() {
                     .filter((line) => line !== "");
 
                   await updateMyRoommateRules({ rules: newRules });
+                  mixpanelTrack.roommateRulesChanged("저장", true);
                   await queryClient.invalidateQueries({
                     queryKey: roommateKeys.rules(),
                   });
                   alert(t("myExtra.rulesSavedAlert"));
                   setIsEditing(false);
                 } catch (error) {
+                  mixpanelTrack.roommateRulesChanged("저장", false);
                   alert(t("myExtra.rulesSaveFailedAlert") + error);
                 }
               }}

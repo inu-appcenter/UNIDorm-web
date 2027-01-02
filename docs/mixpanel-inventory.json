@@ -1,0 +1,1272 @@
+{
+  "updatedAt": "2027-01-02",
+  "policy": "신규/보강 이벤트명·프로퍼티 키·값 전면 한국어 통일 (기존 영문 4종 이벤트 및 레거시 키 호환 유지)",
+  "files": {
+    "src/components/GroupPurchase/CategorySelector.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx",
+      "reason": "선택된 카테고리는 게시글 저장 이벤트에 포함"
+    },
+    "src/components/GroupPurchase/CheckBeforeContent.tsx": {
+      "status": "not_applicable",
+      "reason": "거래 전 안내 정적 모달 본문"
+    },
+    "src/components/GroupPurchase/DeadlineSelector.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx",
+      "reason": "마감 시간은 작성 폼 제출 시 상위 페이지에서 처리"
+    },
+    "src/components/GroupPurchase/GroupPurchaseItem.tsx": {
+      "status": "tracked",
+      "events": [
+        "gpItemClicked"
+      ]
+    },
+    "src/components/GroupPurchase/GroupPurchaseList.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/components/GroupPurchase/GroupPurchaseItem.tsx",
+      "reason": "각 카드 클릭 이벤트는 GroupPurchaseItem에서 수집"
+    },
+    "src/components/GroupPurchase/HowToCreateOpenChat.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx",
+      "reason": "바텀시트 오픈 시 gpOpenChatGuideOpened 수집"
+    },
+    "src/components/GroupPurchase/ImageUploader.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx",
+      "reason": "이미지 개수는 게시글 저장 이벤트에 포함"
+    },
+    "src/components/GroupPurchase/TooltipMessage.tsx": {
+      "status": "not_applicable",
+      "reason": "툴팁 표시용 보조 UI",
+      "interactiveExceptionReason": "단순 안내 툴팁 닫기 버튼"
+    },
+    "src/components/GroupPurchase/keywordSetting/CategorySetting.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/KeywordAlertSettingPage.tsx",
+      "reason": "카테고리 변경 시 gpCategoryAlertChanged 수집"
+    },
+    "src/components/GroupPurchase/keywordSetting/ModalContent.tsx": {
+      "status": "not_applicable",
+      "reason": "키워드 알림 안내 정적 모달 본문"
+    },
+    "src/components/GroupPurchase/keywordSetting/RegisteredKeywordItem.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/KeywordAlertSettingPage.tsx",
+      "reason": "키워드 삭제 시 gpKeywordAlertChanged 수집"
+    },
+    "src/components/TermOfUse.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/announce/AIOverviewCard.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Announcement/AnnouncementPage.tsx",
+      "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/announce/AnnounceAttachment.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 게시판/폼 UI 컴포넌트"
+    },
+    "src/components/button/ChipButton.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 원자 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
+    },
+    "src/components/button/FilterButton.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 원자 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
+    },
+    "src/components/button/IconTextButton.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 원자 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
+    },
+    "src/components/button/RoundSquareButton.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 원자 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
+    },
+    "src/components/button/RoundSquareWhiteButton.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 원자 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
+    },
+    "src/components/calendar/Calendar.tsx": {
+      "status": "tracked",
+      "events": [
+        "calendarDateClicked",
+        "calendarEventClicked",
+        "calendarMonthChanged"
+      ]
+    },
+    "src/components/chat/ChatAvatar.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 채팅 UI 컴포넌트"
+    },
+    "src/components/chat/ChatEditPreviewBar.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/ChatInfo.tsx": {
+      "status": "tracked",
+      "events": [
+        "chatRoommateMatchRequested",
+        "featureClicked"
+      ]
+    },
+    "src/components/chat/ChatItemBot.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/ChatItemMy.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/ChatItemOtherPerson.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/ChatListItem.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/ChatMemberActionSheet.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/ChatMessageActionSheet.tsx": {
+      "status": "tracked",
+      "events": [
+        "chatMessageActionSubmitted"
+      ]
+    },
+    "src/components/chat/ChatMessageContent.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/ChatMessageMenuModal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/ChatReplyPreviewBar.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/ChatReplyQuoteBox.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/GroupPurchaseInfo.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 채팅 UI 컴포넌트"
+    },
+    "src/components/chat/ImageViewerModal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/MessageDeleteConfirmModal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/OpenChatEmptyState.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/OpenChatRoomCard.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/OpenChatTab.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/PhotoAttachmentBottomSheet.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/Tab.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/chat/TopNoticeBanner.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/comment/CommentInputBox.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Tip/TipDetailPage.tsx",
+      "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/comment/CommentSection.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Tip/TipDetailPage.tsx",
+      "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/common/ActionButton.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/AdminRouteGuard.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/BottomBar/BottomBar.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
+    },
+    "src/components/common/BottomBar/TooltipMessage.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/Box.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/CapsuleButton.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/ComingSoonOverlay.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/Divider.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/DormitoryBadge.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/Editor/RichTextEditor.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/EmptyState.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/ErrorFallbackView.tsx": {
+      "status": "tracked",
+      "events": [
+        "shareOrCopyFailed"
+      ]
+    },
+    "src/components/common/FeatureFlagGate.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/FileUploader.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/FloatingSearchBar.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/GrayDivider.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/Header/Header.tsx": {
+      "status": "tracked",
+      "events": [
+        "appInstallClicked",
+        "featureClicked"
+      ]
+    },
+    "src/components/common/Header/HeaderDormitoryCardButton.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/components/layout/ScrollToTop.tsx",
+      "reason": "공용 헤더 내비게이션(각 화면 진입 시 페이지 조회 및 사생증 진입 이벤트 수집)"
+    },
+    "src/components/common/HeartToggleButton.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/LoadingSpinner.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/MigrationBanner.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/ModalContent_AppInstall.tsx": {
+      "status": "tracked",
+      "events": [
+        "appInstallImpression"
+      ]
+    },
+    "src/components/common/ModalContent_EventWin.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/Nav.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/Ripple.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/Skeleton.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/SortDropBox.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/SquareButton.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/StyledInput.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/Switch.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/TagIconBlueBackground.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/TagIconWhiteBackground.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/TitleContentArea.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/ToggleLine.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/TooltipMessage.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/TopPopupNotification.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/TopRightDropdownMenu.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/UserInfo.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/common/Viewer/RichTextViewer.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/complain/ComplainAnswerCard.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 게시판/폼 UI 컴포넌트"
+    },
+    "src/components/complain/ComplainCard.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 게시판/폼 UI 컴포넌트"
+    },
+    "src/components/complain/ComplainFilter.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Complain/ComplainListPage.tsx",
+      "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/complain/ComplainListTable.tsx": {
+      "status": "tracked",
+      "events": [
+        "itemClicked"
+      ]
+    },
+    "src/components/complain/FacilityComplaintModal.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 게시판/폼 UI 컴포넌트"
+    },
+    "src/components/complain/FormField.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 게시판/폼 UI 컴포넌트"
+    },
+    "src/components/complain/LabeledField.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 게시판/폼 UI 컴포넌트"
+    },
+    "src/components/complain/SearchInput.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Complain/ComplainListPage.tsx",
+      "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/complain/StepFlow.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Complain/ComplainListPage.tsx",
+      "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/form/AddNewFormField.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Form/FormDetailPage.tsx",
+      "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
+    },
+    "src/components/form/FormCard.tsx": {
+      "status": "tracked",
+      "events": [
+        "itemClicked"
+      ]
+    },
+    "src/components/form/FormContent.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 게시판/폼 UI 컴포넌트"
+    },
+    "src/components/form/FormResultHeader.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 게시판/폼 UI 컴포넌트"
+    },
+    "src/components/form/FormResultQuestionHeader.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 게시판/폼 UI 컴포넌트"
+    },
+    "src/components/form/MultipleChoiceResultChart.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 게시판/폼 UI 컴포넌트"
+    },
+    "src/components/home/AIChatFloatingButton.tsx": {
+      "status": "tracked",
+      "events": [
+        "chatBuliOpened",
+        "featureClicked"
+      ]
+    },
+    "src/components/home/DormitorySeasonActionCard.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "상위 홈 페이지 콜백으로 이벤트 위임"
+    },
+    "src/components/home/HomeBanner.tsx": {
+      "status": "tracked",
+      "events": [
+        "bannerClicked"
+      ]
+    },
+    "src/components/home/HomeDormitoryCardButton.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "상위 홈 페이지 콜백으로 이벤트 위임"
+    },
+    "src/components/home/HomeDormitoryPromptModal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "상위 홈 페이지 콜백으로 이벤트 위임"
+    },
+    "src/components/home/HomeFormCard.tsx": {
+      "status": "tracked",
+      "events": [
+        "pumProgramClicked"
+      ]
+    },
+    "src/components/home/HomeNoticeCard.tsx": {
+      "status": "tracked",
+      "events": [
+        "noticeItemClicked"
+      ]
+    },
+    "src/components/home/HomeTipsCard.tsx": {
+      "status": "tracked",
+      "events": [
+        "tipItemClicked"
+      ]
+    },
+    "src/components/home/ServiceBox.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "상위 홈 페이지 콜백으로 이벤트 위임"
+    },
+    "src/components/home/SlideBanner.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "상위 홈 페이지 콜백으로 이벤트 위임"
+    },
+    "src/components/home/TitleLine.tsx": {
+      "status": "tracked",
+      "events": [
+        "moreClicked"
+      ]
+    },
+    "src/components/home/YoutubeWidget.tsx": {
+      "status": "tracked",
+      "events": [
+        "youtubeTabClicked",
+        "youtubeVideoClicked"
+      ]
+    },
+    "src/components/layout/ScrollToTop.tsx": {
+      "status": "tracked",
+      "events": [
+        "trackPageView"
+      ],
+      "note": "Router.tsx 전 라우트를 한국어 페이지명·경로_패턴·도메인·항목_ID로 정규화해 페이지 조회 발화"
+    },
+    "src/components/modal/AdminBottomSheet.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+    },
+    "src/components/modal/AdminModal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+    },
+    "src/components/modal/CalendarEventBottomsheet.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+    },
+    "src/components/modal/CommonBottomSheet.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+    },
+    "src/components/modal/HomeNoticeBottomSheet.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked",
+        "externalLinkClicked"
+      ]
+    },
+    "src/components/modal/HomeNoticeListBottomSheet.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+    },
+    "src/components/modal/Modal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+    },
+    "src/components/modal/OpenChatJoinModal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+    },
+    "src/components/modal/RecruitmentClosedModal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+    },
+    "src/components/modal/RecruitmentReopenModal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+    },
+    "src/components/mypage/MenuGroup.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
+    },
+    "src/components/mypage/MyInfoArea.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
+    },
+    "src/components/mypage/MyPostLikeCard.tsx": {
+      "status": "tracked",
+      "events": [
+        "itemClicked"
+      ]
+    },
+    "src/components/mypage/TitleLine.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    },
+    "src/components/notification/NotiItem.tsx": {
+      "status": "tracked",
+      "events": [
+        "notificationClicked"
+      ]
+    },
+    "src/components/portal/DormitoryPledgePanel.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Dormitory/DormitoryCardPage.tsx",
+      "reason": "포털 연동·재인증 모달 액션은 상위 생활원/사생증 페이지에서 추적"
+    },
+    "src/components/portal/MobileDormitoryCard.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 포털 UI 컴포넌트"
+    },
+    "src/components/portal/PortalConfirmModal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Dormitory/DormitoryCardPage.tsx",
+      "reason": "포털 연동·재인증 모달 액션은 상위 생활원/사생증 페이지에서 추적"
+    },
+    "src/components/portal/PortalReauthModal.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 포털 UI 컴포넌트"
+    },
+    "src/components/portal/PortalSyncOnboarding.tsx": {
+      "status": "tracked",
+      "events": [
+        "dormitoryCardSyncFailed",
+        "dormitoryCardSyncStarted",
+        "dormitoryCardSyncSuccess"
+      ]
+    },
+    "src/components/portal/PortalSyncProgressModal.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 포털 UI 컴포넌트"
+    },
+    "src/components/roommate/FindSetting/steps/Step1BasicInfo.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
+    },
+    "src/components/roommate/FindSetting/steps/Step2LifeStyle.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
+    },
+    "src/components/roommate/FindSetting/steps/Step3LifeRhythm.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
+    },
+    "src/components/roommate/FindSetting/steps/Step4Personality.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
+    },
+    "src/components/roommate/MatchedRoomMateCard.tsx": {
+      "status": "tracked",
+      "events": [
+        "itemClicked"
+      ]
+    },
+    "src/components/roommate/QuickMessageModal.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/MyRoomMatePage.tsx",
+      "reason": "상위 룸메이트 페이지 콜백으로 이벤트 위임"
+    },
+    "src/components/roommate/RoomMateBottomBar.tsx": {
+      "status": "tracked",
+      "events": [
+        "roommateBoardLikeChanged",
+        "roommateChatStartAttempted"
+      ]
+    },
+    "src/components/roommate/RoomMateCard.tsx": {
+      "status": "tracked",
+      "events": [
+        "itemClicked"
+      ]
+    },
+    "src/components/roommate/RoomMateInfoArea.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
+    },
+    "src/components/roommate/RoommateEmptyState.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
+    },
+    "src/components/roommate/StyledTextArea.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 룸메이트 UI 컴포넌트"
+    },
+    "src/components/roommate/StyledTextInput.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 룸메이트 UI 컴포넌트"
+    },
+    "src/components/roommate/checklist/SelectableChipGroup.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
+    },
+    "src/components/roommate/checklist/ToggleGroup.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
+    },
+    "src/components/roommate/checklist/steps/Step1BasicInfo.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
+    },
+    "src/components/roommate/checklist/steps/Step2LifeStyle.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
+    },
+    "src/components/roommate/checklist/steps/Step3LifeRhythm.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
+    },
+    "src/components/roommate/checklist/steps/Step4Personality.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
+    },
+    "src/components/tip/TipCard.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Tip/TipListPage.tsx",
+      "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
+    },
+    "src/pages/Admin/AdminMainPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/AnnounceWritePage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/CalendarAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/ComplainAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/ComplainAnswerWritePage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/CreateNotificationPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/DormitoryResidentAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/FCMPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/FeatureFlagManagePage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/FormCreatePage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/FormResultPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/OpenChatAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/OpenChatBotPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/OpenChatReportAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/PopupNotiFormPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/PopupNotiListPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/PortalPreviewAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/StatisticsPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Announcement/AnnounceDetailPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "postViewed",
+        "featureClicked",
+        "externalLinkClicked"
+      ]
+    },
+    "src/pages/Announcement/AnnouncementPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "categoryFiltered",
+        "chatBuliOpened",
+        "chatBuliQuestionSubmitted",
+        "chatBuliResponseCompleted",
+        "featureClicked",
+        "itemClicked",
+        "noticeSearchResultClicked",
+        "searchPerformed"
+      ]
+    },
+    "src/pages/CalendarPage.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/components/calendar/Calendar.tsx",
+      "reason": "달력 월 변경/날짜/이벤트 클릭은 Calendar.tsx에서 수집"
+    },
+    "src/pages/Chat/BlockListPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "chatMemberAction"
+      ]
+    },
+    "src/pages/Chat/ChatListPage.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/openChatPage.tsx",
+      "reason": "Router.tsx에서 미연결된 레거시 채팅 목록 페이지(실제 탭은 openChatPage.tsx)"
+    },
+    "src/pages/Chat/ChatMembersPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "chatRecruitmentStatusChanged",
+        "chatMemberAction"
+      ]
+    },
+    "src/pages/Chat/ChatNotificationSettingsPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "chatNotificationModeChanged"
+      ]
+    },
+    "src/pages/Chat/ChattingPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "chatRoomViewed",
+        "chatBuliQuestionSubmitted",
+        "chatBuliResponseCompleted",
+        "chatMessageSent",
+        "chatMessageSendFailed",
+        "chatMessageActionSubmitted",
+        "chatMemberAction"
+      ]
+    },
+    "src/pages/Chat/OpenChatCreatePage.tsx": {
+      "status": "tracked",
+      "events": [
+        "chatRoomCreated"
+      ]
+    },
+    "src/pages/Chat/OpenChatEditPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "chatRoomUpdated"
+      ]
+    },
+    "src/pages/Chat/openChatPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "chatTabChanged",
+        "chatMyFilterChanged",
+        "chatRecruitmentClosedModalShown",
+        "chatRoomJoined",
+        "chatRoomCreateClicked"
+      ]
+    },
+    "src/pages/Complain/ComplainDetailPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "postViewed",
+        "featureClicked"
+      ]
+    },
+    "src/pages/Complain/ComplainListPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "complainStarted",
+        "featureClicked",
+        "itemClicked"
+      ]
+    },
+    "src/pages/Complain/ComplainWritePage.tsx": {
+      "status": "tracked",
+      "events": [
+        "complainSubmitted",
+        "featureClicked"
+      ]
+    },
+    "src/pages/Dormitory/DormitoryCardPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "dormitoryCardEntryClicked",
+        "dormitoryCardInfoButtonClicked",
+        "dormitoryCardIssueSuccess",
+        "dormitoryCardNonResidentBlocked",
+        "dormitoryCardOnboardingViewed",
+        "dormitoryCardRenewSuccess",
+        "dormitoryPassEntryClicked"
+      ]
+    },
+    "src/pages/Dormitory/DormitoryGuidePage.tsx": {
+      "status": "tracked",
+      "events": [
+        "categoryFiltered",
+        "externalLinkClicked",
+        "featureClicked",
+        "searchPerformed"
+      ]
+    },
+    "src/pages/Dormitory/DormitoryPassResultPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "dormitoryCardEntryClicked",
+        "dormitoryPassSyncCompleted",
+        "dormitoryPassSyncFailed",
+        "dormitoryPassSyncStarted"
+      ]
+    },
+    "src/pages/Dormitory/DormitoryWebViewerPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "externalLinkClicked",
+        "featureClicked"
+      ]
+    },
+    "src/pages/Dormitory/PortalDormitoryPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "dormitoryCardEntryClicked",
+        "dormitoryInfoSyncCompleted",
+        "dormitoryInfoSyncFailed",
+        "dormitoryInfoSyncStarted",
+        "dormitoryInfoTabChanged",
+        "dormitoryPledgeConfirmCancelled",
+        "dormitoryPledgeSubmitClicked",
+        "dormitoryPledgeSubmitCompleted",
+        "dormitoryPledgeSubmitFailed",
+        "dormitoryPledgeSubmitStarted",
+        "dormitoryPledgeViewed",
+        "dormitoryTabFetchCompleted",
+        "dormitoryTabFetchFailed",
+        "dormitoryTabFetchStarted"
+      ]
+    },
+    "src/pages/Form/FormDetailPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "formStarted",
+        "formSubmitted",
+        "formViewed"
+      ]
+    },
+    "src/pages/Form/FormListPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "categoryFiltered",
+        "featureClicked"
+      ]
+    },
+    "src/pages/FreshmanLoginPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "loginCompleted",
+        "loginFailed"
+      ]
+    },
+    "src/pages/FreshmanSignupPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "freshmanSignupCompleted",
+        "freshmanSignupFailed"
+      ]
+    },
+    "src/pages/GroupPurchase/GroupPurchaseMainPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "gpCategoryChanged",
+        "gpSortChanged",
+        "gpSearchSubmitted",
+        "gpWriteEntryClicked",
+        "gpKeywordSettingClicked",
+        "gpDailyPopupDismissed"
+      ]
+    },
+    "src/pages/GroupPurchase/GroupPurchasePostPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "gpPostDetailLoaded",
+        "gpLikeToggled",
+        "gpCompletionToggled",
+        "gpPostDeleted",
+        "gpOpenChatJoinClicked",
+        "gpOpenChatExternalOpened",
+        "gpPurchaseLinkOpened",
+        "gpCommentSubmitted",
+        "gpCommentDeleted"
+      ]
+    },
+    "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx": {
+      "status": "tracked",
+      "events": [
+        "gpPostSubmitted",
+        "gpPostSubmitFailed",
+        "gpOpenChatGuideOpened"
+      ]
+    },
+    "src/pages/GroupPurchase/KeywordAlertSettingPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "gpCategoryAlertChanged",
+        "gpKeywordAlertChanged"
+      ]
+    },
+    "src/pages/HomePage.tsx": {
+      "status": "tracked",
+      "events": [
+        "bannerClicked",
+        "dormitoryCardEntryClicked",
+        "dormitorySeasonPromptClicked",
+        "dormitorySeasonPromptDismissed",
+        "externalLinkClicked",
+        "featureClicked",
+        "homeLoadComplete",
+        "homeLoadFail",
+        "homeViewed",
+        "migrationAlertShown",
+        "popupViewed"
+      ]
+    },
+    "src/pages/LoginPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "loginCompleted",
+        "loginFailed",
+        "portalReauthCompleted"
+      ]
+    },
+    "src/pages/LogoutPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "logout",
+        "featureClicked"
+      ]
+    },
+    "src/pages/MyLikesPage.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/components/mypage/MyPostLikeCard.tsx",
+      "reason": "좋아요한 글 카드 목록 래퍼"
+    },
+    "src/pages/MyPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "dormitoryCardEntryClicked",
+        "dormitoryPassEntryClicked",
+        "featureClicked",
+        "myPageLoginClicked",
+        "myPageSettingClicked",
+        "myRoommateInfoLoaded",
+        "myRoommateInfoNotFound"
+      ]
+    },
+    "src/pages/MyPage/AgreementPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "agreementDocumentOpened",
+        "agreementSubmitted",
+        "agreementFailed"
+      ]
+    },
+    "src/pages/MyPage/DebugLogPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
+    },
+    "src/pages/MyPage/FreshmanMigrationPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "freshmanMigrationCompleted",
+        "freshmanMigrationFailed"
+      ]
+    },
+    "src/pages/MyPage/MyInfoEditPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked",
+        "profileUpdated"
+      ]
+    },
+    "src/pages/MyPage/NotificationSettingPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
+    },
+    "src/pages/MyPage/PortalAccountPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "dormitoryCardEntryClicked",
+        "featureClicked"
+      ]
+    },
+    "src/pages/MyPage/SettingsPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
+    },
+    "src/pages/MyPostsPage.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/components/mypage/MyPostLikeCard.tsx",
+      "reason": "내가 쓴 글 카드 목록 래퍼"
+    },
+    "src/pages/NotificationPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "notificationClicked",
+        "featureClicked"
+      ]
+    },
+    "src/pages/OnboardingPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "onboardingLanguageSelected",
+        "onboardingStepChanged",
+        "onboardingSkipped",
+        "onboardingCompleted"
+      ]
+    },
+    "src/pages/RoomMate/MyRoomMatePage.tsx": {
+      "status": "tracked",
+      "events": [
+        "roommateMatchingCancelled",
+        "roommateRulesChanged",
+        "roommateTimetableUploaded",
+        "roommateQuickMessageSent"
+      ]
+    },
+    "src/pages/RoomMate/RoomMateAddPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "roommateDirectRequestSubmitted"
+      ]
+    },
+    "src/pages/RoomMate/RoomMateBoardDetailPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "roommateBoardViewed",
+        "roommateBoardDeleted"
+      ]
+    },
+    "src/pages/RoomMate/RoomMateChecklistPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "roommatePreviousChecklistLoaded",
+        "roommateChecklistStepChanged",
+        "roommateChecklistSaved"
+      ]
+    },
+    "src/pages/RoomMate/RoomMateFilterPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "roommateFilterApplied"
+      ]
+    },
+    "src/pages/RoomMate/RoomMateFindSettingPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "roommateFindSettingChanged"
+      ]
+    },
+    "src/pages/RoomMate/RoomMateListPage.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/components/roommate/RoomMateCard.tsx",
+      "reason": "목록 카드 클릭은 RoomMateCard에서 수집"
+    },
+    "src/pages/RoomMate/RoomMatePage.tsx": {
+      "status": "tracked",
+      "events": [
+        "roommateTabChanged",
+        "featureClicked"
+      ]
+    },
+    "src/pages/RoomMateListWrapper.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateListPage.tsx",
+      "reason": "RoomMateListPage 래퍼 컴포넌트"
+    },
+    "src/pages/Tip/TipDetailPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "commentCreated",
+        "likeClicked",
+        "postViewed"
+      ]
+    },
+    "src/pages/Tip/TipListPage.tsx": {
+      "status": "tracked",
+      "events": [
+        "itemClicked",
+        "postStarted"
+      ]
+    },
+    "src/pages/Tip/TipWritePage.tsx": {
+      "status": "tracked",
+      "events": [
+        "postCreated",
+        "featureClicked"
+      ]
+    },
+    "src/pages/layouts/OutPage.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/components/layout/ScrollToTop.tsx",
+      "reason": "헤더/바텀바 없는 레이아웃 셸"
+    },
+    "src/pages/layouts/RootPage.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/components/common/BottomBar/BottomBar.tsx",
+      "reason": "메인 탭 레이아웃 셸"
+    },
+    "src/pages/layouts/SubPage.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/components/common/Header/Header.tsx",
+      "reason": "서브 상세 레이아웃 셸"
+    }
+  }
+}

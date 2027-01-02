@@ -32,6 +32,7 @@ import { Search, Plus, MapPin, User } from "lucide-react";
 import { formatChatMessagePreview } from "@/utils/chatMessagePreview";
 
 import { isOpenChatRoomClosed } from "@/utils/openChat";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 const formatTime = (isoString: string) => {
   if (!isoString) return "";
@@ -176,6 +177,7 @@ export default function OpenChatPage() {
 
   const handleTabChange = useCallback(
     (tab: OpenChatTabType) => {
+      mixpanelTrack.chatTabChanged(tab);
       const nextParams = new URLSearchParams(searchParams);
       nextParams.set("tab", tab);
       setSearchParams(nextParams, { replace: true });
@@ -185,6 +187,7 @@ export default function OpenChatPage() {
 
   const handleFilterChange = useCallback(
     (filter: MyChatRoomFilter) => {
+      mixpanelTrack.chatMyFilterChanged(filter);
       const nextParams = new URLSearchParams(searchParams);
       if (filter === "ALL") {
         nextParams.delete("filter");
@@ -292,6 +295,7 @@ export default function OpenChatPage() {
     const isClosed = isOpenChatRoomClosed(room);
 
     if (isClosed) {
+      mixpanelTrack.chatRecruitmentClosedModalShown(room.roomId);
       setIsRecruitmentClosedModalOpen(true);
       return;
     }
@@ -307,6 +311,7 @@ export default function OpenChatPage() {
       setIsJoining(true);
       const roomToJoin = selectedRoom;
       const response = await joinOpenChatRoom(roomToJoin.roomId);
+      mixpanelTrack.chatRoomJoined({ roomId: roomToJoin.roomId, success: true });
       const targetRoomId = response.data?.roomId ?? roomToJoin.roomId;
       const targetRoomName = response.data?.name ?? roomToJoin.name;
       const joinedRoom: OpenChatRoom = {
@@ -331,6 +336,11 @@ export default function OpenChatPage() {
       return true;
     } catch (error) {
       console.error("오픈채팅방 참여 실패", error);
+      mixpanelTrack.chatRoomJoined({
+        roomId: selectedRoom.roomId,
+        success: false,
+        httpStatus: isAxiosError(error) ? error.response?.status : undefined,
+      });
       if (isAxiosError(error)) {
         const status = error.response?.status;
         if (status === 400) {
@@ -541,7 +551,10 @@ export default function OpenChatPage() {
       {isLoggedIn && (
         <CreateButton
           type="button"
-          onClick={() => navigate("/chat/open/create")}
+          onClick={() => {
+            mixpanelTrack.chatRoomCreateClicked();
+            navigate("/chat/open/create");
+          }}
         >
           <Plus size={20} color="white" />
           <ButtonText>{t("openChatExtra.createFab")}</ButtonText>

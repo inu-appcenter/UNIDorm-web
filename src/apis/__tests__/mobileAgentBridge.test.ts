@@ -17,7 +17,12 @@ import {
 
 // 실패 응답은 Mixpanel에 브리지 오류를 기록한다. 테스트에서는 전송하지 않는다.
 vi.mock("../../utils/mixpanel", () => ({
-  mixpanelTrack: { nativeBridgeError: vi.fn() },
+  mixpanelTrack: {
+    nativeBridgeError: vi.fn(),
+    agentBridgeActionCompleted: vi.fn(),
+    agentBridgeActionFailed: vi.fn(),
+    screenCaptureGuardFailed: vi.fn(),
+  },
 }));
 
 type Listener = (event: unknown) => void;
