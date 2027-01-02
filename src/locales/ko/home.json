@@ -113,7 +113,7 @@
     "title": "서비스 장애 안내",
     "message": "학교 인터넷에 문제가 발생했거나 서버 점검 중이에요. 이용에 불편을 드려 죄송해요."
   },
-  "migrationConfirm": "지금 바로 신입생 임시 계정을 학교 포털 계정으로 통합하세요.\n곧 통합하지 않은 임시 계정은 삭제될 예정이에요.",
+  "migrationConfirm": "신입생 임시 계정을 학교 포털 계정으로 통합해 주세요.\n통합하지 않은 임시 계정은 일정 기간 뒤 삭제될 예정이에요.",
   "dormCardButton": {
     "subtitleDefault": "행사·간식나눔 사생 확인",
     "titleDefault": "모바일 사생증",
@@ -145,6 +145,6 @@
     "submitted": "제출 완료",
     "apply": "신청하러 가기",
     "closed": "마감",
-    "loginRequiredAlert": "로그인 후 사용할 수 있습니다."
+    "loginRequiredAlert": "로그인 후 이용할 수 있어요."
   }
 }

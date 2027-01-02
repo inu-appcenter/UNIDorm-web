@@ -33,7 +33,7 @@
 5. **Safe Area와 z-index**:
    - 상하좌우 안전 영역에는 `var(--safe-area-top, 0px)`, `var(--safe-area-bottom, 0px)`, `var(--safe-area-left, 0px)`, `var(--safe-area-right, 0px)`를 사용한다.
    - 하단 고정 CTA(`position: fixed; bottom: 0`)를 둘 때는 `padding-bottom`에 `var(--safe-area-bottom, 0px)`를 더하고, 스크롤 본문 하단 여백을 버튼 높이 이상 확보한다.
-   - `Header`(`10000`)를 덮어야 하는 확인 모달은 `PortalConfirmModal`(`20000`)을 우선 사용한다(`Modal`은 `9999`).
+   - `Header`(`10000`)를 덮어야 하는 확인 모달은 `ConfirmDialog`(`20000`) 또는 `dialog.alert`/`dialog.confirm`을 사용한다.
 6. **멀티 웹뷰 이동**:
    - 새 웹뷰 전환 시 `location.state`가 유실되므로 상세 식별자는 URL 경로 또는 쿼리(`?id=...`)로 전달한다.
 

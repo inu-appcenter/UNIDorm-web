@@ -27,6 +27,36 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/__tests__/**', 'src/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'alert',
+          message: '브라우저 기본 alert() 대신 @/utils/dialog의 dialog.alert()를 사용하세요.',
+        },
+        {
+          name: 'confirm',
+          message: '브라우저 기본 confirm() 대신 @/utils/dialog의 dialog.confirm()을 사용하세요.',
+        },
+        {
+          name: 'prompt',
+          message: '브라우저 기본 prompt() 대신 @/utils/dialog의 dialog.prompt()를 사용하세요.',
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.object.name='window'][callee.property.name=/^(alert|confirm|prompt)$/]",
+          message:
+            '브라우저 기본 window.alert/confirm/prompt 대신 @/utils/dialog를 사용하세요.',
+        },
+      ],
+    },
+  },
+  {
     files: ['src/pages/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
