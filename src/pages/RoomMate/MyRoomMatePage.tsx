@@ -33,6 +33,7 @@ import {
 } from "@/queries/roommates";
 import { useInitFromQuery } from "@/hooks/useInitFromQuery";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 export default function MyRoomMatePage() {
   const { t } = useTranslation("roommate");
@@ -46,7 +47,7 @@ export default function MyRoomMatePage() {
   useEffect(() => {
     if (notFound && !hasAlerted404.current) {
       hasAlerted404.current = true;
-      alert(t("myExtra.notFoundAlert"));
+      void dialog.alert(t("myExtra.notFoundAlert"));
     }
   }, [notFound, t]);
 
@@ -78,32 +79,34 @@ export default function MyRoomMatePage() {
   const menuItems = [
     {
       label: t("myExtra.disconnectMenu"),
-      onClick: () => {
-        if (
-          window.confirm(
-            t("myExtra.disconnectConfirm", { name: roommateInfo?.name }),
-          )
-        ) {
-          const matchingId = roommateInfo?.matchingId;
-          if (!matchingId) {
-            alert(t("myExtra.disconnectFailed"));
+      onClick: async () => {
+        const confirmed = await dialog.confirm({
+          description: t("myExtra.disconnectConfirm", {
+            name: roommateInfo?.name,
+          }),
+          confirmText: "끊기",
+          confirmVariant: "danger",
+        });
+        if (!confirmed) return;
 
-            return;
-          }
-          cancelRoommateMatching(matchingId)
-            .then(() => {
-              mixpanelTrack.roommateMatchingCancelled(true);
-              queryClient.invalidateQueries({ queryKey: roommateKeys.myInfo() });
-              alert(
-                t("myExtra.disconnectSuccess", { name: roommateInfo?.name }),
-              );
-              navigate("/home");
-            })
-            .catch((error) => {
-              mixpanelTrack.roommateMatchingCancelled(false);
-              alert(t("myExtra.disconnectFailed"));
-              console.error(error);
-            });
+        const matchingId = roommateInfo?.matchingId;
+        if (!matchingId) {
+          void dialog.alert(t("myExtra.disconnectFailed"));
+          return;
+        }
+
+        try {
+          await cancelRoommateMatching(matchingId);
+          mixpanelTrack.roommateMatchingCancelled(true);
+          queryClient.invalidateQueries({ queryKey: roommateKeys.myInfo() });
+          await dialog.alert(
+            t("myExtra.disconnectSuccess", { name: roommateInfo?.name }),
+          );
+          navigate("/home");
+        } catch (error) {
+          mixpanelTrack.roommateMatchingCancelled(false);
+          void dialog.alert(t("myExtra.disconnectFailed"));
+          console.error(error);
         }
       },
     },
@@ -120,23 +123,26 @@ export default function MyRoomMatePage() {
         },
         {
           label: t("myExtra.deleteRulesMenu"),
-          onClick: () => {
-            if (window.confirm(t("myExtra.deleteRulesConfirm"))) {
-              deleteMyRoommateRules()
-                .then(async () => {
-                  mixpanelTrack.roommateRulesChanged("삭제", true);
-                  setText("");
-                  await queryClient.invalidateQueries({
-                    queryKey: roommateKeys.rules(),
-                  });
-                  alert(t("myExtra.deleteRulesSuccess"));
-                  setIsEditing(false);
-                })
-                .catch((error) => {
-                  mixpanelTrack.roommateRulesChanged("삭제", false);
-                  alert(t("myExtra.deleteRulesFailed"));
-                  console.error(error);
-                });
+          onClick: async () => {
+            const confirmed = await dialog.confirm({
+              description: t("myExtra.deleteRulesConfirm"),
+              confirmText: "삭제하기",
+              confirmVariant: "danger",
+            });
+            if (!confirmed) return;
+            try {
+              await deleteMyRoommateRules();
+              mixpanelTrack.roommateRulesChanged("삭제", true);
+              setText("");
+              await queryClient.invalidateQueries({
+                queryKey: roommateKeys.rules(),
+              });
+              void dialog.alert(t("myExtra.deleteRulesSuccess"));
+              setIsEditing(false);
+            } catch (error) {
+              mixpanelTrack.roommateRulesChanged("삭제", false);
+              void dialog.alert(t("myExtra.deleteRulesFailed"));
+              console.error(error);
             }
           },
         },
@@ -192,7 +198,7 @@ export default function MyRoomMatePage() {
         await queryClient.invalidateQueries({
           queryKey: roommateKeys.myTimetable(),
         });
-        alert(t("myExtra.timetableUploadedAlert"));
+        void dialog.alert(t("myExtra.timetableUploadedAlert"));
         setShowImgConfirmModal(false);
 
         if (sliderRef.current) {
@@ -203,11 +209,11 @@ export default function MyRoomMatePage() {
         }
       } else {
         mixpanelTrack.roommateTimetableUploaded(false);
-        alert(t("myExtra.timetableUploadFailed"));
+        void dialog.alert(t("myExtra.timetableUploadFailed"));
       }
     } catch (error) {
       mixpanelTrack.roommateTimetableUploaded(false);
-      alert(t("myExtra.timetableUploadError"));
+      void dialog.alert(t("myExtra.timetableUploadError"));
       console.error(error);
     }
   };
@@ -289,20 +295,21 @@ export default function MyRoomMatePage() {
             onSelect={async (message) => {
               try {
                 console.log("선택된 메시지:", message);
-                if (
-                  !window.confirm(
-                    t("myExtra.quickMessageConfirm", { name: roommateInfo?.name }),
-                  )
-                )
-                  return;
+                const confirmed = await dialog.confirm({
+                  description: t("myExtra.quickMessageConfirm", {
+                    name: roommateInfo?.name,
+                  }),
+                  confirmText: "보내기",
+                });
+                if (!confirmed) return;
 
                 await sendQuickMessage(message);
                 mixpanelTrack.roommateQuickMessageSent(true);
-                alert(t("myExtra.sentAlert"));
+                void dialog.alert(t("myExtra.sentAlert"));
               } catch (error) {
                 mixpanelTrack.roommateQuickMessageSent(false);
                 console.log(error);
-                alert(t("myExtra.sendFailedAlert"));
+                void dialog.alert(t("myExtra.sendFailedAlert"));
               }
 
               setShowQuickModal(false);
@@ -432,11 +439,11 @@ export default function MyRoomMatePage() {
                   await queryClient.invalidateQueries({
                     queryKey: roommateKeys.rules(),
                   });
-                  alert(t("myExtra.rulesSavedAlert"));
+                  void dialog.alert(t("myExtra.rulesSavedAlert"));
                   setIsEditing(false);
                 } catch (error) {
                   mixpanelTrack.roommateRulesChanged("저장", false);
-                  alert(t("myExtra.rulesSaveFailedAlert") + error);
+                  void dialog.alert(t("myExtra.rulesSaveFailedAlert") + error);
                 }
               }}
             />

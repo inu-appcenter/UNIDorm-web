@@ -10,6 +10,7 @@ import {
 import { useOpenChatNotificationMode } from "@/queries/chat";
 import { useInitFromQuery } from "@/hooks/useInitFromQuery";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 interface NotificationOption {
   titleKey: string;
@@ -66,7 +67,7 @@ export default function ChatNotificationSettingsPage() {
     } catch (error) {
       mixpanelTrack.chatNotificationModeChanged({ roomId, mode: option.mode, success: false });
       console.error("알림 설정 변경 실패:", error);
-      alert(t("notiSettings.updateFailed"));
+      void dialog.alert(t("notiSettings.updateFailed"));
     } finally {
       setIsSubmitting(false);
     }

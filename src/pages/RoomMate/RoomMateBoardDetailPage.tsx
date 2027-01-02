@@ -31,6 +31,7 @@ import type { RoommatePost } from "@/types/roommates";
 import { getMemberInfo } from "@/apis/members";
 import { formatSemesterName } from "@/utils/semester";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 interface DetailRow {
   label: string;
@@ -85,12 +86,16 @@ export default function RoomMateBoardDetailPage() {
   const handleDelete = async () => {
     const targetBoardId = boardData?.boardId || Number(boardId);
 
-    if (
-      !targetBoardId ||
-      Number.isNaN(targetBoardId) ||
-      boardId === "opponent" ||
-      !window.confirm(t("detailExtra.deleteConfirm"))
-    ) {
+    if (!targetBoardId || Number.isNaN(targetBoardId) || boardId === "opponent") {
+      return;
+    }
+
+    const confirmed = await dialog.confirm({
+      description: t("detailExtra.deleteConfirm"),
+      confirmText: "삭제하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -116,14 +121,14 @@ export default function RoomMateBoardDetailPage() {
       } catch (memberError) {
         console.error("체크리스트 삭제 후 사용자 정보 갱신 실패:", memberError);
       }
-      alert(t("detailExtra.deletedAlert"));
+      await dialog.alert(t("detailExtra.deletedAlert"));
       navigate(
         `${PATHS.ROOMMATE.ROOT}?tab=${encodeURIComponent(CATEGORY_LIST[0])}`,
         { replace: true },
       );
     } catch (error) {
       console.error("삭제 실패:", error);
-      alert(t("detailExtra.deleteErrorAlert"));
+      void dialog.alert(t("detailExtra.deleteErrorAlert"));
     }
   };
 

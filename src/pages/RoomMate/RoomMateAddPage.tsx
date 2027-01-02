@@ -7,6 +7,7 @@ import { useState } from "react";
 import { RoommateMatchingRequest } from "@/types/roommates";
 import { requestRoommateMatching } from "@/apis/roommate";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 export default function RoomMateAddPage() {
   const { t } = useTranslation("roommate");
@@ -18,13 +19,15 @@ export default function RoomMateAddPage() {
   const handleSubmit = async () => {
     if (isLoading) return;
     if (!studentId.trim()) {
-      alert(t("add.emptyStudentId"));
+      void dialog.alert(t("add.emptyStudentId"));
       return;
     }
 
-    if (
-      !window.confirm(t("addExtra.portalNotice"))
-    ) {
+    const confirmed = await dialog.confirm({
+      description: t("addExtra.portalNotice"),
+      confirmText: "신청하기",
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -37,17 +40,17 @@ export default function RoomMateAddPage() {
       const res = await requestRoommateMatching(requestData);
       console.log(res);
       mixpanelTrack.roommateDirectRequestSubmitted(true);
-      alert(t("add.sentSuccess"));
+      await dialog.alert(t("add.sentSuccess"));
       navigate("/roommate");
     } catch (error: unknown) {
       const status = (error as { response?: { status?: number } })?.response?.status;
       mixpanelTrack.roommateDirectRequestSubmitted(false, status);
       if (status === 404) {
-        alert(t("add.userNotFound"));
+        void dialog.alert(t("add.userNotFound"));
       } else if (status === 409) {
-        alert(t("add.alreadySent"));
+        void dialog.alert(t("add.alreadySent"));
       } else {
-        alert(t("add.unknownError"));
+        void dialog.alert(t("add.unknownError"));
       }
     } finally {
       setIsLoading(false);

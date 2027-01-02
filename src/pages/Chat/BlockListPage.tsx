@@ -8,6 +8,7 @@ import { useBlockedUsers } from "@/queries/chat";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import { motion } from "framer-motion";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 export default function BlockListPage() {
   const { t } = useTranslation("chat");
@@ -34,7 +35,7 @@ export default function BlockListPage() {
     } catch (err) {
       mixpanelTrack.chatMemberAction({ roomId: 0, action: "차단 해제", success: false });
       console.error("차단 해제 실패", err);
-      alert(t("blockList.unblockError"));
+      void dialog.alert(t("blockList.unblockError"));
     }
   };
 

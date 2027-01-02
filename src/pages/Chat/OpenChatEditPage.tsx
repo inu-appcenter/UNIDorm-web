@@ -9,6 +9,7 @@ import { useSetHeader } from "@/hooks/useSetHeader";
 import { useOpenChatRoomsInfinite } from "@/queries/chat";
 import { useInitFromQuery } from "@/hooks/useInitFromQuery";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 import {
   OpenChatRoom,
   OpenChatScope,
@@ -48,8 +49,10 @@ export default function OpenChatEditPage() {
 
   useEffect(() => {
     if (!Number.isInteger(roomId) || roomId <= 0) {
-      alert(t("edit.invalidRoom"));
-      navigate("/chat", { replace: true });
+      void (async () => {
+        await dialog.alert(t("edit.invalidRoom"));
+        navigate("/chat", { replace: true });
+      })();
       return;
     }
 
@@ -98,6 +101,7 @@ export default function OpenChatEditPage() {
         scope: request.scope ?? room.scope,
       };
 
+      await dialog.alert(t("edit.success"));
       navigate(`/chat/open/${roomId}`, {
         replace: true,
         state: {
@@ -106,7 +110,6 @@ export default function OpenChatEditPage() {
           room: updatedRoom,
         },
       });
-      alert(t("edit.success"));
     } catch (error) {
       mixpanelTrack.chatRoomUpdated({
         roomId,
@@ -115,11 +118,11 @@ export default function OpenChatEditPage() {
       });
       console.error("채팅방 수정 실패:", error);
       if (isAxiosError(error) && error.response?.status === 403) {
-        alert(t("edit.ownerOnly"));
+        void dialog.alert(t("edit.ownerOnly"));
       } else if (isAxiosError(error) && error.response?.status === 400) {
-        alert(t("edit.checkInput"));
+        void dialog.alert(t("edit.checkInput"));
       } else {
-        alert(t("edit.failed"));
+        void dialog.alert(t("edit.failed"));
       }
     } finally {
       setIsSubmitting(false);

@@ -38,6 +38,7 @@ import {
   ReplySourceDto,
 } from "@/types/openchat";
 import PhotoAttachmentBottomSheet from "@/components/chat/PhotoAttachmentBottomSheet";
+import { dialog } from "@/utils/dialog";
 import ChatReplyPreviewBar, {
   ReplyTargetInfo,
 } from "@/components/chat/ChatReplyPreviewBar";
@@ -862,7 +863,7 @@ export default function ChattingPage() {
     } catch (error) {
       console.error("모집 상태 변경 실패:", error);
       setCurrentRoomRecruitmentStatus(prevStatus);
-      alert(t("members.statusChangeFailed"));
+      void dialog.alert(t("members.statusChangeFailed"));
     } finally {
       setIsUpdatingRecruitmentStatus(false);
     }
@@ -987,7 +988,7 @@ export default function ChattingPage() {
         (inMemoryMsg.isDeleted ||
           inMemoryMsg.content === "삭제된 메시지입니다.")
       ) {
-        alert(t("message.originalDeletedAlert"));
+        void dialog.alert(t("message.originalDeletedAlert"));
         return;
       }
 
@@ -999,7 +1000,7 @@ export default function ChattingPage() {
           (inMemoryMsg.isDeleted ||
             inMemoryMsg.content === "삭제된 메시지입니다.")
         ) {
-          alert(t("message.originalDeletedAlert"));
+          void dialog.alert(t("message.originalDeletedAlert"));
           return;
         }
         existingEl.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1020,7 +1021,7 @@ export default function ChattingPage() {
         !hasNextMessages ||
         nextCursor == null
       ) {
-        alert(t("message.originalDeletedAlert"));
+        void dialog.alert(t("message.originalDeletedAlert"));
         return;
       }
 
@@ -1068,7 +1069,7 @@ export default function ChattingPage() {
               matchedOlder.isDeleted ||
               matchedOlder.content === "삭제된 메시지입니다."
             ) {
-              alert(t("message.originalDeletedAlert"));
+              void dialog.alert(t("message.originalDeletedAlert"));
               return;
             }
             found = true;
@@ -1092,11 +1093,11 @@ export default function ChattingPage() {
             }
           }, 150);
         } else {
-          alert(t("message.originalDeletedAlert"));
+          void dialog.alert(t("message.originalDeletedAlert"));
         }
       } catch (err) {
         console.error("과거 메시지 탐색 실패:", err);
-        alert(t("roomExtra.loadHistoryFailed"));
+        void dialog.alert(t("roomExtra.loadHistoryFailed"));
       } finally {
         isNavigatingToMessageRef.current = false;
       }
@@ -1569,7 +1570,7 @@ export default function ChattingPage() {
       }
     } catch (error) {
       console.error("학번 공유 취소 실패:", error);
-      alert(t("roomExtra.studentIdCancelFailed"));
+      void dialog.alert(t("roomExtra.studentIdCancelFailed"));
     } finally {
       setProcessingDisclosureId(null);
     }
@@ -1599,7 +1600,7 @@ export default function ChattingPage() {
       }
     } catch (error) {
       console.error("학번 공유 거절 실패:", error);
-      alert(t("roomExtra.studentIdDeclineFailed"));
+      void dialog.alert(t("roomExtra.studentIdDeclineFailed"));
     } finally {
       setProcessingDisclosureId(null);
     }
@@ -1634,7 +1635,7 @@ export default function ChattingPage() {
       }
     } catch (error) {
       console.error("학번 공유 수락 실패:", error);
-      alert(t("roomExtra.studentIdAcceptFailed"));
+      void dialog.alert(t("roomExtra.studentIdAcceptFailed"));
     } finally {
       setProcessingDisclosureId(null);
     }
@@ -1727,7 +1728,7 @@ export default function ChattingPage() {
           if (selectedImageMessageIdRef.current === deleteTargetId) {
             setSelectedImageUrl(null);
             selectedImageMessageIdRef.current = null;
-            alert(t("message.deletedPhoto"));
+            void dialog.alert(t("message.deletedPhoto"));
           }
           setMessageList((prev) =>
             prev.map((m) =>
@@ -1902,7 +1903,7 @@ export default function ChattingPage() {
           if (selectedImageMessageIdRef.current === msg.messageId) {
             setSelectedImageUrl(null);
             selectedImageMessageIdRef.current = null;
-            alert(t("message.deletedPhoto"));
+            void dialog.alert(t("message.deletedPhoto"));
           }
           setMessageList((prev) =>
             prev.map((m) =>
@@ -3048,7 +3049,7 @@ export default function ChattingPage() {
 
   const handleSendMessage = async () => {
     if (isChatBlocked) {
-      alert(blockedChatMessage);
+      void dialog.alert(blockedChatMessage);
       return;
     }
     const trimmedInput = inputValue.trim();
@@ -3056,7 +3057,7 @@ export default function ChattingPage() {
     // 0. 메시지 수정 처리
     if (editingMessage) {
       if (!trimmedInput) {
-        alert(t("roomExtra.editEmptyAlert"));
+        void dialog.alert(t("roomExtra.editEmptyAlert"));
         return;
       }
 
@@ -3067,7 +3068,7 @@ export default function ChattingPage() {
 
       const targetMsgId = editingMessage.id;
       if (chatType === "roommate") {
-        alert("룸메이트 채팅에서는 메시지 수정을 아직 지원하지 않아요.");
+        void dialog.alert("룸메이트 채팅에서는 메시지 수정을 아직 지원하지 않아요.");
         handleCancelEdit();
         return;
       }
@@ -3087,7 +3088,7 @@ export default function ChattingPage() {
         );
       } catch (error) {
         console.error("메시지 수정 실패:", error);
-        alert(t("roomExtra.editFailAlert"));
+        void dialog.alert(t("roomExtra.editFailAlert"));
       } finally {
         handleCancelEdit();
       }
@@ -3100,7 +3101,7 @@ export default function ChattingPage() {
       trimmedInput.startsWith("[STUDENT_ID_SHARE_") ||
       trimmedInput.includes("[CHATBULI_ANSWER]")
     ) {
-      alert(t("roomExtra.invalidFormatAlert"));
+      void dialog.alert(t("roomExtra.invalidFormatAlert"));
       return;
     }
 
@@ -3117,7 +3118,7 @@ export default function ChattingPage() {
       }
 
       if (!question) {
-        alert(t("roomExtra.chatbuliEmptyAlert"));
+        void dialog.alert(t("roomExtra.chatbuliEmptyAlert"));
         return;
       }
 
@@ -3321,7 +3322,7 @@ export default function ChattingPage() {
     if (sent) {
       setReplyTarget(null);
     } else {
-      alert(t("roomExtra.sendFailAlert"));
+      void dialog.alert(t("roomExtra.sendFailAlert"));
       setInputValue(trimmedInput);
       if (inputRef.current) {
         inputRef.current.value = trimmedInput;
@@ -3332,13 +3333,13 @@ export default function ChattingPage() {
 
   const handleSendImages = async (files: File[]) => {
     if (isChatBlocked) {
-      alert(blockedChatMessage);
+      void dialog.alert(blockedChatMessage);
       return;
     }
 
     try {
       if (chatType === "roommate") {
-        alert("룸메이트 채팅에서는 이미지 전송을 아직 지원하지 않아요.");
+        void dialog.alert("룸메이트 채팅에서는 이미지 전송을 아직 지원하지 않아요.");
         return;
       } else {
         const response = await sendOpenChatImages(roomId, files);
@@ -3365,7 +3366,7 @@ export default function ChattingPage() {
         errorMessage: error instanceof Error ? error.message : String(error),
       });
       console.error("사진 전송 실패:", error);
-      alert(
+      void dialog.alert(
         t("roomExtra.photoFailAlert"),
       );
       throw error;
@@ -3425,7 +3426,7 @@ export default function ChattingPage() {
       setMessageMenuOpen(false);
     } catch (error) {
       console.error("메시지 삭제 실패:", error);
-      alert(t("roomExtra.deleteFailAlert"));
+      void dialog.alert(t("roomExtra.deleteFailAlert"));
     } finally {
       setIsDeletingMessage(false);
     }
@@ -3439,7 +3440,7 @@ export default function ChattingPage() {
       reason,
       success: true,
     });
-    alert(t("roomExtra.reportSuccessAlert"));
+    void dialog.alert(t("roomExtra.reportSuccessAlert"));
   };
 
   const handleKickSender = async () => {
@@ -3449,7 +3450,7 @@ export default function ChattingPage() {
       action: "강퇴",
       success: true,
     });
-    alert(t("roomExtra.kickSuccessAlert"));
+    void dialog.alert(t("roomExtra.kickSuccessAlert"));
   };
 
   const handleAvatarClick = (msg: MessageType) => {
@@ -3518,15 +3519,19 @@ export default function ChattingPage() {
         }
       }
       console.error("1:1 채팅방 생성 실패:", error);
-      alert(t("roomExtra.createOneToOneFailAlert"));
+      void dialog.alert(t("roomExtra.createOneToOneFailAlert"));
     }
   };
 
   const handleTransferHostFromSheet = async () => {
     if (!selectedMember) return;
-    if (
-      !window.confirm(t("roomExtra.delegateConfirm", { nickname: selectedMember.nickname }))
-    ) {
+    const confirmed = await dialog.confirm({
+      description: t("roomExtra.delegateConfirm", {
+        nickname: selectedMember.nickname,
+      }),
+      confirmText: "위임하기",
+    });
+    if (!confirmed) {
       return;
     }
     try {
@@ -3534,45 +3539,55 @@ export default function ChattingPage() {
       setIsOpenChatHost(false);
       const res = await getOpenChatParticipants(roomId);
       setParticipants(res.data.participants);
-      alert(t("roomExtra.delegateSuccessAlert"));
+      void dialog.alert(t("roomExtra.delegateSuccessAlert"));
     } catch (error) {
       console.error("방장 위임 실패:", error);
-      alert(t("roomExtra.delegateFailAlert"));
+      void dialog.alert(t("roomExtra.delegateFailAlert"));
     }
   };
 
   const handleKickUserFromSheet = async () => {
     if (!selectedMember) return;
-    if (!window.confirm(t("roomExtra.kickConfirm", { nickname: selectedMember.nickname }))) return;
+    const confirmed = await dialog.confirm({
+      description: t("roomExtra.kickConfirm", {
+        nickname: selectedMember.nickname,
+      }),
+      confirmText: "내보내기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) return;
     try {
       await kickOpenChatParticipant(roomId, selectedMember.userId, "OTHER");
       const res = await getOpenChatParticipants(roomId);
       setParticipants(res.data.participants);
-      alert(t("roomExtra.kickSuccessAlert"));
+      void dialog.alert(t("roomExtra.kickSuccessAlert"));
     } catch (error) {
       console.error("참여자 강퇴 실패:", error);
-      alert(t("roomExtra.kickFailAlert"));
+      void dialog.alert(t("roomExtra.kickFailAlert"));
     }
   };
 
   const handleBlockUserFromSheet = async () => {
     if (!selectedMember) return;
-    if (
-      !window.confirm(
-        t("roomExtra.blockConfirm", { nickname: selectedMember.nickname }),
-      )
-    ) {
+    const confirmed = await dialog.confirm({
+      description: t("roomExtra.blockConfirm", {
+        nickname: selectedMember.nickname,
+      }),
+      confirmText: "차단하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) {
       return;
     }
     try {
       await blockUser(selectedMember.userId);
       mixpanelTrack.chatMemberAction({ roomId, action: "사용자 차단", success: true });
       setIsBlockedPartner(true);
-      alert(t("roomExtra.blockSuccessAlert", { nickname: selectedMember.nickname }));
+      void dialog.alert(t("roomExtra.blockSuccessAlert", { nickname: selectedMember.nickname }));
     } catch (error) {
       mixpanelTrack.chatMemberAction({ roomId, action: "사용자 차단", success: false });
       console.error("사용자 차단 실패:", error);
-      alert(t("roomExtra.blockFailAlert"));
+      void dialog.alert(t("roomExtra.blockFailAlert"));
     }
   };
 
@@ -3680,7 +3695,7 @@ export default function ChattingPage() {
     setMenuOpen(false);
     if (chatType !== "roommate" && chatType !== "personal") return;
     if (isChatBlocked) {
-      alert(blockedChatMessage);
+      void dialog.alert(blockedChatMessage);
       return;
     }
 
@@ -3690,10 +3705,14 @@ export default function ChattingPage() {
         : openChatOpponentIdRef.current;
 
     if (!targetId) {
-      alert(t("roomExtra.loadingPartnerAlert"));
+      void dialog.alert(t("roomExtra.loadingPartnerAlert"));
       return;
     }
-    if (!window.confirm(t("roomExtra.shareIdConfirm"))) return;
+    const confirmedShare = await dialog.confirm({
+      description: t("roomExtra.shareIdConfirm"),
+      confirmText: "요청하기",
+    });
+    if (!confirmedShare) return;
 
     try {
       const res = await requestStudentIdDisclosure(roomId, targetId);
@@ -3733,7 +3752,7 @@ export default function ChattingPage() {
       }
     } catch (error) {
       console.error("학번 공유 요청 실패:", error);
-      alert(
+      void dialog.alert(
         t("roomExtra.shareIdFailAlert"),
       );
     }
@@ -3825,12 +3844,12 @@ export default function ChattingPage() {
           return;
         }
         if (error.response?.status === 409) {
-          alert(t("roomExtra.fullGroupAlert"));
+          void dialog.alert(t("roomExtra.fullGroupAlert"));
         } else {
-          alert(t("roomExtra.cannotEnterGroupAlert"));
+          void dialog.alert(t("roomExtra.cannotEnterGroupAlert"));
         }
       } else {
-        alert(t("roomExtra.cannotEnterGroupAlert"));
+        void dialog.alert(t("roomExtra.cannotEnterGroupAlert"));
       }
     } finally {
       setJoiningLinkedRoomId(null);
@@ -3841,7 +3860,7 @@ export default function ChattingPage() {
     if (!roommateBoardLink) return;
 
     if (roommateBoardLink.title === "삭제된 게시물입니다") {
-      alert(t("room.deletedPost"));
+      void dialog.alert(t("room.deletedPost"));
       return;
     }
 
