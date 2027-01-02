@@ -15,16 +15,10 @@ const mixpanelFile = path.join(projectRoot, "src/utils/mixpanel.ts");
 const pageMapFile = path.join(projectRoot, "src/utils/mixpanel/pageMap.ts");
 const routerFile = path.join(projectRoot, "src/routes/Router.tsx");
 
-const ALLOWED_ENGLISH_EVENTS = new Set([
-  "AB_TEST_ASSIGNED",
-  "Logout",
-  "chat_room_viewed",
-  "form_submit",
-]);
+const ALLOWED_ENGLISH_EVENTS = new Set();
 
-// 기존 대시보드/단위테스트 호환 유지를 위해 남겨둔 레거시/대체 완료 메서드
+// 기존 단위테스트 호환 유지를 위해 남겨둔 대체 완료 메서드
 const DEPRECATED_LEGACY_METHODS = new Set([
-  "abTestAssigned",
   "dormitoryCardNonResidentHomeClicked",
   "dormitoryCardPageViewed",
   "myPageViewed",
