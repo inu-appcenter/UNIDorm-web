@@ -184,7 +184,7 @@ const dialogExitMobile = keyframes`
   }
   to {
     opacity: 0;
-    transform: translateY(20px) scale(0.98);
+    transform: translateY(12px) scale(0.98);
   }
 `;
 
@@ -217,20 +217,20 @@ const Overlay = styled(Dialog.Overlay)`
   z-index: 19999;
 
   &[data-state="open"] {
-    animation: ${fadeIn} 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: ${fadeIn} 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   &[data-state="closed"] {
-    animation: ${fadeOut} 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    animation: ${fadeOut} 110ms ease-out forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
     &[data-state="open"] {
-      animation: ${fadeIn} 150ms ease forwards;
+      animation: ${fadeIn} 120ms ease-out forwards;
     }
 
     &[data-state="closed"] {
-      animation: ${fadeOut} 120ms ease forwards;
+      animation: ${fadeOut} 90ms ease-out forwards;
     }
   }
 `;
@@ -270,11 +270,11 @@ const Container = styled(Dialog.Content)`
   overflow: hidden;
 
   &[data-state="open"] {
-    animation: ${dialogEnterMobile} 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: ${dialogEnterMobile} 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   &[data-state="closed"] {
-    animation: ${dialogExitMobile} 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    animation: ${dialogExitMobile} 120ms cubic-bezier(0.2, 0, 0, 1) forwards;
   }
 
   @media (min-width: 768px) {
@@ -294,22 +294,22 @@ const Container = styled(Dialog.Content)`
     border-radius: 20px;
 
     &[data-state="open"] {
-      animation: ${dialogEnterDesktop} 220ms cubic-bezier(0.16, 1, 0.3, 1)
+      animation: ${dialogEnterDesktop} 180ms cubic-bezier(0.16, 1, 0.3, 1)
         forwards;
     }
 
     &[data-state="closed"] {
-      animation: ${dialogExitDesktop} 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
+      animation: ${dialogExitDesktop} 110ms cubic-bezier(0.2, 0, 0, 1) forwards;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     &[data-state="open"] {
-      animation: ${fadeIn} 150ms ease forwards;
+      animation: ${fadeIn} 120ms ease-out forwards;
     }
 
     &[data-state="closed"] {
-      animation: ${fadeOut} 120ms ease forwards;
+      animation: ${fadeOut} 90ms ease-out forwards;
     }
   }
 `;
