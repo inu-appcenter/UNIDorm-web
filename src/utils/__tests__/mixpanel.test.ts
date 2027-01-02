@@ -22,6 +22,7 @@ import {
   registerAppBuildInfo,
   resetMixpanel,
   trackAppUpdateEvent,
+  trackEvent,
 } from "../mixpanel";
 
 describe("Mixpanel - 한국어 이벤트·프로퍼티 및 개인정보(PII) 배제 검증", () => {
@@ -741,5 +742,42 @@ describe("Mixpanel - 한국어 이벤트·프로퍼티 및 개인정보(PII) 배
       학기: "10",
       출처: "pass_notice",
     });
+  });
+
+  it("Mixpanel SDK 호출 중 예외가 발생해도 호출부로 전파되지 않아야 한다", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const quotaError = new Error("QuotaExceededError");
+
+    vi.mocked(mixpanel.init).mockImplementationOnce(() => {
+      throw quotaError;
+    });
+    vi.mocked(mixpanel.register).mockImplementationOnce(() => {
+      throw quotaError;
+    });
+    vi.mocked(mixpanel.track).mockImplementationOnce(() => {
+      throw quotaError;
+    });
+    vi.mocked(mixpanel.identify).mockImplementationOnce(() => {
+      throw quotaError;
+    });
+    vi.mocked(mixpanel.reset).mockImplementationOnce(() => {
+      throw quotaError;
+    });
+
+    expect(() => initMixpanel()).not.toThrow();
+    expect(() =>
+      registerAppBuildInfo({
+        appVersion: "4.0.1",
+        updateId: "78236064",
+        channel: "production",
+        runtimeVersion: "4.0.1",
+        isEmbeddedLaunch: false,
+      }),
+    ).not.toThrow();
+    expect(() => trackEvent("테스트 이벤트")).not.toThrow();
+    expect(() => identifyUser("user-1", { 학번: "202600001" })).not.toThrow();
+    expect(() => resetMixpanel()).not.toThrow();
+
+    warnSpy.mockRestore();
   });
 });

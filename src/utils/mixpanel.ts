@@ -50,28 +50,43 @@ const RECORD_SESSIONS_PERCENT =
 
 let lastAppBuildInfo: AppBuildInfoPayload | null = null;
 
+function safeMixpanelCall(context: string, fn: () => void) {
+  try {
+    fn();
+  } catch (error) {
+    if (import.meta.env.DEV) {
+      console.warn(`[Mixpanel] ${context} 호출 중 오류:`, error);
+    }
+  }
+}
+
 function registerBaseSuperProperties() {
   const mobilePlatform = getMobilePlatform();
   const isWebView = isOfficialApp();
-  mixpanel.register({
-    플랫폼: "웹",
-    서비스명: "unidorm-web",
-    실행_환경: isWebView ? "앱 웹뷰" : "일반 웹",
-    앱_웹뷰_여부: isWebView,
-    OS: getOsHeaderValue(),
-    모바일_플랫폼: mobilePlatform,
-    웹_버전: APP_VERSION,
+  safeMixpanelCall("registerBaseSuperProperties", () => {
+    mixpanel.register({
+      플랫폼: "웹",
+      서비스명: "unidorm-web",
+      실행_환경: isWebView ? "앱 웹뷰" : "일반 웹",
+      앱_웹뷰_여부: isWebView,
+      OS: getOsHeaderValue(),
+      모바일_플랫폼: mobilePlatform,
+      웹_버전: APP_VERSION,
+    });
   });
 }
 
 function registerStoredAppBuildInfo() {
   if (!lastAppBuildInfo) return;
-  mixpanel.register({
-    네이티브_앱_버전: lastAppBuildInfo.appVersion,
-    OTA_업데이트_ID: lastAppBuildInfo.updateId,
-    OTA_채널: lastAppBuildInfo.channel,
-    네이티브_런타임_버전: lastAppBuildInfo.runtimeVersion,
-    내장_번들_실행_여부: lastAppBuildInfo.isEmbeddedLaunch,
+  const info = lastAppBuildInfo;
+  safeMixpanelCall("registerStoredAppBuildInfo", () => {
+    mixpanel.register({
+      네이티브_앱_버전: info.appVersion,
+      OTA_업데이트_ID: info.updateId,
+      OTA_채널: info.channel,
+      네이티브_런타임_버전: info.runtimeVersion,
+      내장_번들_실행_여부: info.isEmbeddedLaunch,
+    });
   });
 }
 
@@ -80,18 +95,20 @@ function registerStoredAppBuildInfo() {
  */
 export const initMixpanel = () => {
   if (MIXPANEL_TOKEN) {
-    mixpanel.init(MIXPANEL_TOKEN, {
-      debug: import.meta.env.DEV,
-      track_pageview: false, // SPA이므로 수동 추적(trackPageView) 권장
-      persistence: "localStorage",
-      record_sessions_percent: RECORD_SESSIONS_PERCENT,
-      record_mask_all_inputs: true,
-      record_mask_text_selector: ".mp-mask, [data-mp-mask]",
-    });
+    safeMixpanelCall("initMixpanel", () => {
+      mixpanel.init(MIXPANEL_TOKEN, {
+        debug: import.meta.env.DEV,
+        track_pageview: false, // SPA이므로 수동 추적(trackPageView) 권장
+        persistence: "localStorage",
+        record_sessions_percent: RECORD_SESSIONS_PERCENT,
+        record_mask_all_inputs: true,
+        record_mask_text_selector: ".mp-mask, [data-mp-mask]",
+      });
 
-    // 모든 이벤트에 공통으로 포함될 전역 속성 등록
-    registerBaseSuperProperties();
-    registerStoredAppBuildInfo();
+      // 모든 이벤트에 공통으로 포함될 전역 속성 등록
+      registerBaseSuperProperties();
+      registerStoredAppBuildInfo();
+    });
   } else {
     if (import.meta.env.DEV) {
       console.warn(
@@ -109,7 +126,9 @@ export const trackEvent = (
   properties?: Record<string, unknown>,
 ) => {
   if (MIXPANEL_TOKEN) {
-    mixpanel.track(eventName, properties);
+    safeMixpanelCall(`trackEvent:${eventName}`, () => {
+      mixpanel.track(eventName, properties);
+    });
   }
 };
 
@@ -1075,10 +1094,12 @@ export const registerAppBuildInfo = (info: AppBuildInfoPayload) => {
  */
 export const identifyUser = (userId: string, traits?: Record<string, unknown>) => {
   if (MIXPANEL_TOKEN) {
-    mixpanel.identify(userId);
-    if (traits) {
-      mixpanel.people.set(traits);
-    }
+    safeMixpanelCall("identifyUser", () => {
+      mixpanel.identify(userId);
+      if (traits) {
+        mixpanel.people.set(traits);
+      }
+    });
   }
 };
 
@@ -1087,8 +1108,10 @@ export const identifyUser = (userId: string, traits?: Record<string, unknown>) =
  */
 export const resetMixpanel = () => {
   if (MIXPANEL_TOKEN) {
-    mixpanel.reset();
-    registerBaseSuperProperties();
-    registerStoredAppBuildInfo();
+    safeMixpanelCall("resetMixpanel", () => {
+      mixpanel.reset();
+      registerBaseSuperProperties();
+      registerStoredAppBuildInfo();
+    });
   }
 };
