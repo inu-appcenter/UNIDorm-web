@@ -281,7 +281,7 @@ export default RoomMateBottomBar;
 
 const RoomMateBottomBarWrapper = styled.div`
   width: 100%;
-  max-width: 480px;
+  max-width: 800px;
   height: calc(64px + var(--safe-area-bottom, 0px));
   padding: 8px 16px calc(24px + var(--safe-area-bottom, 0px));
   box-sizing: border-box;

@@ -43,18 +43,26 @@ const CardWrapper = styled.div`
   flex-direction: column;
   gap: 8px;
   cursor: pointer;
+  min-width: 0;
+  overflow: hidden;
 `;
 
 const TopRow = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
 `;
 
 const Title = styled.div`
   font-weight: 600;
   font-size: 14px;
   color: #1c1c1e;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 const Time = styled.div`

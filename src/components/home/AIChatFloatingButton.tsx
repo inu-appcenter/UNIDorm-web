@@ -9,6 +9,12 @@ import ChatBulButtonImg from "@/assets/ai-chat/챗불이버튼.webp";
 import TooltipMessage from "@/components/common/TooltipMessage";
 import useAIChatStore from "@/stores/useAIChatStore";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import {
+  CONTAINER_MAX_WIDTH,
+  FAB_BOTTOM_DESKTOP,
+  PC_MEDIA,
+  getDesktopFabRight,
+} from "@/styles/unidormResponsive";
 
 const AIChatFloatingButton = () => {
   const { t } = useTranslation(["home", "common"]);
@@ -195,8 +201,9 @@ const FloatingButtonAnchor = styled.div`
   align-items: flex-end;
   pointer-events: none;
 
-  @media (min-width: 1024px) {
-    right: calc(50% - 600px + 15px);
+  @media ${PC_MEDIA} {
+    bottom: ${FAB_BOTTOM_DESKTOP};
+    right: ${getDesktopFabRight(CONTAINER_MAX_WIDTH.wide)};
   }
 `;
 
@@ -281,9 +288,9 @@ const ModalContainer = styled(motion.div)`
   }
 
   /* PC (Large Screens): Origin at button (button is to the right of modal) */
-  @media (min-width: 1024px) {
-    right: calc(50% - 600px + 20px + 75px);
-    bottom: 90px;
+  @media ${PC_MEDIA} {
+    right: calc(${getDesktopFabRight(CONTAINER_MAX_WIDTH.wide)} + 80px);
+    bottom: ${FAB_BOTTOM_DESKTOP};
     height: 600px;
     transform-origin: calc(100% + 45px) calc(100% - 30px);
   }

@@ -232,15 +232,25 @@
       "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/BottomBar/BottomBar.tsx": {
-      "status": "tracked",
-      "events": [
-        "featureClicked"
-      ]
+      "status": "delegated",
+      "delegatedTo": "src/components/common/BottomBar/useMainNavTabs.tsx",
+      "reason": "모바일·태블릿 하단 내비게이션 UI (탭 클릭 이벤트는 useMainNavTabs 훅에서 발화)"
+    },
+    "src/components/common/BottomBar/SideNav.tsx": {
+      "status": "delegated",
+      "delegatedTo": "src/components/common/BottomBar/useMainNavTabs.tsx",
+      "reason": "PC 좌측 내비게이션 UI (탭 클릭 이벤트는 useMainNavTabs 훅에서 발화)"
     },
     "src/components/common/BottomBar/TooltipMessage.tsx": {
       "status": "delegated",
       "delegatedTo": "호출부 페이지",
       "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
+    },
+    "src/components/common/BottomBar/useMainNavTabs.tsx": {
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
     },
     "src/components/common/Box.tsx": {
       "status": "delegated",
@@ -536,6 +546,14 @@
         "youtubeTabClicked",
         "youtubeVideoClicked"
       ]
+    },
+    "src/components/layout/PageContainer.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 레이아웃 컨테이너 프리미티브"
+    },
+    "src/components/layout/ResponsiveGrid.tsx": {
+      "status": "not_applicable",
+      "reason": "표시 전용 반응형 그리드 레이아웃 프리미티브"
     },
     "src/components/layout/ScrollToTop.tsx": {
       "status": "tracked",

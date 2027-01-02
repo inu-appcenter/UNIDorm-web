@@ -487,7 +487,7 @@ const Wrapper = styled.div`
   box-sizing: border-box;
 
   @media (min-width: 1024px) {
-    padding: 100px 16px; // PC에서는 상하 여백 조정
+    padding: 20px 0 80px;
   }
 `;
 

@@ -14,16 +14,16 @@ const slideDown = keyframes`
   }
 `;
 
-const NotificationWrapper = styled.div<{ isClosing: boolean }>`
+const NotificationWrapper = styled.div<{ $isClosing: boolean }>`
   position: fixed;
-  top: calc(20px + var(--safe-area-top, 0px));
+  top: calc(76px + var(--safe-area-top, 0px));
   left: 50%;
   z-index: 20000;
-  width: calc(100% - 10px);
+  width: calc(100% - 32px);
   max-width: 450px;
-  padding: 12px 40px;
+  padding: 14px 20px;
   box-sizing: border-box;
-  border-radius: 60px;
+  border-radius: 16px;
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
@@ -262,7 +262,7 @@ const TopPopupNotification: FC<TopPopupNotificationProps> = ({
   return (
     <NotificationWrapper
       ref={notificationRef}
-      isClosing={isClosing}
+      $isClosing={isClosing}
       onMouseDown={onDragStart}
       onTouchStart={onDragStart}
     >

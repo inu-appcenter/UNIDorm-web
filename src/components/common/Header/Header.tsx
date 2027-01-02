@@ -13,16 +13,30 @@ import TooltipMessage from "src/components/common/TooltipMessage";
 import TopRightDropdownMenu from "../TopRightDropdownMenu";
 import { PATHS } from "@/constants/paths";
 import { useTranslation } from "react-i18next";
-import { DESKTOP_GUTTER, DESKTOP_MEDIA } from "@/styles/unidormResponsive";
+import {
+  CONTAINER_MAX_WIDTH,
+  DESKTOP_GUTTER,
+  DESKTOP_MEDIA,
+  PAGE_GUTTER,
+  PC_MEDIA,
+  SIDE_NAV_WIDTH,
+} from "@/styles/unidormResponsive";
 import HeaderDormitoryCardButton from "./HeaderDormitoryCardButton";
 import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface HeaderProps {
   hasBack?: boolean;
   backPath?: string;
+  hasSideNav?: boolean;
+  maxWidth?: string;
 }
 
-export default function Header({ hasBack = false, backPath }: HeaderProps) {
+export default function Header({
+  hasBack = false,
+  backPath,
+  hasSideNav = false,
+  maxWidth,
+}: HeaderProps) {
   const { t } = useTranslation("common");
   const navigate = useNavigate();
   const location = useLocation();
@@ -77,8 +91,12 @@ export default function Header({ hasBack = false, backPath }: HeaderProps) {
   };
 
   return (
-    <StyledHeader $isHome={isHome}>
-      <MainLine>
+    <StyledHeader
+      $isHome={isHome}
+      $hasSideNav={hasSideNav}
+      $maxWidth={maxWidth}
+    >
+      <MainLine $hasSideNav={hasSideNav} $maxWidth={maxWidth}>
         <Left>
           {hasBack && (
             <img
@@ -164,12 +182,18 @@ export default function Header({ hasBack = false, backPath }: HeaderProps) {
           )}
         </Right>
       </MainLine>
-      {secondHeader && <SecondLine>{secondHeader}</SecondLine>}
+      {secondHeader && (
+        <SecondLine $maxWidth={maxWidth}>{secondHeader}</SecondLine>
+      )}
     </StyledHeader>
   );
 }
 
-const StyledHeader = styled.header<{ $isHome: boolean }>`
+const StyledHeader = styled.header<{
+  $isHome: boolean;
+  $hasSideNav: boolean;
+  $maxWidth?: string;
+}>`
   min-height: calc(70px + var(--safe-area-top, 0px));
   padding-top: var(--safe-area-top, 0px);
   position: fixed;
@@ -187,13 +211,20 @@ const StyledHeader = styled.header<{ $isHome: boolean }>`
   -webkit-backdrop-filter: blur(10px);
 
   @media ${DESKTOP_MEDIA} {
-    padding-left: ${DESKTOP_GUTTER};
-    padding-right: ${DESKTOP_GUTTER};
+    padding-left: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav || $maxWidth ? "0" : DESKTOP_GUTTER};
+    padding-right: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav || $maxWidth ? "0" : DESKTOP_GUTTER};
   }
 
-  @media (min-width: 1024px) {
-    padding-left: 10vw;
-    padding-right: 10vw;
+  @media ${PC_MEDIA} {
+    left: ${({ $hasSideNav }) => ($hasSideNav ? SIDE_NAV_WIDTH : "0")};
+    width: ${({ $hasSideNav }) =>
+      $hasSideNav ? `calc(100% - ${SIDE_NAV_WIDTH})` : "100%"};
+    padding-left: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav || $maxWidth ? "0" : "10vw"};
+    padding-right: ${({ $hasSideNav, $maxWidth }) =>
+      $hasSideNav || $maxWidth ? "0" : "10vw"};
   }
 
   img {
@@ -218,13 +249,48 @@ const StyledHeader = styled.header<{ $isHome: boolean }>`
   }
 `;
 
-const MainLine = styled.div`
+const MainLine = styled.div<{ $hasSideNav: boolean; $maxWidth?: string }>`
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
   height: 70px;
   box-sizing: border-box;
+  width: 100%;
+
+  @media ${DESKTOP_MEDIA} {
+    ${({ $hasSideNav, $maxWidth }) => {
+      if ($hasSideNav) {
+        return `
+          max-width: ${CONTAINER_MAX_WIDTH.wide};
+          margin: 0 auto;
+          padding-left: ${PAGE_GUTTER.tablet};
+          padding-right: ${PAGE_GUTTER.tablet};
+        `;
+      }
+      if ($maxWidth && $maxWidth !== "none") {
+        return `
+          max-width: ${$maxWidth};
+          margin: 0 auto;
+          padding-left: ${PAGE_GUTTER.tablet};
+          padding-right: ${PAGE_GUTTER.tablet};
+        `;
+      }
+      return "";
+    }}
+  }
+
+  @media ${PC_MEDIA} {
+    ${({ $hasSideNav, $maxWidth }) => {
+      if ($hasSideNav || ($maxWidth && $maxWidth !== "none")) {
+        return `
+          padding-left: ${PAGE_GUTTER.desktop};
+          padding-right: ${PAGE_GUTTER.desktop};
+        `;
+      }
+      return "";
+    }}
+  }
 `;
 
 const TitleBadge = styled.span`
@@ -273,8 +339,31 @@ const TitleText = styled.span`
   white-space: nowrap;
 `;
 
-const SecondLine = styled.div`
+const SecondLine = styled.div<{ $maxWidth?: string }>`
   width: 100%;
+  box-sizing: border-box;
+
+  @media ${DESKTOP_MEDIA} {
+    ${({ $maxWidth }) =>
+      $maxWidth && $maxWidth !== "none"
+        ? `
+          max-width: ${$maxWidth};
+          margin: 0 auto;
+          padding-left: ${PAGE_GUTTER.tablet};
+          padding-right: ${PAGE_GUTTER.tablet};
+        `
+        : ""}
+  }
+
+  @media ${PC_MEDIA} {
+    ${({ $maxWidth }) =>
+      $maxWidth && $maxWidth !== "none"
+        ? `
+          padding-left: ${PAGE_GUTTER.desktop};
+          padding-right: ${PAGE_GUTTER.desktop};
+        `
+        : ""}
+  }
 `;
 
 const BellWrapper = styled.div`

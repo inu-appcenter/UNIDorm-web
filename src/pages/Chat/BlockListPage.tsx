@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { User } from "lucide-react";
 import { useSetHeader } from "@/hooks/useSetHeader";
-import { unblockUser, BlockedUser } from "@/apis/block";
+import { unblockUser } from "@/apis/block";
 import { useBlockedUsers } from "@/queries/chat";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import { motion } from "framer-motion";
@@ -11,20 +11,26 @@ import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function BlockListPage() {
   const { t } = useTranslation("chat");
-  const { data: serverBlockedUsers = [], isLoading } = useBlockedUsers();
-  const [blockedUsers, setBlockedUsers] = useState<BlockedUser[]>([]);
+  const { data: serverBlockedUsers, isLoading } = useBlockedUsers();
+  const [unblockedIds, setUnblockedIds] = useState<Set<number>>(() => new Set());
 
-  useEffect(() => {
-    setBlockedUsers(serverBlockedUsers);
-  }, [serverBlockedUsers]);
+  const blockedUsers = useMemo(
+    () =>
+      (serverBlockedUsers ?? []).filter(
+        (user) => !unblockedIds.has(user.blockedUserId),
+      ),
+    [serverBlockedUsers, unblockedIds],
+  );
 
   const handleUnblock = async (blockedUserId: number) => {
     try {
       await unblockUser(blockedUserId);
       mixpanelTrack.chatMemberAction({ roomId: 0, action: "차단 해제", success: true });
-      setBlockedUsers((prev) =>
-        prev.filter((user) => user.blockedUserId !== blockedUserId),
-      );
+      setUnblockedIds((prev) => {
+        const next = new Set(prev);
+        next.add(blockedUserId);
+        return next;
+      });
     } catch (err) {
       mixpanelTrack.chatMemberAction({ roomId: 0, action: "차단 해제", success: false });
       console.error("차단 해제 실패", err);

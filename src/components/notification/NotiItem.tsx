@@ -90,7 +90,7 @@ const NotiItem = ({
 
   return (
     <NotiItemWrapper
-      isRead={notidata ? notidata.read : false}
+      $isRead={notidata ? notidata.read : false}
       onClick={() => {
         if (notidata) {
           handleNotificationClick(notidata);
@@ -143,7 +143,7 @@ const NotiItem = ({
 
 export default NotiItem;
 
-const NotiItemWrapper = styled.div<{ isRead: boolean }>`
+const NotiItemWrapper = styled.div<{ $isRead: boolean }>`
   width: 100%;
   height: fit-content;
   display: flex;
@@ -164,7 +164,7 @@ const NotiItemWrapper = styled.div<{ isRead: boolean }>`
     width: 100%;
     height: 100%;
     background-color: rgba(255, 255, 255, 0.5);
-    opacity: ${(props) => (props.isRead ? 1 : 0)};
+    opacity: ${(props) => (props.$isRead ? 1 : 0)};
     pointer-events: none;
     transition: opacity 0.1s ease-in-out;
   }

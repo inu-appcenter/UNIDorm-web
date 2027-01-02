@@ -33,6 +33,15 @@ import { formatChatMessagePreview } from "@/utils/chatMessagePreview";
 
 import { isOpenChatRoomClosed } from "@/utils/openChat";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { colors } from "@/styles/tokens";
+import {
+  CONTAINER_MAX_WIDTH,
+  FAB_BOTTOM_DESKTOP,
+  PAGE_GUTTER,
+  PC_MEDIA,
+  TABLET_MEDIA,
+  getDesktopFabRight,
+} from "@/styles/unidormResponsive";
 
 const formatTime = (isoString: string) => {
   if (!isoString) return "";
@@ -584,8 +593,20 @@ const PageContainer = styled.div`
   color: #222222;
 `;
 
-const Content = styled.main`
+const Content = styled.div`
   padding: 40px 20px 100px;
+  width: 100%;
+  max-width: ${CONTAINER_MAX_WIDTH.reading};
+  margin: 0 auto;
+  box-sizing: border-box;
+
+  @media ${TABLET_MEDIA} {
+    padding: 48px ${PAGE_GUTTER.tablet} 100px;
+  }
+
+  @media ${PC_MEDIA} {
+    padding: 48px ${PAGE_GUTTER.desktop} 96px;
+  }
 `;
 
 const SearchBox = styled.div`
@@ -669,6 +690,13 @@ const FilteredEmptyMessage = styled.p`
 const RoomList = styled.div`
   display: flex;
   flex-direction: column;
+
+  @media ${TABLET_MEDIA} {
+    margin-top: 8px;
+    border: 1px solid ${colors.gray.gray100};
+    border-radius: 16px;
+    padding: 0 16px;
+  }
 `;
 
 const CreateButton = styled.button`
@@ -691,6 +719,11 @@ const CreateButton = styled.button`
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
   padding: 8px;
   box-sizing: border-box;
+
+  @media ${PC_MEDIA} {
+    bottom: ${FAB_BOTTOM_DESKTOP};
+    right: ${getDesktopFabRight(CONTAINER_MAX_WIDTH.reading)};
+  }
 `;
 
 const ButtonText = styled.span`

@@ -16,8 +16,13 @@ import { putUserTimetableImage } from "@/apis/members";
 import RoundSquareWhiteButton from "../../components/button/RoundSquareWhiteButton.tsx";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import BottomBar from "../../components/common/BottomBar/BottomBar.tsx";
 import { useSetHeader } from "@/hooks/useSetHeader";
+import {
+  CONTAINER_MAX_WIDTH,
+  PAGE_GUTTER,
+  PC_MEDIA,
+  TABLET_MEDIA,
+} from "@/styles/unidormResponsive";
 import CommonBottomSheet from "../../components/modal/CommonBottomSheet.tsx";
 import {
   roommateKeys,
@@ -438,7 +443,6 @@ export default function MyRoomMatePage() {
           </div>
         )}
       </DisabledWrapper>
-      <BottomBar />
 
       <CommonBottomSheet
         id={"이미지보기"}
@@ -466,9 +470,19 @@ const MyRoomMatePageWrapper = styled.div`
   box-sizing: border-box;
 
   width: 100%;
+  max-width: ${CONTAINER_MAX_WIDTH.reading};
+  margin: 0 auto;
   height: 100%;
 
   overflow-y: auto;
+
+  @media ${TABLET_MEDIA} {
+    padding: 16px ${PAGE_GUTTER.tablet} 100px;
+  }
+
+  @media ${PC_MEDIA} {
+    padding: 20px ${PAGE_GUTTER.desktop} 64px;
+  }
 `;
 
 const DisabledWrapper = styled.div<{ disabled: boolean }>`

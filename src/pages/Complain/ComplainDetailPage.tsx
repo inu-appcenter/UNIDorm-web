@@ -422,4 +422,9 @@ const WriteButton = styled.button`
   cursor: pointer;
   box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.2);
   z-index: 100;
+
+  @media (min-width: 1024px) {
+    bottom: 28px;
+    right: max(28px, calc((100vw - 800px) / 2 + 28px));
+  }
 `;

@@ -7,6 +7,7 @@ import styled from "styled-components";
 import 배너1 from "../../assets/banner/포스터1.webp";
 import 배너3 from "../../assets/banner/포스터3.webp";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { CONTAINER_MAX_WIDTH, PC_MEDIA } from "@/styles/unidormResponsive";
 
 type BannerItem = {
   id: string;
@@ -125,7 +126,7 @@ export default function HomeBanner() {
 const BannerWrapper = styled.div`
   position: relative;
   width: 100%;
-  max-width: 1100px;
+  max-width: ${CONTAINER_MAX_WIDTH.wide};
   margin: 0 auto;
   padding-bottom: 20px;
 
@@ -133,8 +134,8 @@ const BannerWrapper = styled.div`
     padding-bottom: 0;
   }
 
-  @media (min-width: 1024px) {
-    padding-bottom: 40px;
+  @media ${PC_MEDIA} {
+    padding-bottom: 24px;
   }
 `;
 

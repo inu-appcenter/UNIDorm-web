@@ -198,7 +198,7 @@ const PageWrapper = styled.div`
   box-sizing: border-box;
 `;
 
-const Content = styled.main`
+const Content = styled.div`
   padding: 24px 20px calc(100px + var(--safe-area-bottom, 0px)) 20px;
   box-sizing: border-box;
   display: flex;
@@ -206,7 +206,7 @@ const Content = styled.main`
   gap: 16px;
 
   @media (min-width: 769px) {
-    max-width: 480px;
+    max-width: 800px;
     margin: 0 auto;
   }
 `;
@@ -355,7 +355,7 @@ const SubmitArea = styled.div`
   box-sizing: border-box;
 
   @media (min-width: 769px) {
-    max-width: 480px;
+    max-width: 800px;
     margin: 0 auto;
   }
 `;

@@ -212,7 +212,7 @@ const Content = styled.main`
   padding: 16px 20px calc(112px + var(--safe-area-bottom, 0px));
 
   @media (min-width: 769px) {
-    width: min(100%, 360px);
+    max-width: 800px;
     margin: 0 auto;
   }
 `;
@@ -340,7 +340,7 @@ const SubmitArea = styled.div`
   background: #fff;
 
   @media (min-width: 769px) {
-    width: min(100%, 360px);
+    max-width: 800px;
     margin: 0 auto;
   }
 `;

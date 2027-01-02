@@ -608,8 +608,11 @@ const NoticePageWrapper = styled.div`
   gap: 16px;
   box-sizing: border-box;
   overflow-y: auto;
-
   flex: 1;
+
+  @media (min-width: 768px) {
+    padding: 56px 0 100px;
+  }
 `;
 
 const AnnouncementSearchBar = styled.div`
@@ -720,19 +723,29 @@ const NoticeList = styled.div`
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  height: 100%;
+
+  @media (min-width: 768px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
 `;
 
 const NoticeCard = styled.div`
   padding: 16px;
   background: white;
+  border: 1px solid ${colors.gray.gray100};
   border-radius: 12px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   width: 100%;
+  height: 100%;
+  min-width: 0;
   box-sizing: border-box;
   gap: 8px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   cursor: pointer;
   transition: transform 0.2s ease-in-out;
 
@@ -802,4 +815,9 @@ const WriteButton = styled.button`
   cursor: pointer;
   box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.2);
   z-index: 100;
+
+  @media (min-width: 1024px) {
+    bottom: 28px;
+    right: max(28px, calc((100vw - 1120px) / 2 + 28px));
+  }
 `;

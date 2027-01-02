@@ -29,17 +29,17 @@ const StepItem: React.FC<StepItemProps> = ({
   handleStatus,
 }) => (
   <StepItemWrapper
-    active={active}
-    completed={completed}
+    $active={active}
+    $completed={completed}
     onClick={() => {
       if (!handleStatus) return;
       handleStatus(statusValue);
     }}
   >
     <StepIcon
-      active={active}
-      completed={completed}
-      rejected={statusValue === "반려"}
+      $active={active}
+      $completed={completed}
+      $rejected={statusValue === "반려"}
     >
       {icon}
     </StepIcon>
@@ -149,7 +149,7 @@ const StepContainer = styled.div`
   width: 100%;
 `;
 
-const StepItemWrapper = styled.div<{ active?: boolean; completed?: boolean }>`
+const StepItemWrapper = styled.div<{ $active?: boolean; $completed?: boolean }>`
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -169,8 +169,8 @@ const StepItemWrapper = styled.div<{ active?: boolean; completed?: boolean }>`
     height: 25px;
     color: #9ca3af;
 
-    ${({ active }) =>
-      active &&
+    ${({ $active }) =>
+      $active &&
       css`
         color: #1c1c1e;
         font-weight: 600;
@@ -179,9 +179,9 @@ const StepItemWrapper = styled.div<{ active?: boolean; completed?: boolean }>`
 `;
 
 const StepIcon = styled.div<{
-  active?: boolean;
-  completed?: boolean;
-  rejected?: boolean;
+  $active?: boolean;
+  $completed?: boolean;
+  $rejected?: boolean;
 }>`
   display: flex;
   align-items: center;
@@ -197,20 +197,20 @@ const StepIcon = styled.div<{
   margin-bottom: 0.25rem;
   z-index: 1;
 
-  ${({ active }) =>
-    active &&
+  ${({ $active }) =>
+    $active &&
     css`
       background: #0a84ff;
       color: #f4f4f4;
     `}
 
-  ${({ completed, rejected }) =>
-    completed
+  ${({ $completed, $rejected }) =>
+    $completed
       ? css`
           background: #e7f3ff;
           color: #8e8e93;
         `
-      : rejected
+      : $rejected
         ? css`
             background: #f97171;
             color: #f4f4f4;
