@@ -14,6 +14,7 @@ import { getRoommateChatRooms, getGroupOrderChatRooms } from "@/apis/chat";
 import { getOpenChatRooms } from "@/apis/openchat";
 import { appBridge } from "@/utils/appBridgeAdapter";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 export const useAppInit = () => {
   const { tokenInfo, setUserInfo, setLoading } = useUserStore();
@@ -55,7 +56,7 @@ export const useAppInit = () => {
 
         if (!isOnboardingExempt) {
           if (tokenInfo.accessToken && memberResponse.data.name === "") {
-            alert(i18n.t("common:hooks.firstLoginAlert"));
+            await dialog.alert(i18n.t("common:hooks.firstLoginAlert"));
             navigate(`${PATHS.MYINFO_EDIT}?firstvisit=true`, { replace: true });
             return;
           }

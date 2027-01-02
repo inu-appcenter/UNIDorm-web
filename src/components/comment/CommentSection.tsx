@@ -9,6 +9,7 @@ import { GroupOrderComment } from "@/types/grouporder";
 import useUserStore from "../../stores/useUserStore.ts";
 import profileimg from "../../assets/profileimg.png";
 import { formatTimeAgo } from "@/utils/dateUtils";
+import { dialog } from "@/utils/dialog";
 
 interface CommentSectionProps {
   CommentDtoList: TipComment[] | GroupOrderComment[];
@@ -82,12 +83,17 @@ export default function CommentSection({
     {
       label: t("comments.delete"),
       onClick: async (comment: TipComment | GroupOrderComment) => {
-        if (!window.confirm(t("comments.deleteConfirm"))) return;
+        const confirmed = await dialog.confirm({
+          description: t("comments.deleteConfirm"),
+          confirmText: "삭제하기",
+          confirmVariant: "danger",
+        });
+        if (!confirmed) return;
         try {
           await handleDeleteComment(getCommentId(comment));
-          alert(t("comments.deleted"));
+          void dialog.alert(t("comments.deleted"));
         } catch {
-          alert(t("comments.deleteFailed"));
+          void dialog.alert(t("comments.deleteFailed"));
         }
       },
     },

@@ -8,6 +8,7 @@ import { useFeatureFlag } from "@/hooks/useFeatureFlags";
 import useUserStore from "@/stores/useUserStore";
 import { useNavigate } from "react-router-dom";
 import i18n from "@/i18n";
+import { dialog } from "@/utils/dialog";
 
 const STUDENT_NUMBER_PATTERN = /^[0-9]{8,10}$/;
 const PORTAL_MIGRATION_GUIDE_MESSAGE = () =>
@@ -43,9 +44,9 @@ export const useFreshmanMigrationBanner = () => {
     isFreshmanMigrationEnabled &&
     (isFreshman || (isPortalAccount && isFreshmanLoginEnabled));
 
-  const handleMigrationBannerClick = () => {
+  const handleMigrationBannerClick = async () => {
     if (!isFreshmanMigrationEnabled) {
-      alert(PORTAL_MIGRATION_UNAVAILABLE_MESSAGE());
+      await dialog.alert(PORTAL_MIGRATION_UNAVAILABLE_MESSAGE());
       return;
     }
 
@@ -55,11 +56,11 @@ export const useFreshmanMigrationBanner = () => {
     }
 
     if (!isFreshmanLoginEnabled) {
-      alert(PORTAL_MIGRATION_UNAVAILABLE_MESSAGE());
+      await dialog.alert(PORTAL_MIGRATION_UNAVAILABLE_MESSAGE());
       return;
     }
 
-    alert(PORTAL_MIGRATION_GUIDE_MESSAGE());
+    await dialog.alert(PORTAL_MIGRATION_GUIDE_MESSAGE());
     navigate(PATHS.FRESHMAN_LOGIN);
   };
 

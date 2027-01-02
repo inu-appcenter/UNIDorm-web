@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import PortalConfirmModal from "@/components/portal/PortalConfirmModal";
+import ConfirmDialog from "@/components/modal/ConfirmDialog";
 import { getPortalReauthCopy, type PortalReauthReason } from "@/utils/portalSyncErrors";
 
 interface PortalReauthModalProps {
@@ -21,7 +21,7 @@ export default function PortalReauthModal({
   const copy = getPortalReauthCopy(reason ?? "missing", isFreshmanAccount);
 
   return (
-    <PortalConfirmModal
+    <ConfirmDialog
       isOpen={reason !== null}
       onClose={onClose}
       title={t(copy.titleKey)}

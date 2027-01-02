@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import i18n from "@/i18n";
 import { urlToFile } from "@/utils/fileUtils";
+import { dialog } from "@/utils/dialog";
 
 // 서버에서 받아오는 초기 파일 데이터 타입 (모드별 DTO 형태 반영)
 export interface InitialFile {
@@ -161,14 +162,14 @@ export const useFileHandler = ({
       const maxSizeInBytes = maxSizeMB * 1024 * 1024;
 
       if (files.length + filesArray.length > maxCount) {
-        alert(i18n.t("common:hooks.maxFilesAlert", { count: maxCount }));
+        void dialog.alert(i18n.t("common:hooks.maxFilesAlert", { count: maxCount }));
         return;
       }
 
       if (mode === "image") {
         const nonImageFiles = filesArray.filter((file) => !isImageFile(file));
         if (nonImageFiles.length > 0) {
-          alert(i18n.t("common:hooks.imageOnlyAlert"));
+          void dialog.alert(i18n.t("common:hooks.imageOnlyAlert"));
           return;
         }
       }
@@ -177,7 +178,7 @@ export const useFileHandler = ({
         (file) => file.size > maxSizeInBytes,
       );
       if (oversizedFiles.length > 0) {
-        alert(i18n.t("common:hooks.maxSizeAlert", { size: maxSizeMB }));
+        void dialog.alert(i18n.t("common:hooks.maxSizeAlert", { size: maxSizeMB }));
         return;
       }
 

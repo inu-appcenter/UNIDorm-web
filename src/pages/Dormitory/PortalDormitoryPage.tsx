@@ -363,9 +363,9 @@ export default function PortalDormitoryPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const handleOpenDormitoryCard = useCallback(() => {
+  const handleOpenDormitoryCard = useCallback(async () => {
     mixpanelTrack.dormitoryCardEntryClicked("사생정보조회");
-    if (!guardPortalAgent({ navigate })) return;
+    if (!(await guardPortalAgent({ navigate }))) return;
     navigate(PATHS.DORMITORY_CARD);
   }, [navigate]);
 
@@ -520,7 +520,7 @@ export default function PortalDormitoryPage() {
     }
 
     const startTime = Date.now();
-    if (!guardPortalAgent({ navigate })) {
+    if (!(await guardPortalAgent({ navigate }))) {
       mixpanelTrack.dormitoryInfoSyncFailed({
         stage: "AGENT_UNAVAILABLE",
         issueKind: "error",
@@ -723,7 +723,7 @@ export default function PortalDormitoryPage() {
       }
 
       const startTime = Date.now();
-      if (!guardPortalAgent({ navigate })) {
+      if (!(await guardPortalAgent({ navigate }))) {
         mixpanelTrack.dormitoryTabFetchFailed({
           tab: tabType,
           stage: "AGENT_UNAVAILABLE",
@@ -880,7 +880,7 @@ export default function PortalDormitoryPage() {
     const profileTerm = dormInfo?.profile?.term || undefined;
     const currentPledge = dormInfo?.pledge || null;
 
-    if (!guardPortalAgent({ navigate })) {
+    if (!(await guardPortalAgent({ navigate }))) {
       mixpanelTrack.dormitoryPledgeSubmitFailed({
         stage: "AGENT_UNAVAILABLE",
         issueKind: "error",

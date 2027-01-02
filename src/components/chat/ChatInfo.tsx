@@ -13,6 +13,7 @@ import { ChevronRight } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 // 로컬 스토리지 키 정의
 const TOOLTIP_CLOSED_STORAGE_KEY = "roommate_chat_tooltip_closed_list";
@@ -92,12 +93,16 @@ const ChatInfo = ({
   };
 
   const handleMatchingRequest = async () => {
-    if (!window.confirm(t("info.requestRoommateConfirm", { name: partnerName }))) {
+    const confirmed = await dialog.confirm({
+      description: t("info.requestRoommateConfirm", { name: partnerName }),
+      confirmText: "신청하기",
+    });
+    if (!confirmed) {
       return;
     }
 
     if (!roomId) {
-      alert(t("info.requestError"));
+      void dialog.alert(t("info.requestError"));
       return;
     }
     try {
@@ -106,7 +111,7 @@ const ChatInfo = ({
       });
       mixpanelTrack.chatRoommateMatchRequested({ roomId, success: true });
       console.log("매칭 요청 성공:", response.data);
-      alert(t("infoExtra.matchSuccessAlert"));
+      void dialog.alert(t("infoExtra.matchSuccessAlert"));
     } catch (error: unknown) {
       const err = error as { response?: { status?: number } };
       mixpanelTrack.chatRoommateMatchRequested({
@@ -115,13 +120,13 @@ const ChatInfo = ({
         httpStatus: err.response?.status,
       });
       if (err.response?.status === 404) {
-        alert(t("info.roomOrUserNotFound"));
+        void dialog.alert(t("info.roomOrUserNotFound"));
         console.error("채팅방 또는 사용자를 찾을 수 없습니다.");
       } else if (err.response?.status === 409) {
-        alert(t("info.alreadyRequested"));
+        void dialog.alert(t("info.alreadyRequested"));
         console.error("이미 매칭 요청을 보낸 상태입니다.");
       } else {
-        alert(t("infoExtra.unknownErrorPrefix", { error: String(error) }));
+        void dialog.alert(t("infoExtra.unknownErrorPrefix", { error: String(error) }));
         console.error("알 수 없는 오류 발생:", error);
       }
     }
@@ -162,11 +167,11 @@ const ChatInfo = ({
                 disabled={isBlocked}
                 onClick={() => {
                   if (isBlocked) {
-                    alert(t("info.blockedUserError"));
+                    void dialog.alert(t("info.blockedUserError"));
                     return;
                   }
                   if (!isChatted) {
-                    alert(t("infoExtra.needChatFirst"));
+                    void dialog.alert(t("infoExtra.needChatFirst"));
                     return;
                   }
                   setIsRequestMode(true);

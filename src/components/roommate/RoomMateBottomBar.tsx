@@ -15,6 +15,7 @@ import { useBlockedUsers } from "@/queries/chat";
 import { useRoommateLiked } from "@/queries/roommates";
 import { useRoommateMatchingStatus } from "@/hooks/useRoommateMatchingStatus";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 const RoomMateBottomBar = ({
   partnerName,
@@ -87,18 +88,18 @@ const RoomMateBottomBar = ({
     if (isLikeSubmitting) return;
 
     if (!isLoggedIn) {
-      alert(t("bottomBar.loginRequired"));
+      await dialog.alert(t("bottomBar.loginRequired"));
       navigate("/login");
       return;
     }
 
     if (!isCurrentMatchingPeriod) {
-      alert(t("bottomBar.notCurrentSemester"));
+      void dialog.alert(t("bottomBar.notCurrentSemester"));
       return;
     }
 
     if (!isSameDorm) {
-      alert(t("bottomBar.differentDorm"));
+      void dialog.alert(t("bottomBar.differentDorm"));
       return;
     }
 
@@ -138,14 +139,14 @@ const RoomMateBottomBar = ({
       if (isAxiosError(error) && error.response) {
         const code = error.response.status;
         if (code === 401) {
-          alert(t("bottomBar.loginRequired"));
+          void dialog.alert(t("bottomBar.loginRequired"));
         } else if (code === 404) {
-          alert(t("bottomBar.notFound"));
+          void dialog.alert(t("bottomBar.notFound"));
         } else {
-          alert(t("bottomBar.error"));
+          void dialog.alert(t("bottomBar.error"));
         }
       } else {
-        alert(t("bottomBar.networkError"));
+        void dialog.alert(t("bottomBar.networkError"));
       }
       console.error(error);
     } finally {
@@ -161,7 +162,7 @@ const RoomMateBottomBar = ({
         boardId: boardId ? Number(boardId) : undefined,
         result: "차단됨",
       });
-      alert(isBlockedByAuthor ? t("bottomBar.blockedByOther") : t("bottomBar.blockedByMe"));
+      void dialog.alert(isBlockedByAuthor ? t("bottomBar.blockedByOther") : t("bottomBar.blockedByMe"));
       return;
     }
 
@@ -170,7 +171,7 @@ const RoomMateBottomBar = ({
         boardId: boardId ? Number(boardId) : undefined,
         result: "지난 학기",
       });
-      alert(t("bottomBar.pastSemester"));
+      void dialog.alert(t("bottomBar.pastSemester"));
       return;
     }
 
@@ -179,7 +180,7 @@ const RoomMateBottomBar = ({
         boardId: boardId ? Number(boardId) : undefined,
         result: "비로그인",
       });
-      alert(t("bottomBar.loginRequired"));
+      await dialog.alert(t("bottomBar.loginRequired"));
       navigate("/login");
       return;
     }
@@ -189,7 +190,7 @@ const RoomMateBottomBar = ({
         boardId: boardId ? Number(boardId) : undefined,
         result: "지난 학기",
       });
-      alert(t("bottomBar.notCurrentSemester"));
+      void dialog.alert(t("bottomBar.notCurrentSemester"));
       return;
     }
 
@@ -198,7 +199,7 @@ const RoomMateBottomBar = ({
         boardId: boardId ? Number(boardId) : undefined,
         result: "기숙사 불일치",
       });
-      alert(t("bottomBar.differentDorm"));
+      void dialog.alert(t("bottomBar.differentDorm"));
       return;
     }
 
@@ -207,7 +208,7 @@ const RoomMateBottomBar = ({
         boardId: boardId ? Number(boardId) : undefined,
         result: "체크리스트 미작성",
       });
-      alert(t("bottomBar.writeChecklistFirst"));
+      await dialog.alert(t("bottomBar.writeChecklistFirst"));
       navigate("/roommate/checklist");
       return;
     }
@@ -237,7 +238,7 @@ const RoomMateBottomBar = ({
         result: "실패",
       });
       console.error("채팅방 생성 실패", error);
-      alert(t("bottomBar.chatCreateFailed"));
+      void dialog.alert(t("bottomBar.chatCreateFailed"));
     } finally {
       setIsCreatingChat(false);
     }

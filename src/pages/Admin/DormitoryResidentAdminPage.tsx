@@ -7,7 +7,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import DormitoryBadge from "@/components/common/DormitoryBadge";
 import { parseDormitoryKind } from "@/components/common/dormitoryBadgeUtils";
-import PortalConfirmModal from "@/components/portal/PortalConfirmModal";
+import ConfirmDialog from "@/components/modal/ConfirmDialog";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import {
   fetchAdminDormitoryListFromExtension,
@@ -917,7 +917,7 @@ export default function DormitoryResidentAdminPage() {
       </AdminPage>
 
       {/* 상세 정보 모달 */}
-      <PortalConfirmModal
+      <ConfirmDialog
         isOpen={Boolean(selectedRecord)}
         onClose={() => setSelectedRecord(null)}
         title={
@@ -1049,10 +1049,10 @@ export default function DormitoryResidentAdminPage() {
             )}
           </DetailList>
         )}
-      </PortalConfirmModal>
+      </ConfirmDialog>
 
       {/* 삭제 확인 모달 */}
-      <PortalConfirmModal
+      <ConfirmDialog
         isOpen={Boolean(confirmModal)}
         onClose={() => setConfirmModal(null)}
         title={

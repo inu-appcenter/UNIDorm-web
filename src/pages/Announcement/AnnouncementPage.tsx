@@ -583,12 +583,12 @@ export default function AnnouncementPage() {
 
       {/* 키워드 알림 설정 플로팅 버튼 */}
       <FloatingAlertButton
-        onClick={() => {
-          if (!guardAppOnly()) {
+        onClick={async () => {
+          if (!(await guardAppOnly())) {
             //앱 환경이 아니면 리턴
             return;
           }
-          if (!guardLogin(isLoggedIn, navigate)) {
+          if (!(await guardLogin(isLoggedIn, navigate))) {
             //로그인하지 않았으면 리턴
             return;
           }

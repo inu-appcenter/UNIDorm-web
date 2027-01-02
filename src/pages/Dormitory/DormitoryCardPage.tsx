@@ -443,7 +443,7 @@ export default function MobileDormitoryCardPage() {
   useEffect(() => {
     if (isPreviewMode) return;
     if (!isPortalAgentAvailable()) {
-      guardPortalAgent({
+      void guardPortalAgent({
         onCancelNavigateBack: true,
         navigate,
       });

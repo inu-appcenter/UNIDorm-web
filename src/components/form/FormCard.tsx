@@ -9,6 +9,7 @@ import { statusText } from "@/utils/formUtils";
 import { PATHS } from "@/constants/paths";
 import useUserStore from "../../stores/useUserStore.ts";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 interface FormCardProps {
   SurveySummary: SurveySummary;
@@ -38,10 +39,10 @@ const FormCard = ({
     return buttonText ?? t("form.card.viewDetail");
   };
 
-  const handleCardClick = () => {
+  const handleCardClick = async () => {
     mixpanelTrack.itemClicked("폼", SurveySummary.id, SurveySummary.title, "폼목록");
     if (!isLoggedIn) {
-      alert(t("form.card.loginRequired"));
+      await dialog.alert(t("form.card.loginRequired"));
       navigate("/login");
       return;
     }

@@ -18,7 +18,7 @@ import { PATHS } from "@/constants/paths";
 import { MOBILE_PAGE_GUTTER, DESKTOP_MEDIA } from "@/styles/unidormResponsive";
 import Button from "@/components/common/Button";
 import { mixpanelTrack } from "@/utils/mixpanel";
-import Modal from "@/components/portal/PortalConfirmModal";
+import ConfirmDialog from "@/components/modal/ConfirmDialog";
 import Skeleton from "@/components/common/Skeleton";
 import { usePortalReauth, useRecheckOnPageFocus } from "@/hooks/usePortalReauth";
 import { usePortalCooldown } from "@/hooks/usePortalCooldown";
@@ -118,7 +118,7 @@ export default function MobilePortalAccountPage() {
 
   // 포털 실제 접속 여부 테스트 핸들러
   const handleTestConnection = async () => {
-    if (!guardPortalAgent({ navigate })) return;
+    if (!(await guardPortalAgent({ navigate }))) return;
 
     setConnectionStatus("testing");
     setConnectionError("");
@@ -217,7 +217,7 @@ export default function MobilePortalAccountPage() {
 
             <Button
               variant="primary"
-              onClick={() => guardPortalAgent({ navigate })}
+              onClick={() => void guardPortalAgent({ navigate })}
               style={{ width: "100%", marginTop: "8px" }}
             >
               {t("mypage:portalAccount.openInstallApp")}
@@ -404,7 +404,7 @@ export default function MobilePortalAccountPage() {
       )}
 
       {/* 등록 해제 확인 모달 */}
-      <Modal
+      <ConfirmDialog
         isOpen={isUnlinkModalOpen}
         onClose={() => setIsUnlinkModalOpen(false)}
         title={t("mypage:portalAccount.unlinkModalTitle")}

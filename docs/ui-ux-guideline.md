@@ -125,9 +125,9 @@
 | 상단 고정 헤더 | `10000` | `Header` |
 | AI 챗봇 오버레이·창 | `10001` / `10003` | `AIChatFloatingButton` Backdrop / ModalContainer |
 | 공용 바텀시트 | `10010` / `10011` | `CommonBottomSheet` Overlay / Content |
-| 포털 확인 모달 / 상단 팝업 알림 | `19999` / `20000` | `PortalConfirmModal` Overlay / Content, `TopPopupNotification` |
+| 포털 확인 모달 / 상단 팝업 알림 | `19999` / `20000` | `ConfirmDialog` Overlay / Content, `TopPopupNotification` |
 
-- `Modal`(`src/components/modal/Modal.tsx`, `z-index: 9999`)은 `Header`(`10000`)보다 아래 계층에 있으므로, 헤더까지 덮어야 하는 확인 대화상자나 신규 모달을 만들 때는 `PortalConfirmModal`(`src/components/portal/PortalConfirmModal.tsx`)을 쓰거나 계층 위계를 먼저 점검한다.
+- `Modal`(`src/components/modal/Modal.tsx`, `z-index: 10020`)은 `Header`(`10000`) 위에 있지만, 신규 확인 대화상자는 `ConfirmDialog`(`src/components/modal/ConfirmDialog.tsx`, `z-index: 20000`) 또는 `dialog.alert`/`dialog.confirm`을 사용한다.
 
 ### 3.5 멀티 웹뷰 내비게이션 규칙
 
@@ -172,7 +172,6 @@
 | :--- | :--- | :--- | :--- |
 | `dialog` / `useDialog` + `GlobalDialogHost` | `@/utils/dialog`, `@/hooks/useDialog`, `@/components/modal/GlobalDialogHost` | `dialog.alert(input)`, `dialog.confirm(input)`, `dialog.prompt(input)`, `dialog.closeAll()` | `ConfirmDialog`·Zustand FIFO 큐 기반 전역 명령형 다이얼로그(`@/styles/tokens`, `App.tsx` 마운트, 비동기 확인 로딩·인라인 에러·`dedupeKey`·입력 검증 지원) |
 | `ConfirmDialog` | `@/components/modal/ConfirmDialog` | `isOpen`, `onClose`, `title?`, `description`, `children`, `primaryButton`, `secondaryButton`, `closeOnOverlayClick`, `closeOnEscape`, `closeOnBack`, `onOpenAutoFocus`, `ariaLabel` | `@radix-ui/react-dialog` + `@/styles/tokens` 기반 공용 확인 모달(`z-index: 20000`, `useAppBackLayer` 뒤로가기 연동, 신규 모달 우선 선택) |
-| `PortalConfirmModal` | `@/components/portal/PortalConfirmModal` | `isOpen`, `onClose`, `title`, `description`, `children`, `primaryButton`, `secondaryButton`, `closeOnOverlayClick` | 기존 포털 도메인 화면 유지용 확인 모달(`portalVariables.css`) |
 | `CommonBottomSheet` | `@/components/modal/CommonBottomSheet` | `id`, `isOpen`, `setIsOpen`, `title`, `subtitle`, `headerImageId`, `closeButtonText`, `onCloseClick` | `vaul` 드래그 지원 하단 바텀시트(`z-index: 10011`) |
 | `Modal` | `@/components/modal/Modal` | `show`, `onClose`, `title`, `subtitle`, `content`, `showHideOption`, `closeButtonText`, `secondaryButtonText` | 기존 공지/안내 모달(`z-index: 9999`, 헤더 아래 위치 유의) |
 | `TopPopupNotification` | `@/components/common/TopPopupNotification` | `onClose`, `title`, `message`, `appName`, `appIcon`, `duration` | 스와이프 닫기 지원 상단 플로팅 알림 |
