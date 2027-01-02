@@ -44,7 +44,7 @@ const ComplainCard: React.FC<ComplainCardProps> = ({
   );
 
   return (
-    <Card miniView={miniView ? miniView : false}>
+    <Card $miniView={miniView ? miniView : false}>
       <Header>
         <Badge>{translateComplainType(type)}</Badge>
         <DateText>{formattedDate}</DateText>
@@ -74,7 +74,7 @@ const ComplainCard: React.FC<ComplainCardProps> = ({
 
       <Title>{title}</Title>
       {miniView ? (
-        <Content miniView={true}>{stripHtmlTags(content)}</Content>
+        <Content $miniView={true}>{stripHtmlTags(content)}</Content>
       ) : (
         <RichTextViewer content={content} />
       )}
@@ -90,7 +90,7 @@ const ComplainCard: React.FC<ComplainCardProps> = ({
 
 export default ComplainCard;
 
-const Card = styled.div<{ miniView: boolean }>`
+const Card = styled.div<{ $miniView: boolean }>`
   position: relative;
   width: 100%;
 
@@ -104,7 +104,7 @@ const Card = styled.div<{ miniView: boolean }>`
   box-shadow: 2px 4px 8px 0 rgba(0, 0, 0, 0.06);
 
   // @media (min-width: 768px) {
-  //   ${({ miniView }) => !miniView && `max-width: 50%;`}
+  //   ${({ $miniView }) => !$miniView && `max-width: 50%;`}
   // }
 `;
 
@@ -145,14 +145,12 @@ const Title = styled.div`
   font-size: 1rem;
 `;
 
-const Content = styled.div.withConfig({
-  shouldForwardProp: (prop) => prop !== "miniView",
-})<{ miniView?: boolean }>`
+const Content = styled.div<{ $miniView?: boolean }>`
   font-size: 0.9rem;
   color: #333;
-  // white-space: ${({ miniView }) => (miniView ? "nowrap" : "pre-line")};
+  // white-space: ${({ $miniView }) => ($miniView ? "nowrap" : "pre-line")};
   overflow: hidden;
-  text-overflow: ${({ miniView }) => (miniView ? "ellipsis" : "clip")};
+  text-overflow: ${({ $miniView }) => ($miniView ? "ellipsis" : "clip")};
 
   white-space: pre-line;
 `;
