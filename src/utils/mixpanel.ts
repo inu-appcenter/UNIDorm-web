@@ -10,6 +10,7 @@ import { getMobilePlatform, isOfficialApp } from "@/utils/getMobilePlatform";
 import type { PortalTimingSummary } from "@/utils/portalTimings";
 import { createBridgeTrackers } from "./mixpanel/bridge";
 import { createAuthTrackers } from "./mixpanel/domains/auth";
+import { createGroupPurchaseTrackers } from "./mixpanel/domains/groupPurchase";
 export {
   buildBridgeDebugContext,
   getExecutionEnvKorean,
@@ -1074,6 +1075,9 @@ export const mixpanelTrack = {
 
   // --- 13. 인증 · 온보딩 · 약관 (한국어 키/값) ---
   ...createAuthTrackers(trackEvent),
+
+  // --- 14. 공동구매 (한국어 키/값) ---
+  ...createGroupPurchaseTrackers(trackEvent),
 };
 
 const APP_UPDATE_EVENT_NAMES: Record<AppUpdateEventType, string> = {

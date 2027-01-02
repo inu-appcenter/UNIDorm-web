@@ -8,6 +8,7 @@ import 식자재 from "../../assets/groupPurchase/default-image/식자재.webp";
 
 import { GroupOrder } from "@/types/grouporder";
 import { getDeadlineText } from "@/utils/dateUtils";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface GroupPurchaseItemProps {
   groupOrder: GroupOrder;
@@ -40,7 +41,15 @@ const GroupPurchaseItem = ({ groupOrder, onClick }: GroupPurchaseItemProps) => {
   // ----------------------------------------------------------------------
 
   return (
-    <GroupPurchaseItemWrapper onClick={onClick}>
+    <GroupPurchaseItemWrapper
+      onClick={() => {
+        mixpanelTrack.gpItemClicked({
+          postId: groupOrder.id,
+          category: groupOrder.groupOrderType,
+        });
+        onClick();
+      }}
+    >
       {/* --- 수정: styled-component에 props 전달 --- */}
       <ItemImage $imageUrl={imageUrl} $hasDefaultImage={!hasImage} />
       {/* ------------------------------------------- */}

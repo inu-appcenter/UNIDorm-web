@@ -22,6 +22,7 @@ import {
   useGroupPurchaseCategoryAlerts,
   useGroupPurchaseKeywordAlerts,
 } from "@/queries/groupPurchases";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 // --- ✅ 상수 정의 ---
 // ✅ API와 통신할 실제 카테고리 목록
@@ -190,6 +191,11 @@ const KeywordAlertSettingPage = () => {
     }
 
     // 모든 API 호출이 끝난 후, 에러가 없었다면 저장된 상태를 업데이트
+    mixpanelTrack.gpCategoryAlertChanged({
+      addedCount: addedCategories.length,
+      removedCount: removedCategories.length,
+      success: !hasError,
+    });
     if (!hasError) {
       await queryClient.invalidateQueries({
         queryKey: groupPurchaseKeys.categoryAlerts(),
@@ -214,6 +220,7 @@ const KeywordAlertSettingPage = () => {
       await queryClient.invalidateQueries({
         queryKey: groupPurchaseKeys.keywordAlerts(),
       });
+      mixpanelTrack.gpKeywordAlertChanged("추가", true);
 
       // 성공 로직
       const updatedSearches = [
@@ -228,6 +235,7 @@ const KeywordAlertSettingPage = () => {
       }
     } catch (error) {
       const err = error as { response?: { status?: number } };
+      mixpanelTrack.gpKeywordAlertChanged("추가", false, err.response?.status);
 
       if (err.response && err.response.status === 406) {
         alert(t("groupPurchase.keyword.duplicateAlert"));
@@ -263,8 +271,10 @@ const KeywordAlertSettingPage = () => {
       await queryClient.invalidateQueries({
         queryKey: groupPurchaseKeys.keywordAlerts(),
       });
+      mixpanelTrack.gpKeywordAlertChanged("삭제", true);
       alert(t("groupPurchase.keyword.deletedAlert"));
     } catch (error) {
+      mixpanelTrack.gpKeywordAlertChanged("삭제", false);
       console.error("키워드 삭제 실패:", error);
     }
   };

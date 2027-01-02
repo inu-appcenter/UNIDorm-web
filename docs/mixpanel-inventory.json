@@ -3,37 +3,58 @@
   "policy": "신규/보강 이벤트명·프로퍼티 키·값 전면 한국어 통일 (기존 영문 4종 이벤트 및 레거시 키 호환 유지)",
   "files": {
     "src/components/GroupPurchase/CategorySelector.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx",
+      "reason": "선택된 카테고리는 게시글 저장 이벤트에 포함"
     },
     "src/components/GroupPurchase/CheckBeforeContent.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "거래 전 안내 정적 모달 본문"
     },
     "src/components/GroupPurchase/DeadlineSelector.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx",
+      "reason": "마감 시간은 작성 폼 제출 시 상위 페이지에서 처리"
     },
     "src/components/GroupPurchase/GroupPurchaseItem.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "gpItemClicked"
+      ]
     },
     "src/components/GroupPurchase/GroupPurchaseList.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/GroupPurchase/GroupPurchaseItem.tsx",
+      "reason": "각 카드 클릭 이벤트는 GroupPurchaseItem에서 수집"
     },
     "src/components/GroupPurchase/HowToCreateOpenChat.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx",
+      "reason": "바텀시트 오픈 시 gpOpenChatGuideOpened 수집"
     },
     "src/components/GroupPurchase/ImageUploader.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx",
+      "reason": "이미지 개수는 게시글 저장 이벤트에 포함"
     },
     "src/components/GroupPurchase/TooltipMessage.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "툴팁 표시용 보조 UI",
+      "interactiveExceptionReason": "단순 안내 툴팁 닫기 버튼"
     },
     "src/components/GroupPurchase/keywordSetting/CategorySetting.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/KeywordAlertSettingPage.tsx",
+      "reason": "카테고리 변경 시 gpCategoryAlertChanged 수집"
     },
     "src/components/GroupPurchase/keywordSetting/ModalContent.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "키워드 알림 안내 정적 모달 본문"
     },
     "src/components/GroupPurchase/keywordSetting/RegisteredKeywordItem.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/GroupPurchase/KeywordAlertSettingPage.tsx",
+      "reason": "키워드 삭제 시 gpKeywordAlertChanged 수집"
     },
     "src/components/TermOfUse.tsx": {
       "status": "pending"
@@ -609,16 +630,44 @@
       ]
     },
     "src/pages/GroupPurchase/GroupPurchaseMainPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "gpCategoryChanged",
+        "gpSortChanged",
+        "gpSearchSubmitted",
+        "gpWriteEntryClicked",
+        "gpKeywordSettingClicked",
+        "gpDailyPopupDismissed"
+      ]
     },
     "src/pages/GroupPurchase/GroupPurchasePostPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "gpPostDetailLoaded",
+        "gpLikeToggled",
+        "gpCompletionToggled",
+        "gpPostDeleted",
+        "gpOpenChatJoinClicked",
+        "gpOpenChatExternalOpened",
+        "gpPurchaseLinkOpened",
+        "gpCommentSubmitted",
+        "gpCommentDeleted"
+      ]
     },
     "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "gpPostSubmitted",
+        "gpPostSubmitFailed",
+        "gpOpenChatGuideOpened"
+      ]
     },
     "src/pages/GroupPurchase/KeywordAlertSettingPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "gpCategoryAlertChanged",
+        "gpKeywordAlertChanged"
+      ]
     },
     "src/pages/HomePage.tsx": {
       "status": "pending"

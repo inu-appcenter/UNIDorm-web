@@ -19,6 +19,7 @@ import FileUploader from "../../components/common/FileUploader.tsx";
 import Modal from "../../components/modal/Modal.tsx";
 import { CheckBeforeDeal2 } from "@/constants/CheckBeforeDeal2";
 import { useSetHeader } from "@/hooks/useSetHeader";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function GroupPurchaseWritePage() {
   const { t } = useTranslation("board");
@@ -127,16 +128,35 @@ export default function GroupPurchaseWritePage() {
       if (isEditMode && post?.id) {
         await updateGroupPurchase(post.id, requestDto, files);
         await queryClient.invalidateQueries({ queryKey: groupPurchaseKeys.all });
+        mixpanelTrack.gpPostSubmitted({
+          isEdit: true,
+          category,
+          imageCount: files.length,
+          hasOpenChatLink: Boolean(openchatLink.trim()),
+          hasPurchaseLink: Boolean(purchaseLink.trim()),
+        });
         alert(t("groupPurchase.write.updatedAlert"));
       } else {
         await createGroupPurchase(requestDto, files);
         await queryClient.invalidateQueries({ queryKey: groupPurchaseKeys.all });
+        mixpanelTrack.gpPostSubmitted({
+          isEdit: false,
+          category,
+          imageCount: files.length,
+          hasOpenChatLink: Boolean(openchatLink.trim()),
+          hasPurchaseLink: Boolean(purchaseLink.trim()),
+        });
         alert(t("groupPurchase.write.createdAlert"));
       }
       navigate(-1);
     } catch (error) {
       const err = error as { response?: { data?: { errors?: string[] } } };
       const errors = err.response?.data?.errors ?? [];
+      mixpanelTrack.gpPostSubmitFailed({
+        isEdit: Boolean(isEditMode),
+        category,
+        errorCount: errors.length,
+      });
 
       console.error("게시글 등록/수정 실패:", errors);
       alert(t("groupPurchase.write.errorPrefix") + errors.join("\n"));
@@ -215,7 +235,12 @@ export default function GroupPurchaseWritePage() {
       />
       <SectionTitle>
         오픈채팅방 링크{" "}
-        <a onClick={() => setIsHowToModalOpen(true)}>
+        <a
+          onClick={() => {
+            mixpanelTrack.gpOpenChatGuideOpened();
+            setIsHowToModalOpen(true);
+          }}
+        >
           <span className="underline">어떻게 만드나요?</span>
           {" >"}
         </a>
