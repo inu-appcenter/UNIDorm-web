@@ -13,6 +13,7 @@ import { useInView } from "react-intersection-observer";
 import { useRoommateScroll } from "@/queries/roommates";
 import { useRoommateMatchingStatus } from "@/hooks/useRoommateMatchingStatus";
 import { formatSemesterName } from "@/utils/semester";
+import ResponsiveGrid from "@/components/layout/ResponsiveGrid";
 
 function FilterTags({ filters }: { filters: Record<string, unknown> }) {
   const { t } = useTranslation("roommate");
@@ -174,24 +175,27 @@ export default function RoomMateListPage() {
           {isError && <EmptyMessage>{t("listExtra.loadError")}</EmptyMessage>}
 
           {!isLoading && allRoommates.length > 0
-            ? // 2. map 콜백 매개변수에 RoommatePost 타입 명시
-              allRoommates.map((post: RoommatePost) => (
-                <RoomMateCard
-                  key={post.boardId}
-                  title={post.title}
-                  boardId={post.boardId}
-                  dormType={post.dormType}
-                  mbti={post.mbti}
-                  college={post.college}
-                  isSmoker={post.smoking === "피워요"}
-                  isClean={post.arrangement === "깔끔해요"}
-                  stayDays={post.dormPeriod}
-                  description={post.comment}
-                  roommateBoardLike={post.roommateBoardLike}
-                  matched={post.matched}
-                  location="룸메이트_리스트"
-                />
-              ))
+            ? (
+              <ResponsiveGrid mobileCols={1} tabletCols={2} desktopCols={2} gap="12px">
+                {allRoommates.map((post: RoommatePost) => (
+                  <RoomMateCard
+                    key={post.boardId}
+                    title={post.title}
+                    boardId={post.boardId}
+                    dormType={post.dormType}
+                    mbti={post.mbti}
+                    college={post.college}
+                    isSmoker={post.smoking === "피워요"}
+                    isClean={post.arrangement === "깔끔해요"}
+                    stayDays={post.dormPeriod}
+                    description={post.comment}
+                    roommateBoardLike={post.roommateBoardLike}
+                    matched={post.matched}
+                    location="룸메이트_리스트"
+                  />
+                ))}
+              </ResponsiveGrid>
+            )
             : !isLoading && (
               Object.keys(filters).length > 0 ? (
                 <EmptyMessage>{t("listExtra.emptyFiltered")}</EmptyMessage>

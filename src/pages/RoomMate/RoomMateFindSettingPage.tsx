@@ -344,11 +344,13 @@ const Wrapper = styled.div`
 
 const ProgressBarContainer = styled.div`
   width: 100%;
+  max-width: 800px;
   height: 4px;
   background-color: #eee;
   position: fixed;
   top: calc(70px + var(--safe-area-top, 0px));
-  left: 0;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -405,8 +407,10 @@ const ContentArea = styled.div<{ $disabled?: boolean }>`
 const BottomNav = styled.div`
   position: fixed;
   bottom: 0;
-  left: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: 100%;
+  max-width: 800px;
   height: calc(80px + var(--safe-area-bottom, 0px));
   background: #fff;
   border-top: 1px solid #eee;
