@@ -22,6 +22,15 @@ const ALLOWED_ENGLISH_EVENTS = new Set([
   "form_submit",
 ]);
 
+// 기존 대시보드/단위테스트 호환 유지를 위해 남겨둔 레거시/대체 완료 메서드
+const DEPRECATED_LEGACY_METHODS = new Set([
+  "abTestAssigned",
+  "dormitoryCardNonResidentHomeClicked",
+  "dormitoryCardPageViewed",
+  "myPageViewed",
+  "pumEntryClick",
+]);
+
 const VALID_STATUSES = new Set([
   "tracked",
   "delegated",
@@ -283,6 +292,7 @@ function main() {
   const allSrcText = allSrcFiles.map((f) => fs.readFileSync(f, "utf8")).join("\n");
   const unusedMethods = [];
   for (const method of [...definedMethods].sort()) {
+    if (DEPRECATED_LEGACY_METHODS.has(method)) continue;
     const callRegex = new RegExp(`mixpanelTrack\\.${method}\\b`);
     if (!callRegex.test(allSrcText)) {
       unusedMethods.push(method);

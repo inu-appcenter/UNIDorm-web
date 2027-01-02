@@ -1,8 +1,14 @@
+import { useEffect } from "react";
 import styled from "styled-components";
 import { Trans, useTranslation } from "react-i18next";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 const ModalContent_AppInstall = () => {
   const { t } = useTranslation("common");
+
+  useEffect(() => {
+    mixpanelTrack.appInstallImpression("앱 설치 안내 모달");
+  }, []);
 
   return (
     <ModalContentWrapper>

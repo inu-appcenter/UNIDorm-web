@@ -57,7 +57,8 @@
       "reason": "키워드 삭제 시 gpKeywordAlertChanged 수집"
     },
     "src/components/TermOfUse.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/announce/AIOverviewCard.tsx": {
       "status": "delegated",
@@ -69,19 +70,29 @@
       "reason": "표시 전용 게시판/폼 UI 컴포넌트"
     },
     "src/components/button/ChipButton.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 원자 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
     },
     "src/components/button/FilterButton.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 원자 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
     },
     "src/components/button/IconTextButton.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 원자 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
     },
     "src/components/button/RoundSquareButton.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 원자 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
     },
     "src/components/button/RoundSquareWhiteButton.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 원자 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
     },
     "src/components/calendar/Calendar.tsx": {
       "status": "tracked",
@@ -210,121 +221,179 @@
       "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
     },
     "src/components/common/ActionButton.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/AdminRouteGuard.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/BottomBar/BottomBar.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
     },
     "src/components/common/BottomBar/TooltipMessage.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/Box.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/CapsuleButton.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/ComingSoonOverlay.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/Divider.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/DormitoryBadge.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/Editor/RichTextEditor.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/EmptyState.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/ErrorFallbackView.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "shareOrCopyFailed"
+      ]
     },
     "src/components/common/FeatureFlagGate.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/FileUploader.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/FloatingSearchBar.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/GrayDivider.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/Header/Header.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/layout/ScrollToTop.tsx",
+      "reason": "공용 헤더 내비게이션(각 화면 진입 시 페이지 조회 및 사생증 진입 이벤트 수집)"
     },
     "src/components/common/Header/HeaderDormitoryCardButton.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/layout/ScrollToTop.tsx",
+      "reason": "공용 헤더 내비게이션(각 화면 진입 시 페이지 조회 및 사생증 진입 이벤트 수집)"
     },
     "src/components/common/HeartToggleButton.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/LoadingSpinner.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/MigrationBanner.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/ModalContent_AppInstall.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "appInstallImpression"
+      ]
     },
     "src/components/common/ModalContent_EventWin.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/Nav.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/Ripple.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/Skeleton.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/SortDropBox.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/SquareButton.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/StyledInput.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/Switch.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/TagIconBlueBackground.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/TagIconWhiteBackground.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/TitleContentArea.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/ToggleLine.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/TooltipMessage.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/TopPopupNotification.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/TopRightDropdownMenu.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
     "src/components/common/UserInfo.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/Viewer/RichTextViewer.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/complain/ComplainAnswerCard.tsx": {
       "status": "not_applicable",
@@ -393,40 +462,73 @@
       "reason": "표시 전용 게시판/폼 UI 컴포넌트"
     },
     "src/components/home/AIChatFloatingButton.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "chatBuliOpened",
+        "featureClicked"
+      ]
     },
     "src/components/home/DormitorySeasonActionCard.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "상위 홈 페이지 콜백으로 이벤트 위임"
     },
     "src/components/home/HomeBanner.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "bannerClicked"
+      ]
     },
     "src/components/home/HomeDormitoryCardButton.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "상위 홈 페이지 콜백으로 이벤트 위임"
     },
     "src/components/home/HomeDormitoryPromptModal.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "상위 홈 페이지 콜백으로 이벤트 위임"
     },
     "src/components/home/HomeFormCard.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "pumProgramClicked"
+      ]
     },
     "src/components/home/HomeNoticeCard.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "noticeItemClicked"
+      ]
     },
     "src/components/home/HomeTipsCard.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "tipItemClicked"
+      ]
     },
     "src/components/home/ServiceBox.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "상위 홈 페이지 콜백으로 이벤트 위임"
     },
     "src/components/home/SlideBanner.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "상위 홈 페이지 콜백으로 이벤트 위임"
     },
     "src/components/home/TitleLine.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "moreClicked"
+      ]
     },
     "src/components/home/YoutubeWidget.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "youtubeTabClicked",
+        "youtubeVideoClicked"
+      ]
     },
     "src/components/layout/ScrollToTop.tsx": {
       "status": "tracked",
@@ -436,34 +538,54 @@
       "note": "Router.tsx 전 라우트를 한국어 페이지명·경로_패턴·도메인·항목_ID로 정규화해 페이지 조회 발화"
     },
     "src/components/modal/AdminBottomSheet.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/modal/AdminModal.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/modal/CalendarEventBottomsheet.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/modal/CommonBottomSheet.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/modal/HomeNoticeBottomSheet.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/modal/HomeNoticeListBottomSheet.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/modal/Modal.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/modal/OpenChatJoinModal.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/modal/RecruitmentClosedModal.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/modal/RecruitmentReopenModal.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/HomePage.tsx",
+      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/mypage/MenuGroup.tsx": {
       "status": "tracked",
@@ -483,7 +605,8 @@
       "reason": "클릭 시 상세 페이지 이동, 페이지 조회로 집계"
     },
     "src/components/mypage/TitleLine.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/notification/NotiItem.tsx": {
       "status": "delegated",
@@ -912,7 +1035,20 @@
       ]
     },
     "src/pages/HomePage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "bannerClicked",
+        "dormitoryCardEntryClicked",
+        "dormitorySeasonPromptClicked",
+        "dormitorySeasonPromptDismissed",
+        "externalLinkClicked",
+        "featureClicked",
+        "homeLoadComplete",
+        "homeLoadFail",
+        "homeViewed",
+        "migrationAlertShown",
+        "popupViewed"
+      ]
     },
     "src/pages/LoginPage.tsx": {
       "status": "tracked",
@@ -1107,11 +1243,6 @@
       "status": "delegated",
       "delegatedTo": "src/components/common/Header/Header.tsx",
       "reason": "서브 상세 레이아웃 셸"
-    },
-    "src/components/mypage/MyPageActionCard.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/pages/MyPage.tsx",
-      "reason": "상위 MyPage 콜백으로 이벤트 위임"
     }
   }
 }

@@ -44,7 +44,7 @@ const GroupPurchaseItem = ({ groupOrder, onClick }: GroupPurchaseItemProps) => {
     <GroupPurchaseItemWrapper
       onClick={() => {
         mixpanelTrack.gpItemClicked({
-          postId: groupOrder.id,
+          postId: groupOrder.boardId,
           category: groupOrder.groupOrderType,
         });
         onClick();

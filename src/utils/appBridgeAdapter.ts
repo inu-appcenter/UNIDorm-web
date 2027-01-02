@@ -278,11 +278,10 @@ export const appBridge = {
       if (reply.event === "tokenRefreshResult") {
         const resultValue = reply.value;
         mixpanelTrack.appBridgeTokenRefreshResult({
-          status: resultValue.ok ? "성공" : "실패",
+          status: resultValue.status === "ok" ? "성공" : "실패",
           durationMs,
           timeoutMs: TOKEN_REFRESH_TIMEOUT_MS,
-          retryable: "retryable" in resultValue ? Boolean(resultValue.retryable) : undefined,
-          errorCode: !resultValue.ok && "reason" in resultValue ? String(resultValue.reason ?? "") : undefined,
+          errorCode: resultValue.status !== "ok" ? resultValue.status : undefined,
         });
         return resultValue;
       }

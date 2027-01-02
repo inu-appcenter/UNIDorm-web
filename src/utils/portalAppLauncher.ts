@@ -29,6 +29,7 @@ export function openUnidormAppOrStore(targetPath?: string) {
     setTimeout(() => {
       // 1.5초 이내에 화면이 전환되지 않았으면 앱이 미설치된 상태로 간주하여 스토어로 이동
       if (Date.now() - startTime < 2000) {
+        mixpanelTrack.appInstallClicked(platform, "외부 앱 런처");
         mixpanelTrack.externalAppLaunchAttempted({
           targetPath: cleanPath || "/",
           platform,
@@ -41,6 +42,7 @@ export function openUnidormAppOrStore(targetPath?: string) {
   }
 
   // 2. PC / 기타 환경인 경우 안내 알림 또는 스토어 링크
+  mixpanelTrack.appInstallClicked("PC", "외부 앱 런처");
   mixpanelTrack.externalAppLaunchAttempted({
     targetPath: cleanPath || "/",
     platform: "PC",

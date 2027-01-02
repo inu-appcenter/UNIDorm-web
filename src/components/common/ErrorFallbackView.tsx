@@ -6,6 +6,7 @@ import comfortMascot from "@/assets/눈물 닦아주는 횃불이.webp";
 import SquareButton from "@/components/common/SquareButton";
 import { colors, typography } from "@/styles/tokens";
 import { formatErrorReport } from "@/utils/errorFallback";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export interface ErrorFallbackViewProps {
   error: Error | null;
@@ -20,7 +21,12 @@ async function copyTextWithFallback(text: string): Promise<boolean> {
     try {
       await navigator.clipboard.writeText(text);
       return true;
-    } catch {
+    } catch (err) {
+      mixpanelTrack.shareOrCopyFailed({
+        method: "클립보드 복사",
+        location: "오류 복구 화면",
+        errorMessage: err instanceof Error ? err.message : String(err),
+      });
       // 클립보드 권한 제한 환경에서는 아래 textarea 선택 복사로 폴백합니다.
     }
   }
