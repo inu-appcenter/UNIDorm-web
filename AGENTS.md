@@ -75,12 +75,23 @@
 - 앱 오류 코드는 `src/utils/portalSyncErrors.ts`의 `classifyPortalSyncError`로 처리한다: `PORTAL_CREDENTIALS_REJECTED`·`AUTH_REQUIRED`·`NO_CREDENTIALS`는 `usePortalReauth`로 다시 로그인, `PORTAL_COOLDOWN`은 `usePortalCooldown`으로 남은 시간 동안 버튼을 막고, `PORTAL_BUSY`는 안내만 한다.
 - 조회 한 번에 포털 로그인이 한 번 더 일어나는 호출(`fetchAcademicInfoFromApp` 등)을 추가하기 전에 꼭 필요한지 확인한다.
 
+## 4-2. Mixpanel 트래킹 규칙
+
+새 기능이나 화면을 추가·수정할 때 분석 이벤트와 비서버 오류 디버깅 맥락을 빠뜨리지 않되, 단순 UI까지 과하게 붙이지 않는다.
+
+- **적용 범위**: 새 라우트, 사용자 핵심 액션(생성·수정·삭제·전환·공유 등), 쓰기 API 성공/실패, 앱 브릿지·비서버·웹소켓·스토리지 오류 경로에 붙인다. 단순 표시 전용 컴포넌트나 사소한 UI 토글에는 억지로 붙이지 않는다(`delegated` 또는 `not_applicable` 유지).
+- **한국어 통일**: 이벤트명, 속성 키, 속성 값, 사용자 프로필 속성은 모두 한국어로 작성하고 `src/utils/mixpanel.ts`의 `mixpanelTrack`을 경유한다.
+- **비서버·앱 브릿지 디버깅**: 앱 브릿지·보안 저장소·멀티 웹뷰·외부 앱 실행·전역 오류 경로는 `src/utils/mixpanel/bridge.ts`의 공통 컨텍스트·PII 마스킹·쓰로틀을 사용한다(학번·비밀번호·토큰 원문 전송 금지).
+- **라우트·인벤토리 동기화**: `src/routes/Router.tsx`에 라우트를 추가·변경하면 `src/utils/mixpanel/pageMap.ts`에 한국어 페이지명을 등록하고, 새 페이지·컴포넌트 추가 시 `docs/mixpanel-inventory.json`을 갱신한다.
+- **어드민 제외**: `src/pages/Admin/`과 관리자 전용 경로는 트래킹 대상에서 제외한다.
+
 ## 5. 작업 완료 전 필수 검증
 
 UI 또는 라우트를 변경한 뒤 아래 명령을 실행해 통과를 확인한다.
 
 ```sh
 npm run verify:bg
+npm run verify:mixpanel -- --strict
 npm run lint
 npm run build
 ```
