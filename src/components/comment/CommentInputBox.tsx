@@ -56,6 +56,9 @@ const CommentInput = styled.div`
   bottom: 0;
   left: 0;
   right: 0;
+  max-width: 800px;
+  margin: 0 auto;
+  box-sizing: border-box;
   display: flex;
   padding: 8px 16px calc(8px + var(--safe-area-bottom, 0px));
   background: white;
