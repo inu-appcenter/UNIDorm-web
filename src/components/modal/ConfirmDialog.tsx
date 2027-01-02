@@ -151,7 +151,18 @@ const fadeIn = keyframes`
   to { opacity: 1; }
 `;
 
-const dialogEnter = keyframes`
+const dialogEnterMobile = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+`;
+
+const dialogEnterDesktop = keyframes`
   from {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.97) translateY(6px);
@@ -165,26 +176,27 @@ const dialogEnter = keyframes`
 const Overlay = styled(Dialog.Overlay)`
   position: fixed;
   inset: 0;
-  background-color: rgba(18, 22, 29, 0.48);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background-color: rgba(18, 22, 29, 0.45);
   z-index: 19999;
   animation: ${fadeIn} 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 `;
 
 const Container = styled(Dialog.Content)`
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: calc(100% - 40px);
-  max-width: 340px;
-  max-height: calc(100dvh - 40px - var(--safe-area-top, 0px) - var(--safe-area-bottom, 0px));
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + var(--safe-area-bottom, 0px));
+  top: auto;
+  transform: none;
+  width: auto;
+  max-width: 400px;
+  margin: 0 auto;
+  max-height: calc(100dvh - 32px - var(--safe-area-top, 0px) - var(--safe-area-bottom, 0px));
   padding: 24px 20px 20px;
   box-sizing: border-box;
   background-color: ${colors.bg.bg1};
   border: 1px solid ${colors.gray.gray100};
-  border-radius: 20px;
+  border-radius: 24px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
   display: flex;
   flex-direction: column;
@@ -192,7 +204,21 @@ const Container = styled(Dialog.Content)`
   z-index: 20000;
   outline: none;
   overflow: hidden;
-  animation: ${dialogEnter} 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: ${dialogEnterMobile} 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  @media (min-width: 768px) {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    width: calc(100% - 40px);
+    max-width: 340px;
+    max-height: calc(100dvh - 40px - var(--safe-area-top, 0px) - var(--safe-area-bottom, 0px));
+    border-radius: 20px;
+    animation: ${dialogEnterDesktop} 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     animation: ${fadeIn} 150ms ease forwards;
