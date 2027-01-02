@@ -333,7 +333,11 @@
       "status": "pending"
     },
     "src/components/layout/ScrollToTop.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "trackPageView"
+      ],
+      "note": "Router.tsx 전 라우트를 한국어 페이지명·경로_패턴·도메인·항목_ID로 정규화해 페이지 조회 발화"
     },
     "src/components/modal/AdminBottomSheet.tsx": {
       "status": "pending"
@@ -591,10 +595,18 @@
       "status": "pending"
     },
     "src/pages/FreshmanLoginPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "loginCompleted",
+        "loginFailed"
+      ]
     },
     "src/pages/FreshmanSignupPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "freshmanSignupCompleted",
+        "freshmanSignupFailed"
+      ]
     },
     "src/pages/GroupPurchase/GroupPurchaseMainPage.tsx": {
       "status": "pending"
@@ -612,10 +624,18 @@
       "status": "pending"
     },
     "src/pages/LoginPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "loginCompleted",
+        "loginFailed",
+        "portalReauthCompleted"
+      ]
     },
     "src/pages/LogoutPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "logout"
+      ]
     },
     "src/pages/MyLikesPage.tsx": {
       "status": "pending"
@@ -624,13 +644,22 @@
       "status": "pending"
     },
     "src/pages/MyPage/AgreementPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "agreementDocumentOpened",
+        "agreementSubmitted",
+        "agreementFailed"
+      ]
     },
     "src/pages/MyPage/DebugLogPage.tsx": {
       "status": "pending"
     },
     "src/pages/MyPage/FreshmanMigrationPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "freshmanMigrationCompleted",
+        "freshmanMigrationFailed"
+      ]
     },
     "src/pages/MyPage/MyInfoEditPage.tsx": {
       "status": "pending"
@@ -651,7 +680,13 @@
       "status": "pending"
     },
     "src/pages/OnboardingPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "onboardingLanguageSelected",
+        "onboardingStepChanged",
+        "onboardingSkipped",
+        "onboardingCompleted"
+      ]
     },
     "src/pages/RoomMate/MyRoomMatePage.tsx": {
       "status": "pending"
@@ -690,13 +725,19 @@
       "status": "pending"
     },
     "src/pages/layouts/OutPage.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/layout/ScrollToTop.tsx",
+      "reason": "헤더/바텀바 없는 레이아웃 셸"
     },
     "src/pages/layouts/RootPage.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/common/BottomBar/BottomBar.tsx",
+      "reason": "메인 탭 레이아웃 셸"
     },
     "src/pages/layouts/SubPage.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/common/Header/Header.tsx",
+      "reason": "서브 상세 레이아웃 셸"
     }
   }
 }

@@ -9,6 +9,7 @@ import { APP_VERSION, getOsHeaderValue } from "@/utils/deviceInfo";
 import { getMobilePlatform, isOfficialApp } from "@/utils/getMobilePlatform";
 import type { PortalTimingSummary } from "@/utils/portalTimings";
 import { createBridgeTrackers } from "./mixpanel/bridge";
+import { createAuthTrackers } from "./mixpanel/domains/auth";
 export {
   buildBridgeDebugContext,
   getExecutionEnvKorean,
@@ -1070,6 +1071,9 @@ export const mixpanelTrack = {
 
   // --- 12. 비-서버 · App Bridge · 전역 오류 디버깅 (한국어 키/값) ---
   ...createBridgeTrackers(trackEvent),
+
+  // --- 13. 인증 · 온보딩 · 약관 (한국어 키/값) ---
+  ...createAuthTrackers(trackEvent),
 };
 
 const APP_UPDATE_EVENT_NAMES: Record<AppUpdateEventType, string> = {

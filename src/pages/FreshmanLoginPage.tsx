@@ -11,6 +11,7 @@ import { PATHS } from "@/constants/paths";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { useFeatureFlag } from "@/hooks/useFeatureFlags";
 import useUserStore from "@/stores/useUserStore";
+import { mixpanelTrack } from "@/utils/mixpanel";
 import {
   AuthButtonWrapper,
   AuthDescription,
@@ -47,6 +48,7 @@ export default function FreshmanLoginPage() {
       setIsLoading(true);
       const response = await loginFreshman(studentNumber, password);
       setTokenInfo(response.data);
+      mixpanelTrack.loginCompleted({ loginType: "신입생 임시 계정" });
 
       alert(
         isFreshmanMigrationEnabled
@@ -56,6 +58,10 @@ export default function FreshmanLoginPage() {
       navigate(PATHS.HOME, { replace: true });
     } catch (error) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
+      mixpanelTrack.loginFailed({
+        loginType: "신입생 임시 계정",
+        httpStatus: status,
+      });
 
       if (status === 401) {
         alert(t("freshmanLogin.errors.wrongPassword"));
