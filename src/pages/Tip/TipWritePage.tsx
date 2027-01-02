@@ -230,9 +230,11 @@ const Input = styled.input`
 
 const ButtonWrapper = styled.div`
   width: 100%;
+  max-width: 800px;
   position: fixed;
   bottom: 0;
-  left: 0;
+  left: 50%;
+  transform: translateX(-50%);
   padding: 20px 16px calc(20px + var(--safe-area-bottom, 0px));
   box-sizing: border-box;
   background-color: #fafafa;

@@ -9,6 +9,7 @@ import EmptyMessage from "../../constants/EmptyMessage.tsx";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { CONTAINER_MAX_WIDTH, PAGE_GUTTER, PC_MEDIA, TABLET_MEDIA } from "@/styles/unidormResponsive";
 
 export default function TipListPage() {
   const { t } = useTranslation(["board", "common"]);
@@ -98,9 +99,11 @@ const TipPageWrapper = styled.div`
   flex-direction: column;
   gap: 16px;
   box-sizing: border-box;
-
   overflow-y: auto;
 
+  @media ${TABLET_MEDIA} {
+    padding: 8px 0 80px;
+  }
 `;
 
 const CardList = styled.div`
@@ -108,6 +111,12 @@ const CardList = styled.div`
   flex-direction: column;
   gap: 12px;
   width: 100%;
+
+  @media ${TABLET_MEDIA} {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
 `;
 
 const WriteButton = styled.button`
@@ -123,4 +132,9 @@ const WriteButton = styled.button`
   cursor: pointer;
   box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.2);
   z-index: 100;
+
+  @media ${PC_MEDIA} {
+    bottom: 28px;
+    right: max(${PAGE_GUTTER.desktop}, calc((100vw - ${CONTAINER_MAX_WIDTH.wide}) / 2 + ${PAGE_GUTTER.desktop}));
+  }
 `;

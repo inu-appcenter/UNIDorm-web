@@ -16,6 +16,7 @@ const WIDE_PATTERNS: RegExp[] = [
   /^\/tips$/,
   /^\/form$/,
   /^\/calendar$/,
+  /^\/groupPurchase\/(?!write$|keywordSetting$)[^/]+$/,
   /^\/roommate\/list$/,
   /^\/admin$/,
   /^\/admin\/complain$/,

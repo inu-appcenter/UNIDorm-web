@@ -358,6 +358,9 @@ const BottomFixed = styled.div`
   bottom: 0;
   left: 0;
   right: 0;
+  max-width: 800px;
+  margin: 0 auto;
+  box-sizing: border-box;
   padding: 16px 16px calc(16px + var(--safe-area-bottom, 0px));
   background: rgba(244, 244, 244, 0.6);
   backdrop-filter: blur(10px);

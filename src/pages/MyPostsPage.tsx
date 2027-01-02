@@ -1,10 +1,10 @@
-// src/pages/Tip/TipListPage.tsx
-
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import TitleContentArea from "../components/common/TitleContentArea.tsx";
 import MyPostLikeCard from "../components/mypage/MyPostLikeCard.tsx";
 import { useMemberPosts } from "@/queries/members";
+import { colors } from "@/styles/tokens";
+import { TABLET_MEDIA } from "@/styles/unidormResponsive";
 
 export default function MyPostsPage() {
   const { t } = useTranslation("mypage");
@@ -13,18 +13,17 @@ export default function MyPostsPage() {
   return (
     <MyPostsPageWrapper>
       <TitleContentArea title="">
-        <CardList>
-          {posts.length > 0 ? (
-            posts.map((post) => (
-              <>
-                <MyPostLikeCard key={post.boardId} post={post} />
-                <Divider />
-              </>
-            ))
-          ) : (
-            <EmptyMessage>{t("myPosts.empty")}</EmptyMessage>
-          )}
-        </CardList>
+        {posts.length > 0 ? (
+          <CardList>
+            {posts.map((post) => (
+              <CardItem key={post.boardId}>
+                <MyPostLikeCard post={post} />
+              </CardItem>
+            ))}
+          </CardList>
+        ) : (
+          <EmptyMessage>{t("myPosts.empty")}</EmptyMessage>
+        )}
       </TitleContentArea>
     </MyPostsPageWrapper>
   );
@@ -39,14 +38,34 @@ const MyPostsPageWrapper = styled.div`
   width: 100%;
   height: 100%;
   overflow-y: auto;
+
+  @media ${TABLET_MEDIA} {
+    padding: 8px 0 64px;
+  }
 `;
 
 const CardList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 16px;
   width: 100%;
-  height: 100%;
+
+  @media ${TABLET_MEDIA} {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 12px;
+  }
+`;
+
+const CardItem = styled.div`
+  border-bottom: 1px solid #0000001a;
+  padding: 8px 0;
+
+  @media ${TABLET_MEDIA} {
+    border: 1px solid ${colors.gray.gray100};
+    border-radius: 14px;
+    background: ${colors.bg.bg1};
+    padding: 12px 16px;
+  }
 `;
 
 const EmptyMessage = styled.div`
@@ -54,13 +73,4 @@ const EmptyMessage = styled.div`
   text-align: center;
   color: #aaa;
   font-size: 14px;
-`;
-
-const Divider = styled.div`
-  height: 1px;
-  width: 100vw;
-  background: #0000001a;
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
 `;
