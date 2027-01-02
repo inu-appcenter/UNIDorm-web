@@ -21,7 +21,7 @@
 1. **스타일링 스택**: `styled-components`만 사용한다. Tailwind 유틸리티 클래스를 쓰지 않는다. `src/` 내부 import는 `@/` 별칭을 사용한다.
 2. **디자인 토큰**:
    - 일반 화면은 `@/styles/tokens`(`colors`, `typography`)를 사용한다.
-   - 포털·사생증 도메인(`src/pages/Dormitory/`, `src/components/portal/`, `CapsuleButton`, `ActionButton`)은 `src/styles/portalVariables.css`, `unidormTypography.ts`, `unidormEffects.ts`를 사용한다.
+   - 포털·사생증 도메인(`src/pages/Dormitory/`, `src/components/portal/`, `ActionButton`)은 `src/styles/portalVariables.css`, `unidormTypography.ts`, `unidormEffects.ts`를 사용한다.
    - 두 토큰 체계를 한 컴포넌트에서 임의로 혼용하거나 새 HEX 색상·폰트를 하드코딩하지 않는다.
 3. **배경색 단일 원본(SSOT)**:
    - `src/routes/Router.tsx`의 모든 라우트에 `handle: { bg: "white" | "gray" }`를 선언한다.
@@ -43,8 +43,8 @@
 
 페이지 파일 안에 버튼·모달·입력창·스켈레톤·빈 상태를 즉석으로 새로 작성하지 않는다. 기존 컴포넌트에 선택적 props를 추가하거나 `styled(기존컴포넌트)`로 감싸서 쓴다.
 
-- **버튼·칩**: `SquareButton` (`@/components/common/SquareButton`), `RoundSquareButton` / `RoundSquareWhiteButton` (`@/components/button/*`), `ChipButton` (`@/components/button/ChipButton`), `CapsuleButton` / `CapsuleButton.Group` (`@/components/common/CapsuleButton`), `ActionButton`, `HeartToggleButton`, `SelectableChipGroup`
-- **모달·시트·알림**: `dialog` (`@/utils/dialog`) / `useDialog` (`@/hooks/useDialog`) + `GlobalDialogHost` (`App.tsx` 마운트, 신규 화면의 `alert`·`confirm`·`prompt`는 브라우저 기본 함수 대신 우선 사용), `PortalConfirmModal` (`@/components/portal/PortalConfirmModal`), `CommonBottomSheet` (`@/components/modal/CommonBottomSheet`), `Modal` (`@/components/modal/Modal`), `TopPopupNotification`, `TooltipMessage`, `TopRightDropdownMenu`
+- **버튼·칩**: `Button` (`@/components/common/Button`), `SquareButton` (`@/components/common/SquareButton`), `RoundSquareButton` / `RoundSquareWhiteButton` (`@/components/button/*`), `ChipButton` (`@/components/button/ChipButton`), `ActionButton`, `HeartToggleButton`, `SelectableChipGroup`
+- **모달·시트·알림**: `dialog` (`@/utils/dialog`) / `useDialog` (`@/hooks/useDialog`) + `ConfirmDialog` (`@/components/modal/ConfirmDialog`) + `GlobalDialogHost` (`App.tsx` 마운트, `@/styles/tokens` 기반 — 신규 화면의 `alert`·`confirm`·`prompt` 및 확인 모달은 브라우저 기본 함수·`PortalConfirmModal` 대신 우선 사용), `CommonBottomSheet` (`@/components/modal/CommonBottomSheet`), `Modal` (`@/components/modal/Modal`), `PortalConfirmModal` (기존 포털 화면 유지용), `TopPopupNotification`, `TooltipMessage`, `TopRightDropdownMenu`
 - **섹션·배지·목록**: `TitleContentArea`, `TitleLine`, `Box`, `Divider`, `GrayDivider`, `DormitoryBadge`, `TagIconBlueBackground`, `TagIconWhiteBackground`, `UserInfo`, `SortDropBox`, `MenuGroup`
   - **기숙사별 고유 컬러 표준**: 기숙사를 표시할 때는 반드시 `DormitoryBadge`를 사용해 `1기숙사`(초록색: `#00bf40`, subtle `rgba(0, 191, 64, 0.1)`/`#00bf40`), `2기숙사`(파란색: `#1677ff`/`#0958d9`, subtle `#e6f4ff`/`#0958d9`), `3기숙사`(노란색: `#faad14`/`#d48806`, subtle `#fffbe6`/`#faad14`) 고유 컬러를 유지한다. 복수 기숙사(`1·2기숙사`, `2·3기숙사`)를 임의 단일 색상 태그로 묶지 않고 기숙사별 `DormitoryBadge`를 개별 표시하며, 비기숙사 상태 라벨(`앱 미지원` 등)에는 `DormitoryBadge`를 쓰지 않는다.
 - **입력·검색·에디터·업로드**: `FloatingSearchBar` (`@/components/common/FloatingSearchBar`), `StyledInput`, `StyledTextInput`, `StyledTextArea`, `FormField`, `LabeledField`, `Switch`, `ToggleLine`, `FileUploader` + `useFileHandler` (`@/hooks/useFileHandler`), `RichTextEditor`, `RichTextViewer`

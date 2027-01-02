@@ -16,7 +16,7 @@ import { secureStorage } from "@/utils/secureStorage";
 import { adaptAcademicInfoToStudentInfo } from "@/apis/portalAdapter";
 import { PATHS } from "@/constants/paths";
 import { MOBILE_PAGE_GUTTER, DESKTOP_MEDIA } from "@/styles/unidormResponsive";
-import CapsuleButton from "@/components/common/CapsuleButton";
+import Button from "@/components/common/Button";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import Modal from "@/components/portal/PortalConfirmModal";
 import Skeleton from "@/components/common/Skeleton";
@@ -215,13 +215,13 @@ export default function MobilePortalAccountPage() {
               </UsageGuideList>
             </UsageGuideBox>
 
-            <CapsuleButton
-              variant="brand"
+            <Button
+              variant="primary"
               onClick={() => guardPortalAgent({ navigate })}
               style={{ width: "100%", marginTop: "8px" }}
             >
               {t("mypage:portalAccount.openInstallApp")}
-            </CapsuleButton>
+            </Button>
 
             <FootnoteText>{t("mypage:portalAccount.appFootnote")}</FootnoteText>
           </NotAppCard>
@@ -291,8 +291,8 @@ export default function MobilePortalAccountPage() {
               </ConnectionDesc>
 
               <ConnectionBtnWrapper>
-                <CapsuleButton
-                  variant={connectionStatus === "success" ? "secondary" : "brand"}
+                <Button
+                  variant={connectionStatus === "success" ? "secondary" : "primary"}
                   onClick={handleTestConnection}
                   disabled={connectionStatus === "testing" || isCoolingDown}
                   loading={connectionStatus === "testing"}
@@ -304,7 +304,7 @@ export default function MobilePortalAccountPage() {
                     : isCoolingDown
                       ? t("dormitory:portalReauth.cooldownBtn", { sec: cooldownSec })
                       : t("mypage:portalAccount.testButton")}
-                </CapsuleButton>
+                </Button>
               </ConnectionBtnWrapper>
             </ConnectionBox>
 
@@ -390,14 +390,14 @@ export default function MobilePortalAccountPage() {
             </SecurityNoticeContent>
           </SecurityNoticeCard>
 
-          <CapsuleButton
+          <Button
             type="button"
-            variant="brand"
+            variant="primary"
             fullWidth
             onClick={() => goToReauth(reauthReason)}
           >
             {t(`dormitory:${getPortalReauthCopy(reauthReason, isFreshmanAccount).buttonKey}`)}
-          </CapsuleButton>
+          </Button>
 
           <FootnoteText>{t("mypage:portalAccount.securityFootnote")}</FootnoteText>
         </ContentContainer>

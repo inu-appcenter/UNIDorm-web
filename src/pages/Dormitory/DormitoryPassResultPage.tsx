@@ -25,7 +25,7 @@ import {
 import type { DormitoryPassResult } from "@/utils/dormitoryPassParser";
 import { PATHS } from "@/constants/paths";
 import useUserStore from "@/stores/useUserStore";
-import CapsuleButton from "@/components/common/CapsuleButton";
+import Button from "@/components/common/Button";
 import DormitoryBadge from "@/components/common/DormitoryBadge";
 import Skeleton from "@/components/common/Skeleton";
 import PortalSyncProgressModal from "@/components/portal/PortalSyncProgressModal";
@@ -407,13 +407,13 @@ export default function DormitoryPassResultPage() {
             <StatusDesc>{t("passResult.descriptions.webOnly")}</StatusDesc>
           </StatusHeader>
           <StatusBottomAction>
-            <CapsuleButton
+            <Button
               variant="primary"
               fullWidth
               onClick={() => openUnidormAppOrStore(PATHS.DORMITORY_PASS)}
             >
               {t("passResult.actions.openApp")}
-            </CapsuleButton>
+            </Button>
           </StatusBottomAction>
         </StatusScreenContainer>
       </PageContainer>
@@ -431,13 +431,13 @@ export default function DormitoryPassResultPage() {
             <StatusDesc>{t("passResult.descriptions.loginRequired")}</StatusDesc>
           </StatusHeader>
           <StatusBottomAction>
-            <CapsuleButton
+            <Button
               variant="primary"
               fullWidth
               onClick={() => navigate(PATHS.LOGIN)}
             >
               {t("passResult.actions.goLogin")}
-            </CapsuleButton>
+            </Button>
           </StatusBottomAction>
         </StatusScreenContainer>
       </PageContainer>
@@ -475,7 +475,7 @@ export default function DormitoryPassResultPage() {
           {errorMessage && <ErrorBanner role="alert">{errorMessage}</ErrorBanner>}
 
           <StatusBottomAction>
-            <CapsuleButton
+            <Button
               variant="primary"
               fullWidth
               disabled={isFetching || isCoolingDown}
@@ -483,7 +483,7 @@ export default function DormitoryPassResultPage() {
               onClick={handleFetchPassResult}
             >
               {fetchButtonLabel}
-            </CapsuleButton>
+            </Button>
           </StatusBottomAction>
         </StatusScreenContainer>
 
@@ -548,7 +548,7 @@ export default function DormitoryPassResultPage() {
           {errorMessage && <ErrorBanner role="alert">{errorMessage}</ErrorBanner>}
 
           <StatusBottomAction>
-            <CapsuleButton
+            <Button
               variant="secondary"
               fullWidth
               disabled={isFetching || isCoolingDown}
@@ -556,7 +556,7 @@ export default function DormitoryPassResultPage() {
               onClick={handleFetchPassResult}
             >
               {fetchButtonLabel}
-            </CapsuleButton>
+            </Button>
           </StatusBottomAction>
         </StatusScreenContainer>
 
@@ -821,7 +821,7 @@ export default function DormitoryPassResultPage() {
         {errorMessage && <ErrorBanner role="alert">{errorMessage}</ErrorBanner>}
 
         <StatusBottomAction>
-          <CapsuleButton
+          <Button
             variant={isPassed && !isCacheStale ? "secondary" : "primary"}
             fullWidth
             disabled={isFetching || isCoolingDown}
@@ -829,7 +829,7 @@ export default function DormitoryPassResultPage() {
             onClick={handleFetchPassResult}
           >
             {fetchButtonLabel}
-          </CapsuleButton>
+          </Button>
           {isPassed && hasRoomOrDormNo && (
             <>
               <CardSyncHint>{t("passResult.hints.cardSyncDelay")}</CardSyncHint>

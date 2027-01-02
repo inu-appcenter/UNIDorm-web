@@ -22,7 +22,7 @@ import {
 } from "@/utils/portalSyncErrors";
 import { usePortalReauth, useRecheckOnPageFocus } from "@/hooks/usePortalReauth";
 import { usePortalCooldown } from "@/hooks/usePortalCooldown";
-import CapsuleButton from "@/components/common/CapsuleButton";
+import Button from "@/components/common/Button";
 import PortalSyncProgressModal from "./PortalSyncProgressModal";
 import {
   mergeAcademicDataIntoDormInfo,
@@ -304,9 +304,9 @@ export default function PortalSyncOnboarding({
         </ContentArea>
 
         <BottomActionArea>
-          <CapsuleButton variant="primary" fullWidth type="button" onClick={() => openUnidormAppOrStore()}>
+          <Button variant="primary" fullWidth type="button" onClick={() => openUnidormAppOrStore()}>
             {t("portalSync.openAppBtn")}
-          </CapsuleButton>
+          </Button>
         </BottomActionArea>
       </Container>
     );
@@ -330,14 +330,14 @@ export default function PortalSyncOnboarding({
         </ContentArea>
 
         <BottomActionArea>
-          <CapsuleButton
+          <Button
             variant="primary"
             fullWidth
             type="button"
             onClick={() => goToReauth(reauthReason)}
           >
             {t(copy.buttonKey)}
-          </CapsuleButton>
+          </Button>
         </BottomActionArea>
       </Container>
     );
@@ -375,7 +375,7 @@ export default function PortalSyncOnboarding({
       </ContentArea>
 
       <BottomActionArea>
-        <CapsuleButton
+        <Button
           variant="primary"
           fullWidth
           type="button"
@@ -385,7 +385,7 @@ export default function PortalSyncOnboarding({
           {isCoolingDown
             ? t("portalReauth.cooldownBtn", { sec: remainingSec })
             : t("portalSync.fetchDormCardBtn")}
-        </CapsuleButton>
+        </Button>
       </BottomActionArea>
 
       <PortalSyncProgressModal

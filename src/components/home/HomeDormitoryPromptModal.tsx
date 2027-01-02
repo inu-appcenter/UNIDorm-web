@@ -2,7 +2,7 @@ import styled, { keyframes } from "styled-components";
 import { useTranslation } from "react-i18next";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import CapsuleButton from "@/components/common/CapsuleButton";
+import Button from "@/components/common/Button";
 
 export interface HomeDormitoryPromptModalProps {
   isOpen: boolean;
@@ -46,14 +46,14 @@ export default function HomeDormitoryPromptModal({
           </Dialog.Description>
 
           <ButtonGroup>
-            <CapsuleButton
+            <Button
               variant="secondary"
               fullWidth
               onClick={onClose}
             >
               {t("home:dormPrompt.later")}
-            </CapsuleButton>
-            <CapsuleButton
+            </Button>
+            <Button
               variant="primary"
               fullWidth
               onClick={onConfirm}
@@ -61,7 +61,7 @@ export default function HomeDormitoryPromptModal({
               {isRenew
                 ? t("home:dormPrompt.renewConfirm")
                 : t("home:dormPrompt.issueConfirm")}
-            </CapsuleButton>
+            </Button>
           </ButtonGroup>
         </Container>
       </Dialog.Portal>

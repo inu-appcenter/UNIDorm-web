@@ -20,5 +20,6 @@ export type {
   ConfirmDialogOptions,
   PromptDialogOptions,
   DialogInputType,
+  DialogButtonVariant,
   BaseDialogOptions,
 } from "@/components/modal/dialogHelpers";

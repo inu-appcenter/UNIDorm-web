@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
-import CapsuleButton from "@/components/common/CapsuleButton";
+import Button from "@/components/common/Button";
 import PortalConfirmModal from "@/components/portal/PortalConfirmModal";
 import { resolveDormitoryPledgeDocument } from "@/constants/dormitoryPledgeDocument";
 import { typography } from "@/styles/unidormTypography";
@@ -70,14 +70,14 @@ export default function DormitoryPledgePanel({
         {termLabel ? <TermBadge>{termLabel}</TermBadge> : null}
         <EmptyTitle>{t("pledge.emptyTitle")}</EmptyTitle>
         <EmptyDesc>{t("pledge.emptyDesc")}</EmptyDesc>
-        <CapsuleButton
-          variant="brand"
+        <Button
+          variant="primary"
           disabled={isLoadingPledge}
           loading={isLoadingPledge}
           onClick={onRefreshPledge}
         >
           {isLoadingPledge ? t("pledge.loadingBtn") : t("pledge.loadBtn")}
-        </CapsuleButton>
+        </Button>
       </EmptyCard>
     );
   }
@@ -137,8 +137,8 @@ export default function DormitoryPledgePanel({
               <ErrorBanner role="alert">{submitError}</ErrorBanner>
             ) : null}
 
-            <CapsuleButton
-              variant="brand"
+            <Button
+              variant="primary"
               fullWidth
               disabled={!agreed || isSubmitting}
               loading={isSubmitting}
@@ -148,7 +148,7 @@ export default function DormitoryPledgePanel({
               }}
             >
               {isSubmitting ? t("pledge.submittingBtn") : t("pledge.submitBtn")}
-            </CapsuleButton>
+            </Button>
           </SubmitSection>
         ) : null}
       </PledgeCard>

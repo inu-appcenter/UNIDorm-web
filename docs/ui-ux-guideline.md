@@ -58,7 +58,7 @@
 
 ### 2.2 포털·사생증 전용 토큰 분리 원칙
 
-`src/styles/portalVariables.css`, `src/styles/unidormTypography.ts`, `src/styles/unidormEffects.ts`, `src/styles/shadows.ts`는 포털 연동·모바일 사생증 도메인(`src/pages/Dormitory/`, `src/components/portal/`, `CapsuleButton`, `ActionButton`)을 위해 구성된 별도 토큰 집합이다.
+`src/styles/portalVariables.css`, `src/styles/unidormTypography.ts`, `src/styles/unidormEffects.ts`, `src/styles/shadows.ts`는 포털 연동·모바일 사생증 도메인(`src/pages/Dormitory/`, `src/components/portal/`, `ActionButton`)을 위해 구성된 별도 토큰 집합이다.
 
 - 포털 CSS 변수: `--text-primary` (`#191f28`), `--text-secondary` (`#333d4b`), `--text-tertiary` (`#8b95a1`), `--bg-base` (`#ffffff`), `--bg-subtle` (`#f8f9fb`), `--bg-muted` (`#f1f3f5`), `--interactive-primary` (`#3b82f6`), `--space-1`~`--space-8` (`4px`~`32px`), `--radius-sm`~`--radius-2xl` (`8px`~`32px`), `--elevation-1-shadow`, `--bottom-sheet-shadow`.
 - 일반 유니돔 화면에서는 `@/styles/tokens`를 기준으로 유지하고, 한 컴포넌트 안에서 두 토큰 체계를 뒤섞거나 새 HEX 색상(`#0a84ff`, `#007bff` 등 레거시 임의 색상 포함)을 하드코딩하지 않는다.
@@ -69,7 +69,7 @@
   - `8px`: 입력창, 표준 사각 버튼(`SquareButton`, `RoundSquareButton`), 컴팩트 리스트 카드
   - `12px ~ 16px`: 일반 콘텐츠 카드, 폼 카드, 모달 본체, 하단 주요 CTA 버튼(`border-radius: 16px`)
   - `20px ~ 24px`: 프리뷰 컨테이너, 바텀시트 상단 모서리, 포털 모달(`--radius-2xl`)
-  - `999px` (또는 `23px` / `60px`): 칩(`ChipButton`), 캡슐 버튼(`CapsuleButton`), 하단 플로팅 탭바(`BottomBar`)
+  - `999px` (또는 `23px` / `60px`): 칩(`ChipButton`), 하단 플로팅 탭바(`BottomBar`)
 - **표면 분리와 그림자**:
   - 카드와 섹션 분리는 두꺼운 테두리나 진한 그림자 대신 배경 명암 대비(`bg2` 위 `bg1` 위젯)와 `1px solid` 미세 경계선(`colors.gray.gray100`~`gray200`)을 우선한다.
   - 부유 요소나 카드에 그림자가 필요하면 `0 2px 8px rgba(0, 0, 0, 0.03)`~`0 4px 12px rgba(0, 0, 0, 0.08)` 범위로 제한한다.
@@ -162,7 +162,7 @@
 | `RoundSquareButton` | `@/components/button/RoundSquareButton` | `btnName`, `color`, `disabled`, `onClick`, `className` | 리플 효과가 포함된 폼·모달·CTA 사각 버튼(`min-height: 50px`) |
 | `RoundSquareWhiteButton` | `@/components/button/RoundSquareWhiteButton` | `btnName`, `onClick` | 보조 아웃라인 사각 버튼 |
 | `ChipButton` | `@/components/button/ChipButton` | `active`, `children`, button HTML attrs | 필터·탭 전환용 단일 칩 버튼(`tokens` 기반) |
-| `CapsuleButton` / `.Group` | `@/components/common/CapsuleButton` | `variant` (`"brand" \| "danger" \| "primary" \| "secondary"`), `fullWidth`, `loading`, `leftIcon`, `rightIcon` | 모달·포털 도메인 캡슐 버튼 및 버튼 그룹 |
+| `Button` | `@/components/common/Button` | `variant` (`"primary" \| "secondary" \| "danger"`), `fullWidth`, `loading`, `leftIcon`, `rightIcon` | UNIDorm 토큰(`@/styles/tokens`) 기반 공용 액션 버튼 (`12px` 곡률, `Ripple` 포함) |
 | `ActionButton` | `@/components/common/ActionButton` | `disabled`, `as`, `href`, `children` | 알약형 단일 액션 버튼 |
 | `HeartToggleButton` | `@/components/common/HeartToggleButton` | `liked`, button HTML attrs | 좋아요 토글 아이콘 버튼(`40x40px`) |
 | `SelectableChipGroup` | `@/components/roommate/checklist/SelectableChipGroup` | `Groups`, `multi`, `selectedIndex` / `selectedIndices`, `onSelect`, `unselectable`, `rowScrollable` | 단일·다중 선택 칩 그룹 |
@@ -170,8 +170,9 @@
 #### 모달·바텀시트·오버레이·피드백
 | 컴포넌트 | 경로 | 주요 Props | 용도 |
 | :--- | :--- | :--- | :--- |
-| `dialog` / `useDialog` + `GlobalDialogHost` | `@/utils/dialog`, `@/hooks/useDialog`, `@/components/modal/GlobalDialogHost` | `dialog.alert(input)`, `dialog.confirm(input)`, `dialog.prompt(input)`, `dialog.closeAll()` | `PortalConfirmModal`·Zustand FIFO 큐 기반 전역 명령형 다이얼로그(`App.tsx` 마운트, 비동기 확인 로딩·인라인 에러·`dedupeKey`·입력 검증 지원) |
-| `PortalConfirmModal` | `@/components/portal/PortalConfirmModal` | `isOpen`, `onClose`, `title?`, `description`, `children`, `primaryButton`, `secondaryButton`, `closeOnOverlayClick`, `closeOnEscape`, `closeOnBack`, `onOpenAutoFocus`, `ariaLabel` | `@radix-ui/react-dialog` 기반 접근성 확인 모달(`z-index: 20000`, `useAppBackLayer` 뒤로가기 연동, 신규 모달 우선 선택) |
+| `dialog` / `useDialog` + `GlobalDialogHost` | `@/utils/dialog`, `@/hooks/useDialog`, `@/components/modal/GlobalDialogHost` | `dialog.alert(input)`, `dialog.confirm(input)`, `dialog.prompt(input)`, `dialog.closeAll()` | `ConfirmDialog`·Zustand FIFO 큐 기반 전역 명령형 다이얼로그(`@/styles/tokens`, `App.tsx` 마운트, 비동기 확인 로딩·인라인 에러·`dedupeKey`·입력 검증 지원) |
+| `ConfirmDialog` | `@/components/modal/ConfirmDialog` | `isOpen`, `onClose`, `title?`, `description`, `children`, `primaryButton`, `secondaryButton`, `closeOnOverlayClick`, `closeOnEscape`, `closeOnBack`, `onOpenAutoFocus`, `ariaLabel` | `@radix-ui/react-dialog` + `@/styles/tokens` 기반 공용 확인 모달(`z-index: 20000`, `useAppBackLayer` 뒤로가기 연동, 신규 모달 우선 선택) |
+| `PortalConfirmModal` | `@/components/portal/PortalConfirmModal` | `isOpen`, `onClose`, `title`, `description`, `children`, `primaryButton`, `secondaryButton`, `closeOnOverlayClick` | 기존 포털 도메인 화면 유지용 확인 모달(`portalVariables.css`) |
 | `CommonBottomSheet` | `@/components/modal/CommonBottomSheet` | `id`, `isOpen`, `setIsOpen`, `title`, `subtitle`, `headerImageId`, `closeButtonText`, `onCloseClick` | `vaul` 드래그 지원 하단 바텀시트(`z-index: 10011`) |
 | `Modal` | `@/components/modal/Modal` | `show`, `onClose`, `title`, `subtitle`, `content`, `showHideOption`, `closeButtonText`, `secondaryButtonText` | 기존 공지/안내 모달(`z-index: 9999`, 헤더 아래 위치 유의) |
 | `TopPopupNotification` | `@/components/common/TopPopupNotification` | `onClose`, `title`, `message`, `appName`, `appIcon`, `duration` | 스와이프 닫기 지원 상단 플로팅 알림 |

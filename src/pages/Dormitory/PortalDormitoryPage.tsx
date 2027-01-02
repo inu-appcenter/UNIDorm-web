@@ -6,7 +6,7 @@ import { useSetHeader } from "@/hooks/useSetHeader";
 import { useCountUp } from "@/hooks/useCountUp";
 import EmptyState from "@/components/common/EmptyState";
 import DormitoryBadge from "@/components/common/DormitoryBadge";
-import CapsuleButton from "@/components/common/CapsuleButton";
+import Button from "@/components/common/Button";
 import { PATHS } from "@/constants/paths";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import {
@@ -1326,12 +1326,12 @@ export default function PortalDormitoryPage() {
           <Smartphone size={28} color="var(--interactive-primary)" />
           <div className="title">{t("portalSync.appOnlyTitle").replace("\n", " ")}</div>
           <div className="desc">{t("portalSync.appOnlyDesc")}</div>
-          <CapsuleButton
-            variant="brand"
+          <Button
+            variant="primary"
             onClick={() => openUnidormAppOrStore()}
           >
             {t("portalSync.openAppBtn")}
-          </CapsuleButton>
+          </Button>
         </WebFallbackCard>
       )}
 
@@ -1852,14 +1852,14 @@ export default function PortalDormitoryPage() {
                     <Inbox size={24} color="var(--text-tertiary)" />
                     <span className="empty-title">{t("portalInfo.emptyUtilityTitle")}</span>
                     <span className="empty-desc">{t("portalInfo.emptyUtilityDesc")}</span>
-                    <CapsuleButton
-                      variant="brand"
+                    <Button
+                      variant="primary"
                       disabled={tabLoading === "utility"}
                       onClick={() => handleFetchTabSpecific("utility")}
                     >
                       <RefreshCw size={13} className={tabLoading === "utility" ? "spin" : ""} style={{ marginRight: 6 }} />
                       {tabLoading === "utility" ? t("portalInfo.loadingUtility") : t("portalInfo.loadUtilityBtn")}
-                    </CapsuleButton>
+                    </Button>
                   </EmptyActionCard>
                 )}
               </div>

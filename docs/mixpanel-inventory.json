@@ -257,9 +257,10 @@
       "delegatedTo": "호출부 페이지",
       "reason": "재사용 공용 UI 컴포넌트(호출부 핸들러에서 도메인 이벤트 수집)"
     },
-    "src/components/common/CapsuleButton.tsx": {
-      "status": "not_applicable",
-      "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
+    "src/components/common/Button.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "재사용 공용 버튼 컴포넌트(호출부 onClick에서 도메인 이벤트 수집)"
     },
     "src/components/common/ComingSoonOverlay.tsx": {
       "status": "not_applicable",
@@ -581,6 +582,11 @@
       "status": "delegated",
       "delegatedTo": "src/pages/HomePage.tsx",
       "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+    },
+    "src/components/modal/ConfirmDialog.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "전역·공용 확인 다이얼로그 UI 컴포넌트(도메인 이벤트는 각 호출부 페이지에서 수집)"
     },
     "src/components/modal/GlobalDialogHost.tsx": {
       "status": "delegated",
