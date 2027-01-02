@@ -34,6 +34,7 @@ import { PATHS } from "@/constants/paths";
 import ToggleLine from "@/components/common/ToggleLine";
 import TitleContentArea from "@/components/common/TitleContentArea";
 import { CATEGORY_LIST } from "@/constants/roommate";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function RoomMateFilterPage() {
   const { t } = useTranslation(["roommate", "common"]);
@@ -142,10 +143,14 @@ export default function RoomMateFilterPage() {
       setCurrentStep(1);
 
       if (!silent) {
+        mixpanelTrack.roommateFindSettingChanged({ action: "초기화", success: true });
         alert(t("roommate:findSettingExtra.resetSuccess"));
       }
     } catch {
-      if (!silent) alert(t("roommate:findSettingExtra.actionFailed"));
+      if (!silent) {
+        mixpanelTrack.roommateFindSettingChanged({ action: "초기화", success: false });
+        alert(t("roommate:findSettingExtra.actionFailed"));
+      }
     } finally {
       setIsLoading(false);
     }
@@ -164,9 +169,11 @@ export default function RoomMateFilterPage() {
       ) {
         await processReset(true);
         setIsFilterActive(false);
+        mixpanelTrack.roommateFindSettingChanged({ action: "토글", isActive: false, success: true });
       }
     } else {
       setIsFilterActive(true);
+      mixpanelTrack.roommateFindSettingChanged({ action: "토글", isActive: true, success: true });
     }
   };
 
@@ -199,12 +206,22 @@ export default function RoomMateFilterPage() {
         filterBody as unknown as Parameters<typeof updateNotificationFilter>[0],
       );
 
+      mixpanelTrack.roommateFindSettingChanged({
+        action: "저장",
+        isActive: isFilterActive,
+        success: true,
+      });
       alert(t("roommate:findSettingExtra.saveSuccess"));
       navigate({
         pathname: PATHS.ROOMMATE.ROOT,
         search: `?tab=${encodeURIComponent(CATEGORY_LIST[0])}`,
       });
     } catch {
+      mixpanelTrack.roommateFindSettingChanged({
+        action: "저장",
+        isActive: isFilterActive,
+        success: false,
+      });
       alert(t("roommate:findSettingExtra.saveFailed"));
     } finally {
       setIsLoading(false);

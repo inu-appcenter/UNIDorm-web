@@ -186,6 +186,7 @@ export default function RoomMatePage() {
   }, [location.state?.filters]);
 
   const handleCategoryClick = (category: string) => {
+    mixpanelTrack.roommateTabChanged(category);
     setSearchParams(
       (prev) => {
         const newParams = new URLSearchParams(prev);

@@ -44,6 +44,7 @@ import {
   toothgrinding,
 } from "@/constants/constants";
 import { useSetHeader } from "@/hooks/useSetHeader";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 
 
@@ -207,12 +208,15 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
       setIsLoadingPrevious(true);
       const { data } = await getPreviousRoommateChecklist();
       if (!data) {
+        mixpanelTrack.roommatePreviousChecklistLoaded(false);
         alert("이전 학기 체크리스트가 없어요.");
         return;
       }
+      mixpanelTrack.roommatePreviousChecklistLoaded(true);
       setFormData(mapChecklistToForm(data));
       alert("이전 학기 체크리스트를 불러왔어요. 내용을 확인한 뒤 저장해주세요.");
     } catch (err) {
+      mixpanelTrack.roommatePreviousChecklistLoaded(false);
       if (isAxiosError(err) && err.response?.status === 404) {
         alert("이전 학기 체크리스트가 없어요.");
       } else {
@@ -265,13 +269,26 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
       return;
     }
     setDirection(1);
-    if (currentStep < TOTAL_STEPS) setCurrentStep((prev) => prev + 1);
-    else handleSubmit();
+    if (currentStep < TOTAL_STEPS) {
+      mixpanelTrack.roommateChecklistStepChanged({
+        mode: isEditMode ? "수정" : "신규",
+        fromStep: currentStep,
+        toStep: currentStep + 1,
+      });
+      setCurrentStep((prev) => prev + 1);
+    } else handleSubmit();
   };
 
   const handlePrev = () => {
     setDirection(-1);
-    if (currentStep > 1) setCurrentStep((prev) => prev - 1);
+    if (currentStep > 1) {
+      mixpanelTrack.roommateChecklistStepChanged({
+        mode: isEditMode ? "수정" : "신규",
+        fromStep: currentStep,
+        toStep: currentStep - 1,
+      });
+      setCurrentStep((prev) => prev - 1);
+    }
   };
 
   const handleReset = () => {
@@ -335,9 +352,17 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
       });
       flushServerDataSync();
 
+      mixpanelTrack.roommateChecklistSaved({
+        mode: isEditMode ? "수정" : "신규",
+        success: true,
+      });
       alert(isEditMode ? t("roommate:checklistExtra.editSuccess") : t("roommate:checklistExtra.createSuccess"));
       navigate("/roommate");
     } catch (err) {
+      mixpanelTrack.roommateChecklistSaved({
+        mode: isEditMode ? "수정" : "신규",
+        success: false,
+      });
       alert(t("roommate:checklistExtra.saveFailed"));
       console.error(err);
     } finally {

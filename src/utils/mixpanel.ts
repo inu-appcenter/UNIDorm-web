@@ -11,6 +11,7 @@ import type { PortalTimingSummary } from "@/utils/portalTimings";
 import { createBridgeTrackers } from "./mixpanel/bridge";
 import { createAuthTrackers } from "./mixpanel/domains/auth";
 import { createGroupPurchaseTrackers } from "./mixpanel/domains/groupPurchase";
+import { createRoommateTrackers } from "./mixpanel/domains/roommate";
 export {
   buildBridgeDebugContext,
   getExecutionEnvKorean,
@@ -1078,6 +1079,9 @@ export const mixpanelTrack = {
 
   // --- 14. 공동구매 (한국어 키/값) ---
   ...createGroupPurchaseTrackers(trackEvent),
+
+  // --- 15. 룸메이트 매칭 (한국어 키/값) ---
+  ...createRoommateTrackers(trackEvent),
 };
 
 const APP_UPDATE_EVENT_NAMES: Record<AppUpdateEventType, string> = {

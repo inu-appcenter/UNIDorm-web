@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -30,6 +30,7 @@ import { colors, typography } from "@/styles/tokens";
 import type { RoommatePost } from "@/types/roommates";
 import { getMemberInfo } from "@/apis/members";
 import { formatSemesterName } from "@/utils/semester";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface DetailRow {
   label: string;
@@ -95,6 +96,7 @@ export default function RoomMateBoardDetailPage() {
 
     try {
       await deleteRoommatePost(targetBoardId);
+      mixpanelTrack.roommateBoardDeleted(targetBoardId);
 
       await queryClient.invalidateQueries({
         queryKey: roommateKeys.all,
@@ -135,6 +137,19 @@ export default function RoomMateBoardDetailPage() {
   };
 
   const isMyPost = Boolean(boardData && userInfo.id === boardData.userId);
+
+  useEffect(() => {
+    if (!boardData) return;
+    mixpanelTrack.roommateBoardViewed({
+      boardId: boardData.boardId,
+      isOpponent,
+      isMyPost,
+      matchedFilterCount:
+        typeof boardData.matchedFilterCount === "number"
+          ? boardData.matchedFilterCount
+          : undefined,
+    });
+  }, [boardData, isOpponent, isMyPost]);
 
   useSetHeader({
     title: "",

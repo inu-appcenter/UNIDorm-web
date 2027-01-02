@@ -424,58 +424,95 @@
       "status": "pending"
     },
     "src/components/roommate/FindSetting/steps/Step1BasicInfo.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
     },
     "src/components/roommate/FindSetting/steps/Step2LifeStyle.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
     },
     "src/components/roommate/FindSetting/steps/Step3LifeRhythm.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
     },
     "src/components/roommate/FindSetting/steps/Step4Personality.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
     },
     "src/components/roommate/MatchedRoomMateCard.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "itemClicked"
+      ]
     },
     "src/components/roommate/QuickMessageModal.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/MyRoomMatePage.tsx",
+      "reason": "상위 룸메이트 페이지 콜백으로 이벤트 위임"
     },
     "src/components/roommate/RoomMateBottomBar.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateBoardDetailPage.tsx",
+      "reason": "상세 화면 하단 액션 버튼 바(향후 채팅/매칭 이벤트는 채팅방 진입으로 추적)"
     },
     "src/components/roommate/RoomMateCard.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "itemClicked"
+      ]
     },
     "src/components/roommate/RoomMateInfoArea.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
     },
     "src/components/roommate/RoommateEmptyState.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/MyRoomMatePage.tsx",
+      "reason": "상위 룸메이트 페이지 콜백으로 이벤트 위임"
     },
     "src/components/roommate/StyledTextArea.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 룸메이트 UI 컴포넌트"
     },
     "src/components/roommate/StyledTextInput.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 룸메이트 UI 컴포넌트"
     },
     "src/components/roommate/checklist/SelectableChipGroup.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
     },
     "src/components/roommate/checklist/ToggleGroup.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
     },
     "src/components/roommate/checklist/steps/Step1BasicInfo.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
     },
     "src/components/roommate/checklist/steps/Step2LifeStyle.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
     },
     "src/components/roommate/checklist/steps/Step3LifeRhythm.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
     },
     "src/components/roommate/checklist/steps/Step4Personality.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateChecklistPage.tsx",
+      "reason": "체크리스트/매칭설정 단계 이동 및 저장 시 상위 페이지에서 통합 수집"
     },
     "src/components/tip/TipCard.tsx": {
       "status": "pending"
@@ -738,31 +775,63 @@
       ]
     },
     "src/pages/RoomMate/MyRoomMatePage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "roommateMatchingCancelled",
+        "roommateRulesChanged",
+        "roommateTimetableUploaded",
+        "roommateQuickMessageSent"
+      ]
     },
     "src/pages/RoomMate/RoomMateAddPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "roommateDirectRequestSubmitted"
+      ]
     },
     "src/pages/RoomMate/RoomMateBoardDetailPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "roommateBoardViewed",
+        "roommateBoardDeleted"
+      ]
     },
     "src/pages/RoomMate/RoomMateChecklistPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "roommatePreviousChecklistLoaded",
+        "roommateChecklistStepChanged",
+        "roommateChecklistSaved"
+      ]
     },
     "src/pages/RoomMate/RoomMateFilterPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "roommateFilterApplied"
+      ]
     },
     "src/pages/RoomMate/RoomMateFindSettingPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "roommateFindSettingChanged"
+      ]
     },
     "src/pages/RoomMate/RoomMateListPage.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/components/roommate/RoomMateCard.tsx",
+      "reason": "목록 카드 클릭은 RoomMateCard에서 수집"
     },
     "src/pages/RoomMate/RoomMatePage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "roommateTabChanged",
+        "featureClicked"
+      ]
     },
     "src/pages/RoomMateListWrapper.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/RoomMate/RoomMateListPage.tsx",
+      "reason": "RoomMateListPage 래퍼 컴포넌트"
     },
     "src/pages/Tip/TipDetailPage.tsx": {
       "status": "pending"
