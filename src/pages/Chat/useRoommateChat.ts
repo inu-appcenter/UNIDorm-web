@@ -6,6 +6,7 @@ import {
 } from "@stomp/stompjs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RoommateChat } from "@/types/chats";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface ChatMessage {
   roommateChattingRoomId: number;
@@ -190,6 +191,11 @@ export const useRoommateChat = ({
       heartbeatOutgoing: 10_000,
       onConnect: () => {
         setConnected(true);
+        mixpanelTrack.chatSocketStatusChanged({
+          status: "연결 성공",
+          roomType: "룸메이트채팅",
+          roomId,
+        });
 
         messageSubscriptionRef.current = client.subscribe(
           `/sub/roommate/chat/${roomId}`,
@@ -241,12 +247,31 @@ export const useRoommateChat = ({
           "룸메이트 STOMP 오류:",
           frame.headers.message || frame.body,
         );
+        mixpanelTrack.chatSocketStatusChanged({
+          status: "연결 실패",
+          roomType: "룸메이트채팅",
+          roomId,
+          errorMessage: String(frame.headers.message || frame.body || "STOMP 오류"),
+        });
       },
       onWebSocketError: (error) => {
         console.error("룸메이트 WebSocket 오류:", error);
+        mixpanelTrack.chatSocketStatusChanged({
+          status: "연결 실패",
+          roomType: "룸메이트채팅",
+          roomId,
+          errorMessage: error instanceof Error ? error.message : "룸메이트 WebSocket 오류",
+        });
       },
-      onWebSocketClose: () => {
+      onWebSocketClose: (event) => {
         setConnected(false);
+        mixpanelTrack.chatSocketStatusChanged({
+          status: "연결 끊김",
+          roomType: "룸메이트채팅",
+          roomId,
+          closeCode: event?.code,
+          closeReason: event?.reason || undefined,
+        });
         // reconnectDelay가 설정되어 있어 예기치 않은 종료 시 자동 재연결된다.
       },
     });
@@ -282,6 +307,13 @@ export const useRoommateChat = ({
       const isReady = await waitForConnection(8000);
       if (!isReady || !clientRef.current?.connected) {
         console.warn("❌ Roommate WebSocket is not connected after retry.");
+        mixpanelTrack.chatMessageSendFailed({
+          roomType: "룸메이트채팅",
+          roomId,
+          messageType: "텍스트",
+          socketConnected: false,
+          errorMessage: "재시도 후에도 룸메이트 소켓이 연결되지 않았습니다.",
+        });
         return false;
       }
 
@@ -300,6 +332,13 @@ export const useRoommateChat = ({
         return true;
       } catch (err) {
         console.error("Roommate message publish error:", err);
+        mixpanelTrack.chatMessageSendFailed({
+          roomType: "룸메이트채팅",
+          roomId,
+          messageType: "텍스트",
+          socketConnected: Boolean(clientRef.current?.connected),
+          errorMessage: err instanceof Error ? err.message : String(err),
+        });
         return false;
       }
     },

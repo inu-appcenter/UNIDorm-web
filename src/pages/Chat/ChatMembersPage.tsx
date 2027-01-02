@@ -23,6 +23,7 @@ import { useBlockedUsers, useOpenChatParticipants, useRoommateChatRooms } from "
 import { requestStudentIdDisclosure } from "@/apis/studentIdDisclosure";
 import { isAxiosError } from "axios";
 import RecruitmentReopenModal from "@/components/modal/RecruitmentReopenModal";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 type Sheet = "profile" | "create" | null;
 
@@ -134,7 +135,9 @@ export default function ChatMembersPage() {
     setIsUpdatingStatus(true);
     try {
       await updateOpenChatRecruitmentStatus(roomId, targetStatus);
+      mixpanelTrack.chatRecruitmentStatusChanged({ roomId, status: targetStatus, success: true });
     } catch (error) {
+      mixpanelTrack.chatRecruitmentStatusChanged({ roomId, status: targetStatus, success: false });
       console.error("모집 상태 변경 실패:", error);
       setRecruitmentStatus(prevStatus);
       alert(t("members.statusChangeFailed"));
@@ -218,8 +221,10 @@ export default function ChatMembersPage() {
       setSubmitting(true);
       try {
         await leaveOpenChatRoom(roomId, participant.userId);
+        mixpanelTrack.chatMemberAction({ roomId, action: "방 나가기", success: true });
         navigate("/chat");
       } catch (error) {
+        mixpanelTrack.chatMemberAction({ roomId, action: "방 나가기", success: false });
         console.error("방장 위임 후 나가기 실패:", error);
         alert(t("members.delegateAndLeaveFailed"));
       } finally {
@@ -289,8 +294,15 @@ export default function ChatMembersPage() {
         name: selectedUser.nickname.trim() || t("membersExtra.directChatDefault"),
         targetUserId: selectedUser.userId,
       });
+      mixpanelTrack.chatMemberAction({ roomId, action: "1:1 채팅 생성", success: true });
       navigateToPersonalChat(response.data.roomId);
     } catch (error) {
+      mixpanelTrack.chatMemberAction({
+        roomId,
+        action: "1:1 채팅 생성",
+        success: false,
+        httpStatus: isAxiosError(error) ? error.response?.status : undefined,
+      });
       console.error("1:1 채팅 생성 실패:", error);
 
       if (isAxiosError(error) && error.response?.status === 409) {
@@ -339,6 +351,7 @@ export default function ChatMembersPage() {
     setSubmitting(true);
     try {
       await blockUser(targetUser.userId);
+      mixpanelTrack.chatMemberAction({ roomId, action: "사용자 차단", success: true });
       setBlockedUserIds((current) => {
         const next = new Set(current);
         next.add(targetUser.userId);
@@ -390,6 +403,7 @@ export default function ChatMembersPage() {
         roomId,
         selectedUser.userId,
       );
+      mixpanelTrack.chatMemberAction({ roomId, action: "학번 공유 요청", success: true });
 
       navigate(`/chat/${chatType}/${roomId}`, {
         replace: true,
@@ -415,8 +429,10 @@ export default function ChatMembersPage() {
     setSubmitting(true);
     try {
       await transferOpenChatHost(roomId, selectedUser.userId);
+      mixpanelTrack.chatMemberAction({ roomId, action: "방장 위임", success: true });
       setActiveSheet(null);
     } catch (error) {
+      mixpanelTrack.chatMemberAction({ roomId, action: "방장 위임", success: false });
       console.error("방장 위임 실패:", error);
       alert(t("members.delegateFailed"));
     } finally {
@@ -436,10 +452,12 @@ export default function ChatMembersPage() {
     setSubmitting(true);
     try {
       await kickOpenChatParticipant(roomId, selectedUser.userId, "OTHER");
+      mixpanelTrack.chatMemberAction({ roomId, action: "참여자 강퇴", success: true });
       setActiveSheet(null);
       setSelectedUser(null);
       alert(t("members.kickSuccess"));
     } catch (error) {
+      mixpanelTrack.chatMemberAction({ roomId, action: "참여자 강퇴", success: false });
       console.error("참여자 강퇴 실패:", error);
       alert(t("members.kickFailed"));
     } finally {
@@ -452,8 +470,10 @@ export default function ChatMembersPage() {
       if (!window.confirm(t("members.leaveConfirm"))) return;
       try {
         await deleteRoommateChatRoom(roomId);
+        mixpanelTrack.chatMemberAction({ roomId, action: "방 나가기", success: true });
         navigate("/chat", { replace: true });
       } catch (error) {
+        mixpanelTrack.chatMemberAction({ roomId, action: "방 나가기", success: false });
         console.error("채팅방 나가기 실패:", error);
         alert(t("members.leaveFailed"));
       }
@@ -473,8 +493,10 @@ export default function ChatMembersPage() {
     if (!window.confirm(t("members.leaveConfirm"))) return;
     try {
       await leaveOpenChatRoom(roomId);
+      mixpanelTrack.chatMemberAction({ roomId, action: "방 나가기", success: true });
       navigate("/chat");
     } catch (error) {
+      mixpanelTrack.chatMemberAction({ roomId, action: "방 나가기", success: false });
       console.error("오픈채팅방 나가기 실패:", error);
       alert(t("members.leaveFailed"));
     }

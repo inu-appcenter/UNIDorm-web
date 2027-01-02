@@ -6,6 +6,7 @@ import { createDerivedOpenChatRoom, createOpenChatRoom } from "@/apis/openchat";
 import { OpenChatScope } from "@/types/openchat";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import ChipButton from "@/components/button/ChipButton";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export default function OpenChatCreatePage() {
   const { t } = useTranslation("chat");
@@ -43,6 +44,11 @@ export default function OpenChatCreatePage() {
           maxParticipants: 100,
           isPublic,
         });
+        mixpanelTrack.chatRoomCreated({
+          roomType: "파생",
+          isPublic,
+          success: true,
+        });
 
         navigate(`/chat/open/${response.data.roomId}`, {
           replace: true,
@@ -61,6 +67,12 @@ export default function OpenChatCreatePage() {
         maxParticipants: 100,
         isPublic: true,
       });
+      mixpanelTrack.chatRoomCreated({
+        roomType: "일반",
+        scope,
+        isPublic: true,
+        success: true,
+      });
 
       navigate(`/chat/open/${response.data.roomId}`, {
         replace: true,
@@ -70,6 +82,12 @@ export default function OpenChatCreatePage() {
         },
       });
     } catch (error) {
+      mixpanelTrack.chatRoomCreated({
+        roomType: isDerivedRoom ? "파생" : "일반",
+        scope: isDerivedRoom ? undefined : scope,
+        isPublic: isDerivedRoom ? isPublic : true,
+        success: false,
+      });
       console.error("오픈채팅방 생성 실패", error);
     } finally {
       setIsSubmitting(false);

@@ -84,70 +84,112 @@
       "status": "pending"
     },
     "src/components/chat/ChatAvatar.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 채팅 UI 컴포넌트"
     },
     "src/components/chat/ChatEditPreviewBar.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatInfo.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatItemBot.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatItemMy.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatItemOtherPerson.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatListItem.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatMemberActionSheet.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatMessageActionSheet.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatMessageContent.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatMessageMenuModal.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatReplyPreviewBar.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatReplyQuoteBox.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/GroupPurchaseInfo.tsx": {
-      "status": "pending"
+      "status": "not_applicable",
+      "reason": "표시 전용 채팅 UI 컴포넌트"
     },
     "src/components/chat/ImageViewerModal.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/MessageDeleteConfirmModal.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/OpenChatEmptyState.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/OpenChatRoomCard.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/OpenChatTab.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/PhotoAttachmentBottomSheet.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/Tab.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/TopNoticeBanner.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
+      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/comment/CommentInputBox.tsx": {
       "status": "pending"
@@ -599,28 +641,58 @@
       "status": "pending"
     },
     "src/pages/Chat/BlockListPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "chatMemberAction"
+      ]
     },
     "src/pages/Chat/ChatListPage.tsx": {
-      "status": "pending"
+      "status": "delegated",
+      "delegatedTo": "src/pages/Chat/openChatPage.tsx",
+      "reason": "Router.tsx에서 미연결된 레거시 채팅 목록 페이지(실제 탭은 openChatPage.tsx)"
     },
     "src/pages/Chat/ChatMembersPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "chatRecruitmentStatusChanged",
+        "chatMemberAction"
+      ]
     },
     "src/pages/Chat/ChatNotificationSettingsPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "chatNotificationModeChanged"
+      ]
     },
     "src/pages/Chat/ChattingPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "chatRoomViewed",
+        "chatBuliQuestionSubmitted",
+        "chatBuliResponseCompleted"
+      ]
     },
     "src/pages/Chat/OpenChatCreatePage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "chatRoomCreated"
+      ]
     },
     "src/pages/Chat/OpenChatEditPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "chatRoomUpdated"
+      ]
     },
     "src/pages/Chat/openChatPage.tsx": {
-      "status": "pending"
+      "status": "tracked",
+      "events": [
+        "chatTabChanged",
+        "chatMyFilterChanged",
+        "chatRecruitmentClosedModalShown",
+        "chatRoomJoined",
+        "chatRoomCreateClicked"
+      ]
     },
     "src/pages/Complain/ComplainDetailPage.tsx": {
       "status": "pending"

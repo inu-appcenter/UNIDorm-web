@@ -9,6 +9,7 @@ import {
 } from "@/apis/chat";
 import { useOpenChatNotificationMode } from "@/queries/chat";
 import { useInitFromQuery } from "@/hooks/useInitFromQuery";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface NotificationOption {
   titleKey: string;
@@ -60,8 +61,10 @@ export default function ChatNotificationSettingsPage() {
     setIsSubmitting(true);
     try {
       await updateOpenChatNotificationMode(roomId, option.mode);
+      mixpanelTrack.chatNotificationModeChanged({ roomId, mode: option.mode, success: true });
       setSelectedMode(option.mode);
     } catch (error) {
+      mixpanelTrack.chatNotificationModeChanged({ roomId, mode: option.mode, success: false });
       console.error("알림 설정 변경 실패:", error);
       alert(t("notiSettings.updateFailed"));
     } finally {
