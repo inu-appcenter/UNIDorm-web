@@ -30,6 +30,7 @@ export interface ConfirmDialogProps {
   closeOnEscape?: boolean;
   closeOnBack?: boolean;
   onOpenAutoFocus?: (event: Event) => void;
+  onExitComplete?: () => void;
   ariaLabel?: string;
 }
 
@@ -45,6 +46,7 @@ export default function ConfirmDialog({
   closeOnEscape,
   closeOnBack = true,
   onOpenAutoFocus,
+  onExitComplete,
   ariaLabel = "안내",
 }: ConfirmDialogProps) {
   const isBusy = Boolean(primaryButton?.loading);
@@ -80,6 +82,14 @@ export default function ConfirmDialog({
             }
           }}
           onOpenAutoFocus={onOpenAutoFocus}
+          onAnimationEnd={(e) => {
+            if (
+              e.target === e.currentTarget &&
+              e.currentTarget.dataset.state === "closed"
+            ) {
+              onExitComplete?.();
+            }
+          }}
           {...(!description ? { "aria-describedby": undefined } : {})}
         >
           {!title && (
@@ -151,14 +161,30 @@ const fadeIn = keyframes`
   to { opacity: 1; }
 `;
 
+const fadeOut = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
+`;
+
 const dialogEnterMobile = keyframes`
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.98);
+    transform: translateY(24px) scale(0.98);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+`;
+
+const dialogExitMobile = keyframes`
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
   }
 `;
 
@@ -173,12 +199,40 @@ const dialogEnterDesktop = keyframes`
   }
 `;
 
+const dialogExitDesktop = keyframes`
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.97) translateY(6px);
+  }
+`;
+
 const Overlay = styled(Dialog.Overlay)`
   position: fixed;
   inset: 0;
   background-color: rgba(18, 22, 29, 0.45);
   z-index: 19999;
-  animation: ${fadeIn} 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  &[data-state="open"] {
+    animation: ${fadeIn} 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  &[data-state="closed"] {
+    animation: ${fadeOut} 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"] {
+      animation: ${fadeIn} 150ms ease forwards;
+    }
+
+    &[data-state="closed"] {
+      animation: ${fadeOut} 120ms ease forwards;
+    }
+  }
 `;
 
 const Container = styled(Dialog.Content)`
@@ -214,7 +268,14 @@ const Container = styled(Dialog.Content)`
   z-index: 20000;
   outline: none;
   overflow: hidden;
-  animation: ${dialogEnterMobile} 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  &[data-state="open"] {
+    animation: ${dialogEnterMobile} 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  &[data-state="closed"] {
+    animation: ${dialogExitMobile} 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
 
   @media (min-width: 768px) {
     top: 50%;
@@ -231,11 +292,25 @@ const Container = styled(Dialog.Content)`
         max(var(--safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px))
     );
     border-radius: 20px;
-    animation: ${dialogEnterDesktop} 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+    &[data-state="open"] {
+      animation: ${dialogEnterDesktop} 220ms cubic-bezier(0.16, 1, 0.3, 1)
+        forwards;
+    }
+
+    &[data-state="closed"] {
+      animation: ${dialogExitDesktop} 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    animation: ${fadeIn} 150ms ease forwards;
+    &[data-state="open"] {
+      animation: ${fadeIn} 150ms ease forwards;
+    }
+
+    &[data-state="closed"] {
+      animation: ${fadeOut} 120ms ease forwards;
+    }
   }
 `;
 

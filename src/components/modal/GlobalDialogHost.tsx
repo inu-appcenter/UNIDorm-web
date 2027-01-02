@@ -18,9 +18,15 @@ function canSetSelectionRange(inputType: string): boolean {
 
 interface ActiveDialogRendererProps {
   item: DialogQueueItem;
+  isOpen: boolean;
+  onExitComplete: () => void;
 }
 
-function ActiveDialogRenderer({ item }: ActiveDialogRendererProps) {
+function ActiveDialogRenderer({
+  item,
+  isOpen,
+  onExitComplete,
+}: ActiveDialogRendererProps) {
   const { t } = useTranslation("common");
   const resolveById = useDialogStore((state) => state.resolveById);
 
@@ -60,7 +66,7 @@ function ActiveDialogRenderer({ item }: ActiveDialogRendererProps) {
   };
 
   const handleDismiss = () => {
-    if (submittingRef.current) return;
+    if (!isOpen || submittingRef.current) return;
 
     if (item.kind === "alert") {
       resolveById(item.id, { kind: "alert" });
@@ -192,8 +198,9 @@ function ActiveDialogRenderer({ item }: ActiveDialogRendererProps) {
 
   return (
     <ConfirmDialog
-      isOpen
+      isOpen={isOpen}
       onClose={handleDismiss}
+      onExitComplete={onExitComplete}
       title={item.options.title}
       description={item.options.description}
       ariaLabel={t("dialog.defaultAriaLabel")}
@@ -301,6 +308,13 @@ function ActiveDialogRenderer({ item }: ActiveDialogRendererProps) {
 
 export default function GlobalDialogHost() {
   const activeItem = useDialogStore((state) => state.queue[0] ?? null);
+  const [renderedItem, setRenderedItem] = useState<DialogQueueItem | null>(
+    activeItem,
+  );
+
+  if (activeItem && activeItem.id !== renderedItem?.id) {
+    setRenderedItem(activeItem);
+  }
 
   useEffect(() => {
     const handlePopState = () => {
@@ -313,9 +327,24 @@ export default function GlobalDialogHost() {
     };
   }, []);
 
-  if (!activeItem) return null;
+  if (!renderedItem) return null;
 
-  return <ActiveDialogRenderer key={activeItem.id} item={activeItem} />;
+  const isCurrentOpen = Boolean(activeItem && activeItem.id === renderedItem.id);
+
+  return (
+    <ActiveDialogRenderer
+      key={renderedItem.id}
+      item={renderedItem}
+      isOpen={isCurrentOpen}
+      onExitComplete={() => {
+        setRenderedItem((prev) =>
+          prev?.id === renderedItem.id && !useDialogStore.getState().queue[0]
+            ? null
+            : prev,
+        );
+      }}
+    />
+  );
 }
 
 const PromptField = styled.div`
