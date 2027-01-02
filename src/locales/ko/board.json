@@ -271,10 +271,10 @@
     "writeTitle": "꿀팁 등록/수정",
     "titlePlaceholder": "글 제목",
     "contentPlaceholder": "내용을 입력해주세요",
-    "deleteConfirm": "정말 삭제하시겠습니까?",
+    "deleteConfirm": "정말 삭제할까요?",
     "deleted": "삭제되었어요.",
-    "deleteFailed": "삭제에 실패했습니다.",
-    "loginRequired": "로그인 후 사용할 수 있습니다.",
+    "deleteFailed": "삭제하지 못했어요.",
+    "loginRequired": "로그인 후 이용할 수 있어요.",
     "likeFailed": "좋아요 실패!",
     "commentFailed": "댓글 등록 실패",
     "replyFailed": "대댓글 등록 실패",
@@ -289,8 +289,8 @@
     "emptyList": "등록된 꿀팁이 없습니다.",
     "writeFab": "✏️ 글쓰기",
     "detailTitle": "게시글 상세",
-    "deletedAlert": "삭제되었습니다.",
-    "commentLoginRequired": "로그인 후 사용해주세요.",
+    "deletedAlert": "삭제했어요.",
+    "commentLoginRequired": "로그인 후 이용해 주세요.",
     "editMenu": "수정하기",
     "deleteMenu": "삭제하기",
     "loadingDetail": "꿀팁을 불러오는 중...",
@@ -355,7 +355,7 @@
     "card": {
       "viewDetail": "상세 보기",
       "submitted": "제출 완료",
-      "loginRequired": "로그인 후 사용할 수 있습니다."
+      "loginRequired": "로그인 후 이용할 수 있어요."
     },
     "result": {
       "peopleAlt": "인원수",
