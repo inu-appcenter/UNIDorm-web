@@ -52,8 +52,8 @@ export default function ConfirmDialog({
   const isBusy = Boolean(primaryButton?.loading);
   const effectiveCloseOnEscape = closeOnEscape ?? closeOnOverlayClick;
 
-  useAppBackLayer(isOpen && closeOnBack && !isBusy, () => {
-    onClose();
+  useAppBackLayer(isOpen && closeOnBack, () => {
+    if (!isBusy) onClose();
   });
 
   return (
