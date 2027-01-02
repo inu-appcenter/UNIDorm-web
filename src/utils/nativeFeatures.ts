@@ -31,3 +31,13 @@ export function hasNativeFeature(feature: string): boolean {
   const injected = window.__unidormNativeFeatures;
   return Array.isArray(injected) && injected.includes(feature);
 }
+
+/** 현재 판별된 네이티브 브릿지 지원 기능 목록 스냅샷을 반환합니다(디버깅용). */
+export function getBridgeCapabilitiesSnapshot(): string[] {
+  if (typeof window === "undefined" || !hasReactNativeWebView()) return [];
+  if (advertised && Array.isArray(advertised.features)) {
+    return [...advertised.features];
+  }
+  const injected = window.__unidormNativeFeatures;
+  return Array.isArray(injected) ? [...injected] : [];
+}

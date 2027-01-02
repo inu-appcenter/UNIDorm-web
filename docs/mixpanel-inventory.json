@@ -1,0 +1,702 @@
+{
+  "updatedAt": "2027-01-02",
+  "policy": "신규/보강 이벤트명·프로퍼티 키·값 전면 한국어 통일 (기존 영문 4종 이벤트 및 레거시 키 호환 유지)",
+  "files": {
+    "src/components/GroupPurchase/CategorySelector.tsx": {
+      "status": "pending"
+    },
+    "src/components/GroupPurchase/CheckBeforeContent.tsx": {
+      "status": "pending"
+    },
+    "src/components/GroupPurchase/DeadlineSelector.tsx": {
+      "status": "pending"
+    },
+    "src/components/GroupPurchase/GroupPurchaseItem.tsx": {
+      "status": "pending"
+    },
+    "src/components/GroupPurchase/GroupPurchaseList.tsx": {
+      "status": "pending"
+    },
+    "src/components/GroupPurchase/HowToCreateOpenChat.tsx": {
+      "status": "pending"
+    },
+    "src/components/GroupPurchase/ImageUploader.tsx": {
+      "status": "pending"
+    },
+    "src/components/GroupPurchase/TooltipMessage.tsx": {
+      "status": "pending"
+    },
+    "src/components/GroupPurchase/keywordSetting/CategorySetting.tsx": {
+      "status": "pending"
+    },
+    "src/components/GroupPurchase/keywordSetting/ModalContent.tsx": {
+      "status": "pending"
+    },
+    "src/components/GroupPurchase/keywordSetting/RegisteredKeywordItem.tsx": {
+      "status": "pending"
+    },
+    "src/components/TermOfUse.tsx": {
+      "status": "pending"
+    },
+    "src/components/announce/AIOverviewCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/announce/AnnounceAttachment.tsx": {
+      "status": "pending"
+    },
+    "src/components/button/ChipButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/button/FilterButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/button/IconTextButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/button/RoundSquareButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/button/RoundSquareWhiteButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/calendar/Calendar.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatAvatar.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatEditPreviewBar.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatInfo.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatItemBot.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatItemMy.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatItemOtherPerson.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatListItem.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatMemberActionSheet.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatMessageActionSheet.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatMessageContent.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatMessageMenuModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatReplyPreviewBar.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ChatReplyQuoteBox.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/GroupPurchaseInfo.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/ImageViewerModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/MessageDeleteConfirmModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/OpenChatEmptyState.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/OpenChatRoomCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/OpenChatTab.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/PhotoAttachmentBottomSheet.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/Tab.tsx": {
+      "status": "pending"
+    },
+    "src/components/chat/TopNoticeBanner.tsx": {
+      "status": "pending"
+    },
+    "src/components/comment/CommentInputBox.tsx": {
+      "status": "pending"
+    },
+    "src/components/comment/CommentSection.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/ActionButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/AdminRouteGuard.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/BottomBar/BottomBar.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/BottomBar/TooltipMessage.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/Box.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/CapsuleButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/ComingSoonOverlay.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/Divider.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/DormitoryBadge.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/Editor/RichTextEditor.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/EmptyState.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/ErrorFallbackView.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/FeatureFlagGate.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/FileUploader.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/FloatingSearchBar.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/GrayDivider.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/Header/Header.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/Header/HeaderDormitoryCardButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/HeartToggleButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/LoadingSpinner.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/MigrationBanner.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/ModalContent_AppInstall.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/ModalContent_EventWin.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/Nav.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/Ripple.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/Skeleton.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/SortDropBox.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/SquareButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/StyledInput.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/Switch.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/TagIconBlueBackground.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/TagIconWhiteBackground.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/TitleContentArea.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/ToggleLine.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/TooltipMessage.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/TopPopupNotification.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/TopRightDropdownMenu.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/UserInfo.tsx": {
+      "status": "pending"
+    },
+    "src/components/common/Viewer/RichTextViewer.tsx": {
+      "status": "pending"
+    },
+    "src/components/complain/ComplainAnswerCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/complain/ComplainCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/complain/ComplainFilter.tsx": {
+      "status": "pending"
+    },
+    "src/components/complain/ComplainListTable.tsx": {
+      "status": "pending"
+    },
+    "src/components/complain/FacilityComplaintModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/complain/FormField.tsx": {
+      "status": "pending"
+    },
+    "src/components/complain/LabeledField.tsx": {
+      "status": "pending"
+    },
+    "src/components/complain/SearchInput.tsx": {
+      "status": "pending"
+    },
+    "src/components/complain/StepFlow.tsx": {
+      "status": "pending"
+    },
+    "src/components/form/AddNewFormField.tsx": {
+      "status": "pending"
+    },
+    "src/components/form/FormCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/form/FormContent.tsx": {
+      "status": "pending"
+    },
+    "src/components/form/FormResultHeader.tsx": {
+      "status": "pending"
+    },
+    "src/components/form/FormResultQuestionHeader.tsx": {
+      "status": "pending"
+    },
+    "src/components/form/MultipleChoiceResultChart.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/AIChatFloatingButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/DormitorySeasonActionCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/HomeBanner.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/HomeDormitoryCardButton.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/HomeDormitoryPromptModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/HomeFormCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/HomeNoticeCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/HomeTipsCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/ServiceBox.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/SlideBanner.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/TitleLine.tsx": {
+      "status": "pending"
+    },
+    "src/components/home/YoutubeWidget.tsx": {
+      "status": "pending"
+    },
+    "src/components/layout/ScrollToTop.tsx": {
+      "status": "pending"
+    },
+    "src/components/modal/AdminBottomSheet.tsx": {
+      "status": "pending"
+    },
+    "src/components/modal/AdminModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/modal/CalendarEventBottomsheet.tsx": {
+      "status": "pending"
+    },
+    "src/components/modal/CommonBottomSheet.tsx": {
+      "status": "pending"
+    },
+    "src/components/modal/HomeNoticeBottomSheet.tsx": {
+      "status": "pending"
+    },
+    "src/components/modal/HomeNoticeListBottomSheet.tsx": {
+      "status": "pending"
+    },
+    "src/components/modal/Modal.tsx": {
+      "status": "pending"
+    },
+    "src/components/modal/OpenChatJoinModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/modal/RecruitmentClosedModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/modal/RecruitmentReopenModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/mypage/MenuGroup.tsx": {
+      "status": "pending"
+    },
+    "src/components/mypage/MyInfoArea.tsx": {
+      "status": "pending"
+    },
+    "src/components/mypage/MyPostLikeCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/mypage/TitleLine.tsx": {
+      "status": "pending"
+    },
+    "src/components/notification/NotiItem.tsx": {
+      "status": "pending"
+    },
+    "src/components/portal/DormitoryPledgePanel.tsx": {
+      "status": "pending"
+    },
+    "src/components/portal/MobileDormitoryCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/portal/PortalConfirmModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/portal/PortalReauthModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/portal/PortalSyncOnboarding.tsx": {
+      "status": "pending"
+    },
+    "src/components/portal/PortalSyncProgressModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/FindSetting/steps/Step1BasicInfo.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/FindSetting/steps/Step2LifeStyle.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/FindSetting/steps/Step3LifeRhythm.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/FindSetting/steps/Step4Personality.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/MatchedRoomMateCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/QuickMessageModal.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/RoomMateBottomBar.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/RoomMateCard.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/RoomMateInfoArea.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/RoommateEmptyState.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/StyledTextArea.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/StyledTextInput.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/checklist/SelectableChipGroup.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/checklist/ToggleGroup.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/checklist/steps/Step1BasicInfo.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/checklist/steps/Step2LifeStyle.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/checklist/steps/Step3LifeRhythm.tsx": {
+      "status": "pending"
+    },
+    "src/components/roommate/checklist/steps/Step4Personality.tsx": {
+      "status": "pending"
+    },
+    "src/components/tip/TipCard.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Admin/AdminMainPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/AnnounceWritePage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/CalendarAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/ComplainAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/ComplainAnswerWritePage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/CreateNotificationPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/DormitoryResidentAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/FCMPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/FeatureFlagManagePage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/FormCreatePage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/FormResultPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/OpenChatAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/OpenChatBotPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/OpenChatReportAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/PopupNotiFormPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/PopupNotiListPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/PortalPreviewAdminPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Admin/StatisticsPage.tsx": {
+      "status": "admin_excluded",
+      "reason": "관리자 페이지 범위 제외(사용자 확정 정책)"
+    },
+    "src/pages/Announcement/AnnounceDetailPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Announcement/AnnouncementPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/CalendarPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Chat/BlockListPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Chat/ChatListPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Chat/ChatMembersPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Chat/ChatNotificationSettingsPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Chat/ChattingPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Chat/OpenChatCreatePage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Chat/OpenChatEditPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Chat/openChatPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Complain/ComplainDetailPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Complain/ComplainListPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Complain/ComplainWritePage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Dormitory/DormitoryCardPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Dormitory/DormitoryGuidePage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Dormitory/DormitoryPassResultPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Dormitory/DormitoryWebViewerPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Dormitory/PortalDormitoryPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Form/FormDetailPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Form/FormListPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/FreshmanLoginPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/FreshmanSignupPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/GroupPurchase/GroupPurchaseMainPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/GroupPurchase/GroupPurchasePostPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/GroupPurchase/GroupPurchaseWritePage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/GroupPurchase/KeywordAlertSettingPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/HomePage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/LoginPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/LogoutPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/MyLikesPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/MyPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/MyPage/AgreementPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/MyPage/DebugLogPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/MyPage/FreshmanMigrationPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/MyPage/MyInfoEditPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/MyPage/NotificationSettingPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/MyPage/PortalAccountPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/MyPage/SettingsPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/MyPostsPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/NotificationPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/OnboardingPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/RoomMate/MyRoomMatePage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/RoomMate/RoomMateAddPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/RoomMate/RoomMateBoardDetailPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/RoomMate/RoomMateChecklistPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/RoomMate/RoomMateFilterPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/RoomMate/RoomMateFindSettingPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/RoomMate/RoomMateListPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/RoomMate/RoomMatePage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/RoomMateListWrapper.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Tip/TipDetailPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Tip/TipListPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/Tip/TipWritePage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/layouts/OutPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/layouts/RootPage.tsx": {
+      "status": "pending"
+    },
+    "src/pages/layouts/SubPage.tsx": {
+      "status": "pending"
+    }
+  }
+}

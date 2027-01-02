@@ -8,6 +8,20 @@ import { getSessionId } from "@/utils/session";
 import { APP_VERSION, getOsHeaderValue } from "@/utils/deviceInfo";
 import { getMobilePlatform, isOfficialApp } from "@/utils/getMobilePlatform";
 import type { PortalTimingSummary } from "@/utils/portalTimings";
+import { createBridgeTrackers } from "./mixpanel/bridge";
+export {
+  buildBridgeDebugContext,
+  getExecutionEnvKorean,
+  resetErrorThrottleCache,
+  sanitizeDebugText,
+  sanitizeRawPreview,
+  shouldThrottleError,
+} from "./mixpanel/bridge";
+export {
+  getRegisteredRoutePatterns,
+  mapChatTypeLabel,
+  resolvePageTrackingInfo,
+} from "./mixpanel/pageMap";
 
 const portalTimingProps = (timings?: PortalTimingSummary) =>
   timings
@@ -39,6 +53,7 @@ function registerBaseSuperProperties() {
     platform: "Web",
     service_name: "unidorm-web",
     execution_env: isWebView ? "app_webview" : "web_browser",
+    실행_환경: isWebView ? "앱 웹뷰" : "일반 웹",
     is_app_webview: isWebView,
     os: getOsHeaderValue(),
     mobile_platform: mobilePlatform,
@@ -104,7 +119,7 @@ export const trackPageView = (
 ) => {
   trackEvent("페이지 조회", {
     page_name: pageName,
-    ...properties,
+    ...(properties ? { 페이지명: pageName, ...properties } : {}),
   });
 };
 
@@ -1052,6 +1067,9 @@ export const mixpanelTrack = {
   formSubmitted: (formId: number | string) => {
     trackEvent("form_submit", { form_id: formId });
   },
+
+  // --- 12. 비-서버 · App Bridge · 전역 오류 디버깅 (한국어 키/값) ---
+  ...createBridgeTrackers(trackEvent),
 };
 
 const APP_UPDATE_EVENT_NAMES: Record<AppUpdateEventType, string> = {
