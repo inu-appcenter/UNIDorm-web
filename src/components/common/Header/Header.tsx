@@ -13,16 +13,28 @@ import TooltipMessage from "src/components/common/TooltipMessage";
 import TopRightDropdownMenu from "../TopRightDropdownMenu";
 import { PATHS } from "@/constants/paths";
 import { useTranslation } from "react-i18next";
-import { DESKTOP_GUTTER, DESKTOP_MEDIA } from "@/styles/unidormResponsive";
+import {
+  CONTAINER_MAX_WIDTH,
+  DESKTOP_GUTTER,
+  DESKTOP_MEDIA,
+  PAGE_GUTTER,
+  PC_MEDIA,
+  SIDE_NAV_WIDTH,
+} from "@/styles/unidormResponsive";
 import HeaderDormitoryCardButton from "./HeaderDormitoryCardButton";
 import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface HeaderProps {
   hasBack?: boolean;
   backPath?: string;
+  hasSideNav?: boolean;
 }
 
-export default function Header({ hasBack = false, backPath }: HeaderProps) {
+export default function Header({
+  hasBack = false,
+  backPath,
+  hasSideNav = false,
+}: HeaderProps) {
   const { t } = useTranslation("common");
   const navigate = useNavigate();
   const location = useLocation();
@@ -77,8 +89,8 @@ export default function Header({ hasBack = false, backPath }: HeaderProps) {
   };
 
   return (
-    <StyledHeader $isHome={isHome}>
-      <MainLine>
+    <StyledHeader $isHome={isHome} $hasSideNav={hasSideNav}>
+      <MainLine $hasSideNav={hasSideNav}>
         <Left>
           {hasBack && (
             <img
@@ -169,7 +181,7 @@ export default function Header({ hasBack = false, backPath }: HeaderProps) {
   );
 }
 
-const StyledHeader = styled.header<{ $isHome: boolean }>`
+const StyledHeader = styled.header<{ $isHome: boolean; $hasSideNav: boolean }>`
   min-height: calc(70px + var(--safe-area-top, 0px));
   padding-top: var(--safe-area-top, 0px);
   position: fixed;
@@ -187,13 +199,16 @@ const StyledHeader = styled.header<{ $isHome: boolean }>`
   -webkit-backdrop-filter: blur(10px);
 
   @media ${DESKTOP_MEDIA} {
-    padding-left: ${DESKTOP_GUTTER};
-    padding-right: ${DESKTOP_GUTTER};
+    padding-left: ${({ $hasSideNav }) => ($hasSideNav ? "0" : DESKTOP_GUTTER)};
+    padding-right: ${({ $hasSideNav }) => ($hasSideNav ? "0" : DESKTOP_GUTTER)};
   }
 
-  @media (min-width: 1024px) {
-    padding-left: 10vw;
-    padding-right: 10vw;
+  @media ${PC_MEDIA} {
+    left: ${({ $hasSideNav }) => ($hasSideNav ? SIDE_NAV_WIDTH : "0")};
+    width: ${({ $hasSideNav }) =>
+      $hasSideNav ? `calc(100% - ${SIDE_NAV_WIDTH})` : "100%"};
+    padding-left: ${({ $hasSideNav }) => ($hasSideNav ? "0" : "10vw")};
+    padding-right: ${({ $hasSideNav }) => ($hasSideNav ? "0" : "10vw")};
   }
 
   img {
@@ -218,13 +233,30 @@ const StyledHeader = styled.header<{ $isHome: boolean }>`
   }
 `;
 
-const MainLine = styled.div`
+const MainLine = styled.div<{ $hasSideNav: boolean }>`
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
   height: 70px;
   box-sizing: border-box;
+
+  @media ${DESKTOP_MEDIA} {
+    max-width: ${({ $hasSideNav }) =>
+      $hasSideNav ? CONTAINER_MAX_WIDTH.wide : "none"};
+    margin: ${({ $hasSideNav }) => ($hasSideNav ? "0 auto" : "0")};
+    padding-left: ${({ $hasSideNav }) =>
+      $hasSideNav ? PAGE_GUTTER.tablet : "20px"};
+    padding-right: ${({ $hasSideNav }) =>
+      $hasSideNav ? PAGE_GUTTER.tablet : "20px"};
+  }
+
+  @media ${PC_MEDIA} {
+    padding-left: ${({ $hasSideNav }) =>
+      $hasSideNav ? PAGE_GUTTER.desktop : "20px"};
+    padding-right: ${({ $hasSideNav }) =>
+      $hasSideNav ? PAGE_GUTTER.desktop : "20px"};
+  }
 `;
 
 const TitleBadge = styled.span`

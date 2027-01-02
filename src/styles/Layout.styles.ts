@@ -1,6 +1,11 @@
 import styled from "styled-components";
 import { PageBgType } from "@/types/layout";
-import { DESKTOP_GUTTER, DESKTOP_MEDIA } from "@/styles/unidormResponsive";
+import {
+  DESKTOP_GUTTER,
+  DESKTOP_MEDIA,
+  PC_MEDIA,
+  SIDE_NAV_WIDTH,
+} from "@/styles/unidormResponsive";
 
 // 전체 페이지 래퍼
 export const PageWrapper = styled.div<{ $bgType?: PageBgType }>`
@@ -21,8 +26,10 @@ export const PageWrapper = styled.div<{ $bgType?: PageBgType }>`
 export const ContentContainer = styled.main<{
   $hasHeader?: boolean;
   $hasBottomBar?: boolean;
+  $hasSideNav?: boolean;
 }>`
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   padding-top: ${({ $hasHeader }) =>
@@ -33,13 +40,16 @@ export const ContentContainer = styled.main<{
 
   /* 태블릿/폴더블 펼침(768px~1023px) 패딩: 헤더와 정렬선 일치 */
   @media ${DESKTOP_MEDIA} {
-    padding-left: ${DESKTOP_GUTTER};
-    padding-right: ${DESKTOP_GUTTER};
+    padding-left: ${({ $hasSideNav }) => ($hasSideNav ? "0" : DESKTOP_GUTTER)};
+    padding-right: ${({ $hasSideNav }) => ($hasSideNav ? "0" : DESKTOP_GUTTER)};
   }
 
-  /* 데스크탑 패딩: 헤더/바텀바 폭과 일치 */
-  @media (min-width: 1024px) {
-    padding-left: 10vw;
-    padding-right: 10vw;
+  /* 데스크탑 패딩: SideNav가 있는 RootPage는 10vw 대신 SideNav 오프셋 사용 */
+  @media ${PC_MEDIA} {
+    margin-left: ${({ $hasSideNav }) => ($hasSideNav ? SIDE_NAV_WIDTH : "0")};
+    padding-left: ${({ $hasSideNav }) => ($hasSideNav ? "0" : "10vw")};
+    padding-right: ${({ $hasSideNav }) => ($hasSideNav ? "0" : "10vw")};
+    padding-bottom: ${({ $hasSideNav, $hasBottomBar }) =>
+      $hasSideNav ? "32px" : $hasBottomBar ? "calc(90px + var(--safe-area-bottom, 0px))" : "0"};
   }
 `;
