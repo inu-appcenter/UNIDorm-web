@@ -403,15 +403,14 @@ const ContentWrapper = styled.div`
 
 const ButtonWrapper = styled.div`
   width: 100%;
+  max-width: 800px;
   height: fit-content;
   position: fixed;
-
   padding: 12px 16px calc(12px + var(--safe-area-bottom, 0px));
   box-sizing: border-box;
-
   bottom: 0;
-  left: 0;
-
+  left: 50%;
+  transform: translateX(-50%);
   background: rgba(244, 244, 244, 0.6);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);

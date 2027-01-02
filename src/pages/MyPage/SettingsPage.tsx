@@ -56,66 +56,76 @@ const SettingsPage = () => {
   return (
     <SettingsWrapper>
       <MenuGroupsWrapper>
-        <MenuGroup
-          title={t("mypage:settings.languageSection")}
-          menus={[
-            {
-              label: t("mypage:settings.languageLabel"),
-              description: t(`common:languageOptions.${language}`),
-              onClick: () => setIsLanguageSheetOpen(true),
-            },
-          ]}
-        />
+        <MenuGroupCard>
+          <MenuGroup
+            title={t("mypage:settings.languageSection")}
+            menus={[
+              {
+                label: t("mypage:settings.languageLabel"),
+                description: t(`common:languageOptions.${language}`),
+                onClick: () => setIsLanguageSheetOpen(true),
+              },
+            ]}
+          />
+        </MenuGroupCard>
         <Divider />
 
-        <MenuGroup title={menuGroups[0].title} menus={menuGroups[0].menus} />
+        <MenuGroupCard>
+          <MenuGroup title={menuGroups[0].title} menus={menuGroups[0].menus} />
+        </MenuGroupCard>
         <Divider />
 
-        <MenuGroup
-          title={t("mypage:settings.appInfoSection")}
-          menus={[
-            {
-              label: t("mypage:settings.version", { version: APP_VERSION }),
-              onClick: () => setClickCount((prev) => prev + 1),
-            },
-            {
-              label: t("mypage:settings.updateApp"),
-              onClick: handleAppUpdate,
-            },
-          ]}
-        />
+        <MenuGroupCard>
+          <MenuGroup
+            title={t("mypage:settings.appInfoSection")}
+            menus={[
+              {
+                label: t("mypage:settings.version", { version: APP_VERSION }),
+                onClick: () => setClickCount((prev) => prev + 1),
+              },
+              {
+                label: t("mypage:settings.updateApp"),
+                onClick: handleAppUpdate,
+              },
+            ]}
+          />
+        </MenuGroupCard>
 
         {showHiddenMenu && (
           <>
             <Divider />
-            <MenuGroup
-              title={t("mypage:settings.hiddenMenuSection")}
-              menus={[
-                {
-                  label: t("mypage:settings.viewLogs"),
-                  onClick: () => navigate(PATHS.SETTINGS_LOGS),
-                },
-                {
-                  label: t("mypage:settings.viewFcmToken"),
-                  onClick: () => navigate(PATHS.ADMIN.FCM),
-                },
-              ]}
-            />
+            <MenuGroupCard>
+              <MenuGroup
+                title={t("mypage:settings.hiddenMenuSection")}
+                menus={[
+                  {
+                    label: t("mypage:settings.viewLogs"),
+                    onClick: () => navigate(PATHS.SETTINGS_LOGS),
+                  },
+                  {
+                    label: t("mypage:settings.viewFcmToken"),
+                    onClick: () => navigate(PATHS.ADMIN.FCM),
+                  },
+                ]}
+              />
+            </MenuGroupCard>
           </>
         )}
 
         {isAdmin && (
           <>
             <Divider />
-            <MenuGroup
-              title={t("mypage:settings.adminSection")}
-              menus={[
-                {
-                  label: t("mypage:settings.adminPage"),
-                  onClick: () => navigate(PATHS.ADMIN.ROOT),
-                },
-              ]}
-            />
+            <MenuGroupCard>
+              <MenuGroup
+                title={t("mypage:settings.adminSection")}
+                menus={[
+                  {
+                    label: t("mypage:settings.adminPage"),
+                    onClick: () => navigate(PATHS.ADMIN.ROOT),
+                  },
+                ]}
+              />
+            </MenuGroupCard>
           </>
         )}
       </MenuGroupsWrapper>
@@ -162,11 +172,10 @@ const SettingsWrapper = styled.div`
   box-sizing: border-box;
   width: 100%;
   flex: 1;
-  overflow-y: auto;
+  overflow-y: auto;
 
-  @media (min-width: 1024px) {
-    max-width: 1200px;
-    margin: 0 auto;
+  @media (min-width: 768px) {
+    padding: 20px 0 48px;
   }
 `;
 
@@ -174,12 +183,35 @@ const MenuGroupsWrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  @media (min-width: 768px) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+`;
+
+const MenuGroupCard = styled.div`
+  width: 100%;
+  box-sizing: border-box;
+
+  @media (min-width: 768px) {
+    background: ${colors.bg.bg1};
+    border: 1px solid ${colors.gray.gray100};
+    border-radius: 16px;
+    padding: 16px;
+  }
 `;
 
 const Divider = styled.div`
   height: 1px;
   margin: 0 -16px;
   background: #0000001a;
+
+  @media (min-width: 768px) {
+    display: none;
+  }
 `;
 
 const LanguageOptionList = styled.div`
