@@ -126,6 +126,7 @@ export default function MobilePortalAccountPage() {
     try {
       const academicRes = await fetchAcademicInfoFromApp(true);
       if (academicRes.success && academicRes.data) {
+        mixpanelTrack.featureClicked("포털 접속 테스트 성공", "포털계정관리");
         const student = adaptAcademicInfoToStudentInfo(academicRes.data);
         setStudentInfo(student);
         await secureStorage.setItem("portal_student_info", student);
@@ -172,6 +173,7 @@ export default function MobilePortalAccountPage() {
         await deletePortalAccount().catch(() => {});
       }
       secureStorage.clearAllPortalCaches();
+      mixpanelTrack.featureClicked("포털 계정 연동 해제", "포털계정관리");
       setStudentInfo(null);
       setIsLinked(false);
       showToast(t("mypage:portalAccount.unlinkSuccess"));

@@ -99,7 +99,12 @@ export default function DormitoryWebViewerPage() {
         key={service.id}
         src={service.url}
         title={localizedTitle}
-        onLoad={() => setIsLoaded(true)}
+        onLoad={() => {
+          setIsLoaded(true);
+          if (service?.id) {
+            mixpanelTrack.featureClicked(`인앱뷰어 로드 완료:${service.id}`, "기숙사_인앱뷰어");
+          }
+        }}
         allow="clipboard-write"
       />
     </ViewerContainer>
