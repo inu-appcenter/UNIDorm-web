@@ -9,6 +9,12 @@ vi.mock("../members", () => ({ refresh: () => refreshMock() }));
 vi.mock("../../utils/mixpanel", () => ({
   trackAppUpdateEvent: vi.fn(),
   registerAppBuildInfo: vi.fn(),
+  mixpanelTrack: {
+    appBridgeMessageError: vi.fn(),
+    appBridgeSendFailed: vi.fn(),
+    appBridgeCapabilitiesReceived: vi.fn(),
+    appBridgeTokenRefreshResult: vi.fn(),
+  },
 }));
 
 const setTokenInfoMock = vi.fn();

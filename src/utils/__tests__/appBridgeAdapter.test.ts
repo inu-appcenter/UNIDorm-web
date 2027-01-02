@@ -4,6 +4,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 const mixpanelMock = vi.hoisted(() => ({
   trackAppUpdateEvent: vi.fn(),
   registerAppBuildInfo: vi.fn(),
+  mixpanelTrack: {
+    appBridgeMessageError: vi.fn(),
+    appBridgeSendFailed: vi.fn(),
+    appBridgeCapabilitiesReceived: vi.fn(),
+    appBridgeTokenRefreshResult: vi.fn(),
+  },
 }));
 vi.mock("../mixpanel", () => mixpanelMock);
 

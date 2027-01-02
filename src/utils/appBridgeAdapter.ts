@@ -9,7 +9,7 @@ import type {
 } from "@unidorm/bridge";
 import { isOfficialApp } from "./getMobilePlatform";
 import { hasNativeFeature, recordBridgeCapabilities } from "./nativeFeatures";
-import { registerAppBuildInfo, trackAppUpdateEvent } from "./mixpanel";
+import { mixpanelTrack, registerAppBuildInfo, trackAppUpdateEvent } from "./mixpanel";
 import { flushAllBroadcastSync } from "@/stores/middleware/broadcastSync";
 import { withTokenExpiry } from "./jwtExpiry";
 
@@ -65,12 +65,26 @@ function getChannel(): WebChannel | null {
       onError: (error, raw) => {
         // 다른 출처의 message 이벤트는 조용히 무시하고, 브릿지 봉투인데 검증에
         // 실패한 경우만 알린다. 스키마 불일치가 소리 없이 묻히지 않도록.
-        if (raw.includes('"event"')) console.warn("[Bridge] invalid message:", error, raw);
+        if (raw.includes('"event"')) {
+          console.warn("[Bridge] invalid message:", error, raw);
+          mixpanelTrack.appBridgeMessageError({
+            channelType: "웹채널",
+            errorMessage: error instanceof Error ? error.message : String(error),
+            rawPreview: raw,
+          });
+        }
       },
     });
     if (channel) {
       channel.on("bridgeCapabilities", (capabilities) => {
         recordBridgeCapabilities(capabilities);
+        mixpanelTrack.appBridgeCapabilitiesReceived({
+          features: Array.isArray(capabilities?.features) ? capabilities.features : [],
+          protocolVersion:
+            capabilities && typeof capabilities === "object" && "version" in capabilities
+              ? (capabilities as { version?: string | number }).version
+              : undefined,
+        });
         syncBackStateToNative(true);
       });
       // 앱 OTA 업데이트 결과와 실행 중인 번들 정보를 Mixpanel에 남긴다(앱에는 분석 SDK가 없다).
@@ -105,6 +119,11 @@ function postLegacyMessage(event: BridgeEvent, value?: unknown): void {
       }
     } catch (e) {
       console.error("[AndroidBridge] error:", e);
+      mixpanelTrack.appBridgeSendFailed({
+        bridgeEvent: event,
+        channelType: "안드로이드 레거시",
+        errorMessage: e instanceof Error ? e.message : String(e),
+      });
     }
   }
 
@@ -122,6 +141,11 @@ function postLegacyMessage(event: BridgeEvent, value?: unknown): void {
       }
     } catch (e) {
       console.error("[iOSBridge] error:", e);
+      mixpanelTrack.appBridgeSendFailed({
+        bridgeEvent: event,
+        channelType: "iOS 레거시",
+        errorMessage: e instanceof Error ? e.message : String(e),
+      });
     }
   }
 }
@@ -137,6 +161,11 @@ function postBridgeMessage<E extends BridgeEvent>(event: E, value?: ValueOf<E>):
     (ch.send as (event: E, value?: ValueOf<E>) => void)(event, value);
   } catch (e) {
     console.error("[Bridge] send error:", e);
+    mixpanelTrack.appBridgeSendFailed({
+      bridgeEvent: event,
+      channelType: "웹채널",
+      errorMessage: e instanceof Error ? e.message : String(e),
+    });
   }
 }
 
@@ -238,15 +267,43 @@ export const appBridge = {
   async requestTokenRefresh(refreshToken: string): Promise<TokenRefreshResult | null> {
     const ch = getChannel();
     if (!ch) return null;
+    const startedAt = Date.now();
     try {
       const reply = await ch.requestWithOptions(
         "requestTokenRefresh",
         { timeoutMs: TOKEN_REFRESH_TIMEOUT_MS },
         { refreshToken },
       );
-      return reply.event === "tokenRefreshResult" ? reply.value : null;
+      const durationMs = Date.now() - startedAt;
+      if (reply.event === "tokenRefreshResult") {
+        const resultValue = reply.value;
+        mixpanelTrack.appBridgeTokenRefreshResult({
+          status: resultValue.ok ? "성공" : "실패",
+          durationMs,
+          timeoutMs: TOKEN_REFRESH_TIMEOUT_MS,
+          retryable: "retryable" in resultValue ? Boolean(resultValue.retryable) : undefined,
+          errorCode: !resultValue.ok && "reason" in resultValue ? String(resultValue.reason ?? "") : undefined,
+        });
+        return resultValue;
+      }
+      mixpanelTrack.appBridgeTokenRefreshResult({
+        status: "응답 불일치",
+        durationMs,
+        timeoutMs: TOKEN_REFRESH_TIMEOUT_MS,
+        errorCode: String(reply.event),
+      });
+      return null;
     } catch (e) {
+      const durationMs = Date.now() - startedAt;
+      const errMsg = e instanceof Error ? e.message : String(e);
+      const isTimeout = /timeout/i.test(errMsg);
       console.warn("[Bridge] requestTokenRefresh failed:", e);
+      mixpanelTrack.appBridgeTokenRefreshResult({
+        status: isTimeout ? "타임아웃" : "실패",
+        durationMs,
+        timeoutMs: TOKEN_REFRESH_TIMEOUT_MS,
+        errorMessage: errMsg,
+      });
       return null;
     }
   },

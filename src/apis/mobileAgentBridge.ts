@@ -204,6 +204,7 @@ async function sendBridgeAction<T = unknown>(
   payload?: unknown,
   timeoutMs = 15000
 ): Promise<AgentActionResult<T>> {
+  const startedAt = Date.now();
   const canListenVisibility =
     typeof document !== "undefined" &&
     typeof document.addEventListener === "function" &&
@@ -228,17 +229,43 @@ async function sendBridgeAction<T = unknown>(
     }
   }
 
-  if (res.success) return res;
+  const durationMs = Date.now() - startedAt;
+
+  if (res.success) {
+    // 고빈도 단순 상태 확인 외에 유의미한 브릿지 액션 성공 시간을 기록
+    if (type !== "checkPortalAccount" && type !== "checkLibraryAccount" && type !== "checkLmsAccount") {
+      mixpanelTrack.agentBridgeActionCompleted({
+        actionType: type,
+        durationMs,
+        timeoutMs,
+      });
+    }
+    return res;
+  }
+
   // 앱은 대기 시간을 응답 data(executeAgentAction은 결과 전체)에 담아 보낸다.
   const retryAfterSec = Number((res.data as { retryAfterSec?: unknown } | undefined)?.retryAfterSec);
-  const withCooldown = Number.isFinite(retryAfterSec) && retryAfterSec > 0 ? { ...res, retryAfterSec } : res;
-  if (withCooldown.errorCode === "TIMEOUT" && wasHidden) {
-    return {
-      ...withCooldown,
-      errorMessage: BACKGROUND_TIMEOUT_MESSAGE,
-    };
-  }
-  return withCooldown;
+  const hasRetryAfter = Number.isFinite(retryAfterSec) && retryAfterSec > 0;
+  const withCooldown = hasRetryAfter ? { ...res, retryAfterSec } : res;
+  const finalResult =
+    withCooldown.errorCode === "TIMEOUT" && wasHidden
+      ? {
+          ...withCooldown,
+          errorMessage: BACKGROUND_TIMEOUT_MESSAGE,
+        }
+      : withCooldown;
+
+  mixpanelTrack.agentBridgeActionFailed({
+    actionType: type,
+    errorCode: finalResult.errorCode || "UNKNOWN",
+    errorMessage: finalResult.errorMessage || "알 수 없는 오류",
+    durationMs,
+    timeoutMs,
+    wasHidden,
+    ...(hasRetryAfter ? { retryAfterSec } : {}),
+  });
+
+  return finalResult;
 }
 
 /**
@@ -255,6 +282,10 @@ export function setScreenCapturePrevented(enabled: boolean): void {
     );
   } catch (e) {
     console.warn("[mobileAgentBridge] setScreenCapturePrevented failed:", e);
+    mixpanelTrack.screenCaptureGuardFailed({
+      enabled,
+      errorMessage: e instanceof Error ? e.message : String(e),
+    });
   }
 }
 

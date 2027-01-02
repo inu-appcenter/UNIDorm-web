@@ -1,5 +1,6 @@
 import { createSafeBroadcastChannel } from "@/utils/broadcastChannel";
 import { appBridge } from "@/utils/appBridgeAdapter";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export interface MultiWebViewChannel {
   postMessage: (data: unknown) => void;
@@ -56,10 +57,27 @@ export function openMultiWebViewChannel(
     }
 
     const payload = "payload" in env ? env.payload : raw;
-    onMessage(payload);
+    try {
+      onMessage(payload);
+    } catch (err) {
+      mixpanelTrack.multiWebViewSyncError({
+        channelName: name,
+        operation: "수신",
+        errorMessage: err instanceof Error ? err.message : String(err),
+      });
+    }
   };
 
-  const broadcastChannel = createSafeBroadcastChannel(name);
+  let broadcastChannel: BroadcastChannel | null = null;
+  try {
+    broadcastChannel = createSafeBroadcastChannel(name);
+  } catch (err) {
+    mixpanelTrack.multiWebViewSyncError({
+      channelName: name,
+      operation: "채널 생성",
+      errorMessage: err instanceof Error ? err.message : String(err),
+    });
+  }
   if (broadcastChannel) {
     broadcastChannel.onmessage = (event: MessageEvent) =>
       handleIncomingMessage(event.data);
@@ -75,8 +93,24 @@ export function openMultiWebViewChannel(
         updatedAt: Date.now(),
         payload: data,
       };
-      broadcastChannel?.postMessage(envelope);
-      appBridge.relayBroadcastSync(name, envelope);
+      try {
+        broadcastChannel?.postMessage(envelope);
+      } catch (err) {
+        mixpanelTrack.multiWebViewSyncError({
+          channelName: name,
+          operation: "전송",
+          errorMessage: err instanceof Error ? err.message : String(err),
+        });
+      }
+      try {
+        appBridge.relayBroadcastSync(name, envelope);
+      } catch (err) {
+        mixpanelTrack.multiWebViewSyncError({
+          channelName: name,
+          operation: "전송",
+          errorMessage: err instanceof Error ? err.message : String(err),
+        });
+      }
     },
     close: () => {
       broadcastChannel?.close();

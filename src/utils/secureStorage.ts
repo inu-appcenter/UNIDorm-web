@@ -1,4 +1,5 @@
 import { safeLocalStorage } from "./safeStorage";
+import { mixpanelTrack } from "./mixpanel";
 
 const V3_PREFIX = "enc:v3:";
 // v1·v2 암호문은 이전 키로 만들어져 더 이상 풀 수 없다. 내용이 모두 포털에서 다시
@@ -137,6 +138,12 @@ export const secureStorage = {
       const stringValue = typeof value === "string" ? value : JSON.stringify(value);
 
       if (!subtle) {
+        mixpanelTrack.secureStorageError({
+          storageKey: key,
+          operation: "암호화",
+          errorName: "CryptoUnavailable",
+          errorMessage: "Web Crypto subtle API를 사용할 수 없습니다.",
+        });
         safeLocalStorage.setItem(key, stringValue);
         return;
       }
@@ -160,6 +167,12 @@ export const secureStorage = {
       safeLocalStorage.setItem(key, encryptedPayload);
     } catch (e) {
       console.warn(`[secureStorage] Failed to encrypt item "${key}":`, e);
+      mixpanelTrack.secureStorageError({
+        storageKey: key,
+        operation: "암호화",
+        errorName: e instanceof Error ? e.name : "EncryptError",
+        errorMessage: e instanceof Error ? e.message : String(e),
+      });
       safeLocalStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
     }
   },
@@ -186,6 +199,12 @@ export const secureStorage = {
 
       // 2. 이전 키의 암호문은 풀 수 없으므로 지우고 캐시 미스로 처리
       if (!stored.startsWith(V3_PREFIX)) {
+        mixpanelTrack.secureStorageError({
+          storageKey: key,
+          operation: "구버전 폐기",
+          errorName: "StaleCiphertext",
+          errorMessage: "이전 버전 암호문을 폐기하고 캐시 미스로 처리했습니다.",
+        });
         this.removeItem(key);
         return null;
       }
@@ -221,6 +240,12 @@ export const secureStorage = {
       }
     } catch (e) {
       console.warn(`[secureStorage] Failed to decrypt item "${key}":`, e);
+      mixpanelTrack.secureStorageError({
+        storageKey: key,
+        operation: "복호화",
+        errorName: e instanceof Error ? e.name : "DecryptError",
+        errorMessage: e instanceof Error ? e.message : String(e),
+      });
       return null;
     }
   },

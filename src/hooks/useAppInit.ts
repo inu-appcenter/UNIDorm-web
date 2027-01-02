@@ -13,6 +13,7 @@ import {
 import { getRoommateChatRooms, getGroupOrderChatRooms } from "@/apis/chat";
 import { getOpenChatRooms } from "@/apis/openchat";
 import { appBridge } from "@/utils/appBridgeAdapter";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 export const useAppInit = () => {
   const { tokenInfo, setUserInfo, setLoading } = useUserStore();
@@ -160,6 +161,10 @@ export const useAppInit = () => {
         }
       } catch (e) {
         console.error("Resolve chat path error:", e);
+        mixpanelTrack.notificationDeepLinkFailed({
+          sourcePattern: "/chat/:id",
+          errorMessage: e instanceof Error ? e.message : String(e),
+        });
       }
       return `/chat/roommate/${id}`;
     };
@@ -168,19 +173,41 @@ export const useAppInit = () => {
       if (!path) return;
       
       let targetPath = path;
+      let sourcePattern = path.split("?")[0];
+      let resolvedPattern = sourcePattern;
+      let chatType: string | undefined;
       
       // 1. 공지사항 경로 변환 (/notice/5678 -> /announcements/5678)
       if (path.startsWith("/notice/")) {
         const id = path.split("/")[2];
         targetPath = `/announcements/${id}`;
+        sourcePattern = "/notice/:id";
+        resolvedPattern = "/announcements/:boardId";
       }
       
       // 2. 채팅 경로 변환 (/chat/1234 -> /chat/roommate/1234 or /chat/groupPurchase/1234)
       const chatMatch = path.match(/^\/chat\/(\d+)$/);
       if (chatMatch) {
         const id = chatMatch[1];
+        sourcePattern = "/chat/:id";
         targetPath = await resolveChatPath(id);
+        if (targetPath.startsWith("/chat/roommate/")) {
+          resolvedPattern = "/chat/roommate/:id";
+          chatType = "룸메이트채팅";
+        } else if (targetPath.startsWith("/chat/groupPurchase/")) {
+          resolvedPattern = "/chat/groupPurchase/:id";
+          chatType = "공동구매채팅";
+        } else if (targetPath.startsWith("/chat/open/")) {
+          resolvedPattern = "/chat/open/:id";
+          chatType = "오픈채팅";
+        }
       }
+
+      mixpanelTrack.notificationDeepLinkMoved({
+        sourcePattern,
+        resolvedPattern,
+        chatType,
+      });
       
       navigate(targetPath);
     };
@@ -199,6 +226,10 @@ export const useAppInit = () => {
         }
       } catch (e) {
         console.error("onAppReady bridge error:", e);
+        mixpanelTrack.appReadySignalFailed({
+          signal: "onAppReady",
+          errorMessage: e instanceof Error ? e.message : String(e),
+        });
       }
     }, 50);
 
@@ -217,8 +248,13 @@ export const useAppInit = () => {
       if (storedToken && isLoggedIn) {
         try {
           await tokenInstance.post("/fcm/token", { fcmToken: storedToken });
-        } catch {
-          // FCM 등록 실패
+        } catch (err) {
+          const maybeAxios = err as { response?: { status?: number }; message?: string };
+          mixpanelTrack.fcmTokenRegisterFailed({
+            httpStatus: maybeAxios?.response?.status,
+            errorMessage: maybeAxios?.message || String(err),
+            tokenSource: fcmToken ? "이벤트" : "로컬스토리지",
+          });
         }
       }
     };
