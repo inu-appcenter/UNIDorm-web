@@ -170,7 +170,8 @@
 #### 모달·바텀시트·오버레이·피드백
 | 컴포넌트 | 경로 | 주요 Props | 용도 |
 | :--- | :--- | :--- | :--- |
-| `PortalConfirmModal` | `@/components/portal/PortalConfirmModal` | `isOpen`, `onClose`, `title`, `description`, `children`, `primaryButton`, `secondaryButton`, `closeOnOverlayClick` | `@radix-ui/react-dialog` 기반 접근성 확인 모달(`z-index: 20000`, 신규 모달 우선 선택) |
+| `dialog` / `useDialog` + `GlobalDialogHost` | `@/utils/dialog`, `@/hooks/useDialog`, `@/components/modal/GlobalDialogHost` | `dialog.alert(input)`, `dialog.confirm(input)`, `dialog.prompt(input)`, `dialog.closeAll()` | `PortalConfirmModal`·Zustand FIFO 큐 기반 전역 명령형 다이얼로그(`App.tsx` 마운트, 비동기 확인 로딩·인라인 에러·`dedupeKey`·입력 검증 지원) |
+| `PortalConfirmModal` | `@/components/portal/PortalConfirmModal` | `isOpen`, `onClose`, `title?`, `description`, `children`, `primaryButton`, `secondaryButton`, `closeOnOverlayClick`, `closeOnEscape`, `closeOnBack`, `onOpenAutoFocus`, `ariaLabel` | `@radix-ui/react-dialog` 기반 접근성 확인 모달(`z-index: 20000`, `useAppBackLayer` 뒤로가기 연동, 신규 모달 우선 선택) |
 | `CommonBottomSheet` | `@/components/modal/CommonBottomSheet` | `id`, `isOpen`, `setIsOpen`, `title`, `subtitle`, `headerImageId`, `closeButtonText`, `onCloseClick` | `vaul` 드래그 지원 하단 바텀시트(`z-index: 10011`) |
 | `Modal` | `@/components/modal/Modal` | `show`, `onClose`, `title`, `subtitle`, `content`, `showHideOption`, `closeButtonText`, `secondaryButtonText` | 기존 공지/안내 모달(`z-index: 9999`, 헤더 아래 위치 유의) |
 | `TopPopupNotification` | `@/components/common/TopPopupNotification` | `onClose`, `title`, `message`, `appName`, `appIcon`, `duration` | 스와이프 닫기 지원 상단 플로팅 알림 |

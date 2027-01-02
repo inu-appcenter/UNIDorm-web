@@ -269,5 +269,11 @@
     "before": "Upcoming",
     "inProgress": "In Progress",
     "closed": "Closed"
+  },
+  "dialog": {
+    "emptyInputError": "Please enter a value.",
+    "maxLengthError": "You can enter up to {{max}} characters.",
+    "actionFailedError": "Something went wrong. Please try again.",
+    "defaultAriaLabel": "Notice"
   }
 }

@@ -269,5 +269,11 @@
     "before": "未开始",
     "inProgress": "进行中",
     "closed": "已截止"
+  },
+  "dialog": {
+    "emptyInputError": "请输入内容。",
+    "maxLengthError": "最多可输入 {{max}} 个字符。",
+    "actionFailedError": "处理失败，请重试。",
+    "defaultAriaLabel": "提示"
   }
 }

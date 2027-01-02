@@ -269,5 +269,11 @@
     "before": "진행 전",
     "inProgress": "진행 중",
     "closed": "마감"
+  },
+  "dialog": {
+    "emptyInputError": "내용을 입력해 주세요.",
+    "maxLengthError": "최대 {{max}}자까지 입력할 수 있어요.",
+    "actionFailedError": "처리에 실패했어요. 다시 시도해 주세요.",
+    "defaultAriaLabel": "안내"
   }
 }
