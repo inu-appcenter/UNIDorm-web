@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import { isAxiosError } from "axios";
@@ -149,7 +150,7 @@ export default function OpenChatAdminPage() {
         name: trimmedName,
         description: trimmedDesc,
       });
-      alert("기숙사 공식 채팅방을 만들었어요.");
+      void dialog.alert("기숙사 공식 채팅방을 만들었어요.");
       setIsCreateOpen(false);
       await fetchRooms();
     } catch (error) {
@@ -198,7 +199,7 @@ export default function OpenChatAdminPage() {
         name: trimmedName,
         description: trimmedDesc,
       });
-      alert("기숙사 공식 채팅방 정보를 수정했어요.");
+      void dialog.alert("기숙사 공식 채팅방 정보를 수정했어요.");
       setIsEditOpen(false);
       setSelectedRoomForEdit(null);
       await fetchRooms();
@@ -222,31 +223,32 @@ export default function OpenChatAdminPage() {
 
   // 삭제 핸들러
   const handleDeleteRoom = async (room: AdminOpenChatRoom) => {
-    if (
-      !window.confirm(
-        `"${room.roomName}" (ID: ${room.roomId}) 공식 채팅방을 삭제할까요?\n삭제하면 되돌릴 수 없어요.`,
-      )
-    ) {
+    const confirmed = await dialog.confirm({
+      description: `"${room.roomName}" (ID: ${room.roomId}) 공식 채팅방을 삭제할까요?\n삭제하면 되돌릴 수 없어요.`,
+      confirmText: "삭제하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) {
       return;
     }
 
     setDeletingRoomId(room.roomId);
     try {
       await deleteDormOfficialRoom(room.roomId);
-      alert("기숙사 공식 채팅방을 삭제했어요.");
+      void dialog.alert("기숙사 공식 채팅방을 삭제했어요.");
       await fetchRooms();
     } catch (error) {
       console.error("공식 채팅방 삭제 실패:", error);
       if (isAxiosError(error)) {
         if (error.response?.status === 403) {
-          alert("관리자 권한이 없어요.");
+          void dialog.alert("관리자 권한이 없어요.");
         } else if (error.response?.status === 404) {
-          alert("삭제할 기숙사 공식 채팅방을 찾을 수 없어요.");
+          void dialog.alert("삭제할 기숙사 공식 채팅방을 찾을 수 없어요.");
         } else {
-          alert("공식 채팅방을 삭제하지 못했어요. 다시 시도해 주세요.");
+          void dialog.alert("공식 채팅방을 삭제하지 못했어요. 다시 시도해 주세요.");
         }
       } else {
-        alert("공식 채팅방을 삭제하지 못했어요.");
+        void dialog.alert("공식 채팅방을 삭제하지 못했어요.");
       }
     } finally {
       setDeletingRoomId(null);

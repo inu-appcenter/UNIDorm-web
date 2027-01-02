@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import FormContent from "../../components/form/FormContent.tsx";
 import FormField from "../../components/complain/FormField.tsx";
 import SelectableChipGroup from "../../components/roommate/checklist/SelectableChipGroup.tsx";
@@ -109,7 +110,7 @@ const FormDetailPage = () => {
   const handleSubmit = async () => {
     if (!form || !form.questions) return;
     if (isBlockSubmit()) {
-      alert(t("form.detail.notAvailable"));
+      void dialog.alert(t("form.detail.notAvailable"));
       return;
     }
 
@@ -121,13 +122,15 @@ const FormDetailPage = () => {
       );
     });
     if (hasMissingRequired) {
-      alert(t("form.detail.requiredMissing"));
+      void dialog.alert(t("form.detail.requiredMissing"));
       return;
     }
 
-    if (
-      !window.confirm(t("form.detail.submitConfirm"))
-    ) {
+    const confirmed = await dialog.confirm({
+      description: t("form.detail.submitConfirm"),
+      confirmText: "제출하기",
+    });
+    if (!confirmed) {
       return;
     }
     try {
@@ -186,17 +189,17 @@ const FormDetailPage = () => {
       const res = await submitSurveyResponse(responseData);
       console.log("폼 제출 성공:", res.data); // res.data는 number (응답 ID)
       mixpanelTrack.formSubmitted(form.id);
-      alert(t("form.detail.submitSuccess"));
+      await dialog.alert(t("form.detail.submitSuccess"));
       navigate(-1);
     } catch (e) {
       console.error("폼 제출 실패", e);
       const httpErr = e as { status?: number; response?: { data?: { message?: string } } };
       if (httpErr.status === 409) {
         //이미 제출한 폼이거나, 마감된 경우
-        alert(httpErr.response?.data?.message || t("form.detail.submitFailed"));
+        void dialog.alert(httpErr.response?.data?.message || t("form.detail.submitFailed"));
         return;
       }
-      alert(t("form.detail.submitFailed"));
+      void dialog.alert(t("form.detail.submitFailed"));
     } finally {
       setIsSubmitLoading(false);
     }
@@ -204,40 +207,43 @@ const FormDetailPage = () => {
 
   const handleFormClose = useCallback(async () => {
     if (!formId) return;
-    if (
-      !window.confirm(
-        t("formDetailExtra.closeConfirm"),
-      )
-    )
-      return;
+    const confirmed = await dialog.confirm({
+      description: t("formDetailExtra.closeConfirm"),
+      confirmText: "마감하기",
+    });
+    if (!confirmed) return;
     try {
       const res = await closeSurvey(Number(formId));
       console.log("폼 마감 처리 성공", res);
-      alert(t("formDetailExtra.closeSuccess"));
+      void dialog.alert(t("formDetailExtra.closeSuccess"));
       // navigate(-1);
     } catch (err) {
       if (err instanceof Error) {
-        alert(t("formDetailExtra.closeFailWithMsg", { message: err.message }));
+        void dialog.alert(t("formDetailExtra.closeFailWithMsg", { message: err.message }));
       } else {
-        alert(t("formDetailExtra.closeFail"));
+        void dialog.alert(t("formDetailExtra.closeFail"));
       }
     }
   }, [formId, t]);
 
   const handleDelete = useCallback(async () => {
     if (!formId) return;
-    if (!window.confirm(t("formDetailExtra.deleteConfirm")))
-      return;
+    const confirmed = await dialog.confirm({
+      description: t("formDetailExtra.deleteConfirm"),
+      confirmText: "삭제하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) return;
     try {
       const res = await deleteSurvey(Number(formId));
       console.log("폼 삭제 성공", res);
-      alert(t("formDetailExtra.deleteSuccess"));
+      await dialog.alert(t("formDetailExtra.deleteSuccess"));
       navigate(-1);
     } catch (err) {
       if (err instanceof Error) {
-        alert(t("formDetailExtra.deleteFailWithMsg", { message: err.message }));
+        void dialog.alert(t("formDetailExtra.deleteFailWithMsg", { message: err.message }));
       } else {
-        alert(t("formDetailExtra.deleteFail"));
+        void dialog.alert(t("formDetailExtra.deleteFail"));
       }
     }
   }, [formId, navigate, t]);

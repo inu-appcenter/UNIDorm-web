@@ -9,6 +9,7 @@ import {
   getDebugLogs,
 } from "@/utils/debugLog";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 const formatTimestamp = (timestamp: string) => {
   const date = new Date(timestamp);
@@ -58,8 +59,13 @@ const DebugLogPage = () => {
     };
   }, []);
 
-  const handleClearLogs = () => {
-    if (!window.confirm(t("debugLog.clearConfirm"))) {
+  const handleClearLogs = async () => {
+    const confirmed = await dialog.confirm({
+      description: t("debugLog.clearConfirm"),
+      confirmText: "지우기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) {
       return;
     }
 

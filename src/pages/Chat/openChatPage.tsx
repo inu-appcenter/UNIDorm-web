@@ -22,6 +22,7 @@ import OpenChatEmptyState from "@/components/chat/OpenChatEmptyState";
 import OpenChatJoinModal from "@/components/modal/OpenChatJoinModal";
 import RecruitmentClosedModal from "@/components/modal/RecruitmentClosedModal";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import { dialog } from "@/utils/dialog";
 import { OpenChatRoom, OpenChatTab as OpenChatTabType } from "@/types/openchat";
 import { RoommateChatRoom } from "@/types/chats";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -353,19 +354,19 @@ export default function OpenChatPage() {
       if (isAxiosError(error)) {
         const status = error.response?.status;
         if (status === 400) {
-          alert(t("openChat.cannotJoin"));
+          void dialog.alert(t("openChat.cannotJoin"));
         } else if (status === 401) {
-          alert(t("openChat.loginRequired"));
+          await dialog.alert(t("openChat.loginRequired"));
           navigate("/login");
         } else if (status === 404) {
-          alert(t("openChat.notFound"));
+          void dialog.alert(t("openChat.notFound"));
         } else if (status === 409) {
-          alert(t("openChat.full"));
+          void dialog.alert(t("openChat.full"));
         } else {
-          alert(t("openChat.joinFailed"));
+          void dialog.alert(t("openChat.joinFailed"));
         }
       } else {
-        alert(t("openChat.unknownError"));
+        void dialog.alert(t("openChat.unknownError"));
       }
       return false;
     } finally {

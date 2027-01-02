@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -65,8 +66,10 @@ const PopupNotiFormPage: React.FC = () => {
 
   useEffect(() => {
     if (!isError) return;
-    alert("팝업 공지 정보를 불러오지 못했어요.");
-    navigate(-1);
+    void (async () => {
+      await dialog.alert("팝업 공지 정보를 불러오지 못했어요.");
+      navigate(-1);
+    })();
   }, [isError, navigate]);
 
   useInitFromQuery(
@@ -107,15 +110,15 @@ const PopupNotiFormPage: React.FC = () => {
     if (e) e.preventDefault();
 
     if (!formData.title.trim() || !formData.content.trim()) {
-      alert("제목과 내용을 모두 입력해 주세요.");
+      void dialog.alert("제목과 내용을 모두 입력해 주세요.");
       return;
     }
     if (!formData.startDate || !formData.deadline) {
-      alert("시작일과 종료일을 모두 선택해 주세요.");
+      void dialog.alert("시작일과 종료일을 모두 선택해 주세요.");
       return;
     }
     if (formData.startDate > formData.deadline) {
-      alert("종료일은 시작일보다 빠를 수 없어요.");
+      void dialog.alert("종료일은 시작일보다 빠를 수 없어요.");
       return;
     }
 
@@ -128,16 +131,16 @@ const PopupNotiFormPage: React.FC = () => {
           formData,
           imagesChanged ? uploadedImages : undefined,
         );
-        alert("팝업 공지를 수정했어요.");
+        await dialog.alert("팝업 공지를 수정했어요.");
       } else {
         await createPopupNotification(formData, uploadedImages);
-        alert("팝업 공지를 등록했어요.");
+        await dialog.alert("팝업 공지를 등록했어요.");
       }
 
       navigate(-1);
     } catch (error) {
       console.error(`팝업 공지 ${isEditMode ? "수정" : "등록"} 실패:`, error);
-      alert(`팝업 공지를 ${isEditMode ? "수정" : "등록"}하지 못했어요.`);
+      void dialog.alert(`팝업 공지를 ${isEditMode ? "수정" : "등록"}하지 못했어요.`);
     } finally {
       setLoading(false);
     }

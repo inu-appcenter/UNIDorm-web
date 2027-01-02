@@ -14,6 +14,7 @@ import chat from "../../assets/notification/chat.svg";
 import purchase from "../../assets/notification/purchase.svg";
 import roommate from "../../assets/notification/roommate.svg";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 interface NotiItemProps {
   notidata?: Notification;
@@ -62,7 +63,10 @@ const NotiItem = ({
         if (notification.boardId) {
           navigate(`/roommate/list/${notification.boardId}`);
         } else {
-          alert(`${notification.title}\n${notification.body}`);
+          void dialog.alert({
+            title: notification.title,
+            description: notification.body,
+          });
         }
         break;
       case "COUPON":
@@ -79,7 +83,10 @@ const NotiItem = ({
         if (notification.boardId) {
           navigate(`/chat/roommate/${notification.boardId}`);
         } else {
-          alert(`${notification.title}\n${notification.body}`);
+          void dialog.alert({
+            title: notification.title,
+            description: notification.body,
+          });
         }
         return;
       default:

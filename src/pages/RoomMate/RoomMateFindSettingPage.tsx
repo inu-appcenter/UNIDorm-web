@@ -35,6 +35,7 @@ import ToggleLine from "@/components/common/ToggleLine";
 import TitleContentArea from "@/components/common/TitleContentArea";
 import { CATEGORY_LIST } from "@/constants/roommate";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 export default function RoomMateFilterPage() {
   const { t } = useTranslation(["roommate", "common"]);
@@ -84,7 +85,7 @@ export default function RoomMateFilterPage() {
 
     if (!hasAnySetting) {
       setTimeout(() => {
-        alert(t("roommate:findSettingExtra.guide"));
+        void dialog.alert(t("roommate:findSettingExtra.guide"));
       }, 100);
     }
 
@@ -144,29 +145,37 @@ export default function RoomMateFilterPage() {
 
       if (!silent) {
         mixpanelTrack.roommateFindSettingChanged({ action: "초기화", success: true });
-        alert(t("roommate:findSettingExtra.resetSuccess"));
+        void dialog.alert(t("roommate:findSettingExtra.resetSuccess"));
       }
     } catch {
       if (!silent) {
         mixpanelTrack.roommateFindSettingChanged({ action: "초기화", success: false });
-        alert(t("roommate:findSettingExtra.actionFailed"));
+        void dialog.alert(t("roommate:findSettingExtra.actionFailed"));
       }
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleReset = () => {
-    if (window.confirm(t("roommate:findSettingExtra.resetConfirm"))) {
-      processReset();
+  const handleReset = async () => {
+    const confirmed = await dialog.confirm({
+      description: t("roommate:findSettingExtra.resetConfirm"),
+      confirmText: "초기화하기",
+      confirmVariant: "danger",
+    });
+    if (confirmed) {
+      void processReset();
     }
   };
 
   const handleToggle = async (checked: boolean) => {
     if (!checked) {
-      if (
-        window.confirm(t("roommate:findSettingExtra.disableConfirm"))
-      ) {
+      const confirmed = await dialog.confirm({
+        description: t("roommate:findSettingExtra.disableConfirm"),
+        confirmText: "끄기",
+        confirmVariant: "danger",
+      });
+      if (confirmed) {
         await processReset(true);
         setIsFilterActive(false);
         mixpanelTrack.roommateFindSettingChanged({ action: "토글", isActive: false, success: true });
@@ -211,7 +220,7 @@ export default function RoomMateFilterPage() {
         isActive: isFilterActive,
         success: true,
       });
-      alert(t("roommate:findSettingExtra.saveSuccess"));
+      await dialog.alert(t("roommate:findSettingExtra.saveSuccess"));
       navigate({
         pathname: PATHS.ROOMMATE.ROOT,
         search: `?tab=${encodeURIComponent(CATEGORY_LIST[0])}`,
@@ -222,7 +231,7 @@ export default function RoomMateFilterPage() {
         isActive: isFilterActive,
         success: false,
       });
-      alert(t("roommate:findSettingExtra.saveFailed"));
+      void dialog.alert(t("roommate:findSettingExtra.saveFailed"));
     } finally {
       setIsLoading(false);
     }

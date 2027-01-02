@@ -25,6 +25,7 @@ import MigrationBanner from "@/components/common/MigrationBanner";
 import { useFreshmanMigrationBanner } from "@/hooks/useFreshmanMigrationBanner";
 import { PATHS } from "@/constants/paths";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 export default function MyInfoEditPage() {
   const { t } = useTranslation("mypage");
@@ -102,7 +103,11 @@ export default function MyInfoEditPage() {
       onClick: async () => {
         if (isWithdrawing) return;
         try {
-          const confirmed = window.confirm(t("myInfoEdit.withdrawConfirm"));
+          const confirmed = await dialog.confirm({
+            description: t("myInfoEdit.withdrawConfirm"),
+            confirmText: "탈퇴하기",
+            confirmVariant: "danger",
+          });
           if (!confirmed) return;
 
           setIsWithdrawing(true);
@@ -111,21 +116,21 @@ export default function MyInfoEditPage() {
           switch (status) {
             case 204:
               mixpanelTrack.featureClicked("회원 탈퇴 완료", "내정보수정");
-              alert(t("myInfoEdit.withdrawSuccess"));
+              await dialog.alert(t("myInfoEdit.withdrawSuccess"));
               navigate(PATHS.LOGOUT, { replace: true });
               break;
             case 403:
-              alert(t("myInfoEdit.withdraw403"));
+              void dialog.alert(t("myInfoEdit.withdraw403"));
               break;
             case 404:
-              alert(t("myInfoEdit.withdraw404"));
+              void dialog.alert(t("myInfoEdit.withdraw404"));
               break;
             default:
-              alert(t("myInfoEdit.withdrawUnknownError"));
+              void dialog.alert(t("myInfoEdit.withdrawUnknownError"));
           }
         } catch (error) {
           console.error("회원 탈퇴 중 예외 발생:", error);
-          alert(t("myInfoEdit.withdrawNetworkError"));
+          void dialog.alert(t("myInfoEdit.withdrawNetworkError"));
         } finally {
           setIsWithdrawing(false);
         }
@@ -144,7 +149,7 @@ export default function MyInfoEditPage() {
       const missingFields = getMissingFields();
 
       if (missingFields.length > 0) {
-        alert(t("myInfoEdit.missingFields", { fields: missingFields.join(", ") }));
+        void dialog.alert(t("myInfoEdit.missingFields", { fields: missingFields.join(", ") }));
         return;
       }
 
@@ -156,7 +161,7 @@ export default function MyInfoEditPage() {
       }
 
       if (trimmedNickname.length < 2 || trimmedNickname.length > 10) {
-        alert(t("myInfoEdit.nicknameLengthError"));
+        void dialog.alert(t("myInfoEdit.nicknameLengthError"));
         return;
       }
 
@@ -174,9 +179,9 @@ export default function MyInfoEditPage() {
         if (dormitory[selectedDomitoryIndex] !== userInfo.dormType) updatedFields.push("기숙사");
         mixpanelTrack.profileUpdated(updatedFields.length > 0 ? updatedFields : ["변경없음"]);
         if (isFirstVisit) {
-          alert(t("myInfoEdit.saveSuccessFirst"));
+          await dialog.alert(t("myInfoEdit.saveSuccessFirst"));
         } else {
-          alert(t("myInfoEdit.saveSuccess"));
+          await dialog.alert(t("myInfoEdit.saveSuccess"));
         }
         try {
           const updated = await queryClient.fetchQuery({
@@ -189,17 +194,17 @@ export default function MyInfoEditPage() {
         }
         navigate("/mypage");
       } else {
-        alert(t("myInfoEdit.saveError"));
+        void dialog.alert(t("myInfoEdit.saveError"));
       }
     } catch (error) {
       if (isAxiosError(error) && error.response) {
         if (error.response.status === 409) {
-          alert(t("myInfoEdit.nicknameConflict"));
+          void dialog.alert(t("myInfoEdit.nicknameConflict"));
         } else {
-          alert(t("myInfoEdit.saveError"));
+          void dialog.alert(t("myInfoEdit.saveError"));
         }
       } else {
-        alert(t("myInfoEdit.unknownError"));
+        void dialog.alert(t("myInfoEdit.unknownError"));
       }
       console.error(error);
     } finally {
@@ -222,7 +227,7 @@ export default function MyInfoEditPage() {
     // 1. 허용된 이미지 형식
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
     if (!allowedTypes.includes(file.type)) {
-      alert(t("myInfoEdit.invalidImageType"));
+      void dialog.alert(t("myInfoEdit.invalidImageType"));
       e.target.value = "";
       return;
     }
@@ -230,7 +235,7 @@ export default function MyInfoEditPage() {
     // 2. 2MB 이하 용량 제한
     const maxSizeInBytes = 2 * 1024 * 1024;
     if (file.size > maxSizeInBytes) {
-      alert(t("myInfoEdit.imageSizeLimit"));
+      void dialog.alert(t("myInfoEdit.imageSizeLimit"));
       e.target.value = "";
       return;
     }
@@ -251,12 +256,12 @@ export default function MyInfoEditPage() {
       if (response.status === 200) {
         mixpanelTrack.profileUpdated(["프로필 이미지"]);
         await queryClient.invalidateQueries({ queryKey: memberKeys.image() });
-        alert(t("myInfoEdit.imageSuccess"));
+        void dialog.alert(t("myInfoEdit.imageSuccess"));
       } else {
-        alert(t("myInfoEdit.imageFailed"));
+        void dialog.alert(t("myInfoEdit.imageFailed"));
       }
     } catch (error) {
-      alert(t("myInfoEdit.imageError"));
+      void dialog.alert(t("myInfoEdit.imageError"));
       console.error(error);
     } finally {
       setIsUploading(false);

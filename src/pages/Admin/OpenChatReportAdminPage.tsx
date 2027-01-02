@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import {
@@ -101,7 +102,12 @@ export default function OpenChatReportAdminPage() {
         ? "이 신고를 승인할까요? 해당 메시지에 제재를 적용해요."
         : "이 신고를 반려할까요? 별도 제재 없이 종결해요.";
 
-    if (!window.confirm(confirmMessage)) return;
+    const confirmed = await dialog.confirm({
+      description: confirmMessage,
+      confirmText: action === "approve" ? "승인하기" : "반려하기",
+      confirmVariant: action === "approve" ? "primary" : "danger",
+    });
+    if (!confirmed) return;
 
     setProcessingId(report.reportId);
     try {
@@ -113,7 +119,7 @@ export default function OpenChatReportAdminPage() {
       await fetchReports();
     } catch (error) {
       console.error(`채팅 신고 ${actionLabel} 실패:`, error);
-      alert(`신고 ${actionLabel} 처리에 실패했어요. 다시 시도해 주세요.`);
+      void dialog.alert(`신고를 ${actionLabel}하지 못했어요. 다시 시도해 주세요.`);
     } finally {
       setProcessingId(null);
     }

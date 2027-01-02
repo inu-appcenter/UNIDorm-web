@@ -1,6 +1,7 @@
 // src/pages/LogoutPage.tsx
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { dialog } from "@/utils/dialog";
 import { useTranslation } from "react-i18next";
 import useUserStore from "../stores/useUserStore.ts";
 import { TokenInfo } from "@/types/members";
@@ -125,7 +126,7 @@ const LogoutPage = () => {
         } catch {
           // 세션스토리지 접근 제한 예외 방어
         }
-        alert(t("logout.alert"));
+        await dialog.alert(t("logout.alert"));
       }
 
       // 6. 홈으로 이동

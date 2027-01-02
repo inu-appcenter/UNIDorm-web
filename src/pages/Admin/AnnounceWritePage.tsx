@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { dialog } from "@/utils/dialog";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { announcementKeys, useAnnouncementDetail } from "@/queries/announcements";
@@ -109,7 +110,7 @@ export default function AnnounceWritePage() {
 
   const handleSubmit = async () => {
     if (!selectedAnnounceCategory) {
-      alert("공지 작성 주체를 확인해주세요.");
+      void dialog.alert("공지 작성 주체를 확인해 주세요.");
       return;
     }
 
@@ -131,17 +132,17 @@ export default function AnnounceWritePage() {
         // 기존 파일이 있었거나 변경/삭제된 경우 항상 with-files로 동기화
         await updateAnnouncementWithFiles(announce.id, data, files);
         await queryClient.invalidateQueries({ queryKey: announcementKeys.all });
-        alert("공지사항이 성공적으로 수정되었습니다.");
+        await dialog.alert("공지사항을 수정했어요.");
       } else {
         await createAnnouncement(data, files);
         await queryClient.invalidateQueries({ queryKey: announcementKeys.all });
-        alert("공지사항이 성공적으로 등록되었습니다.");
+        await dialog.alert("공지사항을 등록했어요.");
       }
 
       navigate(-1);
     } catch (error) {
       console.error("공지사항 처리 실패:", error);
-      alert("처리에 실패했습니다.");
+      void dialog.alert("공지사항을 저장하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsLoading(false);
     }

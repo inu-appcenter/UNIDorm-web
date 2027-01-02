@@ -15,6 +15,7 @@ import Box from "@/components/common/Box";
 import TitleContentArea from "@/components/common/TitleContentArea";
 import { useUserRole } from "@/hooks/useUserRole";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 // 알림 항목 목록
 const notificationSettingMenus = [
@@ -110,9 +111,9 @@ const NotificationSettingPage = () => {
   };
 
   // 일반 토글 변경 로직
-  const handleToggleChange = (type: string, enabled: boolean) => {
+  const handleToggleChange = async (type: string, enabled: boolean) => {
     if (type !== "유니돔" && !notificationStatus["유니돔"]) {
-      alert(t("notiSetting.enableMainFirst"));
+      void dialog.alert(t("notiSetting.enableMainFirst"));
       return;
     }
 
@@ -122,7 +123,11 @@ const NotificationSettingPage = () => {
     };
 
     if (type === "유니돔" && !enabled) {
-      const confirmed = window.confirm(t("notiSetting.disableMainConfirm"));
+      const confirmed = await dialog.confirm({
+        description: t("notiSetting.disableMainConfirm"),
+        confirmText: "끄기",
+        confirmVariant: "danger",
+      });
       if (!confirmed) return;
 
       notificationSettingMenus.forEach((menu) => {

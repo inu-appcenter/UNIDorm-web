@@ -3,6 +3,7 @@ import { Camera, Image as ImageIcon, X } from "lucide-react";
 import { Drawer } from "vaul";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 
 interface Props {
   open: boolean;
@@ -65,12 +66,11 @@ export default function PhotoAttachmentBottomSheet({
     const selected = Array.from(event.target.files ?? []).filter((file) =>
       file.type.startsWith("image/"),
     );
-    setFiles((current) => {
-      const next = [...current, ...selected];
-      if (next.length > 5)
-        alert(t("room.maxPhotosAlert"));
-      return next.slice(0, 5);
-    });
+    const next = [...files, ...selected];
+    if (next.length > 5) {
+      void dialog.alert(t("room.maxPhotosAlert"));
+    }
+    setFiles(next.slice(0, 5));
     event.target.value = "";
   };
 

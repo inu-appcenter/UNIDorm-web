@@ -30,6 +30,7 @@ export interface ConfirmDialogProps {
   closeOnEscape?: boolean;
   closeOnBack?: boolean;
   onOpenAutoFocus?: (event: Event) => void;
+  onExitComplete?: () => void;
   ariaLabel?: string;
 }
 
@@ -45,13 +46,14 @@ export default function ConfirmDialog({
   closeOnEscape,
   closeOnBack = true,
   onOpenAutoFocus,
+  onExitComplete,
   ariaLabel = "안내",
 }: ConfirmDialogProps) {
   const isBusy = Boolean(primaryButton?.loading);
   const effectiveCloseOnEscape = closeOnEscape ?? closeOnOverlayClick;
 
-  useAppBackLayer(isOpen && closeOnBack && !isBusy, () => {
-    onClose();
+  useAppBackLayer(isOpen && closeOnBack, () => {
+    if (!isBusy) onClose();
   });
 
   return (
@@ -80,6 +82,14 @@ export default function ConfirmDialog({
             }
           }}
           onOpenAutoFocus={onOpenAutoFocus}
+          onAnimationEnd={(e) => {
+            if (
+              e.target === e.currentTarget &&
+              e.currentTarget.dataset.state === "closed"
+            ) {
+              onExitComplete?.();
+            }
+          }}
           {...(!description ? { "aria-describedby": undefined } : {})}
         >
           {!title && (
@@ -151,10 +161,37 @@ const fadeIn = keyframes`
   to { opacity: 1; }
 `;
 
-const dialogEnter = keyframes`
+const fadeOut = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
+`;
+
+const dialogEnterMobile = keyframes`
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.97) translateY(6px);
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+`;
+
+const dialogExitMobile = keyframes`
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+`;
+
+const dialogEnterDesktop = keyframes`
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.97) translateY(4px);
   }
   to {
     opacity: 1;
@@ -162,29 +199,68 @@ const dialogEnter = keyframes`
   }
 `;
 
+const dialogExitDesktop = keyframes`
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.98) translateY(3px);
+  }
+`;
+
 const Overlay = styled(Dialog.Overlay)`
   position: fixed;
   inset: 0;
-  background-color: rgba(18, 22, 29, 0.48);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background-color: rgba(18, 22, 29, 0.45);
   z-index: 19999;
-  animation: ${fadeIn} 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  &[data-state="open"] {
+    animation: ${fadeIn} 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  &[data-state="closed"] {
+    animation: ${fadeOut} 160ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"] {
+      animation: ${fadeIn} 150ms ease-out forwards;
+    }
+
+    &[data-state="closed"] {
+      animation: ${fadeOut} 120ms ease-out forwards;
+    }
+  }
 `;
 
 const Container = styled(Dialog.Content)`
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: calc(100% - 40px);
-  max-width: 340px;
-  max-height: calc(100dvh - 40px - var(--safe-area-top, 0px) - var(--safe-area-bottom, 0px));
+  left: calc(
+    16px + max(var(--safe-area-left, 0px), env(safe-area-inset-left, 0px))
+  );
+  right: calc(
+    16px + max(var(--safe-area-right, 0px), env(safe-area-inset-right, 0px))
+  );
+  bottom: calc(
+    16px + max(var(--safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px))
+  );
+  top: auto;
+  transform: none;
+  width: auto;
+  max-width: 400px;
+  margin: 0 auto;
+  max-height: calc(
+    100dvh - 32px -
+      max(var(--safe-area-top, 0px), env(safe-area-inset-top, 0px)) -
+      max(var(--safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px))
+  );
   padding: 24px 20px 20px;
   box-sizing: border-box;
   background-color: ${colors.bg.bg1};
   border: 1px solid ${colors.gray.gray100};
-  border-radius: 20px;
+  border-radius: 24px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
   display: flex;
   flex-direction: column;
@@ -192,10 +268,50 @@ const Container = styled(Dialog.Content)`
   z-index: 20000;
   outline: none;
   overflow: hidden;
-  animation: ${dialogEnter} 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  &[data-state="open"] {
+    animation: ${dialogEnterMobile} 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  &[data-state="closed"] {
+    animation: ${dialogExitMobile} 160ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+
+  @media (min-width: 768px) {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    width: calc(100% - 40px);
+    max-width: 340px;
+    max-height: calc(
+      100dvh - 40px -
+        max(var(--safe-area-top, 0px), env(safe-area-inset-top, 0px)) -
+        max(var(--safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px))
+    );
+    border-radius: 20px;
+
+    &[data-state="open"] {
+      animation: ${dialogEnterDesktop} 220ms cubic-bezier(0.22, 1, 0.36, 1)
+        forwards;
+    }
+
+    &[data-state="closed"] {
+      animation: ${dialogExitDesktop} 150ms cubic-bezier(0.32, 0.72, 0, 1)
+        forwards;
+    }
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    animation: ${fadeIn} 150ms ease forwards;
+    &[data-state="open"] {
+      animation: ${fadeIn} 150ms ease-out forwards;
+    }
+
+    &[data-state="closed"] {
+      animation: ${fadeOut} 120ms ease-out forwards;
+    }
   }
 `;
 

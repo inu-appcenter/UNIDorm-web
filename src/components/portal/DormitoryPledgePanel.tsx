@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import Button from "@/components/common/Button";
-import PortalConfirmModal from "@/components/portal/PortalConfirmModal";
+import ConfirmDialog from "@/components/modal/ConfirmDialog";
 import { resolveDormitoryPledgeDocument } from "@/constants/dormitoryPledgeDocument";
 import { typography } from "@/styles/unidormTypography";
 import { normalizeSemesterCode } from "@/utils/semesterGuard";
@@ -153,7 +153,7 @@ export default function DormitoryPledgePanel({
         ) : null}
       </PledgeCard>
 
-      <PortalConfirmModal
+      <ConfirmDialog
         isOpen={confirmOpen}
         onClose={() => {
           if (!isSubmitting) {
@@ -174,7 +174,7 @@ export default function DormitoryPledgePanel({
         }}
         primaryButton={{
           text: t("pledge.submit"),
-          variant: "brand",
+          variant: "primary",
           loading: isSubmitting,
           disabled: isSubmitting,
           onClick: async () => {

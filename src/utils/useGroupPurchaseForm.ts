@@ -6,6 +6,7 @@ import {
   MAX_IMAGE_SIZE_BYTES,
   TITLE_MAX_LENGTH,
 } from "@/constants/groupPurchase";
+import { dialog } from "@/utils/dialog";
 
 const getDefaultDeadline = () => {
   const now = new Date();
@@ -115,14 +116,14 @@ export function useGroupPurchaseForm(post: CreateGroupOrderRequest | null) {
     );
 
     if (newFiles.length > MAX_IMAGE_COUNT) {
-      alert(`이미지는 최대 ${MAX_IMAGE_COUNT}장까지만 업로드 가능합니다.`);
+      void dialog.alert(`이미지는 최대 ${MAX_IMAGE_COUNT}장까지 올릴 수 있어요.`);
       return;
     }
 
     for (const file of newFiles) {
       if (file.size > MAX_IMAGE_SIZE_BYTES) {
-        alert(
-          `이미지는 ${MAX_IMAGE_SIZE_BYTES / 1024 / 1024}MB 이하만 업로드 가능합니다.`,
+        void dialog.alert(
+          `이미지는 ${MAX_IMAGE_SIZE_BYTES / 1024 / 1024}MB 이하만 올릴 수 있어요.`,
         );
         return;
       }
@@ -132,32 +133,32 @@ export function useGroupPurchaseForm(post: CreateGroupOrderRequest | null) {
 
   const validateForm = () => {
     if (!title.trim()) {
-      alert("제목을 입력해주세요.");
+      void dialog.alert("제목을 입력해 주세요.");
       return false;
     }
     if (title.length > TITLE_MAX_LENGTH) {
-      alert(`제목은 ${TITLE_MAX_LENGTH}자 이하로 입력해주세요.`);
+      void dialog.alert(`제목은 ${TITLE_MAX_LENGTH}자 이하로 입력해 주세요.`);
       return false;
     }
     if (!price.trim() || isNaN(Number(price))) {
-      alert("가격을 올바르게 입력해주세요.");
+      void dialog.alert("가격을 올바르게 입력해 주세요.");
       return false;
     }
     if (Number(price) <= 0) {
-      alert("가격은 1원 이상이어야 합니다.");
+      void dialog.alert("가격은 1원 이상이어야 해요.");
       return false;
     }
     if (!description.trim()) {
-      alert("내용을 입력해주세요.");
+      void dialog.alert("내용을 입력해 주세요.");
       return false;
     }
     if (description.length > DESCRIPTION_MAX_LENGTH) {
-      alert(`내용은 ${DESCRIPTION_MAX_LENGTH}자 이하로 입력해주세요.`);
+      void dialog.alert(`내용은 ${DESCRIPTION_MAX_LENGTH}자 이하로 입력해 주세요.`);
       return false;
     }
     const trimmedPurchaseLink = purchaseLink.trim();
     if (trimmedPurchaseLink && !/^https?:\/\/.+/i.test(trimmedPurchaseLink)) {
-      alert("구매 링크는 http:// 또는 https://로 시작해야 합니다.");
+      void dialog.alert("구매 링크는 http:// 또는 https://로 시작해야 해요.");
       return false;
     }
 
@@ -165,8 +166,8 @@ export function useGroupPurchaseForm(post: CreateGroupOrderRequest | null) {
     const kakaoOpenChatPattern = /^https?:\/\/open\.kakao\.com\/o\/.+/i;
     const trimmedOpenChatLink = openchatLink.trim();
     if (trimmedOpenChatLink && !kakaoOpenChatPattern.test(trimmedOpenChatLink)) {
-      alert(
-        "오픈채팅방 링크는 카카오 오픈채팅방 링크만 가능합니다.(https://open.kakao.com/o/~~)",
+      void dialog.alert(
+        "오픈채팅방 링크는 카카오 오픈채팅방 링크만 등록할 수 있어요. (https://open.kakao.com/o/...)",
       );
       return false;
     }

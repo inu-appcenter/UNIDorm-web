@@ -45,6 +45,7 @@ import {
 } from "@/constants/constants";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 
 
@@ -209,18 +210,18 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
       const { data } = await getPreviousRoommateChecklist();
       if (!data) {
         mixpanelTrack.roommatePreviousChecklistLoaded(false);
-        alert("이전 학기 체크리스트가 없어요.");
+        void dialog.alert("이전 학기 체크리스트가 없어요.");
         return;
       }
       mixpanelTrack.roommatePreviousChecklistLoaded(true);
       setFormData(mapChecklistToForm(data));
-      alert("이전 학기 체크리스트를 불러왔어요. 내용을 확인한 뒤 저장해주세요.");
+      void dialog.alert("이전 학기 체크리스트를 불러왔어요. 내용을 확인한 뒤 저장해 주세요.");
     } catch (err) {
       mixpanelTrack.roommatePreviousChecklistLoaded(false);
       if (isAxiosError(err) && err.response?.status === 404) {
-        alert("이전 학기 체크리스트가 없어요.");
+        void dialog.alert("이전 학기 체크리스트가 없어요.");
       } else {
-        alert("이전 학기 체크리스트를 불러오지 못했어요. 잠시 후 다시 시도해주세요.");
+        void dialog.alert("이전 학기 체크리스트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
       }
     } finally {
       setIsLoadingPrevious(false);
@@ -265,7 +266,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
         t("roommate:checklistPage.validation3"),
         t("roommate:checklistPage.validation4"),
       ];
-      alert(msgs[currentStep - 1]);
+      void dialog.alert(msgs[currentStep - 1]);
       return;
     }
     setDirection(1);
@@ -291,8 +292,13 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
     }
   };
 
-  const handleReset = () => {
-    if (window.confirm(t("roommate:checklistExtra.resetConfirm"))) {
+  const handleReset = async () => {
+    const confirmed = await dialog.confirm({
+      description: t("roommate:checklistExtra.resetConfirm"),
+      confirmText: "초기화하기",
+      confirmVariant: "danger",
+    });
+    if (confirmed) {
       setFormData((prev) => ({
         ...INITIAL_FORM_STATE,
         dormType: prev.dormType,
@@ -335,7 +341,7 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
 
       if (isEditMode) {
         if (!editingBoardId) {
-          alert(t("roommate:checklistExtra.missingEditId"));
+          void dialog.alert(t("roommate:checklistExtra.missingEditId"));
           return;
         }
         await putRoommatePost(editingBoardId, body);
@@ -356,14 +362,14 @@ export default function RoomMateChecklistPage() { const { t } = useTranslation([
         mode: isEditMode ? "수정" : "신규",
         success: true,
       });
-      alert(isEditMode ? t("roommate:checklistExtra.editSuccess") : t("roommate:checklistExtra.createSuccess"));
+      await dialog.alert(isEditMode ? t("roommate:checklistExtra.editSuccess") : t("roommate:checklistExtra.createSuccess"));
       navigate("/roommate");
     } catch (err) {
       mixpanelTrack.roommateChecklistSaved({
         mode: isEditMode ? "수정" : "신규",
         success: false,
       });
-      alert(t("roommate:checklistExtra.saveFailed"));
+      void dialog.alert(t("roommate:checklistExtra.saveFailed"));
       console.error(err);
     } finally {
       setIsLoading(false);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useSurveyDetail } from "@/queries/surveys";
@@ -139,7 +140,7 @@ export default function FormCreatePage() {
 
   const handleRemoveField = (id: number) => {
     if (formFields.length <= 1) {
-      alert("최소 1개의 질문이 필요해요.");
+      void dialog.alert("최소 1개의 질문이 필요해요.");
       return;
     }
     setFormFields((prevFields) =>
@@ -151,18 +152,18 @@ export default function FormCreatePage() {
     if (isLoading) return;
 
     if (!title.trim() || !content.trim() || !startDate || !endDate) {
-      alert("제목, 설명, 시작 일시, 종료 일시를 모두 입력해 주세요.");
+      void dialog.alert("제목, 설명, 시작 일시, 종료 일시를 모두 입력해 주세요.");
       return;
     }
     if (new Date(startDate) >= new Date(endDate)) {
-      alert("종료 일시는 시작 일시보다 이후여야 해요.");
+      void dialog.alert("종료 일시는 시작 일시보다 이후여야 해요.");
       return;
     }
     const isQuestionsValid = formFields.every(
       (f) => f.questionText.trim() !== "",
     );
     if (!isQuestionsValid) {
-      alert("질문 내용을 모두 입력해 주세요.");
+      void dialog.alert("질문 내용을 모두 입력해 주세요.");
       return;
     }
     const choiceQuestions = formFields.filter(
@@ -170,27 +171,27 @@ export default function FormCreatePage() {
     );
     const isOptionsValid = choiceQuestions.every((f) => f.options.length > 0);
     if (!isOptionsValid) {
-      alert("선택형 질문에는 최소 1개 이상의 보기가 필요해요.");
+      void dialog.alert("선택형 질문에는 최소 1개 이상의 보기가 필요해요.");
       return;
     }
 
     if (maxParticipants !== undefined && maxParticipants !== null) {
       if (maxParticipants.trim() !== "" && isNaN(Number(maxParticipants))) {
-        alert("인원은 숫자만 입력할 수 있어요.");
+        void dialog.alert("인원은 숫자만 입력할 수 있어요.");
         return;
       }
       if (Number(maxParticipants) < 0) {
-        alert("인원은 0 이상의 숫자여야 해요.");
+        void dialog.alert("인원은 0 이상의 숫자여야 해요.");
         return;
       }
     }
 
     const action = isEditMode ? "수정" : "등록";
-    if (
-      !window.confirm(
-        `설문 폼을 ${action}할까요?\n작성한 내용을 다시 한번 확인해 주세요.`,
-      )
-    ) {
+    const confirmed = await dialog.confirm({
+      description: `설문 폼을 ${action}할까요?\n작성한 내용을 다시 한번 확인해 주세요.`,
+      confirmText: `${action}하기`,
+    });
+    if (!confirmed) {
       return;
     }
     setIsLoading(true);
@@ -240,22 +241,22 @@ export default function FormCreatePage() {
 
       if (isEditMode) {
         if (!form.id) {
-          alert("수정할 폼의 ID를 찾을 수 없어요.");
+          void dialog.alert("수정할 폼의 ID를 찾을 수 없어요.");
           setIsLoading(false);
           return;
         }
         await updateSurvey(form.id, payload);
-        alert("설문 폼을 수정했어요.");
+        await dialog.alert("설문 폼을 수정했어요.");
       } else {
         await createSurvey(payload);
-        alert("설문 폼을 등록했어요.");
+        await dialog.alert("설문 폼을 등록했어요.");
       }
 
       navigate(-1);
     } catch (error) {
       const errorAction = isEditMode ? "수정" : "생성";
       console.error(`폼 ${errorAction} 실패:`, error);
-      alert(`폼 ${errorAction}에 실패했어요. 입력 내용을 확인해 주세요.`);
+      void dialog.alert(`폼을 ${errorAction}하지 못했어요. 입력 내용을 확인해 주세요.`);
     } finally {
       setIsLoading(false);
     }

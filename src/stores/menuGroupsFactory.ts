@@ -2,6 +2,7 @@ import { TFunction } from "i18next";
 import { MenuGroup } from "@/types/mypage";
 import { PATHS } from "@/constants/paths";
 import { guardAppOnly, guardLogin } from "@/utils/guard";
+import { dialog } from "@/utils/dialog";
 import { mixpanelTrack } from "@/utils/mixpanel";
 
 // 마이페이지용 메뉴 그룹
@@ -71,8 +72,13 @@ export const createMyPageMenuGroups = (
         ? [
             {
               label: t("mypage:menuGroups.support.logout"),
-              onClick: () => {
-                if (window.confirm(t("mypage:menuGroups.support.logoutConfirm"))) {
+              onClick: async () => {
+                const ok = await dialog.confirm({
+                  description: t("mypage:menuGroups.support.logoutConfirm"),
+                  confirmText: "로그아웃하기",
+                  confirmVariant: "danger",
+                });
+                if (ok) {
                   navigate(PATHS.LOGOUT);
                 }
               },
@@ -94,18 +100,18 @@ export const createSettingsMenuGroups = (
     menus: [
       {
         label: t("mypage:menuGroups.notiSettings.push"),
-        onClick: () => {
-          if (!guardLogin(isLoggedIn, navigate)) return;
-          if (!guardAppOnly()) return;
+        onClick: async () => {
+          if (!(await guardLogin(isLoggedIn, navigate))) return;
+          if (!(await guardAppOnly())) return;
 
           navigate(PATHS.NOTI_SETTING);
         },
       },
       {
         label: t("mypage:menuGroups.notiSettings.groupPurchaseKeyword"),
-        onClick: () => {
-          if (!guardLogin(isLoggedIn, navigate)) return;
-          if (!guardAppOnly()) return;
+        onClick: async () => {
+          if (!(await guardLogin(isLoggedIn, navigate))) return;
+          if (!(await guardAppOnly())) return;
 
           navigate(PATHS.GROUP_PURCHASE.KEYWORD_SETTING);
         },

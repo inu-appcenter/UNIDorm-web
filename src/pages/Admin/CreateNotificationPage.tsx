@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import { AxiosError } from "axios";
 import NotiItem from "@/components/notification/NotiItem";
@@ -95,16 +96,20 @@ export default function CreateNotificationPage() {
     if (e) e.preventDefault();
 
     if (!title.trim() || !body.trim()) {
-      alert("알림 제목과 내용을 모두 입력해 주세요.");
+      void dialog.alert("알림 제목과 내용을 모두 입력해 주세요.");
       return;
     }
     if (requiresStudentNumber && !studentNumber.trim()) {
-      alert("수신 대상 학번을 입력해 주세요.");
+      void dialog.alert("수신 대상 학번을 입력해 주세요.");
       return;
     }
 
     const currentOption = DELIVERY_OPTIONS.find((o) => o.value === deliveryMode);
-    if (!window.confirm(`${currentOption?.title} 대상으로 푸시 알림을 발송할까요?`)) {
+    const confirmed = await dialog.confirm({
+      description: `${currentOption?.title} 대상으로 푸시 알림을 발송할까요?`,
+      confirmText: "발송하기",
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -135,14 +140,14 @@ export default function CreateNotificationPage() {
       }
 
       await refetchFcmStats();
-      alert("푸시 알림을 발송했어요.");
+      void dialog.alert("푸시 알림을 발송했어요.");
       setTitle("");
       setBody("");
       setStudentNumber("");
     } catch (error) {
       const axiosError = error as AxiosError;
       console.error("푸시 알림 전송 실패:", axiosError);
-      alert("푸시 알림 전송에 실패했어요. 다시 시도해 주세요.");
+      void dialog.alert("푸시 알림을 보내지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsSubmitting(false);
     }

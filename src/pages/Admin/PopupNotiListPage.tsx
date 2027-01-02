@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@/constants/paths";
@@ -194,18 +195,23 @@ const PopupNotiListPage: React.FC = () => {
 
   const handleDelete = async (id: number) => {
     if (isDeleting) return;
-    if (!window.confirm("이 팝업 공지를 정말 삭제할까요?")) {
+    const confirmed = await dialog.confirm({
+      description: "이 팝업 공지를 삭제할까요?",
+      confirmText: "삭제하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) {
       return;
     }
 
     try {
       setIsDeleting(true);
       await deletePopupNotification(id);
-      alert("팝업 공지를 삭제했어요.");
+      void dialog.alert("팝업 공지를 삭제했어요.");
       handleCloseDetail();
     } catch (error) {
       console.error("팝업 공지 삭제 실패:", error);
-      alert("팝업 공지 삭제에 실패했어요. 다시 시도해 주세요.");
+      void dialog.alert("팝업 공지를 삭제하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsDeleting(false);
     }

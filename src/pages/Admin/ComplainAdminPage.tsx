@@ -1,6 +1,7 @@
 // 📄 ComplainAdminPage.tsx
 
 import styled from "styled-components";
+import { dialog } from "@/utils/dialog";
 import SearchInput from "../../components/complain/SearchInput.tsx";
 import TitleContentArea from "../../components/common/TitleContentArea.tsx";
 import ComplainListTable from "../../components/complain/ComplainListTable.tsx";
@@ -378,14 +379,15 @@ const ComplainAdminPage = () => {
   }, [complaints, appliedStartDate, appliedEndDate, appliedKeyword, appliedDetailFilters]);
 
   // CSV 다운로드 핸들러 (현재 화면에 보이는 필터링 목록을 그대로 다운로드 - WYSIWYG)
-  const handleDownloadScreenCSV = () => {
+  const handleDownloadScreenCSV = async () => {
     if (filteredComplaints.length === 0) {
-      alert("다운로드할 민원 목록이 없습니다.");
+      void dialog.alert("다운로드할 민원 목록이 없어요.");
       return;
     }
-    const confirmed = window.confirm(
-      `현재 필터링된 민원 ${filteredComplaints.length}건을 다운로드할까요?`,
-    );
+    const confirmed = await dialog.confirm({
+      description: `현재 필터링된 민원 ${filteredComplaints.length}건을 다운로드할까요?`,
+      confirmText: "다운로드",
+    });
     if (!confirmed) return;
 
     downloadComplaintsAsCsv(filteredComplaints, "민원목록_조회결과");
@@ -394,9 +396,10 @@ const ComplainAdminPage = () => {
   // 전체 원본 CSV 다운로드 (서버 원본 전체 API 호출)
   const handleDownloadServerAllCSV = async () => {
     try {
-      const confirmed = window.confirm(
-        "등록된 모든 민원 전체 원본 데이터를 다운로드할까요?",
-      );
+      const confirmed = await dialog.confirm({
+        description: "등록된 모든 민원 전체 원본 데이터를 다운로드할까요?",
+        confirmText: "다운로드",
+      });
       if (!confirmed) return;
 
       const response = await downloadComplaintsCSV();
@@ -416,7 +419,7 @@ const ComplainAdminPage = () => {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("서버 전체 CSV 다운로드 실패:", error);
-      alert("다운로드 중 오류가 발생했습니다.");
+      void dialog.alert("다운로드하지 못했어요. 다시 시도해 주세요.");
     }
   };
 

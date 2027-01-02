@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSurveyResultExcel } from "@/apis/formApis";
@@ -25,11 +26,12 @@ export default function FormResultPage() {
   const handleDownloadCsv = async () => {
     if (isDownloading) return;
 
-    if (
-      !window.confirm(
+    const confirmed = await dialog.confirm({
+      description:
         "응답 데이터를 CSV 파일로 다운로드할까요?\n응답 수에 따라 몇 초 정도 걸릴 수 있어요.",
-      )
-    ) {
+      confirmText: "다운로드",
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -52,7 +54,7 @@ export default function FormResultPage() {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("CSV 다운로드 실패:", error);
-      alert("CSV 파일 다운로드에 실패했어요. 다시 시도해 주세요.");
+      void dialog.alert("CSV 파일을 다운로드하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsDownloading(false);
     }

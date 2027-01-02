@@ -10,6 +10,7 @@ import { statusText } from "@/utils/formUtils";
 import useUserStore from "../../stores/useUserStore";
 import { useUserRole } from "@/hooks/useUserRole";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 interface HomeFormCardProps {
   survey: SurveySummary;
@@ -36,10 +37,10 @@ const HomeFormCard = ({ survey, order = 0 }: HomeFormCardProps) => {
     return t("formCard.closed");
   };
 
-  const handleClick = () => {
+  const handleClick = async () => {
     mixpanelTrack.pumProgramClicked(survey.id, survey.status, order, "카드");
     if (!isLoggedIn) {
-      alert(t("formCard.loginRequiredAlert"));
+      await dialog.alert(t("formCard.loginRequiredAlert"));
       navigate("/login");
       return;
     }

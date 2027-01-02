@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import {
   createCalendar,
@@ -227,15 +228,15 @@ const CalendarAdminPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim()) {
-      alert("일정 제목을 입력해주세요.");
+      void dialog.alert("일정 제목을 입력해 주세요.");
       return;
     }
     if (!formData.startDate || !formData.endDate) {
-      alert("시작일과 종료일을 모두 선택해 주세요.");
+      void dialog.alert("시작일과 종료일을 모두 선택해 주세요.");
       return;
     }
     if (formData.startDate > formData.endDate) {
-      alert("종료일은 시작일보다 이후여야 해요.");
+      void dialog.alert("종료일은 시작일보다 이후여야 해요.");
       return;
     }
 
@@ -243,15 +244,15 @@ const CalendarAdminPage: React.FC = () => {
       setIsSubmitting(true);
       if (selectedItem) {
         await updateCalendar(selectedItem.id, formData);
-        alert("일정을 수정했어요.");
+        void dialog.alert("일정을 수정했어요.");
       } else {
         await createCalendar(formData);
-        alert("새 일정을 등록했어요.");
+        void dialog.alert("새 일정을 등록했어요.");
       }
       handleCloseModal();
     } catch (err) {
       console.error("일정 저장 실패", err);
-      alert("일정 저장에 실패했어요. 다시 시도해 주세요.");
+      void dialog.alert("일정을 저장하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsSubmitting(false);
     }
@@ -259,18 +260,23 @@ const CalendarAdminPage: React.FC = () => {
 
   const handleDelete = async () => {
     if (!selectedItem || isSubmitting) return;
-    if (!window.confirm(`"${selectedItem.title}" 일정을 삭제할까요?`)) {
+    const confirmed = await dialog.confirm({
+      description: `"${selectedItem.title}" 일정을 삭제할까요?`,
+      confirmText: "삭제하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) {
       return;
     }
 
     try {
       setIsSubmitting(true);
       await deleteCalendar(selectedItem.id);
-      alert("일정을 삭제했어요.");
+      void dialog.alert("일정을 삭제했어요.");
       handleCloseModal();
     } catch (err) {
       console.error("일정 삭제 실패", err);
-      alert("일정 삭제에 실패했어요. 다시 시도해 주세요.");
+      void dialog.alert("일정을 삭제하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsSubmitting(false);
     }

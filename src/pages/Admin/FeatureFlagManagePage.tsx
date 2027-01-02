@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import {
   createFeatureFlag,
@@ -109,7 +110,7 @@ export default function FeatureFlagManagePage() {
       await updateFeatureFlag(updated);
       refetch();
     } catch {
-      alert("Feature Flag 상태를 변경하지 못했어요. 다시 시도해 주세요.");
+      void dialog.alert("Feature Flag 상태를 바꾸지 못했어요. 다시 시도해 주세요.");
     } finally {
       setPendingKey(null);
     }
@@ -131,23 +132,23 @@ export default function FeatureFlagManagePage() {
 
     const normalizedKey = newFlag.key.trim();
     if (!normalizedKey) {
-      alert("Feature Flag 이름을 입력해 주세요.");
+      void dialog.alert("Feature Flag 이름을 입력해 주세요.");
       return;
     }
 
     if (rawFlags.some((f) => f.key.toLowerCase() === normalizedKey.toLowerCase())) {
-      alert("이미 등록된 Feature Flag 키예요.");
+      void dialog.alert("이미 등록된 Feature Flag 키예요.");
       return;
     }
 
     try {
       setIsCreating(true);
       await createFeatureFlag({ ...newFlag, key: normalizedKey });
-      alert("새 Feature Flag를 등록했어요.");
+      void dialog.alert("새 Feature Flag를 등록했어요.");
       closeCreator();
       refetch();
     } catch {
-      alert("Feature Flag를 만들지 못했어요. 다시 시도해 주세요.");
+      void dialog.alert("Feature Flag를 만들지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsCreating(false);
     }

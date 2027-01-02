@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import styled from "styled-components";
 import { deleteAnnouncement } from "@/apis/announcements";
 import { useAnnouncementDetail } from "@/queries/announcements";
@@ -61,7 +62,7 @@ export default function AnnounceDetailPage() {
   }, [boardId]);
 
   useEffect(() => {
-    if (isError) alert(t("announcement.loadFailed"));
+    if (isError) void dialog.alert(t("announcement.loadFailed"));
   }, [isError, t]);
 
   // 상세 조회 추적 (공지당 한 번)
@@ -74,16 +75,21 @@ export default function AnnounceDetailPage() {
 
   const handleDelete = useCallback(async () => {
     if (!boardId) return;
-    if (!window.confirm(t("announcement.deleteConfirm"))) return;
+    const confirmed = await dialog.confirm({
+      description: t("announcement.deleteConfirm"),
+      confirmText: "삭제하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) return;
 
     try {
       await deleteAnnouncement(Number(boardId));
       mixpanelTrack.featureClicked("공지사항 삭제 완료", "공지사항_상세");
-      alert(t("announcement.deletedAlert"));
+      await dialog.alert(t("announcement.deletedAlert"));
       navigate(-1);
     } catch {
       mixpanelTrack.featureClicked("공지사항 삭제 실패", "공지사항_상세");
-      alert(t("announcement.deleteFailed"));
+      void dialog.alert(t("announcement.deleteFailed"));
     }
   }, [boardId, navigate, t]);
 

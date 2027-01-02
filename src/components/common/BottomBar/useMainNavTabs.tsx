@@ -10,6 +10,7 @@ import { useMyRoommateInfo } from "@/queries/roommates";
 import { useRoommateMatchingStatus } from "@/hooks/useRoommateMatchingStatus";
 import { formatSemesterName } from "@/utils/semester";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 import complaintIcon from "@/assets/bottombar/Complaint.svg";
 import complaintClickedIcon from "@/assets/bottombar/complaint-clicked.svg";
 
@@ -260,10 +261,10 @@ export function useMainNavTabs(sourceLabel: "BottomBar" | "SideNav") {
       label: t("bottomBar.complain"),
       isActive: pathname === "/complain" || pathname.startsWith("/complain"),
       icon: (active) => <ComplainIcon isActive={active} />,
-      onClick: () => {
+      onClick: async () => {
         mixpanelTrack.featureClicked("민원", sourceLabel);
         if (!isLoggedIn) {
-          alert(t("states.loginRequired"));
+          await dialog.alert(t("states.loginRequired"));
           navigate("/login");
           return;
         }

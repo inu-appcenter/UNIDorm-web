@@ -32,6 +32,7 @@ import type { MyPost_RoommateBoard } from "@/types/members";
 import { useRoommateMatchingStatus } from "@/hooks/useRoommateMatchingStatus";
 import { formatSemesterName } from "@/utils/semester";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 import MatchedRoomMateCard from "@/components/roommate/MatchedRoomMateCard";
 import RoommateEmptyState from "@/components/roommate/RoommateEmptyState";
 import { colors, typography } from "@/styles/tokens";
@@ -426,13 +427,13 @@ export default function RoomMatePage() {
         error.response?.status === 404 &&
         error.response.data?.errorCode === "ROOMMATE_BOARD_NOT_FOUND"
       ) {
-        alert(t("noChecklistAlert"));
+        await dialog.alert(t("noChecklistAlert"));
         navigate(PATHS.ROOMMATE.CHECKLIST);
         return;
       }
 
       console.error("내 체크리스트 게시글 조회 실패:", error);
-      alert(t("loadChecklistError"));
+      void dialog.alert(t("loadChecklistError"));
     } finally {
       setIsOpeningMyPost(false);
     }

@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { tipKeys, useTipDetail } from "@/queries/tips";
@@ -86,19 +87,19 @@ export default function TipWritePage() {
   const handleSubmit = async () => {
     if (isLoading || isFileLoading) return;
     if (isEditMode && fileLoadError) {
-      alert("기존 이미지를 불러오지 못해 저장할 수 없어요. 새로고침 후 다시 시도해주세요.");
+      void dialog.alert("기존 이미지를 불러오지 못해 저장할 수 없어요. 새로고침 후 다시 시도해 주세요.");
       return;
     }
     if (!title.trim() || !content.trim()) {
-      alert(t("tip.emptyTitleOrContent"));
+      void dialog.alert(t("tip.emptyTitleOrContent"));
       return;
     }
     if (title.length > 100) {
-      alert(t("tip.titleMaxAlert"));
+      void dialog.alert(t("tip.titleMaxAlert"));
       return;
     }
     if (content.length > 2000) {
-      alert(t("tip.contentMaxAlert"));
+      void dialog.alert(t("tip.contentMaxAlert"));
       return;
     }
 
@@ -121,12 +122,12 @@ export default function TipWritePage() {
         await updateTip(Number(tipid), formData);
         await queryClient.invalidateQueries({ queryKey: tipKeys.all });
         mixpanelTrack.featureClicked("꿀팁 수정 완료", "꿀팁작성페이지");
-        alert(t("tip.updatedAlert"));
+        await dialog.alert(t("tip.updatedAlert"));
       } else {
         await createTip(formData);
         await queryClient.invalidateQueries({ queryKey: tipKeys.all });
         mixpanelTrack.postCreated("꿀팁", "꿀팁작성페이지");
-        alert(t("tip.createdAlert"));
+        await dialog.alert(t("tip.createdAlert"));
       }
       navigate(-1);
     } catch (err: unknown) {
@@ -137,7 +138,7 @@ export default function TipWritePage() {
       console.error("Submit failed:", err);
       const axiosMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       const message = axiosMsg || t("tip.processError");
-      alert(message);
+      void dialog.alert(message);
     } finally {
       setIsLoading(false);
     }

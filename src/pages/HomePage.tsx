@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import { colors, typography } from "@/styles/tokens";
 import {
   CONTAINER_MAX_WIDTH,
@@ -346,12 +347,13 @@ export default function HomePage() {
     navigate(`${PATHS.DORMITORY_CARD}?mode=${dormPromptMode}`);
   };
 
-  const handleDormitoryCardClick = () => {
+  const handleDormitoryCardClick = async () => {
     mixpanelTrack.dormitoryCardEntryClicked("홈");
     if (!isLoggedIn) {
-      const shouldLogin = window.confirm(
-        t("home:dormPrompt.loginRequiredConfirm"),
-      );
+      const shouldLogin = await dialog.confirm({
+        description: t("home:dormPrompt.loginRequiredConfirm"),
+        confirmText: "로그인하기",
+      });
       if (shouldLogin) {
         navigate(PATHS.LOGIN);
       }
@@ -411,7 +413,7 @@ export default function HomePage() {
     if (isFreshman && shouldShowMigrationBanner && !hasSeenMigrationAlert) {
       sessionStorage.setItem("hasSeenFreshmanMigrationAlert", "true");
       mixpanelTrack.migrationAlertShown("freshman");
-      alert(t("home:migrationConfirm"));
+      void dialog.alert(t("home:migrationConfirm"));
       // navigate(PATHS.FRESHMAN_MIGRATION); //강제이동은 안하기..
       return;
     }

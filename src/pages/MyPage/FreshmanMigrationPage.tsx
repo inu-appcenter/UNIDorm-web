@@ -10,6 +10,7 @@ import useUserStore from "../../stores/useUserStore.ts";
 import LoadingSpinner from "../../components/common/LoadingSpinner.tsx";
 import { useSetHeader } from "@/hooks/useSetHeader";
 import { mixpanelTrack } from "@/utils/mixpanel";
+import { dialog } from "@/utils/dialog";
 
 export default function FreshmanMigrationPage() {
   const { t } = useTranslation("mypage");
@@ -30,11 +31,11 @@ export default function FreshmanMigrationPage() {
     e.preventDefault();
     if (!isValidStudentNumber || !isValidPw) return;
 
-    if (
-      !window.confirm(
-        t("migration.confirmMessage", { studentNumber }),
-      )
-    ) {
+    const confirmed = await dialog.confirm({
+      description: t("migration.confirmMessage", { studentNumber }),
+      confirmText: "통합하기",
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -46,16 +47,16 @@ export default function FreshmanMigrationPage() {
         setTokenInfo(response.data);
         mixpanelTrack.freshmanMigrationCompleted();
 
-        alert(t("migration.success"));
+        await dialog.alert(t("migration.success"));
         navigate(PATHS.HOME, { replace: true });
       } else {
         mixpanelTrack.freshmanMigrationFailed(response.status);
-        alert(t("migration.failed"));
+        void dialog.alert(t("migration.failed"));
       }
     } catch (error) {
       const maybeStatus = (error as { response?: { status?: number } })?.response?.status;
       mixpanelTrack.freshmanMigrationFailed(maybeStatus);
-      alert(t("migration.error"));
+      void dialog.alert(t("migration.error"));
       console.error(error);
     } finally {
       setIsLoading(false);
