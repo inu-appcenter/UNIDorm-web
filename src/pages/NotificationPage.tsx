@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import NotiItem from "../components/notification/NotiItem.tsx";
 import { useEffect, useRef, useState } from "react";
 import { useNotificationScroll } from "@/queries/notifications";
@@ -89,7 +90,11 @@ const NotificationPage = () => {
 
   // 수락 핸들러
   const handleAccept = async () => {
-    if (!window.confirm(t("home:notification.acceptConfirm"))) {
+    const confirmed = await dialog.confirm({
+      description: t("home:notification.acceptConfirm"),
+      confirmText: "수락하기",
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -98,8 +103,8 @@ const NotificationPage = () => {
       await acceptRoommateMatching(selectedMatching.id);
       mixpanelTrack.featureClicked("룸메이트 매칭 요청 수락", "알림함");
       queryClient.invalidateQueries({ queryKey: roommateKeys.myInfo() });
-      alert(t("home:notification.acceptSuccess"));
-      alert(t("home:notification.acceptPortalNotice"));
+      await dialog.alert(t("home:notification.acceptSuccess"));
+      void dialog.alert(t("home:notification.acceptPortalNotice"));
       refetch();
     } catch (e: unknown) {
       handleError(e);
@@ -110,14 +115,19 @@ const NotificationPage = () => {
 
   // 거절 핸들러
   const handleReject = async () => {
-    if (!window.confirm(t("home:notification.rejectConfirm"))) {
+    const confirmed = await dialog.confirm({
+      description: t("home:notification.rejectConfirm"),
+      confirmText: "거절하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) {
       return;
     }
     if (!selectedMatching) return;
     try {
       await rejectRoommateMatching(selectedMatching.id);
       mixpanelTrack.featureClicked("룸메이트 매칭 요청 거절", "알림함");
-      alert(t("home:notification.rejectSuccess"));
+      void dialog.alert(t("home:notification.rejectSuccess"));
       refetch();
     } catch (e: unknown) {
       handleError(e);
@@ -129,11 +139,11 @@ const NotificationPage = () => {
   // 에러 처리 핸들러
   const handleError = (e: unknown) => {
     if (isAxiosError(e) && e.response?.status === 409) {
-      alert(t("home:notification.alreadyProcessed"));
+      void dialog.alert(t("home:notification.alreadyProcessed"));
       refetch();
       return;
     }
-    alert(t("common:states.error"));
+    void dialog.alert(t("common:states.error"));
   };
 
   // 헤더 설정

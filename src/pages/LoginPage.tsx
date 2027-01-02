@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import { isAxiosError } from "axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { login, loginFreshman } from "@/apis/members";
@@ -123,17 +124,17 @@ export default function LoginPage() {
       });
 
       if (status === 401) {
-        alert(t("login.errors.wrongPassword"));
+        void dialog.alert(t("login.errors.wrongPassword"));
       } else if (status === 404) {
-        alert(
+        void dialog.alert(
           isFreshmanLoginEnabled
             ? t("login.errors.notFoundWithFreshman")
             : t("login.errors.invalidCredentials"),
         );
       } else if (status === 400) {
-        alert(t("login.errors.invalidCredentials"));
+        void dialog.alert(t("login.errors.invalidCredentials"));
       } else {
-        alert(t("login.errors.failed"));
+        void dialog.alert(t("login.errors.failed"));
       }
 
       console.error(error);

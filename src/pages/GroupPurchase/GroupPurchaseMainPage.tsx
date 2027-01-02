@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import {
   translateGroupPurchaseCategory,
   translateGroupPurchaseSort,
@@ -220,13 +221,13 @@ export default function GroupPurchaseMainPage() {
     const platform = getMobilePlatform();
     if (platform === "android_browser" || platform === "ios_browser") {
       mixpanelTrack.gpKeywordSettingClicked("브라우저");
-      alert(t("groupPurchase.appRequired"));
+      void dialog.alert(t("groupPurchase.appRequired"));
       return;
     }
 
     if (!isLoggedIn) {
       mixpanelTrack.gpKeywordSettingClicked("비로그인");
-      alert(t("groupPurchase.loginRequired"));
+      void dialog.alert(t("groupPurchase.loginRequired"));
       return;
     }
 
@@ -375,10 +376,10 @@ export default function GroupPurchaseMainPage() {
         <EmptyMessage message={t("groupPurchase.emptyFiltered")} />
       )}
       <WriteButton
-        onClick={() => {
+        onClick={async () => {
           mixpanelTrack.gpWriteEntryClicked(isLoggedIn);
           if (!isLoggedIn) {
-            alert(t("groupPurchase.loginRequired"));
+            await dialog.alert(t("groupPurchase.loginRequired"));
             navigate("/login");
             return;
           }

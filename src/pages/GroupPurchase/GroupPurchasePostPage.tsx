@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import { FaRegHeart } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { GroupOrderDetail, GroupOrderImage } from "@/types/grouporder";
@@ -94,7 +95,7 @@ export default function GroupPurchasePostPage() {
   const handleLikeClick = async () => {
     if (!post || isLikePending) return;
     if (!isLoggedIn) {
-      alert(t("groupPurchase.post.loginRequired"));
+      void dialog.alert(t("groupPurchase.post.loginRequired"));
       return;
     }
     try {
@@ -107,23 +108,29 @@ export default function GroupPurchasePostPage() {
       mixpanelTrack.gpLikeToggled(post.id, !liked);
     } catch (error) {
       console.error("좋아요 처리 실패:", error);
-      alert("좋아요 처리에 실패했어요. 잠시 후 다시 시도해주세요.");
+      void dialog.alert("좋아요를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.");
     } finally {
       setIsLikePending(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!post || isDeletePending || !window.confirm(t("groupPurchase.post.deleteConfirm"))) return;
+    if (!post || isDeletePending) return;
+    const confirmed = await dialog.confirm({
+      description: t("groupPurchase.post.deleteConfirm"),
+      confirmText: "삭제하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) return;
     try {
       setIsDeletePending(true);
       await deleteGroupPurchase(post.id);
       mixpanelTrack.gpPostDeleted(post.id);
-      alert(t("groupPurchase.post.deletedAlert"));
+      await dialog.alert(t("groupPurchase.post.deletedAlert"));
       navigate("/groupPurchase", { replace: true });
     } catch (error) {
       console.error("게시글 삭제 실패:", error);
-      alert("게시글 삭제에 실패했어요. 잠시 후 다시 시도해주세요.");
+      void dialog.alert("게시글을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.");
     } finally {
       setIsDeletePending(false);
     }
@@ -132,7 +139,7 @@ export default function GroupPurchasePostPage() {
   const handleCompletionToggle = async () => {
     if (!post || isCompletionPending) return;
     if (post.openChatLink === "") {
-      alert(t("groupPurchase.post.missingLinkAlert"));
+      await dialog.alert(t("groupPurchase.post.missingLinkAlert"));
       navigate(`/groupPurchase/write?id=${post.id}`);
       return;
     }
@@ -140,7 +147,11 @@ export default function GroupPurchasePostPage() {
     const confirmMessage = post.recruitmentComplete
       ? t("groupPurchase.post.cancelCompleteConfirm")
       : t("groupPurchase.post.markCompleteConfirm");
-    if (!window.confirm(confirmMessage)) return;
+    const confirmed = await dialog.confirm({
+      description: confirmMessage,
+      confirmText: post.recruitmentComplete ? "마감 취소하기" : "마감하기",
+    });
+    if (!confirmed) return;
     try {
       setIsCompletionPending(true);
       const apiCall = post.recruitmentComplete
@@ -149,10 +160,10 @@ export default function GroupPurchasePostPage() {
       await apiCall(post.id);
       setPost({ ...post, recruitmentComplete: !post.recruitmentComplete });
       mixpanelTrack.gpCompletionToggled(post.id, !post.recruitmentComplete);
-      alert(t("groupPurchase.post.processedAlert"));
+      void dialog.alert(t("groupPurchase.post.processedAlert"));
     } catch (error) {
       console.error("모집 완료 처리 실패:", error);
-      alert("모집 상태 변경에 실패했어요. 잠시 후 다시 시도해주세요.");
+      void dialog.alert("모집 상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.");
     } finally {
       setIsCompletionPending(false);
     }
@@ -161,7 +172,7 @@ export default function GroupPurchasePostPage() {
   const handleCommentSubmit = async () => {
     if (isCommentPending) return;
     if (!commentInput.trim() || !isLoggedIn) {
-      if (!isLoggedIn) alert(t("groupPurchase.post.commentLoginRequired"));
+      if (!isLoggedIn) void dialog.alert(t("groupPurchase.post.commentLoginRequired"));
       return;
     }
     try {
@@ -175,7 +186,7 @@ export default function GroupPurchasePostPage() {
       mixpanelTrack.gpCommentSubmitted(Number(boardId), false);
       void refetch();
     } catch {
-      alert(t("groupPurchase.post.commentFailed"));
+      void dialog.alert(t("groupPurchase.post.commentFailed"));
     } finally {
       setIsCommentPending(false);
     }
@@ -189,7 +200,7 @@ export default function GroupPurchasePostPage() {
   }: ReplyProps) => {
     if (isReplyPending) return;
     if (!isLoggedIn) {
-      alert(t("groupPurchase.post.commentLoginRequired"));
+      void dialog.alert(t("groupPurchase.post.commentLoginRequired"));
       return;
     }
     const replyInput = replyInputs[parentCommentId];
@@ -206,7 +217,7 @@ export default function GroupPurchasePostPage() {
       mixpanelTrack.gpCommentSubmitted(Number(boardId), true);
       void refetch();
     } catch {
-      alert(t("groupPurchase.post.replyFailed"));
+      void dialog.alert(t("groupPurchase.post.replyFailed"));
     } finally {
       setIsReplyPending(false);
     }
@@ -387,23 +398,23 @@ export default function GroupPurchasePostPage() {
                                 ? "마감"
                                 : "오픈 채팅 참여하기"
                           }
-                          onClick={() => {
+                          onClick={async () => {
                             if (!isLoggedIn) {
                               mixpanelTrack.gpOpenChatJoinClicked({ postId: post.id, result: "비로그인" });
-                              alert("로그인 후 참여할 수 있어요.");
+                              await dialog.alert("로그인 후 참여할 수 있어요.");
                               navigate("/login");
                               return;
                             }
                             if (post.openChatLink === "") {
                               mixpanelTrack.gpOpenChatJoinClicked({ postId: post.id, result: "미개설" });
-                              alert(
-                                "아직 오픈채팅방이 개설되지 않았어요.\n댓글로 글 작성자에게 개설을 요청해보세요.",
+                              void dialog.alert(
+                                "아직 오픈채팅방이 열리지 않았어요.\n댓글로 작성자에게 개설을 요청해 보세요.",
                               );
                               return;
                             }
                             if (post?.recruitmentComplete) {
                               mixpanelTrack.gpOpenChatJoinClicked({ postId: post.id, result: "마감" });
-                              alert("마감된 공동구매입니다.");
+                              void dialog.alert("마감된 공동구매예요.");
                               return;
                             }
                             mixpanelTrack.gpOpenChatJoinClicked({ postId: post.id, result: "참여 모달 노출" });

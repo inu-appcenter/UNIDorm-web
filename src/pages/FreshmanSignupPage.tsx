@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import { isAxiosError } from "axios";
 import { useNavigate } from "react-router-dom";
 import { signupFreshman } from "@/apis/members";
@@ -42,9 +43,10 @@ export default function FreshmanSignupPage() {
     e.preventDefault();
     if (!isSubmittable) return;
 
-    const confirmed = window.confirm(
-      t("freshmanSignup.confirmMessage", { id: studentNumber }),
-    );
+    const confirmed = await dialog.confirm({
+      description: t("freshmanSignup.confirmMessage", { id: studentNumber }),
+      confirmText: "가입하기",
+    });
 
     if (!confirmed) return;
 
@@ -53,18 +55,18 @@ export default function FreshmanSignupPage() {
       const response = await signupFreshman(studentNumber, password);
       setTokenInfo(response.data);
       mixpanelTrack.freshmanSignupCompleted();
-      alert(t("freshmanSignup.success"));
+      await dialog.alert(t("freshmanSignup.success"));
       navigate(PATHS.HOME);
     } catch (error) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
       mixpanelTrack.freshmanSignupFailed(status);
 
       if (status === 409) {
-        alert(t("freshmanSignup.errors.conflict"));
+        void dialog.alert(t("freshmanSignup.errors.conflict"));
       } else if (status === 400) {
-        alert(t("freshmanSignup.errors.invalidInput"));
+        void dialog.alert(t("freshmanSignup.errors.invalidInput"));
       } else {
-        alert(t("freshmanSignup.errors.failed"));
+        void dialog.alert(t("freshmanSignup.errors.failed"));
       }
 
       console.error(error);

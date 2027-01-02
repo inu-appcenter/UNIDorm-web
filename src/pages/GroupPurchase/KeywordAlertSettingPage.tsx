@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import { useEffect, useState } from "react";
 import { FiX } from "react-icons/fi";
 import CommonBottomSheet from "src/components/modal/CommonBottomSheet.tsx";
@@ -203,7 +204,7 @@ const KeywordAlertSettingPage = () => {
       setSavedCategoryIndices(modifiedIndices); // UI 상태(modifiedIndices)로 동기화
     } else {
       // 에러 발생 시, UI를 다시 서버 상태(savedCategoryIndices)로 되돌림
-      alert(t("groupPurchase.keyword.categoryError"));
+      void dialog.alert(t("groupPurchase.keyword.categoryError"));
       setCategoryIndices(savedCategoryIndices); // UI를 이전 상태로 롤백
     }
   };
@@ -238,9 +239,9 @@ const KeywordAlertSettingPage = () => {
       mixpanelTrack.gpKeywordAlertChanged("추가", false, err.response?.status);
 
       if (err.response && err.response.status === 406) {
-        alert(t("groupPurchase.keyword.duplicateAlert"));
+        void dialog.alert(t("groupPurchase.keyword.duplicateAlert"));
       } else {
-        alert(t("groupPurchase.keyword.registerError"));
+        void dialog.alert(t("groupPurchase.keyword.registerError"));
         console.error(error);
       }
     } finally {
@@ -261,10 +262,15 @@ const KeywordAlertSettingPage = () => {
 
   const handleDeleteKeyword = async (keywordToDelete: string | null) => {
     if (!keywordToDelete) {
-      alert(t("groupPurchase.keyword.deleteError"));
+      void dialog.alert(t("groupPurchase.keyword.deleteError"));
       return;
     }
-    if (!window.confirm(t("groupPurchase.keyword.deleteConfirm"))) return;
+    const confirmed = await dialog.confirm({
+      description: t("groupPurchase.keyword.deleteConfirm"),
+      confirmText: "삭제하기",
+      confirmVariant: "danger",
+    });
+    if (!confirmed) return;
 
     try {
       await deleteGroupOrderKeywordNotification(keywordToDelete);
@@ -272,7 +278,7 @@ const KeywordAlertSettingPage = () => {
         queryKey: groupPurchaseKeys.keywordAlerts(),
       });
       mixpanelTrack.gpKeywordAlertChanged("삭제", true);
-      alert(t("groupPurchase.keyword.deletedAlert"));
+      void dialog.alert(t("groupPurchase.keyword.deletedAlert"));
     } catch (error) {
       mixpanelTrack.gpKeywordAlertChanged("삭제", false);
       console.error("키워드 삭제 실패:", error);

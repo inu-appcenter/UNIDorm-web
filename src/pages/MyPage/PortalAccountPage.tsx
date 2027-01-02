@@ -19,6 +19,7 @@ import { MOBILE_PAGE_GUTTER, DESKTOP_MEDIA } from "@/styles/unidormResponsive";
 import Button from "@/components/common/Button";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import ConfirmDialog from "@/components/modal/ConfirmDialog";
+import { dialog } from "@/utils/dialog";
 import Skeleton from "@/components/common/Skeleton";
 import { usePortalReauth, useRecheckOnPageFocus } from "@/hooks/usePortalReauth";
 import { usePortalCooldown } from "@/hooks/usePortalCooldown";
@@ -178,7 +179,9 @@ export default function MobilePortalAccountPage() {
       setIsLinked(false);
       showToast(t("mypage:portalAccount.unlinkSuccess"));
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : t("mypage:portalAccount.unlinkError"));
+      void dialog.alert(
+        e instanceof Error ? e.message : t("mypage:portalAccount.unlinkError"),
+      );
     }
   };
 

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import { isAxiosError } from "axios";
 import { useNavigate } from "react-router-dom";
 import { loginFreshman } from "@/apis/members";
@@ -50,7 +51,7 @@ export default function FreshmanLoginPage() {
       setTokenInfo(response.data);
       mixpanelTrack.loginCompleted({ loginType: "신입생 임시 계정" });
 
-      alert(
+      await dialog.alert(
         isFreshmanMigrationEnabled
           ? t("freshmanLogin.successWithMigration")
           : t("freshmanLogin.success"),
@@ -64,13 +65,13 @@ export default function FreshmanLoginPage() {
       });
 
       if (status === 401) {
-        alert(t("freshmanLogin.errors.wrongPassword"));
+        void dialog.alert(t("freshmanLogin.errors.wrongPassword"));
       } else if (status === 404) {
-        alert(t("freshmanLogin.errors.notFound"));
+        void dialog.alert(t("freshmanLogin.errors.notFound"));
       } else if (status === 400) {
-        alert(t("freshmanLogin.errors.invalidInput"));
+        void dialog.alert(t("freshmanLogin.errors.invalidInput"));
       } else {
-        alert(t("freshmanLogin.errors.failed"));
+        void dialog.alert(t("freshmanLogin.errors.failed"));
       }
 
       console.error(error);

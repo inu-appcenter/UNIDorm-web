@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { dialog } from "@/utils/dialog";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { groupPurchaseKeys, useGroupPurchaseDetail } from "@/queries/groupPurchases";
@@ -105,7 +106,7 @@ export default function GroupPurchaseWritePage() {
   const handleSubmit = async () => {
     if (isLoading || isFileLoading || isDetailLoading) return;
     if (isEditMode && fileLoadError) {
-      alert("기존 이미지를 불러오지 못해 저장할 수 없어요. 새로고침 후 다시 시도해주세요.");
+      void dialog.alert("기존 이미지를 불러오지 못해 저장할 수 없어요. 새로고침 후 다시 시도해 주세요.");
       return;
     }
     if (!validateForm()) return;
@@ -135,7 +136,7 @@ export default function GroupPurchaseWritePage() {
           hasOpenChatLink: Boolean(openchatLink.trim()),
           hasPurchaseLink: Boolean(purchaseLink.trim()),
         });
-        alert(t("groupPurchase.write.updatedAlert"));
+        await dialog.alert(t("groupPurchase.write.updatedAlert"));
       } else {
         await createGroupPurchase(requestDto, files);
         await queryClient.invalidateQueries({ queryKey: groupPurchaseKeys.all });
@@ -146,7 +147,7 @@ export default function GroupPurchaseWritePage() {
           hasOpenChatLink: Boolean(openchatLink.trim()),
           hasPurchaseLink: Boolean(purchaseLink.trim()),
         });
-        alert(t("groupPurchase.write.createdAlert"));
+        await dialog.alert(t("groupPurchase.write.createdAlert"));
       }
       navigate(-1);
     } catch (error) {
@@ -159,7 +160,7 @@ export default function GroupPurchaseWritePage() {
       });
 
       console.error("게시글 등록/수정 실패:", errors);
-      alert(t("groupPurchase.write.errorPrefix") + errors.join("\n"));
+      void dialog.alert(t("groupPurchase.write.errorPrefix") + errors.join("\n"));
     } finally {
       setIsLoading(false);
     }

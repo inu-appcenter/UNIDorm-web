@@ -13,6 +13,7 @@ import { createSettingsMenuGroups } from "@/stores/menuGroupsFactory";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { colors, typography } from "@/styles/tokens";
 import { appBridge } from "@/utils/appBridgeAdapter";
+import { dialog } from "@/utils/dialog";
 import { mixpanelTrack } from "@/utils/mixpanel";
 
 const APP_VERSION = "1.8.0";
@@ -41,14 +42,18 @@ const SettingsPage = () => {
     }
   }, [clickCount, showHiddenMenu]);
 
-  const handleAppUpdate = () => {
+  const handleAppUpdate = async () => {
     mixpanelTrack.featureClicked("앱 업데이트 요청", "설정페이지");
     if (appBridge.isApp()) {
       appBridge.requestAppUpdate();
       return;
     }
 
-    if (window.confirm(t("mypage:settings.reloadConfirm"))) {
+    const confirmed = await dialog.confirm({
+      description: t("mypage:settings.reloadConfirm"),
+      confirmText: "새로고침",
+    });
+    if (confirmed) {
       window.location.reload();
     }
   };
