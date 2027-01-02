@@ -183,15 +183,25 @@ const Overlay = styled(Dialog.Overlay)`
 
 const Container = styled(Dialog.Content)`
   position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: calc(16px + var(--safe-area-bottom, 0px));
+  left: calc(
+    16px + max(var(--safe-area-left, 0px), env(safe-area-inset-left, 0px))
+  );
+  right: calc(
+    16px + max(var(--safe-area-right, 0px), env(safe-area-inset-right, 0px))
+  );
+  bottom: calc(
+    16px + max(var(--safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px))
+  );
   top: auto;
   transform: none;
   width: auto;
   max-width: 400px;
   margin: 0 auto;
-  max-height: calc(100dvh - 32px - var(--safe-area-top, 0px) - var(--safe-area-bottom, 0px));
+  max-height: calc(
+    100dvh - 32px -
+      max(var(--safe-area-top, 0px), env(safe-area-inset-top, 0px)) -
+      max(var(--safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px))
+  );
   padding: 24px 20px 20px;
   box-sizing: border-box;
   background-color: ${colors.bg.bg1};
@@ -215,7 +225,11 @@ const Container = styled(Dialog.Content)`
     transform: translate(-50%, -50%);
     width: calc(100% - 40px);
     max-width: 340px;
-    max-height: calc(100dvh - 40px - var(--safe-area-top, 0px) - var(--safe-area-bottom, 0px));
+    max-height: calc(
+      100dvh - 40px -
+        max(var(--safe-area-top, 0px), env(safe-area-inset-top, 0px)) -
+        max(var(--safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px))
+    );
     border-radius: 20px;
     animation: ${dialogEnterDesktop} 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
