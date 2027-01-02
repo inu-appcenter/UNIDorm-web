@@ -582,6 +582,11 @@
       "delegatedTo": "src/pages/HomePage.tsx",
       "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
+    "src/components/modal/GlobalDialogHost.tsx": {
+      "status": "delegated",
+      "delegatedTo": "호출부 페이지",
+      "reason": "전역 alert/confirm/prompt 공용 호스트(도메인 이벤트는 각 호출부 페이지에서 수집)"
+    },
     "src/components/modal/HomeNoticeBottomSheet.tsx": {
       "status": "tracked",
       "events": [
