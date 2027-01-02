@@ -1,13 +1,15 @@
 import React, { ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 import styled, { keyframes } from "styled-components";
 import CapsuleButton, { CapsuleButtonVariant } from "@/components/common/CapsuleButton";
+import { useAppBackLayer } from "@/hooks/useAppBackLayer";
 import { effects } from "@/styles/unidormEffects";
 
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
-  title: string;
+  title?: string;
   description?: ReactNode | string;
   children?: ReactNode;
   primaryButton?: {
@@ -16,6 +18,7 @@ export interface ModalProps {
     variant?: CapsuleButtonVariant; // "brand" | "danger" | "primary" | "secondary"
     disabled?: boolean;
     loading?: boolean;
+    type?: "button" | "submit" | "reset";
     // variant 팔레트로 표현 안 되는 화면별 강조색이 필요할 때만 사용 (예: 진한 빨강 파괴적 확정 버튼)
     style?: React.CSSProperties;
   };
@@ -24,10 +27,14 @@ export interface ModalProps {
     onClick: () => void;
     variant?: CapsuleButtonVariant;
     disabled?: boolean;
+    type?: "button" | "submit" | "reset";
     style?: React.CSSProperties;
   };
   closeOnOverlayClick?: boolean;
+  closeOnEscape?: boolean;
   closeOnBack?: boolean;
+  onOpenAutoFocus?: (event: Event) => void;
+  ariaLabel?: string;
 }
 
 export default function Modal({
@@ -39,48 +46,83 @@ export default function Modal({
   primaryButton,
   secondaryButton,
   closeOnOverlayClick = true,
+  closeOnEscape,
+  closeOnBack = true,
+  onOpenAutoFocus,
+  ariaLabel = "알림",
 }: ModalProps) {
+  const isBusy = Boolean(primaryButton?.loading);
+  const effectiveCloseOnEscape = closeOnEscape ?? closeOnOverlayClick;
+
+  useAppBackLayer(isOpen && closeOnBack && !isBusy, () => {
+    onClose();
+  });
 
   return (
     <Dialog.Root
       open={isOpen}
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open && !isBusy) onClose();
       }}
     >
       <Dialog.Portal>
         <ModalOverlay />
         <ModalContainer
           onPointerDownOutside={(e) => {
-            if (!closeOnOverlayClick) {
+            if (!closeOnOverlayClick || isBusy) {
               e.preventDefault();
             }
           }}
+          onInteractOutside={(e) => {
+            if (!closeOnOverlayClick || isBusy) {
+              e.preventDefault();
+            }
+          }}
+          onEscapeKeyDown={(e) => {
+            if (!effectiveCloseOnEscape || isBusy) {
+              e.preventDefault();
+            }
+          }}
+          onOpenAutoFocus={onOpenAutoFocus}
+          {...(!description ? { "aria-describedby": undefined } : {})}
         >
-          {title ? (
-            <HeaderContainer>
-              <Dialog.Title asChild>
-                <ModalTitle>{title}</ModalTitle>
-              </Dialog.Title>
-              {description && (
-                <Dialog.Description asChild>
-                  <ModalDescription>{description}</ModalDescription>
-                </Dialog.Description>
-              )}
-            </HeaderContainer>
-          ) : (
-            <Dialog.Title style={{ display: "none" }}>{title || "Modal"}</Dialog.Title>
+          {!title && (
+            <VisuallyHidden.Root asChild>
+              <Dialog.Title>{ariaLabel}</Dialog.Title>
+            </VisuallyHidden.Root>
           )}
 
-          {children && <ModalSlot>{children}</ModalSlot>}
+          {(title || description || children) && (
+            <ScrollableBody>
+              {(title || description) && (
+                <HeaderContainer>
+                  {title && (
+                    <Dialog.Title asChild>
+                      <ModalTitle>{title}</ModalTitle>
+                    </Dialog.Title>
+                  )}
+                  {description && (
+                    <Dialog.Description asChild>
+                      <ModalDescription $standalone={!title}>
+                        {description}
+                      </ModalDescription>
+                    </Dialog.Description>
+                  )}
+                </HeaderContainer>
+              )}
+
+              {children && <ModalSlot>{children}</ModalSlot>}
+            </ScrollableBody>
+          )}
 
           {(primaryButton || secondaryButton) && (
             <ButtonContainer>
               {secondaryButton && (
                 <ModalButton
+                  type={secondaryButton.type ?? "button"}
                   variant={secondaryButton.variant || "secondary"}
                   onClick={secondaryButton.onClick}
-                  disabled={secondaryButton.disabled}
+                  disabled={secondaryButton.disabled || isBusy}
                   fullWidth={!primaryButton}
                   style={secondaryButton.style}
                 >
@@ -89,6 +131,7 @@ export default function Modal({
               )}
               {primaryButton && (
                 <ModalButton
+                  type={primaryButton.type ?? "button"}
                   variant={primaryButton.variant || "brand"}
                   onClick={primaryButton.onClick}
                   disabled={primaryButton.disabled}
@@ -115,7 +158,7 @@ const fadeIn = keyframes`
 const scaleUp = keyframes`
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.95);
+    transform: translate(-50%, -50%) scale(0.96);
   }
   to {
     opacity: 1;
@@ -129,7 +172,7 @@ const ModalOverlay = styled(Dialog.Overlay)`
   background-color: var(--bg-dim);
   ${effects.dim}
   z-index: 19999;
-  animation: ${fadeIn} 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: ${fadeIn} 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 `;
 
 const ModalContainer = styled(Dialog.Content)`
@@ -141,7 +184,7 @@ const ModalContainer = styled(Dialog.Content)`
   border-radius: var(--radius-2xl);
   width: calc(100% - 32px);
   max-width: 328px;
-  max-height: calc(100dvh - 40px);
+  max-height: calc(100dvh - 40px - var(--safe-area-top, 0px) - var(--safe-area-bottom, 0px));
   padding: 20px 16px 16px 16px;
   box-sizing: border-box;
   box-shadow: var(--elevation-1-shadow);
@@ -150,8 +193,28 @@ const ModalContainer = styled(Dialog.Content)`
   gap: 24px;
   z-index: 20000;
   outline: none;
-  animation: ${scaleUp} 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: ${scaleUp} 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   overflow: hidden;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: ${fadeIn} 150ms ease forwards;
+  }
+`;
+
+const ScrollableBody = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 `;
 
 const HeaderContainer = styled.div`
@@ -173,19 +236,19 @@ const ModalTitle = styled.h2`
   color: var(--text-secondary);
   text-align: center;
   word-break: keep-all;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   width: 100%;
 `;
 
-const ModalDescription = styled.div`
-  font-size: var(--body-2-font-size);
+const ModalDescription = styled.div<{ $standalone: boolean }>`
+  font-size: ${({ $standalone }) => ($standalone ? "15px" : "var(--body-2-font-size)")};
   font-style: normal;
-  font-weight: var(--body-2-font-weight);
-  line-height: var(--body-2-line-height);
-  color: var(--text-tertiary);
+  font-weight: ${({ $standalone }) => ($standalone ? 500 : "var(--body-2-font-weight)")};
+  line-height: ${({ $standalone }) => ($standalone ? 1.55 : "var(--body-2-line-height)")};
+  color: ${({ $standalone }) => ($standalone ? "var(--text-secondary)" : "var(--text-tertiary)")};
   text-align: center;
   word-break: keep-all;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
   width: 100%;
 `;
@@ -198,13 +261,6 @@ const ModalSlot = styled.div`
   justify-content: flex-start;
   box-sizing: border-box;
   gap: 12px;
-  max-height: 100%;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
 `;
 
 const ButtonContainer = styled.div`
