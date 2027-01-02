@@ -112,9 +112,11 @@
       "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatInfo.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
-      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+      "status": "tracked",
+      "events": [
+        "chatRoommateMatchRequested",
+        "featureClicked"
+      ]
     },
     "src/components/chat/ChatItemBot.tsx": {
       "status": "delegated",
@@ -142,9 +144,10 @@
       "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
     },
     "src/components/chat/ChatMessageActionSheet.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/pages/Chat/ChattingPage.tsx",
-      "reason": "상위 채팅방/목록 페이지 핸들러로 이벤트 위임"
+      "status": "tracked",
+      "events": [
+        "chatMessageActionSubmitted"
+      ]
     },
     "src/components/chat/ChatMessageContent.tsx": {
       "status": "delegated",
@@ -294,9 +297,11 @@
       "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/common/Header/Header.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/components/layout/ScrollToTop.tsx",
-      "reason": "공용 헤더 내비게이션(각 화면 진입 시 페이지 조회 및 사생증 진입 이벤트 수집)"
+      "status": "tracked",
+      "events": [
+        "appInstallClicked",
+        "featureClicked"
+      ]
     },
     "src/components/common/Header/HeaderDormitoryCardButton.tsx": {
       "status": "delegated",
@@ -409,9 +414,10 @@
       "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
     },
     "src/components/complain/ComplainListTable.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/pages/Complain/ComplainListPage.tsx",
-      "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
+      "status": "tracked",
+      "events": [
+        "itemClicked"
+      ]
     },
     "src/components/complain/FacilityComplaintModal.tsx": {
       "status": "not_applicable",
@@ -441,9 +447,10 @@
       "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
     },
     "src/components/form/FormCard.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/pages/Form/FormDetailPage.tsx",
-      "reason": "상위 게시판/폼 페이지 핸들러로 이벤트 위임"
+      "status": "tracked",
+      "events": [
+        "itemClicked"
+      ]
     },
     "src/components/form/FormContent.tsx": {
       "status": "not_applicable",
@@ -558,9 +565,11 @@
       "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
     },
     "src/components/modal/HomeNoticeBottomSheet.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/pages/HomePage.tsx",
-      "reason": "모달/바텀시트 액션은 호출부 페이지에서 수집"
+      "status": "tracked",
+      "events": [
+        "featureClicked",
+        "externalLinkClicked"
+      ]
     },
     "src/components/modal/HomeNoticeListBottomSheet.tsx": {
       "status": "delegated",
@@ -600,18 +609,20 @@
       ]
     },
     "src/components/mypage/MyPostLikeCard.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/components/layout/ScrollToTop.tsx",
-      "reason": "클릭 시 상세 페이지 이동, 페이지 조회로 집계"
+      "status": "tracked",
+      "events": [
+        "itemClicked"
+      ]
     },
     "src/components/mypage/TitleLine.tsx": {
       "status": "not_applicable",
       "reason": "표시 전용 원자/레이아웃 UI 컴포넌트"
     },
     "src/components/notification/NotiItem.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/pages/NotificationPage.tsx",
-      "reason": "알림 클릭 이벤트는 NotificationPage에서 수집"
+      "status": "tracked",
+      "events": [
+        "notificationClicked"
+      ]
     },
     "src/components/portal/DormitoryPledgePanel.tsx": {
       "status": "delegated",
@@ -675,9 +686,11 @@
       "reason": "상위 룸메이트 페이지 콜백으로 이벤트 위임"
     },
     "src/components/roommate/RoomMateBottomBar.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/pages/RoomMate/RoomMateBoardDetailPage.tsx",
-      "reason": "상세 화면 하단 액션 버튼 바(향후 채팅/매칭 이벤트는 채팅방 진입으로 추적)"
+      "status": "tracked",
+      "events": [
+        "roommateBoardLikeChanged",
+        "roommateChatStartAttempted"
+      ]
     },
     "src/components/roommate/RoomMateCard.tsx": {
       "status": "tracked",
@@ -692,9 +705,10 @@
       ]
     },
     "src/components/roommate/RoommateEmptyState.tsx": {
-      "status": "delegated",
-      "delegatedTo": "src/pages/RoomMate/MyRoomMatePage.tsx",
-      "reason": "상위 룸메이트 페이지 콜백으로 이벤트 위임"
+      "status": "tracked",
+      "events": [
+        "featureClicked"
+      ]
     },
     "src/components/roommate/StyledTextArea.tsx": {
       "status": "not_applicable",
@@ -814,7 +828,9 @@
     "src/pages/Announcement/AnnounceDetailPage.tsx": {
       "status": "tracked",
       "events": [
-        "postViewed"
+        "postViewed",
+        "featureClicked",
+        "externalLinkClicked"
       ]
     },
     "src/pages/Announcement/AnnouncementPage.tsx": {
@@ -864,7 +880,11 @@
       "events": [
         "chatRoomViewed",
         "chatBuliQuestionSubmitted",
-        "chatBuliResponseCompleted"
+        "chatBuliResponseCompleted",
+        "chatMessageSent",
+        "chatMessageSendFailed",
+        "chatMessageActionSubmitted",
+        "chatMemberAction"
       ]
     },
     "src/pages/Chat/OpenChatCreatePage.tsx": {
@@ -892,7 +912,8 @@
     "src/pages/Complain/ComplainDetailPage.tsx": {
       "status": "tracked",
       "events": [
-        "postViewed"
+        "postViewed",
+        "featureClicked"
       ]
     },
     "src/pages/Complain/ComplainListPage.tsx": {
@@ -906,7 +927,8 @@
     "src/pages/Complain/ComplainWritePage.tsx": {
       "status": "tracked",
       "events": [
-        "complainSubmitted"
+        "complainSubmitted",
+        "featureClicked"
       ]
     },
     "src/pages/Dormitory/DormitoryCardPage.tsx": {
@@ -1061,7 +1083,8 @@
     "src/pages/LogoutPage.tsx": {
       "status": "tracked",
       "events": [
-        "logout"
+        "logout",
+        "featureClicked"
       ]
     },
     "src/pages/MyLikesPage.tsx": {
@@ -1226,7 +1249,8 @@
     "src/pages/Tip/TipWritePage.tsx": {
       "status": "tracked",
       "events": [
-        "postCreated"
+        "postCreated",
+        "featureClicked"
       ]
     },
     "src/pages/layouts/OutPage.tsx": {

@@ -5,6 +5,7 @@ import hwatbuliImg from "@/assets/roommate/hwatbuli-first-post.webp";
 import { PATHS } from "@/constants/paths";
 import useUserStore from "@/stores/useUserStore";
 import { colors, typography } from "@/styles/tokens";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 interface RoommateEmptyStateProps {
   title?: string;
@@ -29,6 +30,7 @@ export default function RoommateEmptyState({
   const { tokenInfo } = useUserStore();
 
   const handleAction = () => {
+    mixpanelTrack.featureClicked("룸메이트 빈 상태 CTA 클릭", "룸메이트_목록");
     if (onAction) {
       onAction();
       return;

@@ -3308,6 +3308,16 @@ export default function ChattingPage() {
       sent = await sendOpenMessage(trimmedInput, replyMessageId);
     }
 
+    const chatRoomTypeKorean =
+      chatType === "roommate" ? "룸메이트채팅" : chatType === "groupPurchase" ? "공동구매채팅" : "오픈채팅";
+
+    mixpanelTrack.chatMessageSent({
+      roomType: chatRoomTypeKorean,
+      roomId,
+      messageType: "텍스트",
+      success: sent,
+    });
+
     if (sent) {
       setReplyTarget(null);
     } else {
@@ -3332,6 +3342,12 @@ export default function ChattingPage() {
         return;
       } else {
         const response = await sendOpenChatImages(roomId, files);
+        mixpanelTrack.chatMessageSent({
+          roomType: "오픈채팅",
+          roomId,
+          messageType: "이미지",
+          success: true,
+        });
         setMessageList((current) => {
           const currentIds = new Set(current.map((message) => message.id));
           const newMessages = response.data
@@ -3341,6 +3357,13 @@ export default function ChattingPage() {
         });
       }
     } catch (error) {
+      mixpanelTrack.chatMessageSendFailed({
+        roomType: "오픈채팅",
+        roomId,
+        messageType: "이미지",
+        socketConnected: true,
+        errorMessage: error instanceof Error ? error.message : String(error),
+      });
       console.error("사진 전송 실패:", error);
       alert(
         t("roomExtra.photoFailAlert"),
@@ -3411,12 +3434,21 @@ export default function ChattingPage() {
   const handleReportMessage = async (reason: OpenChatReportReason) => {
     if (!selectedMessage) return;
     await reportOpenChatMessage(selectedMessage.id, reason);
+    mixpanelTrack.chatMessageActionSubmitted({
+      action: "신고",
+      reason,
+      success: true,
+    });
     alert(t("roomExtra.reportSuccessAlert"));
   };
 
   const handleKickSender = async () => {
     if (!selectedMessage?.senderId) return;
     await kickOpenChatParticipant(roomId, selectedMessage.senderId, "OTHER");
+    mixpanelTrack.chatMessageActionSubmitted({
+      action: "강퇴",
+      success: true,
+    });
     alert(t("roomExtra.kickSuccessAlert"));
   };
 
@@ -3534,9 +3566,11 @@ export default function ChattingPage() {
     }
     try {
       await blockUser(selectedMember.userId);
+      mixpanelTrack.chatMemberAction({ roomId, action: "사용자 차단", success: true });
       setIsBlockedPartner(true);
       alert(t("roomExtra.blockSuccessAlert", { nickname: selectedMember.nickname }));
     } catch (error) {
+      mixpanelTrack.chatMemberAction({ roomId, action: "사용자 차단", success: false });
       console.error("사용자 차단 실패:", error);
       alert(t("roomExtra.blockFailAlert"));
     }

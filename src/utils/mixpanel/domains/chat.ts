@@ -98,5 +98,40 @@ export function createChatTrackers(track: TrackFn) {
         성공_여부: params.success,
       });
     },
+    chatRoommateMatchRequested: (params: {
+      roomId: number;
+      success: boolean;
+      httpStatus?: number;
+    }) => {
+      track("채팅방 룸메이트 매칭 요청", {
+        채팅방_ID: params.roomId,
+        성공_여부: params.success,
+        ...(params.httpStatus !== undefined && { HTTP_상태코드: params.httpStatus }),
+      });
+    },
+    chatMessageActionSubmitted: (params: {
+      action: "신고" | "강퇴";
+      reason?: string;
+      success: boolean;
+    }) => {
+      track("채팅 메시지 관리 액션", {
+        액션_유형: params.action,
+        ...(params.reason && { 신고_사유: params.reason }),
+        성공_여부: params.success,
+      });
+    },
+    chatMessageSent: (params: {
+      roomType: "오픈채팅" | "룸메이트채팅" | "공동구매채팅";
+      roomId: number;
+      messageType: "텍스트" | "이미지";
+      success: boolean;
+    }) => {
+      track("채팅 메시지 전송", {
+        채팅_유형: params.roomType,
+        채팅방_ID: params.roomId,
+        메시지_유형: params.messageType,
+        성공_여부: params.success,
+      });
+    },
   };
 }

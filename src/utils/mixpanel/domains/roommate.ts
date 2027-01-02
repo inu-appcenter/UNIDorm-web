@@ -80,5 +80,27 @@ export function createRoommateTrackers(track: TrackFn) {
         성공_여부: params.success,
       });
     },
+    roommateBoardLikeChanged: (params: {
+      boardId: number;
+      likedAfter: boolean;
+      success: boolean;
+      httpStatus?: number;
+    }) => {
+      track("룸메이트 좋아요 변경", {
+        게시글_ID: params.boardId,
+        좋아요_상태: params.likedAfter ? "추가" : "취소",
+        성공_여부: params.success,
+        ...(params.httpStatus !== undefined && { HTTP_상태코드: params.httpStatus }),
+      });
+    },
+    roommateChatStartAttempted: (params: {
+      boardId?: number;
+      result: "성공" | "실패" | "차단됨" | "기숙사 불일치" | "비로그인" | "체크리스트 미작성" | "지난 학기";
+    }) => {
+      track("룸메이트 채팅 시작 시도", {
+        ...(params.boardId !== undefined && { 게시글_ID: params.boardId }),
+        처리_결과: params.result,
+      });
+    },
   };
 }

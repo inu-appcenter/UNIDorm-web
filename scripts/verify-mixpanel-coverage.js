@@ -65,6 +65,35 @@ function hasKorean(text) {
   return /[가-힣]/.test(text);
 }
 
+const ALLOWED_NON_KOREAN_PROP_KEYS = new Set(["$name", "OS"]);
+
+const LEGACY_UNROUDED_PAGES = new Set([
+  "src/pages/Chat/ChatListPage.tsx",
+]);
+
+function checkDirectApiOrBridge(content) {
+  const hits = [];
+  if (/from ["']@\/apis\//.test(content)) hits.push("@/apis");
+  if (/\bappBridge\./.test(content)) hits.push("appBridge");
+  if (/from ["']@\/apis\/mobileAgentBridge["']/.test(content)) hits.push("mobileAgentBridge");
+  if (/\bwindow\.open\s*\(/.test(content)) hits.push("window.open");
+  if (/\bnavigator\.(clipboard|share)/.test(content)) hits.push("navigator.clipboard/share");
+  return hits;
+}
+
+function checkWriteApiCount(content) {
+  const apiImports = [...content.matchAll(/import\s+\{([^}]+)\}\s+from\s+["']@\/apis\/[^"']+["']/g)];
+  const writeKeywords = /(create|update|put|patch|delete|submit|report|block|unblock|cancel|accept|reject|leave|kick|transfer|upload|add|remove|like|unlike|complete|unlink)/i;
+  const matched = [];
+  for (const m of apiImports) {
+    for (const part of m[1].split(",")) {
+      const name = part.trim().split(/\s+as\s+/)[0].trim();
+      if (name && writeKeywords.test(name)) matched.push(name);
+    }
+  }
+  return matched;
+}
+
 function checkInteractivePatterns(content) {
   const hits = [];
   if (/\bonClick\s*=/.test(content)) hits.push("onClick");
@@ -164,11 +193,25 @@ function main() {
       if (!item.delegatedTo || !item.reason) {
         errors.push(`[delegated 정보 누락] ${relPath}에 delegatedTo와 reason이 모두 필요합니다.`);
       }
+      if (!LEGACY_UNROUDED_PAGES.has(relPath)) {
+        const directHits = checkDirectApiOrBridge(content);
+        if (directHits.length > 0) {
+          const msg = `[API/브릿지 직접 호출 미계측] ${relPath}는 ${directHits.join(", ")}를 직접 호출하므로 delegated로 넘길 수 없습니다. tracked로 전환하세요.`;
+          if (STRICT_MODE) errors.push(msg);
+          else warnings.push(msg);
+        }
+      }
     }
 
     if (item.status === "not_applicable") {
       if (!item.reason) {
         errors.push(`[not_applicable 사유 누락] ${relPath}에 reason이 필요합니다.`);
+      }
+      const directHits = checkDirectApiOrBridge(content);
+      if (directHits.length > 0) {
+        const msg = `[API/브릿지 직접 호출 오분류] ${relPath}는 ${directHits.join(", ")}를 직접 호출하므로 not_applicable로 둘 수 없습니다.`;
+        if (STRICT_MODE) errors.push(msg);
+        else warnings.push(msg);
       }
       const interactiveHits = checkInteractivePatterns(content);
       if (interactiveHits.length > 0 && !item.interactiveExceptionReason) {
@@ -178,6 +221,21 @@ function main() {
         } else {
           warnings.push(msg);
         }
+      }
+    }
+
+    if (
+      relPath.startsWith("src/pages/") &&
+      !relPath.startsWith("src/pages/Admin/") &&
+      !relPath.startsWith("src/pages/layouts/") &&
+      !LEGACY_UNROUDED_PAGES.has(relPath)
+    ) {
+      const writeApis = checkWriteApiCount(content);
+      const trackCallCount = (content.match(/mixpanelTrack\.\w+/g) || []).length;
+      if (writeApis.length > 0 && trackCallCount < 2) {
+        const msg = `[단일 이벤트 방치 경고] ${relPath}는 변경 API(${writeApis.join(", ")})를 호출하지만 mixpanelTrack 호출이 ${trackCallCount}건뿐입니다. 성공/실패/삭제 분기를 확인하세요.`;
+        if (STRICT_MODE) errors.push(msg);
+        else warnings.push(msg);
       }
     }
   }
@@ -276,6 +334,24 @@ function main() {
     if (path.basename(file) === "pageMap.ts") continue;
     for (const m of content.matchAll(/^\s{2,4}([a-zA-Z0-9_]+)\s*:\s*\(/gm)) {
       definedMethods.add(m[1]);
+    }
+  }
+
+  // 3-2. identifyUser 프로퍼티 키 한국어 검사 (src/stores/useUserStore.ts)
+  const userStoreFile = path.join(projectRoot, "src/stores/useUserStore.ts");
+  if (fs.existsSync(userStoreFile)) {
+    const userStoreContent = fs.readFileSync(userStoreFile, "utf8");
+    for (const block of userStoreContent.matchAll(/identifyUser\([^,]+,\s*\{([\s\S]*?)\}\s*\)/g)) {
+      for (const line of block[1].split("\n")) {
+        const keyMatch = line.match(/^\s*([$A-Za-z0-9_가-힣]+)\s*:/);
+        if (!keyMatch) continue;
+        const key = keyMatch[1];
+        if (!hasKorean(key) && !ALLOWED_NON_KOREAN_PROP_KEYS.has(key)) {
+          errors.push(
+            `[영문 사용자 속성 발견] src/stores/useUserStore.ts: "${key}" (한국어로 작성해야 합니다)`,
+          );
+        }
+      }
     }
   }
 

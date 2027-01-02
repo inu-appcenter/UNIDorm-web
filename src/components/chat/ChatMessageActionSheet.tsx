@@ -3,6 +3,7 @@ import { Drawer } from "vaul";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { OpenChatReportReason } from "@/apis/report";
+import { mixpanelTrack } from "@/utils/mixpanel";
 
 type Action = "menu" | "report";
 
@@ -41,7 +42,19 @@ export default function ChatMessageActionSheet(props: Props) {
     setSubmitting(true);
     try {
       await props.onReport(selected as OpenChatReportReason);
+      mixpanelTrack.chatMessageActionSubmitted({
+        action: "신고",
+        reason: selected,
+        success: true,
+      });
       props.onOpenChange(false);
+    } catch (err) {
+      mixpanelTrack.chatMessageActionSubmitted({
+        action: "신고",
+        reason: selected,
+        success: false,
+      });
+      throw err;
     } finally {
       setSubmitting(false);
     }
@@ -52,7 +65,11 @@ export default function ChatMessageActionSheet(props: Props) {
     setSubmitting(true);
     try {
       await props.onKick();
+      mixpanelTrack.chatMessageActionSubmitted({ action: "강퇴", success: true });
       props.onOpenChange(false);
+    } catch (err) {
+      mixpanelTrack.chatMessageActionSubmitted({ action: "강퇴", success: false });
+      throw err;
     } finally {
       setSubmitting(false);
     }
