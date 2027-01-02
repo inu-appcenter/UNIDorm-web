@@ -89,7 +89,9 @@ export const DropdownContainer = styled.div`
   gap: 8px;
 `;
 
-export const Dropdown = styled.select<{ hasValue: boolean }>`
+export const Dropdown = styled.select.withConfig({
+  shouldForwardProp: (prop) => prop !== "hasValue",
+})<{ hasValue: boolean }>`
   flex: 1;
   padding: 10px 16px;
   padding-right: 32px;

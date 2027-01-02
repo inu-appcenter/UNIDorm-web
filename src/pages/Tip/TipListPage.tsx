@@ -25,7 +25,7 @@ export default function TipListPage() {
     <TipPageWrapper>
       <TitleContentArea
         description={t("board:tip.pageDesc")}
-        margin={"16px"}
+        margin={"0 0 16px 0"}
       >
         {isLoading ? (
           <LoadingSpinner message={t("common:states.loading")} />
@@ -99,6 +99,8 @@ const TipPageWrapper = styled.div`
   flex-direction: column;
   gap: 16px;
   box-sizing: border-box;
+  width: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
 
   @media ${TABLET_MEDIA} {

@@ -74,6 +74,8 @@ export const ContentContainer = styled.main<{
 
   /* 데스크탑 패딩: SideNav 또는 SubPage maxWidth 기준 정렬 (10vw 하드코딩 제거) */
   @media ${PC_MEDIA} {
+    width: ${({ $hasSideNav }) =>
+      $hasSideNav ? `calc(100% - ${SIDE_NAV_WIDTH})` : "100%"};
     margin-left: ${({ $hasSideNav, $maxWidth }) =>
       $hasSideNav ? SIDE_NAV_WIDTH : $maxWidth && $maxWidth !== "none" ? "auto" : "0"};
     margin-right: ${({ $maxWidth }) =>
