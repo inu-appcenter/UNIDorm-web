@@ -169,7 +169,7 @@ const fadeOut = keyframes`
 const dialogEnterMobile = keyframes`
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.98);
+    transform: translateY(10px) scale(0.975);
   }
   to {
     opacity: 1;
@@ -184,14 +184,14 @@ const dialogExitMobile = keyframes`
   }
   to {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    transform: translateY(6px) scale(0.985);
   }
 `;
 
 const dialogEnterDesktop = keyframes`
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.97) translateY(6px);
+    transform: translate(-50%, -50%) scale(0.97) translateY(4px);
   }
   to {
     opacity: 1;
@@ -206,7 +206,7 @@ const dialogExitDesktop = keyframes`
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.97) translateY(6px);
+    transform: translate(-50%, -50%) scale(0.98) translateY(3px);
   }
 `;
 
@@ -217,20 +217,20 @@ const Overlay = styled(Dialog.Overlay)`
   z-index: 19999;
 
   &[data-state="open"] {
-    animation: ${fadeIn} 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: ${fadeIn} 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   &[data-state="closed"] {
-    animation: ${fadeOut} 110ms ease-out forwards;
+    animation: ${fadeOut} 160ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
     &[data-state="open"] {
-      animation: ${fadeIn} 120ms ease-out forwards;
+      animation: ${fadeIn} 150ms ease-out forwards;
     }
 
     &[data-state="closed"] {
-      animation: ${fadeOut} 90ms ease-out forwards;
+      animation: ${fadeOut} 120ms ease-out forwards;
     }
   }
 `;
@@ -270,11 +270,11 @@ const Container = styled(Dialog.Content)`
   overflow: hidden;
 
   &[data-state="open"] {
-    animation: ${dialogEnterMobile} 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: ${dialogEnterMobile} 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   &[data-state="closed"] {
-    animation: ${dialogExitMobile} 120ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    animation: ${dialogExitMobile} 160ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
   }
 
   @media (min-width: 768px) {
@@ -294,22 +294,23 @@ const Container = styled(Dialog.Content)`
     border-radius: 20px;
 
     &[data-state="open"] {
-      animation: ${dialogEnterDesktop} 180ms cubic-bezier(0.16, 1, 0.3, 1)
+      animation: ${dialogEnterDesktop} 220ms cubic-bezier(0.22, 1, 0.36, 1)
         forwards;
     }
 
     &[data-state="closed"] {
-      animation: ${dialogExitDesktop} 110ms cubic-bezier(0.2, 0, 0, 1) forwards;
+      animation: ${dialogExitDesktop} 150ms cubic-bezier(0.32, 0.72, 0, 1)
+        forwards;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     &[data-state="open"] {
-      animation: ${fadeIn} 120ms ease-out forwards;
+      animation: ${fadeIn} 150ms ease-out forwards;
     }
 
     &[data-state="closed"] {
-      animation: ${fadeOut} 90ms ease-out forwards;
+      animation: ${fadeOut} 120ms ease-out forwards;
     }
   }
 `;
