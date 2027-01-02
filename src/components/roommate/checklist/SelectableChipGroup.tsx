@@ -76,7 +76,7 @@ const SelectableChipGroup = (props: SelectableChipProps) => {
   };
 
   return (
-    <SelectableChipGroupWrapper rowScrollable={props.rowScrollable}>
+    <SelectableChipGroupWrapper $rowScrollable={props.rowScrollable}>
       {Groups.map((content, index) => {
         const isSelected = multi
           ? (selectedIndices?.includes(index) ?? false)
@@ -85,15 +85,15 @@ const SelectableChipGroup = (props: SelectableChipProps) => {
         return (
           <SelectableChip
             key={index}
-            selected={isSelected}
+            $selected={isSelected}
             onClick={() => handleClick(index)}
-            disabled={disabled}
-            backgroundColor={backgroundColor}
-            selectedBackgroundColor={selectedBackgroundColor}
-            color={color}
-            selectedColor={selectedColor}
-            borderColor={borderColor}
-            selectedBorderColor={selectedBorderColor}
+            $disabled={disabled}
+            $backgroundColor={backgroundColor}
+            $selectedBackgroundColor={selectedBackgroundColor}
+            $color={color}
+            $selectedColor={selectedColor}
+            $borderColor={borderColor}
+            $selectedBorderColor={selectedBorderColor}
           >
             {translateRoommateOption(content)}
           </SelectableChip>
@@ -105,22 +105,22 @@ const SelectableChipGroup = (props: SelectableChipProps) => {
 
 export default SelectableChipGroup;
 
-const SelectableChipGroupWrapper = styled.div<{ rowScrollable?: boolean }>`
+const SelectableChipGroupWrapper = styled.div<{ $rowScrollable?: boolean }>`
   display: flex;
-  flex-wrap: ${({ rowScrollable }) => (rowScrollable ? "nowrap" : "wrap")};
+  flex-wrap: ${({ $rowScrollable }) => ($rowScrollable ? "nowrap" : "wrap")};
   gap: 8px;
   width: 100%;
 `;
 
 const SelectableChip = styled.div<{
-  selected: boolean;
-  disabled?: boolean;
-  backgroundColor?: string;
-  selectedBackgroundColor?: string;
-  color?: string;
-  selectedColor?: string;
-  borderColor?: string;
-  selectedBorderColor?: string;
+  $selected: boolean;
+  $disabled?: boolean;
+  $backgroundColor?: string;
+  $selectedBackgroundColor?: string;
+  $color?: string;
+  $selectedColor?: string;
+  $borderColor?: string;
+  $selectedBorderColor?: string;
 }>`
   box-sizing: border-box;
   display: flex;
@@ -128,15 +128,15 @@ const SelectableChip = styled.div<{
   align-items: center;
   padding: 8px 16px;
 
-  background: ${({ selected, backgroundColor, selectedBackgroundColor }) =>
-    selected
-      ? selectedBackgroundColor || "#0A84FF"
-      : backgroundColor || "#ffffff"};
+  background: ${({ $selected, $backgroundColor, $selectedBackgroundColor }) =>
+    $selected
+      ? $selectedBackgroundColor || "#0A84FF"
+      : $backgroundColor || "#ffffff"};
   border: 1px solid
-    ${({ selected, borderColor, selectedBorderColor }) =>
-      selected
-        ? selectedBorderColor || "#0A84FF" // 선택되었을 때의 테두리 색상
-        : borderColor || "#8e8e93"}; // 선택되지 않았을 때의 테두리 색상
+    ${({ $selected, $borderColor, $selectedBorderColor }) =>
+      $selected
+        ? $selectedBorderColor || "#0A84FF" // 선택되었을 때의 테두리 색상
+        : $borderColor || "#8e8e93"}; // 선택되지 않았을 때의 테두리 색상
   border-radius: 20px;
 
   text-align: center;
@@ -147,17 +147,17 @@ const SelectableChip = styled.div<{
   font-style: normal;
   font-weight: 500;
   line-height: normal;
-  color: ${({ selected, color, selectedColor }) =>
-    selected ? selectedColor || "#ffffff" : color || "#8e8e93"};
-  cursor: ${({ disabled }) => (disabled ? "not-allowed" : "pointer")};
+  color: ${({ $selected, $color, $selectedColor }) =>
+    $selected ? $selectedColor || "#ffffff" : $color || "#8e8e93"};
+  cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
 
   transition:
     background 0.2s ease,
     color 0.2s ease,
     border-color 0.2s ease; // transition에 border-color 추가
 
-  ${({ disabled }) =>
-    disabled &&
+  ${({ $disabled }) =>
+    $disabled &&
     `
     opacity: 0.6;
     pointer-events: none;

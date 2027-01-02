@@ -325,7 +325,7 @@ const MyPageLayoutGrid = styled.div`
 
   @media ${PC_MEDIA} {
     display: grid;
-    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-columns: 320px minmax(0, 1fr);
     gap: 24px;
     align-items: start;
   }
@@ -339,7 +339,7 @@ const LeftColumn = styled.div`
 
   @media ${PC_MEDIA} {
     position: sticky;
-    top: 20px;
+    top: 0;
     margin-bottom: 0;
   }
 `;
@@ -363,7 +363,7 @@ const MenuGroupsWrapper = styled.div`
 
   @media ${TABLET_MEDIA} {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 16px;
     align-items: start;
   }
