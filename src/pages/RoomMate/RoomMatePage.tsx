@@ -35,6 +35,15 @@ import { mixpanelTrack } from "@/utils/mixpanel";
 import MatchedRoomMateCard from "@/components/roommate/MatchedRoomMateCard";
 import RoommateEmptyState from "@/components/roommate/RoommateEmptyState";
 import { colors, typography } from "@/styles/tokens";
+import {
+  CONTAINER_MAX_WIDTH,
+  FAB_BOTTOM_DESKTOP,
+  PAGE_GUTTER,
+  PC_MEDIA,
+  TABLET_MEDIA,
+  getDesktopFabRight,
+} from "@/styles/unidormResponsive";
+import ResponsiveGrid from "@/components/layout/ResponsiveGrid";
 import ChipButton from "@/components/button/ChipButton";
 import searchIcon from "@/assets/roommate/search-normal.svg";
 import caretDownIcon from "@/assets/roommate/caret-down.svg";
@@ -676,23 +685,25 @@ export default function RoomMatePage() {
               {isLatestLoading ? (
                 <LoadingSpinner message={t("page.loadingLatest")} />
               ) : searchedRoommates.length > 0 ? (
-                searchedRoommates.map((post) => (
-                  <RoomMateCard
-                    key={post.boardId}
-                    title={post.title}
-                    boardId={post.boardId}
-                    dormType={post.dormType}
-                    mbti={post.mbti}
-                    college={post.college}
-                    isSmoker={post.smoking === "피워요"}
-                    isClean={post.arrangement === "깔끔해요"}
-                    stayDays={post.dormPeriod}
-                    description={post.comment}
-                    roommateBoardLike={post.roommateBoardLike}
-                    matched={post.matched}
-                    location="룸메이트_홈"
-                  />
-                ))
+                <ResponsiveGrid mobileCols={1} tabletCols={2} desktopCols={2} gap="12px">
+                  {searchedRoommates.map((post) => (
+                    <RoomMateCard
+                      key={post.boardId}
+                      title={post.title}
+                      boardId={post.boardId}
+                      dormType={post.dormType}
+                      mbti={post.mbti}
+                      college={post.college}
+                      isSmoker={post.smoking === "피워요"}
+                      isClean={post.arrangement === "깔끔해요"}
+                      stayDays={post.dormPeriod}
+                      description={post.comment}
+                      roommateBoardLike={post.roommateBoardLike}
+                      matched={post.matched}
+                      location="룸메이트_홈"
+                    />
+                  ))}
+                </ResponsiveGrid>
               ) : isLatestError ? (
                 <EmptyMessage>
                   룸메이트 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
@@ -758,23 +769,25 @@ export default function RoomMatePage() {
                   {t("liked.error")}
                 </EmptyMessage>
               ) : filteredLikedRoommates.length > 0 ? (
-                filteredLikedRoommates.map((post) => (
-                  <RoomMateCard
-                    key={post.boardId}
-                    title={post.title}
-                    boardId={post.boardId}
-                    dormType={post.dormType}
-                    mbti={post.mbti}
-                    college={post.college}
-                    isSmoker={post.smoking === "피워요"}
-                    isClean={post.arrangement === "깔끔해요"}
-                    stayDays={post.dormPeriod}
-                    description={post.comment}
-                    roommateBoardLike={post.roommateBoardLike}
-                    matched={post.matched}
-                    location="룸메이트_좋아요"
-                  />
-                ))
+                <ResponsiveGrid mobileCols={1} tabletCols={2} desktopCols={2} gap="12px">
+                  {filteredLikedRoommates.map((post) => (
+                    <RoomMateCard
+                      key={post.boardId}
+                      title={post.title}
+                      boardId={post.boardId}
+                      dormType={post.dormType}
+                      mbti={post.mbti}
+                      college={post.college}
+                      isSmoker={post.smoking === "피워요"}
+                      isClean={post.arrangement === "깔끔해요"}
+                      stayDays={post.dormPeriod}
+                      description={post.comment}
+                      roommateBoardLike={post.roommateBoardLike}
+                      matched={post.matched}
+                      location="룸메이트_좋아요"
+                    />
+                  ))}
+                </ResponsiveGrid>
               ) : (
                 <EmptyMessage>{t("liked.empty")}</EmptyMessage>
               )}
@@ -809,9 +822,18 @@ const RoomMatePageWrapper = styled.div<{ $isLocked?: boolean }>`
   box-sizing: border-box;
   overflow-y: ${({ $isLocked }) => ($isLocked ? "hidden" : "auto")};
   touch-action: ${({ $isLocked }) => ($isLocked ? "none" : "auto")};
-  //background: #fafafa;
   width: 100%;
+  max-width: ${CONTAINER_MAX_WIDTH.wide};
+  margin: 0 auto;
   flex: 1;
+
+  @media ${TABLET_MEDIA} {
+    padding: 52px ${PAGE_GUTTER.tablet} 120px;
+  }
+
+  @media ${PC_MEDIA} {
+    padding: 52px ${PAGE_GUTTER.desktop} 96px;
+  }
 `;
 
 const MatchingFilterRow = styled.div`
@@ -1155,6 +1177,11 @@ const WriteButton = styled.button`
   cursor: pointer;
   box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.2);
   z-index: 2;
+
+  @media ${PC_MEDIA} {
+    bottom: ${FAB_BOTTOM_DESKTOP};
+    right: ${getDesktopFabRight(CONTAINER_MAX_WIDTH.wide)};
+  }
 
   &:disabled {
     cursor: wait;

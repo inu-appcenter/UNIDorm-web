@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { OpenChatTab as OpenChatTabType } from "@/types/openchat";
 import useUserStore from "@/stores/useUserStore.ts";
 import { translateDormitory } from "@/utils/i18nMappings";
+import { CONTAINER_MAX_WIDTH, TABLET_MEDIA } from "@/styles/unidormResponsive";
 
 interface Props {
   selectedTab: OpenChatTabType;
@@ -48,6 +49,11 @@ const TabWrapper = styled.div`
   display: flex;
   background-color: transparent;
   border-bottom: 1px solid var(--Gray-Gray200, #dfdfdf);
+
+  @media ${TABLET_MEDIA} {
+    max-width: ${CONTAINER_MAX_WIDTH.reading};
+    margin: 0 auto;
+  }
 `;
 
 const TabButton = styled.button<{ $active: boolean }>`

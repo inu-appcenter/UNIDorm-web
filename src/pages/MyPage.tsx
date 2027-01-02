@@ -20,6 +20,13 @@ import { parseDormitoryStudentInfo } from "@/utils/ssvParser";
 import { evaluateDormitoryResidentStatus } from "@/pages/Dormitory/dormitoryCardUtils";
 import { isDormitorySemesterExpired } from "@/utils/semesterGuard";
 import { parseDormRoomAndBed } from "@/components/portal/mobileDormitoryCardUtils";
+import { colors } from "@/styles/tokens";
+import {
+  CONTAINER_MAX_WIDTH,
+  PAGE_GUTTER,
+  PC_MEDIA,
+  TABLET_MEDIA,
+} from "@/styles/unidormResponsive";
 
 interface DormitoryCardSummary {
   isIssued: boolean;
@@ -182,75 +189,57 @@ const MyPage = () => {
 
   return (
     <MyPageWrapper>
-      <InfoAreaWrapper>
-        {isLoggedIn ? (
-          <>
-            <MyInfoArea />
-            <HomeDormitoryCardButton
-              isLoggedIn={isLoggedIn}
-              isIssued={dormSummary.isIssued}
-              isExpired={dormSummary.isExpired}
-              buildingName={dormSummary.buildingName}
-              roomNumber={dormSummary.roomNumber}
-              studentName={dormSummary.studentName}
-              onClick={handleDormitoryCardClick}
-              onInfoClick={handleDormitoryInfoClick}
-              onPassClick={handleDormitoryPassClick}
-            />
-          </>
-        ) : (
-          <LoginButton
-            onClick={handleLoginClick}
-            as={motion.button}
-            whileTap={{ scale: 0.98 }}
-          >
-            <Trans
-              i18nKey="loginPrompt"
-              ns="mypage"
-              defaults="{{prefix}}<1>{{highlight}}</1>{{suffix}}"
-              values={{
-                prefix: t("mypage:loginPrompt.prefix"),
-                highlight: t("mypage:loginPrompt.highlight"),
-                suffix: t("mypage:loginPrompt.suffix"),
-              }}
-              components={{ 1: <span className="login" /> }}
-            />
-            <span className="go">{">"}</span>
-          </LoginButton>
-        )}
-      </InfoAreaWrapper>
-
-      <MenuGroupsWrapper>
-        <ProtectedMenuWrapper disabled={isProtected}>
-          <ProtectedContent disabled={isProtected}>
-            <TitleContentArea
-              title={t("mypage:myRoommate")}
-              children={
-                <RoomMateInfoArea
-                  roommateInfo={roommateInfo}
-                  notFound={notFound}
+      <MyPageLayoutGrid>
+        <LeftColumn>
+          <InfoAreaWrapper>
+            {isLoggedIn ? (
+              <>
+                <MyInfoArea />
+                <HomeDormitoryCardButton
+                  isLoggedIn={isLoggedIn}
+                  isIssued={dormSummary.isIssued}
+                  isExpired={dormSummary.isExpired}
+                  buildingName={dormSummary.buildingName}
+                  roomNumber={dormSummary.roomNumber}
+                  studentName={dormSummary.studentName}
+                  onClick={handleDormitoryCardClick}
+                  onInfoClick={handleDormitoryInfoClick}
+                  onPassClick={handleDormitoryPassClick}
                 />
-              }
-            />
-          </ProtectedContent>
-          {isProtected && (
-            <OverlayMessage
-              as={motion.div}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.15 }}
-            >
-              <OverlayChip>{overlayText}</OverlayChip>
-            </OverlayMessage>
-          )}
-        </ProtectedMenuWrapper>
-        {menuGroups.slice(0, -1).map((group, idx) => (
-          <div key={group.title || idx} style={{ display: "contents" }}>
+              </>
+            ) : (
+              <LoginButton
+                onClick={handleLoginClick}
+                as={motion.button}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Trans
+                  i18nKey="loginPrompt"
+                  ns="mypage"
+                  defaults="{{prefix}}<1>{{highlight}}</1>{{suffix}}"
+                  values={{
+                    prefix: t("mypage:loginPrompt.prefix"),
+                    highlight: t("mypage:loginPrompt.highlight"),
+                    suffix: t("mypage:loginPrompt.suffix"),
+                  }}
+                  components={{ 1: <span className="login" /> }}
+                />
+                <span className="go">{">"}</span>
+              </LoginButton>
+            )}
+          </InfoAreaWrapper>
+
+          <RoommateCardSection>
             <ProtectedMenuWrapper disabled={isProtected}>
               <ProtectedContent disabled={isProtected}>
-                <MenuGroup
-                  title={group.title}
-                  menus={group.menus}
+                <TitleContentArea
+                  title={t("mypage:myRoommate")}
+                  children={
+                    <RoomMateInfoArea
+                      roommateInfo={roommateInfo}
+                      notFound={notFound}
+                    />
+                  }
                 />
               </ProtectedContent>
               {isProtected && (
@@ -264,18 +253,45 @@ const MyPage = () => {
                 </OverlayMessage>
               )}
             </ProtectedMenuWrapper>
-            <Divider />
-          </div>
-        ))}
+          </RoommateCardSection>
+        </LeftColumn>
 
-        {/* 고객지원 섹션 */}
-        {menuGroups.length > 0 && (
-          <MenuGroup
-            title={menuGroups[menuGroups.length - 1].title}
-            menus={menuGroups[menuGroups.length - 1].menus}
-          />
-        )}
-      </MenuGroupsWrapper>
+        <MenuGroupsWrapper>
+          {menuGroups.slice(0, -1).map((group, idx) => (
+            <MenuGroupBlock key={group.title || idx}>
+              <ProtectedMenuWrapper disabled={isProtected}>
+                <ProtectedContent disabled={isProtected}>
+                  <MenuGroup
+                    title={group.title}
+                    menus={group.menus}
+                  />
+                </ProtectedContent>
+                {isProtected && (
+                  <OverlayMessage
+                    as={motion.div}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.15 }}
+                  >
+                    <OverlayChip>{overlayText}</OverlayChip>
+                  </OverlayMessage>
+                )}
+              </ProtectedMenuWrapper>
+              <Divider />
+            </MenuGroupBlock>
+          ))}
+
+          {/* 고객지원 섹션 */}
+          {menuGroups.length > 0 && (
+            <MenuGroupBlock>
+              <MenuGroup
+                title={menuGroups[menuGroups.length - 1].title}
+                menus={menuGroups[menuGroups.length - 1].menus}
+              />
+            </MenuGroupBlock>
+          )}
+        </MenuGroupsWrapper>
+      </MyPageLayoutGrid>
     </MyPageWrapper>
   );
 };
@@ -288,14 +304,55 @@ const MyPageWrapper = styled.div`
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
+  max-width: ${CONTAINER_MAX_WIDTH.split};
+  margin: 0 auto;
   flex: 1;
   overflow-y: auto;
 
-  @media (min-width: 768px) {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding-left: 0;
-    padding-right: 0;
+  @media ${TABLET_MEDIA} {
+    padding: 24px ${PAGE_GUTTER.tablet} 100px;
+  }
+
+  @media ${PC_MEDIA} {
+    padding: 24px ${PAGE_GUTTER.desktop} 64px;
+  }
+`;
+
+const MyPageLayoutGrid = styled.div`
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  @media ${PC_MEDIA} {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+`;
+
+const LeftColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  @media ${PC_MEDIA} {
+    position: sticky;
+    top: 20px;
+    margin-bottom: 0;
+  }
+`;
+
+const RoommateCardSection = styled.div`
+  width: 100%;
+
+  @media ${TABLET_MEDIA} {
+    background: ${colors.bg.bg1};
+    border: 1px solid ${colors.gray.gray100};
+    border-radius: 16px;
+    padding: 16px;
+    box-sizing: border-box;
   }
 `;
 
@@ -303,12 +360,37 @@ const MenuGroupsWrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  @media ${TABLET_MEDIA} {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+`;
+
+const MenuGroupBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  @media ${TABLET_MEDIA} {
+    background: ${colors.bg.bg1};
+    border: 1px solid ${colors.gray.gray100};
+    border-radius: 16px;
+    padding: 16px;
+    box-sizing: border-box;
+  }
 `;
 
 const Divider = styled.div`
   height: 1px;
   margin: 0 -16px;
   background: #0000001a;
+
+  @media ${TABLET_MEDIA} {
+    display: none;
+  }
 `;
 
 const LoginButton = styled.button`
@@ -336,7 +418,14 @@ const InfoAreaWrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin-bottom: 24px;
+
+  @media ${TABLET_MEDIA} {
+    background: ${colors.bg.bg1};
+    border: 1px solid ${colors.gray.gray100};
+    border-radius: 16px;
+    padding: 16px;
+    box-sizing: border-box;
+  }
 `;
 
 const ProtectedMenuWrapper = styled.div<{ disabled: boolean }>`

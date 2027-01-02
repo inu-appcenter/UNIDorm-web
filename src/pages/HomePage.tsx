@@ -1,6 +1,12 @@
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { colors, typography } from "@/styles/tokens";
+import {
+  CONTAINER_MAX_WIDTH,
+  PAGE_GUTTER,
+  PC_MEDIA,
+  TABLET_MEDIA,
+} from "@/styles/unidormResponsive";
 import TitleContentArea from "../components/common/TitleContentArea.tsx";
 import HomeNoticeCard from "../components/home/HomeNoticeCard.tsx";
 import HomeFormCard from "../components/home/HomeFormCard.tsx";
@@ -607,128 +613,132 @@ export default function HomePage() {
       )}
 
       <ContentWrapper>
-        {isMatchingOpen && (
+        <TopDashboardGrid $isMatchingOpen={Boolean(isMatchingOpen)}>
+          {isMatchingOpen && (
+              <WidgetContainer>
+                <TitleContentArea
+                  title={
+                    matchingStatus
+                      ? t("home:roommateSection.titleWithSemester", {
+                          year: matchingStatus.year,
+                          semester: formatSemesterName(matchingStatus.semester),
+                        })
+                      : t("home:roommateSection.title")
+                  }
+                  description={t("home:roommateSection.description")}
+                  link={"/roommate"}
+                  location="홈"
+                >
+                  <>
+                    {isRoommateLoading ? (
+                      <LoadingSpinner message={t("home:roommateSection.loading")} />
+                    ) : isRoommateError ? (
+                      <EmptyMessage message="룸메이트 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
+                    ) : roommates && roommates.length > 0 ? (
+                      roommates
+                        .slice(0, 2)
+                        .map((post) => (
+                          <RoomMateCard
+                            key={post.boardId}
+                            title={post.title}
+                            boardId={post.boardId}
+                            dormType={post.dormType}
+                            mbti={post.mbti}
+                            college={post.college}
+                            isSmoker={post.smoking === "피워요"}
+                            isClean={post.arrangement === "깔끔해요"}
+                            stayDays={post.dormPeriod}
+                            description={post.comment}
+                            roommateBoardLike={post.roommateBoardLike}
+                            matched={post.matched}
+                            location="홈_룸메이트목록"
+                          />
+                        ))
+                    ) : (
+                      <RoommateEmptyState />
+                    )}
+                  </>
+                </TitleContentArea>
+              </WidgetContainer>
+            )}
+
+          <RightStackGroup $isMatchingOpen={Boolean(isMatchingOpen)}>
             <WidgetContainer>
               <TitleContentArea
-                title={
-                  matchingStatus
-                    ? t("home:roommateSection.titleWithSemester", {
-                        year: matchingStatus.year,
-                        semester: formatSemesterName(matchingStatus.semester),
-                      })
-                    : t("home:roommateSection.title")
-                }
-                description={t("home:roommateSection.description")}
-                link={"/roommate"}
+                title={t("home:guideWidget.title")}
+                link={PATHS.DORMITORY_GUIDE}
                 location="홈"
+                gap={"12px"}
               >
-                <>
-                  {isRoommateLoading ? (
-                    <LoadingSpinner message={t("home:roommateSection.loading")} />
-                  ) : isRoommateError ? (
-                    <EmptyMessage message="룸메이트 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
-                  ) : roommates && roommates.length > 0 ? (
-                    roommates
-                      .slice(0, 2)
-                      .map((post) => (
-                        <RoomMateCard
-                          key={post.boardId}
-                          title={post.title}
-                          boardId={post.boardId}
-                          dormType={post.dormType}
-                          mbti={post.mbti}
-                          college={post.college}
-                          isSmoker={post.smoking === "피워요"}
-                          isClean={post.arrangement === "깔끔해요"}
-                          stayDays={post.dormPeriod}
-                          description={post.comment}
-                          roommateBoardLike={post.roommateBoardLike}
-                          matched={post.matched}
-                          location="홈_룸메이트목록"
-                        />
-                      ))
-                  ) : (
-                    <RoommateEmptyState />
-                  )}
-                </>
+                <GuideWidgetCard>
+                  <GuideWidgetMainLink
+                    type="button"
+                    onClick={handleDormitoryGuideClick}
+                  >
+                    <GuideIllustration
+                      src={dormitoryGuideSvg}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                    />
+                    <GuideWidgetSummary>
+                      {t("home:guideWidget.summary")}
+                    </GuideWidgetSummary>
+                  </GuideWidgetMainLink>
+                  <GuideChipRow>
+                    {GUIDE_KEYWORDS.map((chip) => (
+                      <GuideKeywordChip
+                        key={chip.query}
+                        type="button"
+                        onClick={(e) =>
+                          handleDormitoryGuideKeywordClick(e, chip.query)
+                        }
+                      >
+                        {t(`home:guideWidget.keywords.${chip.key}`)}
+                      </GuideKeywordChip>
+                    ))}
+                  </GuideChipRow>
+                </GuideWidgetCard>
               </TitleContentArea>
             </WidgetContainer>
-          )}
 
-        <WidgetContainer>
-          <TitleContentArea
-            title={t("home:guideWidget.title")}
-            link={PATHS.DORMITORY_GUIDE}
-            location="홈"
-            gap={"12px"}
-          >
-            <GuideWidgetCard>
-              <GuideWidgetMainLink
-                type="button"
-                onClick={handleDormitoryGuideClick}
-              >
-                <GuideIllustration
-                  src={dormitoryGuideSvg}
-                  alt=""
-                  aria-hidden="true"
-                  draggable={false}
-                />
-                <GuideWidgetSummary>
-                  {t("home:guideWidget.summary")}
-                </GuideWidgetSummary>
-              </GuideWidgetMainLink>
-              <GuideChipRow>
-                {GUIDE_KEYWORDS.map((chip) => (
-                  <GuideKeywordChip
-                    key={chip.query}
-                    type="button"
-                    onClick={(e) =>
-                      handleDormitoryGuideKeywordClick(e, chip.query)
-                    }
-                  >
-                    {t(`home:guideWidget.keywords.${chip.key}`)}
-                  </GuideKeywordChip>
-                ))}
-              </GuideChipRow>
-            </GuideWidgetCard>
-          </TitleContentArea>
-        </WidgetContainer>
-
-        <WidgetContainer>
-            <TitleContentArea
-              title={t("home:noticeSection.title")}
-              link={"/announcements"}
-              location="홈"
-              gap={"16px"}
-            >
-              {isAnnounceLoading ? (
-                <LoadingSpinner message={t("home:noticeSection.loading")} />
-              ) : isAnnounceError ? (
-                <EmptyMessage message="공지사항을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
-              ) : notices.length > 0 ? (
-                <NoticeListContainer>
-                  {notices
-                    .filter((notice) => notice !== null && notice !== undefined)
-                    .slice(0, 2)
-                    .map((notice, index) => (
-                      <HomeNoticeCard
-                        key={notice.id ?? notice.title}
-                        id={notice.id}
-                        title={notice.title}
-                        content={notice.content}
-                        isEmergency={notice.emergency}
-                        createdDate={notice.createdDate}
-                        type={notice.type}
-                        order={index}
-                        layoutType="목록형"
-                      />
-                    ))}
-                </NoticeListContainer>
-              ) : (
-                <EmptyMessage message={t("home:noticeSection.empty")} />
-              )}
-            </TitleContentArea>
-          </WidgetContainer>
+            <WidgetContainer>
+                <TitleContentArea
+                  title={t("home:noticeSection.title")}
+                  link={"/announcements"}
+                  location="홈"
+                  gap={"16px"}
+                >
+                  {isAnnounceLoading ? (
+                    <LoadingSpinner message={t("home:noticeSection.loading")} />
+                  ) : isAnnounceError ? (
+                    <EmptyMessage message="공지사항을 불러오지 못했어요. 잠시 후 다시 시도해주세요." />
+                  ) : notices.length > 0 ? (
+                    <NoticeListContainer>
+                      {notices
+                        .filter((notice) => notice !== null && notice !== undefined)
+                        .slice(0, 2)
+                        .map((notice, index) => (
+                          <HomeNoticeCard
+                            key={notice.id ?? notice.title}
+                            id={notice.id}
+                            title={notice.title}
+                            content={notice.content}
+                            isEmergency={notice.emergency}
+                            createdDate={notice.createdDate}
+                            type={notice.type}
+                            order={index}
+                            layoutType="목록형"
+                          />
+                        ))}
+                    </NoticeListContainer>
+                  ) : (
+                    <EmptyMessage message={t("home:noticeSection.empty")} />
+                  )}
+                </TitleContentArea>
+              </WidgetContainer>
+          </RightStackGroup>
+        </TopDashboardGrid>
           <FormSectionWrapper>
             <TitleContentArea title={t("home:formSection.title")} link={"/form"} location="홈">
               {isSurveysLoading ? (
@@ -868,17 +878,24 @@ const HomePageWrapper = styled.div`
   width: 100%;
   overflow-x: hidden;
 
+  @media ${TABLET_MEDIA} {
+    padding: 0 ${PAGE_GUTTER.tablet} 100px;
+  }
+
+  @media ${PC_MEDIA} {
+    padding: 12px ${PAGE_GUTTER.desktop} 48px;
+  }
+
   .appcenter-logo {
     margin-top: 36px;
     width: 50%;
     max-width: 250px;
     align-self: start;
-    @media (min-width: 768px) {
+    @media ${TABLET_MEDIA} {
       align-self: center;
     }
   }
 `;
-
 
 const ContentWrapper = styled.div`
   padding: 0;
@@ -886,12 +903,35 @@ const ContentWrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: ${colors.bg.bg2};
   width: 100%;
 
-  @media (min-width: 768px) {
-    max-width: 1200px;
-    padding: 0;
+  @media ${TABLET_MEDIA} {
+    max-width: ${CONTAINER_MAX_WIDTH.wide};
+    gap: 16px;
+  }
+`;
+
+const TopDashboardGrid = styled.div<{ $isMatchingOpen: boolean }>`
+  display: contents;
+
+  @media ${PC_MEDIA} {
+    display: grid;
+    grid-template-columns: ${({ $isMatchingOpen }) =>
+      $isMatchingOpen ? "1.05fr 0.95fr" : "1fr 1fr"};
+    gap: 16px;
+    align-items: start;
+    width: 100%;
+  }
+`;
+
+const RightStackGroup = styled.div<{ $isMatchingOpen: boolean }>`
+  display: contents;
+
+  @media ${PC_MEDIA} {
+    display: ${({ $isMatchingOpen }) => ($isMatchingOpen ? "flex" : "contents")};
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
   }
 `;
 
@@ -900,15 +940,22 @@ const WidgetContainer = styled.div`
   padding: 16px 20px;
   box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+
+  @media ${TABLET_MEDIA} {
+    border-radius: 16px;
+    border: 1px solid ${colors.gray.gray100};
+  }
 `;
 
 const GridContainer = styled.div`
   display: contents;
 
-  @media (min-width: 1024px) {
+  @media ${TABLET_MEDIA} {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
   }
 `;
 
@@ -939,21 +986,23 @@ const PopupModalContent = styled.div`
 
 const StyledMigrationBanner = styled(MigrationBanner)`
   width: calc(100% - 32px);
-  max-width: 1200px;
+  max-width: ${CONTAINER_MAX_WIDTH.wide};
   margin: 16px 16px 0;
 
-  @media (min-width: 768px) {
-    margin: 24px auto 0;
+  @media ${TABLET_MEDIA} {
+    width: 100%;
+    margin: 16px auto 0;
   }
 `;
 
 const StyledSeasonActionCard = styled(DormitorySeasonActionCard)`
   width: calc(100% - 32px);
-  max-width: 1200px;
+  max-width: ${CONTAINER_MAX_WIDTH.wide};
   margin: 12px 16px 0;
 
-  @media (min-width: 768px) {
-    margin: 16px auto 0;
+  @media ${TABLET_MEDIA} {
+    width: 100%;
+    margin: 12px auto 0;
   }
 `;
 
@@ -968,6 +1017,17 @@ const FormSectionWrapper = styled.div`
     padding-right: 20px;
     box-sizing: border-box;
     width: 100%;
+  }
+
+  @media ${TABLET_MEDIA} {
+    background: ${colors.bg.bg1};
+    border-radius: 16px;
+    border: 1px solid ${colors.gray.gray100};
+    padding: 16px 20px;
+
+    > div > div:first-child {
+      padding-right: 0;
+    }
   }
 `;
 
@@ -989,6 +1049,14 @@ const FormWrapper = styled.div`
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+
+  @media ${PC_MEDIA} {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px 0 4px;
+    overflow-x: visible;
   }
 `;
 

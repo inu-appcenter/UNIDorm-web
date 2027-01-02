@@ -18,6 +18,14 @@ import useAIChatStore from "@/stores/useAIChatStore";
 import ChatBulButtonImg from "@/assets/ai-chat/챗불이버튼.webp";
 import { mixpanelTrack } from "@/utils/mixpanel";
 import { AlertCircle, RotateCw, X } from "lucide-react";
+import {
+  CONTAINER_MAX_WIDTH,
+  FAB_BOTTOM_DESKTOP,
+  PAGE_GUTTER,
+  PC_MEDIA,
+  TABLET_MEDIA,
+  getDesktopFabRight,
+} from "@/styles/unidormResponsive";
 
 const PERIOD_MENUS = ["전체", "최근 1개월", "최근 3개월", "올해"];
 
@@ -187,9 +195,11 @@ const ComplainListPage = () => {
         />
       )}
 
-      <TitleContentArea
-        description={t("board:complain.listPage.guideDesc")}
-      />
+      <GuideIntroWrapper>
+        <TitleContentArea
+          description={t("board:complain.listPage.guideDesc")}
+        />
+      </GuideIntroWrapper>
 
       <AIChatBanner
         onClick={() => {
@@ -363,25 +373,41 @@ const ComplainListPage = () => {
 export default ComplainListPage;
 
 const ComplainListPageWrapper = styled.div`
-  padding: 16px 16px calc(100px + env(safe-area-inset-bottom, 0px));
-  padding-left: max(16px, env(safe-area-inset-left, 16px));
-  padding-right: max(16px, env(safe-area-inset-right, 16px));
+  padding: 16px max(16px, env(safe-area-inset-right, 16px))
+    calc(100px + env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 16px));
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
   box-sizing: border-box;
   overflow-y: auto;
+  width: 100%;
+  max-width: ${CONTAINER_MAX_WIDTH.split};
+  margin: 0 auto;
   flex: 1;
   align-items: center;
+
+  @media ${TABLET_MEDIA} {
+    padding: 20px ${PAGE_GUTTER.tablet} 112px;
+  }
+
+  @media ${PC_MEDIA} {
+    padding: 20px ${PAGE_GUTTER.desktop} 96px;
+  }
 
   .description {
     font-size: 14px;
   }
 `;
 
+const GuideIntroWrapper = styled.div`
+  width: 100%;
+  max-width: ${CONTAINER_MAX_WIDTH.split};
+`;
+
 const AIChatBanner = styled.div`
   width: 100%;
-  max-width: 1200px;
+  max-width: ${CONTAINER_MAX_WIDTH.split};
   background: linear-gradient(135deg, #eef5ff 0%, #f9fbff 100%);
   border-radius: 16px;
   padding: 18px 20px;
@@ -455,15 +481,19 @@ const AIChatBanner = styled.div`
 const MainContent = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
   flex: 1;
   width: 100%;
+  max-width: ${CONTAINER_MAX_WIDTH.split};
+  box-sizing: border-box;
 
-  @media (min-width: 1024px) {
+  @media ${TABLET_MEDIA} {
+    gap: 20px;
+  }
+
+  @media ${PC_MEDIA} {
     flex-direction: row;
     align-items: flex-start;
-    max-width: 1200px;
-    box-sizing: border-box;
   }
 `;
 
@@ -573,6 +603,11 @@ const WriteButton = styled.button`
   cursor: pointer;
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
   z-index: 1001;
+
+  @media ${PC_MEDIA} {
+    bottom: ${FAB_BOTTOM_DESKTOP};
+    right: ${getDesktopFabRight(CONTAINER_MAX_WIDTH.split)};
+  }
 `;
 
 const EmptyMessage = styled.div`
