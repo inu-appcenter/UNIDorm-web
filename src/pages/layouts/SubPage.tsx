@@ -8,6 +8,7 @@ import {
   getSubPageLayoutVariant,
   getSubPageMaxWidth,
 } from "@/constants/subPageLayout";
+import { CONTAINER_MAX_WIDTH } from "@/styles/unidormResponsive";
 
 export default function SubPage() {
   const bgType = useCurrentRouteBg();
@@ -15,10 +16,12 @@ export default function SubPage() {
   const subPageMaxWidth = getSubPageMaxWidth(
     getSubPageLayoutVariant(pathname),
   );
+  const headerMaxWidth =
+    subPageMaxWidth === "none" ? "none" : CONTAINER_MAX_WIDTH.wide;
 
   return (
     <S.PageWrapper $bgType={bgType}>
-      <Header hasBack={true} maxWidth={subPageMaxWidth} />
+      <Header hasBack={true} maxWidth={headerMaxWidth} />
       <S.ContentContainer
         $hasHeader={true}
         $hasBottomBar={false}
